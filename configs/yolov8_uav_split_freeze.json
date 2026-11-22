@@ -1,0 +1,77 @@
+{
+  "freeze_id": "Y8-UAV-SPLIT-FREEZE-v1",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "master_manifest_id": "Y8-UAV-MASTER-MANIFEST-v1",
+  "split_id": "Y8-UAV-SPLIT-v1",
+  "created_date": "2026-08-05",
+  "phase": 6,
+  "split_seed": 17,
+  "claim_boundary": "within-source validation only",
+  "final_event_seal": "configs/yolov8_uav_final_event_seal.json",
+  "expected_combined_manifest_fingerprint_sha256": "ed5a12faab2bfde6c43becd1c6c7d96982470ce8b80fd3be4b910c76dcab5bb7",
+  "manifests": {
+    "split": {
+      "path": "outputs/local_context/yolov8_uav_phase5_split/split_manifest.csv",
+      "rows": 3367,
+      "sha256": "5324deb956ffd5dd02e3d4cc7ce3fa934624cbad487e16108a1fd7f4dda58a13"
+    },
+    "train": {
+      "path": "outputs/local_context/yolov8_uav_phase5_split/train_manifest.csv",
+      "rows": 2270,
+      "role": "TRAIN",
+      "sha256": "59d5852635978b1f0b39a68c48b55a11c3da27322f1a9b4918da0ce002fead7b"
+    },
+    "validation": {
+      "path": "outputs/local_context/yolov8_uav_phase5_split/validation_manifest.csv",
+      "rows": 973,
+      "role": "VALIDATION",
+      "sha256": "084295a103fab1f83298306b93be4a9548315e827b38fef1633a1c53a85458b5"
+    }
+  },
+  "expected_counts": {
+    "raw_rows": 3367,
+    "eligible_rows": 3243,
+    "excluded_rows": 124,
+    "train_rows": 2270,
+    "validation_rows": 973
+  },
+  "expected_sources": [
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+    "1001-San-Carlos-Island.geo.tif",
+    "1002-Ft-Myers-Beach-TFD.geo.tif",
+    "20210902-LA-DIV-01.geo.tif",
+    "20230830-SteinhatcheeRiver.geo.tif"
+  ],
+  "expected_labels": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ],
+  "protected_overlap_fields": [
+    "building_id",
+    "building_group_id",
+    "derivation_group_id",
+    "exact_hash_sha256",
+    "exact_duplicate_group",
+    "perceptual_duplicate_group",
+    "split_group_id"
+  ],
+  "intentionally_shared_source_fields": [
+    "source_file",
+    "orthomosaic_group",
+    "flight_group",
+    "sequence_group"
+  ],
+  "validation_fraction": 0.3,
+  "rounding_rule": "round_half_up_on_group_count",
+  "minimum_validation_groups_per_nonempty_stratum": 1,
+  "minimum_training_groups_when_stratum_has_at_least_two": 1,
+  "singleton_stratum_role": "VALIDATION",
+  "freeze_policy": {
+    "fingerprint_algorithm": "sha256",
+    "fingerprint_scope": "exact CSV bytes for split, train, and validation manifests",
+    "downstream_use_requires_hash_match": true,
+    "changes_require_new_freeze_id": true
+  }
+}

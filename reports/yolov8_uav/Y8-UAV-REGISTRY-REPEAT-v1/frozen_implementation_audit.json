@@ -1,0 +1,611 @@
+{
+  "artifacts": {
+    "a03_cache": "local ignored artifact; path intentionally omitted",
+    "a03_geometry_registry": "local ignored artifact with 36,320 direction cells; path intentionally omitted",
+    "sample_audit": "local ignored artifact; path intentionally omitted",
+    "visual": "local ignored artifact; path intentionally omitted"
+  },
+  "audit_date": "2026-08-11",
+  "checks": {
+    "alpha_invalid_rgb_black": "PASS",
+    "blocked_observed_shadow_not_implemented": "PASS",
+    "determinism": "PASS",
+    "effective_manifest_fingerprint": "PASS",
+    "exact_frozen_profiles": "PASS",
+    "minority_class_stratified_audit": "PASS",
+    "no_epoch_started": "PASS",
+    "no_model_loaded": "PASS",
+    "sealed_final_event": "PASS",
+    "train_only_random_augmentation": "PASS",
+    "train_validation_group_separation": "PASS"
+  },
+  "config_sha256": "eaaf6a4f7ca686c92a1673481569692fabf96d34645fe81a4d74b72729a74cc5",
+  "environment_boundary": {
+    "audit_cache_scope": "20 TRAIN visual samples x 2 A03 variants x 3 registered audit epochs",
+    "bridge": "lossless ignored NPZ cache keyed by variant, epoch, and sample ID",
+    "full_training_cache_built": false,
+    "reason": "the YOLOv8 environment lacks rasterio; no dependency installation was authorized or performed",
+    "source_rendering": "existing local raster-preparation Python environment",
+    "yolo_loading": "registered .venv YOLOv8 environment"
+  },
+  "external_actions": {
+    "dependency_installs": 0,
+    "deployments": 0,
+    "downloads": 0,
+    "external_services_accessed": 0,
+    "git_operations": 0
+  },
+  "implementation_id": "Y8-UAV-P11-FROZEN-IMPLEMENTATION-v1",
+  "next_gate": "Miguel visual review, then separate authorization before any timing epoch",
+  "scope": {
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "sources": 5,
+    "train_samples": 2270,
+    "validation_samples": 972,
+    "visual_samples": 20
+  },
+  "status": "PASS_READY_FOR_VISUAL_REVIEW_AND_TIMING_APPROVAL",
+  "training": {
+    "candidate_metrics_computed": 0,
+    "models_loaded": 0,
+    "scientific_epochs_run": 0,
+    "timing_epochs_run": 0
+  },
+  "variants": {
+    "Y8-UAV-A03-CROP80": {
+      "by_class": {
+        "destroyed": {
+          "changed_samples": 207,
+          "samples": 207
+        },
+        "major damage": {
+          "changed_samples": 318,
+          "samples": 322
+        },
+        "minor damage": {
+          "changed_samples": 673,
+          "samples": 676
+        },
+        "no damage": {
+          "changed_samples": 1036,
+          "samples": 1065
+        }
+      },
+      "by_source": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "changed_samples": 682,
+          "samples": 692
+        },
+        "1001-San-Carlos-Island.geo.tif": {
+          "changed_samples": 402,
+          "samples": 404
+        },
+        "1002-Ft-Myers-Beach-TFD.geo.tif": {
+          "changed_samples": 531,
+          "samples": 533
+        },
+        "20210902-LA-DIV-01.geo.tif": {
+          "changed_samples": 239,
+          "samples": 239
+        },
+        "20230830-SteinhatcheeRiver.geo.tif": {
+          "changed_samples": 380,
+          "samples": 402
+        }
+      },
+      "cache_round_trip_samples": 20,
+      "determinism_samples_repeated": 20,
+      "direction_cells_exhaustively_audited": 18160,
+      "direction_counts": {
+        "-1,-1": 275,
+        "-1,0": 285,
+        "-1,1": 284,
+        "0,-1": 274,
+        "0,1": 268,
+        "1,-1": 282,
+        "1,0": 308,
+        "1,1": 294
+      },
+      "final_event_source_reads": 0,
+      "invalid_rgb_nonblack_pixels": 0,
+      "largest_single_topology_reduction_source_px": 98,
+      "minimum_selected_retention": 0.800044171886185,
+      "nonzero_step_samples": 2234,
+      "polygon_out_of_bounds_samples": 0,
+      "selected_retention": {
+        "maximum": 1.0,
+        "mean": 0.921680421374265,
+        "median": 0.9321938642012342,
+        "minimum": 0.800044171886185,
+        "q25": 0.8688428765425097,
+        "q75": 0.9796596828426085
+      },
+      "status": "PASS",
+      "step_source_px": {
+        "maximum": 449.0,
+        "mean": 50.9511013215859,
+        "median": 36.0,
+        "minimum": 0.0,
+        "q25": 12.0,
+        "q75": 76.0
+      },
+      "target_retention": 0.8,
+      "topology_limited_by_class": {
+        "destroyed": {
+          "changed_samples": 1,
+          "samples": 1
+        },
+        "major damage": {
+          "changed_samples": 2,
+          "samples": 2
+        },
+        "no damage": {
+          "changed_samples": 2,
+          "samples": 2
+        }
+      },
+      "topology_limited_by_source": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "changed_samples": 1,
+          "samples": 1
+        },
+        "1001-San-Carlos-Island.geo.tif": {
+          "changed_samples": 2,
+          "samples": 2
+        },
+        "20210902-LA-DIV-01.geo.tif": {
+          "changed_samples": 1,
+          "samples": 1
+        },
+        "20230830-SteinhatcheeRiver.geo.tif": {
+          "changed_samples": 1,
+          "samples": 1
+        }
+      },
+      "topology_limited_direction_cells": 5,
+      "topology_limited_unique_buildings": 5,
+      "topology_reduction_source_px": {
+        "maximum": 98.0,
+        "mean": 49.0,
+        "median": 38.0,
+        "minimum": 16.0,
+        "q25": 25.0,
+        "q75": 68.0
+      },
+      "topology_reduction_source_px_total": 245,
+      "train_samples_source_rendered_at_epoch_0": 2270,
+      "validation_samples_augmented": 0,
+      "zero_step_samples": 36
+    },
+    "Y8-UAV-A03-CROP90": {
+      "by_class": {
+        "destroyed": {
+          "changed_samples": 204,
+          "samples": 207
+        },
+        "major damage": {
+          "changed_samples": 317,
+          "samples": 322
+        },
+        "minor damage": {
+          "changed_samples": 657,
+          "samples": 676
+        },
+        "no damage": {
+          "changed_samples": 1024,
+          "samples": 1065
+        }
+      },
+      "by_source": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "changed_samples": 666,
+          "samples": 692
+        },
+        "1001-San-Carlos-Island.geo.tif": {
+          "changed_samples": 393,
+          "samples": 404
+        },
+        "1002-Ft-Myers-Beach-TFD.geo.tif": {
+          "changed_samples": 528,
+          "samples": 533
+        },
+        "20210902-LA-DIV-01.geo.tif": {
+          "changed_samples": 238,
+          "samples": 239
+        },
+        "20230830-SteinhatcheeRiver.geo.tif": {
+          "changed_samples": 377,
+          "samples": 402
+        }
+      },
+      "cache_round_trip_samples": 20,
+      "determinism_samples_repeated": 20,
+      "direction_cells_exhaustively_audited": 18160,
+      "direction_counts": {
+        "-1,-1": 308,
+        "-1,0": 251,
+        "-1,1": 317,
+        "0,-1": 260,
+        "0,1": 292,
+        "1,-1": 285,
+        "1,0": 290,
+        "1,1": 267
+      },
+      "final_event_source_reads": 0,
+      "invalid_rgb_nonblack_pixels": 0,
+      "largest_single_topology_reduction_source_px": 2,
+      "minimum_selected_retention": 0.8999999999997398,
+      "nonzero_step_samples": 2202,
+      "polygon_out_of_bounds_samples": 0,
+      "selected_retention": {
+        "maximum": 1.0,
+        "mean": 0.9630726280133872,
+        "median": 0.9689712989285,
+        "minimum": 0.8999999999997398,
+        "q25": 0.9359094223278289,
+        "q75": 0.9930690112090358
+      },
+      "status": "PASS",
+      "step_source_px": {
+        "maximum": 244.0,
+        "mean": 32.763436123348015,
+        "median": 21.0,
+        "minimum": 0.0,
+        "q25": 7.0,
+        "q75": 48.75
+      },
+      "target_retention": 0.9,
+      "topology_limited_by_class": {
+        "major damage": {
+          "changed_samples": 1,
+          "samples": 1
+        }
+      },
+      "topology_limited_by_source": {
+        "1001-San-Carlos-Island.geo.tif": {
+          "changed_samples": 1,
+          "samples": 1
+        }
+      },
+      "topology_limited_direction_cells": 1,
+      "topology_limited_unique_buildings": 1,
+      "topology_reduction_source_px": {
+        "maximum": 2.0,
+        "mean": 2.0,
+        "median": 2.0,
+        "minimum": 2.0,
+        "q25": 2.0,
+        "q75": 2.0
+      },
+      "topology_reduction_source_px_total": 2,
+      "train_samples_source_rendered_at_epoch_0": 2270,
+      "validation_samples_augmented": 0,
+      "zero_step_samples": 68
+    },
+    "Y8-UAV-A05-SHADOW10-25": {
+      "achieved_hard_building_coverage": {
+        "maximum": 0.25,
+        "mean": 0.17627822335431315,
+        "median": 0.17671852231512225,
+        "minimum": 0.1,
+        "q25": 0.13833847359273893,
+        "q75": 0.21489784505910323
+      },
+      "application_count": 3386,
+      "application_fraction": 0.4972099853157122,
+      "building_coverage": {
+        "maximum": 0.24996861377328256,
+        "mean": 0.17627779795414342,
+        "median": 0.1767460534097888,
+        "minimum": 0.10000634946903657,
+        "q25": 0.13839035343104678,
+        "q75": 0.21486377010858132
+      },
+      "determinism_failures": 0,
+      "direction_degrees": {
+        "maximum": 179.9143273416727,
+        "mean": 89.92991056588168,
+        "median": 89.48484636647792,
+        "minimum": 0.025735182932355993,
+        "q25": 44.84263773151463,
+        "q75": 134.83444708531022
+      },
+      "epoch_0_by_class": {
+        "destroyed": {
+          "changed_samples": 104,
+          "samples": 207
+        },
+        "major damage": {
+          "changed_samples": 157,
+          "samples": 322
+        },
+        "minor damage": {
+          "changed_samples": 345,
+          "samples": 676
+        },
+        "no damage": {
+          "changed_samples": 502,
+          "samples": 1065
+        }
+      },
+      "epoch_0_by_source": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "changed_samples": 321,
+          "samples": 692
+        },
+        "1001-San-Carlos-Island.geo.tif": {
+          "changed_samples": 184,
+          "samples": 404
+        },
+        "1002-Ft-Myers-Beach-TFD.geo.tif": {
+          "changed_samples": 287,
+          "samples": 533
+        },
+        "20210902-LA-DIV-01.geo.tif": {
+          "changed_samples": 118,
+          "samples": 239
+        },
+        "20230830-SteinhatcheeRiver.geo.tif": {
+          "changed_samples": 198,
+          "samples": 402
+        }
+      },
+      "epochs_audited": [
+        0,
+        1,
+        7
+      ],
+      "final_event_source_reads": 0,
+      "gaussian_radius_px": {
+        "maximum": 3.9996493019242343,
+        "mean": 2.9894082090064336,
+        "median": 2.9937915427716137,
+        "minimum": 2.000252785045106,
+        "q25": 2.50226778124678,
+        "q75": 3.486626439410414
+      },
+      "invalid_rgb_nonblack_pixels": 0,
+      "status": "PASS",
+      "train_parameter_draws_audited": 6810,
+      "transmission": {
+        "maximum": 0.8499879544808664,
+        "mean": 0.7762198906809298,
+        "median": 0.7768291352120735,
+        "minimum": 0.700031322429837,
+        "q25": 0.7385191558803872,
+        "q75": 0.8139781120710121
+      },
+      "validation_samples_augmented": 0
+    },
+    "Y8-UAV-A05-SHADOW25-50": {
+      "achieved_hard_building_coverage": {
+        "maximum": 0.49988935605222395,
+        "mean": 0.3738172916143252,
+        "median": 0.37295116328857425,
+        "minimum": 0.250157331655129,
+        "q25": 0.3113722640981749,
+        "q75": 0.4361222474364962
+      },
+      "application_count": 3370,
+      "application_fraction": 0.4948604992657856,
+      "building_coverage": {
+        "maximum": 0.4999531033486625,
+        "mean": 0.3738176270187333,
+        "median": 0.37300064971652314,
+        "minimum": 0.2501855590059639,
+        "q25": 0.3113891704354534,
+        "q75": 0.4360363698870646
+      },
+      "determinism_failures": 0,
+      "direction_degrees": {
+        "maximum": 179.92687915827184,
+        "mean": 89.52237873183627,
+        "median": 90.33228987078593,
+        "minimum": 0.0132445843248985,
+        "q25": 44.8613157670744,
+        "q75": 132.82867036957825
+      },
+      "epoch_0_by_class": {
+        "destroyed": {
+          "changed_samples": 97,
+          "samples": 207
+        },
+        "major damage": {
+          "changed_samples": 169,
+          "samples": 322
+        },
+        "minor damage": {
+          "changed_samples": 324,
+          "samples": 676
+        },
+        "no damage": {
+          "changed_samples": 519,
+          "samples": 1065
+        }
+      },
+      "epoch_0_by_source": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "changed_samples": 319,
+          "samples": 692
+        },
+        "1001-San-Carlos-Island.geo.tif": {
+          "changed_samples": 211,
+          "samples": 404
+        },
+        "1002-Ft-Myers-Beach-TFD.geo.tif": {
+          "changed_samples": 256,
+          "samples": 533
+        },
+        "20210902-LA-DIV-01.geo.tif": {
+          "changed_samples": 121,
+          "samples": 239
+        },
+        "20230830-SteinhatcheeRiver.geo.tif": {
+          "changed_samples": 202,
+          "samples": 402
+        }
+      },
+      "epochs_audited": [
+        0,
+        1,
+        7
+      ],
+      "final_event_source_reads": 0,
+      "gaussian_radius_px": {
+        "maximum": 5.9988459027390935,
+        "mean": 4.525368749404777,
+        "median": 4.533657215741767,
+        "minimum": 3.000123791469945,
+        "q25": 3.7883008972186873,
+        "q75": 5.273731815767689
+      },
+      "invalid_rgb_nonblack_pixels": 0,
+      "status": "PASS",
+      "train_parameter_draws_audited": 6810,
+      "transmission": {
+        "maximum": 0.7499710874452383,
+        "mean": 0.6502473257876711,
+        "median": 0.6488228222525768,
+        "minimum": 0.5500870101575247,
+        "q25": 0.5982235250551623,
+        "q75": 0.7006036238028848
+      },
+      "validation_samples_augmented": 0
+    },
+    "Y8-UAV-P09-ATTENUATED": {
+      "building_pixel_maximum_absolute_difference": 0,
+      "by_class": {
+        "destroyed": {
+          "changed_samples": 297,
+          "samples": 297
+        },
+        "major damage": {
+          "changed_samples": 460,
+          "samples": 460
+        },
+        "minor damage": {
+          "changed_samples": 965,
+          "samples": 965
+        },
+        "no damage": {
+          "changed_samples": 1516,
+          "samples": 1520
+        }
+      },
+      "by_role": {
+        "TRAIN": {
+          "changed_samples": 2268,
+          "samples": 2270
+        },
+        "VALIDATION": {
+          "changed_samples": 970,
+          "samples": 972
+        }
+      },
+      "by_source": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "changed_samples": 988,
+          "samples": 988
+        },
+        "1001-San-Carlos-Island.geo.tif": {
+          "changed_samples": 577,
+          "samples": 577
+        },
+        "1002-Ft-Myers-Beach-TFD.geo.tif": {
+          "changed_samples": 761,
+          "samples": 761
+        },
+        "20210902-LA-DIV-01.geo.tif": {
+          "changed_samples": 342,
+          "samples": 342
+        },
+        "20230830-SteinhatcheeRiver.geo.tif": {
+          "changed_samples": 570,
+          "samples": 574
+        }
+      },
+      "changed_exterior_pixels": {
+        "maximum": 6542.0,
+        "mean": 2448.216224552745,
+        "median": 2356.5,
+        "minimum": 0.0,
+        "q25": 638.0,
+        "q75": 4234.0
+      },
+      "determinism_failures": 0,
+      "invalid_rgb_nonblack_pixels": 0,
+      "samples_audited": 3242,
+      "status": "PASS",
+      "train_samples_audited": 2270,
+      "validation_samples_audited": 972
+    },
+    "Y8-UAV-P09-BLUR": {
+      "building_pixel_maximum_absolute_difference": 0,
+      "by_class": {
+        "destroyed": {
+          "changed_samples": 297,
+          "samples": 297
+        },
+        "major damage": {
+          "changed_samples": 460,
+          "samples": 460
+        },
+        "minor damage": {
+          "changed_samples": 965,
+          "samples": 965
+        },
+        "no damage": {
+          "changed_samples": 1516,
+          "samples": 1520
+        }
+      },
+      "by_role": {
+        "TRAIN": {
+          "changed_samples": 2268,
+          "samples": 2270
+        },
+        "VALIDATION": {
+          "changed_samples": 970,
+          "samples": 972
+        }
+      },
+      "by_source": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "changed_samples": 988,
+          "samples": 988
+        },
+        "1001-San-Carlos-Island.geo.tif": {
+          "changed_samples": 577,
+          "samples": 577
+        },
+        "1002-Ft-Myers-Beach-TFD.geo.tif": {
+          "changed_samples": 761,
+          "samples": 761
+        },
+        "20210902-LA-DIV-01.geo.tif": {
+          "changed_samples": 342,
+          "samples": 342
+        },
+        "20230830-SteinhatcheeRiver.geo.tif": {
+          "changed_samples": 570,
+          "samples": 574
+        }
+      },
+      "changed_exterior_pixels": {
+        "maximum": 6527.0,
+        "mean": 2433.0857495373225,
+        "median": 2352.5,
+        "minimum": 0.0,
+        "q25": 633.25,
+        "q75": 4208.5
+      },
+      "determinism_failures": 0,
+      "invalid_rgb_nonblack_pixels": 0,
+      "samples_audited": 3242,
+      "status": "PASS",
+      "train_samples_audited": 2270,
+      "validation_samples_audited": 972
+    }
+  }
+}

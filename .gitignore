@@ -1,0 +1,44 @@
+# Local environments and credentials
+.venv*/
+.env
+.env.*
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.pem
+*.key
+.DS_Store
+.Rhistory
+
+# Data and model artifacts
+/data/
+/outputs/
+/models/
+/weights/
+/checkpoints/
+/runs/
+*.tif
+*.tiff
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.mp4
+*.mov
+*.zip
+*.tar
+*.gz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npy
+*.npz
+*.pkl
+*.geojson
+
+# Individual-level derived research outputs
+*predictions.csv
+*predictions.json
+*manifest.csv
+*manifest.jsonl

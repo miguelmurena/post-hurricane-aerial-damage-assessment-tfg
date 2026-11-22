@@ -1,0 +1,52 @@
+{
+  "status": "pass",
+  "phash_threshold": 6,
+  "active_rows": 345,
+  "internal_test_rows_in_new_manifest": 0,
+  "native_flight_sequence_ids_available": false,
+  "flight_sequence_surrogate": "orthomosaic",
+  "exact_duplicate_pair_count": 0,
+  "perceptual_candidate_pair_count": 0,
+  "cross_event_duplicate_candidate_count": 0,
+  "minimum_cross_event_phash_distance": 14,
+  "fold_checks": {
+    "ian_to_ida": {
+      "status": "pass",
+      "train_30pct_count": 174,
+      "evaluation_count": 22,
+      "overlap_counts": {
+        "orthomosaic_group": 0,
+        "flight_group": 0,
+        "sequence_group": 0,
+        "exact_duplicate_group": 0,
+        "perceptual_duplicate_group": 0
+      },
+      "overlap_values": {
+        "orthomosaic_group": [],
+        "flight_group": [],
+        "sequence_group": [],
+        "exact_duplicate_group": [],
+        "perceptual_duplicate_group": []
+      }
+    },
+    "ida_to_ian": {
+      "status": "pass",
+      "train_30pct_count": 33,
+      "evaluation_count": 116,
+      "overlap_counts": {
+        "orthomosaic_group": 0,
+        "flight_group": 0,
+        "sequence_group": 0,
+        "exact_duplicate_group": 0,
+        "perceptual_duplicate_group": 0
+      },
+      "overlap_values": {
+        "orthomosaic_group": [],
+        "flight_group": [],
+        "sequence_group": [],
+        "exact_duplicate_group": [],
+        "perceptual_duplicate_group": []
+      }
+    }
+  }
+}

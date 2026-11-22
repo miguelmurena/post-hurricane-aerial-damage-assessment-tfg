@@ -1,0 +1,138 @@
+{
+  "protocol_id": "Y8-UAV-ORTHO-LOOO-v1",
+  "decision_date": "2026-09-02",
+  "status": "PREPARED_AND_AUDITED_NO_TRAINING",
+  "input_manifest": "outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+  "expected_input_sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+  "master_manifest": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+  "expected_master_sha256": "26bde3bca02da73a68e7f31465223214d6deff26b59bfbdc495ea5ca3cd75f54",
+  "final_event_seal": "configs/yolov8_uav_final_event_seal.json",
+  "expected_final_event_seal_sha256": "c7a81da8f497abc9ec6df40abcf1bae0492ecb336114b401d7a6b96dc9fefbf6",
+  "output_dir": "outputs/local_context/yolov8_uav_orthomosaic_looo",
+  "expected_materialized_rows": 3242,
+  "expected_master_eligible_rows": 3243,
+  "expected_materialization_exclusions": 1,
+  "expected_materialization_exclusion_ids_sha256": "fded90247118d641d6f41a7f3429e38ef84ddd8733d665260b9146fd5d4e100c",
+  "eligible_status": "ELIGIBLE",
+  "expected_labels": {
+    "no damage": "0",
+    "minor damage": "1",
+    "major damage": "2",
+    "destroyed": "3"
+  },
+  "folds": [
+    {
+      "fold_id": "fold_01_kennedy_green",
+      "held_out_source": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+      "expected_validation_rows": 988,
+      "expected_validation_class_counts": {
+        "no damage": 365,
+        "minor damage": 403,
+        "major damage": 196,
+        "destroyed": 24
+      }
+    },
+    {
+      "fold_id": "fold_02_san_carlos",
+      "held_out_source": "1001-San-Carlos-Island.geo.tif",
+      "expected_validation_rows": 577,
+      "expected_validation_class_counts": {
+        "no damage": 228,
+        "minor damage": 221,
+        "major damage": 73,
+        "destroyed": 55
+      }
+    },
+    {
+      "fold_id": "fold_03_ft_myers",
+      "held_out_source": "1002-Ft-Myers-Beach-TFD.geo.tif",
+      "expected_validation_rows": 761,
+      "expected_validation_class_counts": {
+        "no damage": 359,
+        "minor damage": 203,
+        "major damage": 51,
+        "destroyed": 148
+      }
+    },
+    {
+      "fold_id": "fold_04_ida",
+      "held_out_source": "20210902-LA-DIV-01.geo.tif",
+      "expected_validation_rows": 342,
+      "expected_validation_class_counts": {
+        "no damage": 57,
+        "minor damage": 100,
+        "major damage": 116,
+        "destroyed": 69
+      }
+    },
+    {
+      "fold_id": "fold_05_idalia",
+      "held_out_source": "20230830-SteinhatcheeRiver.geo.tif",
+      "expected_validation_rows": 574,
+      "expected_validation_class_counts": {
+        "no damage": 511,
+        "minor damage": 38,
+        "major damage": 24,
+        "destroyed": 1
+      }
+    }
+  ],
+  "isolation_fields": [
+    "sample_id",
+    "building_id",
+    "building_group_id",
+    "split_group_id",
+    "source_file",
+    "orthomosaic_group",
+    "flight_group",
+    "sequence_group",
+    "exact_duplicate_group",
+    "perceptual_duplicate_group"
+  ],
+  "fixed_pipeline": {
+    "variant_id": "Y8-UAV-R160",
+    "width": "160",
+    "height": "160",
+    "geometry_variant": "original_polygon_0pct",
+    "context_margin_fraction": "0.0",
+    "augmentation_applied": "False",
+    "dark_rgb_validity_used": "False",
+    "global_auto_contrast_applied": "False",
+    "median_3x3_applied": "False",
+    "oracle_treatment_applied": "False"
+  },
+  "minimum_supported_validation_cell": 20,
+  "future_experiment": {
+    "control": "R160 with no augmentation and ordinary sampling",
+    "candidate": "class-only tempered resampling",
+    "candidate_weight": "1/sqrt(training_fold_class_count)",
+    "replacement": true,
+    "draws_per_epoch": "unchanged training-fold row count",
+    "training_epochs": 30,
+    "evaluation_checkpoint": "final epoch 30; held-out orthomosaic cannot select a checkpoint",
+    "confidence_threshold": 0.5,
+    "threshold_selection": "fixed before training; held-out orthomosaic cannot select a threshold",
+    "initial_seed": 17,
+    "later_seeds": [29, 43],
+    "later_seed_gate": "separate authorization after review of seed 17",
+    "primary_safety_metric": "pooled out-of-fold mean of major-damage and destroyed recall",
+    "source_robustness_metric": "equal-orthomosaic mean macro F1",
+    "macro_f1_floor_delta": -0.01,
+    "supported_cell_recall_drop_guardrail": -0.05,
+    "dangerous_false_negatives_must_not_increase": true,
+    "statistical_bootstrap": "paired hierarchical bootstrap over orthomosaics and buildings after predictions exist",
+    "training_bagging": "not selected; advisor meaning still needs confirmation"
+  },
+  "authorization": {
+    "split_manifest_preparation": true,
+    "metadata_audit": true,
+    "image_materialization": false,
+    "model_loading": false,
+    "timing_epochs": 0,
+    "scientific_epochs": 0,
+    "training_authorized": false,
+    "final_event_access": false,
+    "external_access": false
+  },
+  "claim_boundary": "development leave-one-orthomosaic-out evaluation; not unseen-event validation and not final-test evidence"
+}

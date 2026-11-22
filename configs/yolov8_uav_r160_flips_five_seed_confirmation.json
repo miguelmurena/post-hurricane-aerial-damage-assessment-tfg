@@ -1,0 +1,234 @@
+{
+  "preparation_id": "Y8-UAV-R160-FLIPS-FIVE-SEED-CONFIRMATION-PREP-v1",
+  "phase": 12,
+  "status": "PREPARED_NO_TRAINING_AUTHORIZED",
+  "preparation_date": "2026-08-30",
+  "prepared_at_miguel_request": true,
+  "authorized_scope": "close Gaussian as an operational REJECT and prepare, without training, the paired seed-59/71 confirmation of Y8-UAV-R160 and Y8-UAV-A01-FLIPS-HV-R160",
+  "scientific_training_authorized": false,
+  "timing_epoch_authorized": false,
+  "model_loading_authorized": false,
+  "final_event_access_authorized": false,
+  "split_rebuild_or_remap_authorized": false,
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "transform_protocol_version": "Y8-UAV-ADVISOR-AUGMENTATIONS-R160-v1",
+  "new_seeds": [
+    59,
+    71
+  ],
+  "complete_confirmation_seed_set": [
+    17,
+    29,
+    43,
+    59,
+    71
+  ],
+  "conditions": [
+    "Y8-UAV-B00",
+    "Y8-UAV-R160",
+    "Y8-UAV-A01-FLIPS-HV-R160"
+  ],
+  "execution_order_if_separately_authorized": [
+    "Y8-UAV-B00__baseline_no_augmentation__seed59",
+    "Y8-UAV-R160__resolution_160__seed59",
+    "Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed59",
+    "Y8-UAV-B00__baseline_no_augmentation__seed71",
+    "Y8-UAV-R160__resolution_160__seed71",
+    "Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed71"
+  ],
+  "pairing": {
+    "r160_comparison": "Y8-UAV-R160 versus Y8-UAV-B00 at the same seed",
+    "flips_comparison": "Y8-UAV-A01-FLIPS-HV-R160 versus Y8-UAV-R160 at the same seed",
+    "reason_b00_is_required": "R160 cannot be confirmed with seeds 59/71 without paired B00 controls; B00 is a reference, not a new candidate"
+  },
+  "training_if_separately_authorized": {
+    "epochs_per_run": 30,
+    "batch": 16,
+    "device": "cpu",
+    "amp": false,
+    "deterministic": true,
+    "early_stopping": false,
+    "save_every_epoch": true,
+    "checkpoint_threshold_pairs_per_run": 570,
+    "total_future_runs": 6,
+    "total_future_epochs": 180,
+    "total_future_checkpoint_threshold_pairs": 3420,
+    "current_block_epochs": 0,
+    "current_block_models_loaded": 0
+  },
+  "cost_context_minutes": {
+    "b00_historical_training_mean": 58.21313545740555,
+    "r160_historical_training_mean": 100.4799441508945,
+    "flips_historical_training_mean": 46.07508317315,
+    "projected_training_only_total_for_six_runs": 409.5363255629001,
+    "note": "Evaluation of all checkpoints adds wall time; this preparation does not authorize any run"
+  },
+  "datasets": {
+    "b00": {
+      "dataset_id": "Y8-UAV-DATASET-v1",
+      "dataset_summary": "outputs/local_context/yolov8_uav_phase7_dataset/summary.json",
+      "expected_dataset_summary_sha256": "9bf825362a967f8fb854aade557057e03889f19f82c38b1036008a38eb0e321e",
+      "dataset_yaml": "outputs/local_context/yolov8_uav_phase7_dataset/dataset/dataset.yaml",
+      "expected_dataset_yaml_sha256": "4d555a18f35bf7995ba1f224e8ad835b666d4882c2b83f2e3e23fd0664dec072",
+      "materialized_manifest": "outputs/local_context/yolov8_uav_phase7_dataset/materialized_manifest.csv",
+      "expected_materialized_manifest_sha256": "293cacabf9978e5904e2541628346149037f6209e6658ce3135d3f994d6c2014",
+      "input_size": 96
+    },
+    "r160": {
+      "dataset_id": "Y8-UAV-DATASET-R160-v1",
+      "dataset_summary": "outputs/local_context/yolov8_uav_phase10/resolution_160/summary.json",
+      "expected_dataset_summary_sha256": "f9128846bd91e7c12bc1bf29c497eb5b3ac8542bca5f4590a6dc0e275af1bc60",
+      "dataset_yaml": "outputs/local_context/yolov8_uav_phase10/resolution_160/dataset/dataset.yaml",
+      "expected_dataset_yaml_sha256": "ec1af981ff25ccabadc0221b0576ede3dc420bb4af4834eb5dd1e61b8fcc78b8",
+      "materialized_manifest": "outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+      "expected_materialized_manifest_sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+      "expected_dataset_sha256": "0d5b6b0e47719218adc9171ac78142f63edcfa34ac3458916906ad4cc0fd5c83",
+      "input_size": 160
+    },
+    "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+    "expected_counts": {
+      "train": 2270,
+      "validation": 972,
+      "total": 3242,
+      "sources": 5,
+      "validation_source_class_cells": 20
+    },
+    "interpretation_boundary": "within-known-source paired comparison only; not unseen-source, unseen-region, or unseen-event generalization",
+    "split_decision": "retain the exact frozen 2270 TRAIN / 972 VALIDATION roles; no rebuild or remap"
+  },
+  "flips_profile_template": {
+    "variant_id": "Y8-UAV-A01-FLIPS-HV-R160",
+    "protocol_version": "Y8-UAV-ADVISOR-AUGMENTATIONS-R160-v1",
+    "family": "a01_flips_hv_r160",
+    "seed": 59,
+    "input_size": 160,
+    "horizontal_probability": 0.5,
+    "vertical_probability": 0.5,
+    "state_distribution": "independent H/V Bernoulli draws produce identity, H, V and H+V states",
+    "interpolation": "none",
+    "application_scope": "train_only",
+    "train_only": true,
+    "validation_augmentation": "none",
+    "hypothesis": "Exact full-canvas reflections may reduce orientation shortcuts in overhead UAV damage recognition without interpolation, target clipping or building-evidence loss.",
+    "historical_boundary": "Reopens a YOLO/R160 question only; historical UAV-A01 remains REJECT."
+  },
+  "frozen_prior_evidence": [
+    {
+      "path": "configs/yolov8_uav_protocol.json",
+      "sha256": "be16d24d6304dfb7cfe862738e8c131dfcd072e922ac57d3e3174768b9e78a5e"
+    },
+    {
+      "path": "configs/yolov8_uav_phase10.json",
+      "sha256": "5db94b63249b8b8433e7c45f8a47de4118c59a307a934c5b9da68ab7a403e9db"
+    },
+    {
+      "path": "configs/yolov8_uav_phase9_baseline.json",
+      "sha256": "10ee9aa49bc9b62e202d5f1868bb5b849504928a9dae500b405f05359cc48292"
+    },
+    {
+      "path": "configs/yolov8_uav_advisor_augmentations.json",
+      "sha256": "eff11da35bb5f60f3c64aa4105a3c60ba9010814b8512c47cf53d31a4fbb0c1b"
+    },
+    {
+      "path": "scripts/run_yolov8_uav_phase9_baseline.py",
+      "sha256": "d5fc71b83efa68ae9bf4b8b89e2ff7a715987cb49c7c554da935c69a290d4b1a"
+    },
+    {
+      "path": "scripts/yolov8_uav_advisor_augmentations.py",
+      "sha256": "c5137f0b10486307bd7004e03542f7e7f5bcaf7426ccfc40ea98162e3dcd7e58"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-P10/phase10_three_seed_screen.json",
+      "sha256": "1a78bbcefd3937041314fe45ba15f2aef178429fb00dfc877d61b71694a8c1ba"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/three_seed_comparison.json",
+      "sha256": "775b268c4622b83c5fc281bf0d9a0ab721856e42221dc4e1e8c37fbce2b22146"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-ADVISOR-AUGMENTATIONS-v1/no_training_audit.json",
+      "sha256": "8cc0ff9b3365d08882b147c2c255a2b1cca38b78e7fd0de2a11ed4bcf9160afc"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-ADVISOR-AUGMENTATIONS-v1/loader_integration_audit.json",
+      "sha256": "777af110e1f08b327112922c59e2f84e6ce20d68c6e619a3732430783c5a4d15"
+    }
+  ],
+  "existing_seed_summaries": {
+    "Y8-UAV-B00": {
+      "17": [
+        "reports/yolov8_uav/Y8-UAV-B00/summary.json",
+        "15dea5fcbbc47a339019ebaf7ebfab0bc888b819c8c56bb612c312d304a35070"
+      ],
+      "29": [
+        "reports/yolov8_uav/Y8-UAV-B00/seed29/summary.json",
+        "2d4b3cd9d6df9f9bbbc1ed3616f1145e517e1e0a6414b8f8c25cc0fde218a53e"
+      ],
+      "43": [
+        "reports/yolov8_uav/Y8-UAV-B00/seed43/summary.json",
+        "a3a761564816c7f3b1810308115e104f30eb86ce559962c250aa4abe960acd6a"
+      ]
+    },
+    "Y8-UAV-R160": {
+      "17": [
+        "reports/yolov8_uav/Y8-UAV-R160/summary.json",
+        "7a22cb1d2fa5f81a3107bffd61fbe076320df7f286426fdf60482be1bce7af3f"
+      ],
+      "29": [
+        "reports/yolov8_uav/Y8-UAV-R160/seed29/summary.json",
+        "9a08cce1a27cfa6be7a0db12ef59d7364c867cd1791d8e191ae061343db338ea"
+      ],
+      "43": [
+        "reports/yolov8_uav/Y8-UAV-R160/seed43/summary.json",
+        "2fc295db70539e697b0b8086ee3e55a86bd269a9e0ac836a7144c630007567a3"
+      ]
+    }
+  },
+  "future_artifacts": {
+    "59": {
+      "b00_output": "outputs/yolov8_uav/Y8-UAV-B00/Y8-UAV-B00__baseline_no_augmentation__seed59",
+      "b00_report": "reports/yolov8_uav/Y8-UAV-B00/seed59",
+      "r160_output": "outputs/yolov8_uav/Y8-UAV-R160/Y8-UAV-R160__resolution_160__seed59",
+      "r160_report": "reports/yolov8_uav/Y8-UAV-R160/seed59",
+      "flips_output": "outputs/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed59",
+      "flips_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed59"
+    },
+    "71": {
+      "b00_output": "outputs/yolov8_uav/Y8-UAV-B00/Y8-UAV-B00__baseline_no_augmentation__seed71",
+      "b00_report": "reports/yolov8_uav/Y8-UAV-B00/seed71",
+      "r160_output": "outputs/yolov8_uav/Y8-UAV-R160/Y8-UAV-R160__resolution_160__seed71",
+      "r160_report": "reports/yolov8_uav/Y8-UAV-R160/seed71",
+      "flips_output": "outputs/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed71",
+      "flips_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed71"
+    },
+    "r160_five_seed_report": "reports/yolov8_uav/Y8-UAV-R160/five_seed_confirmation.json",
+    "flips_five_seed_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/five_seed_confirmation.json"
+  },
+  "confirmation_rule": {
+    "primary_metric": "equal_source_macro_f1",
+    "minimum_mean_primary_delta": 0.01,
+    "paired_95_percent_interval_must_be_above_zero": true,
+    "paired_interval": "two-sided 95% Student t interval over five paired seed deltas; t critical 2.776 with 4 degrees of freedom",
+    "maximum_mean_source_macro_f1_drop": 0.02,
+    "maximum_major_recall_drop": 0.05,
+    "maximum_destroyed_recall_drop": 0.05,
+    "must_not_be_driven_by_one_source_or_seed": true,
+    "operational_seed_concentration_check": "mean primary delta remains strictly positive after removing each seed in turn",
+    "operational_source_concentration_check": "equal-weight mean source delta remains strictly positive after removing each source in turn",
+    "decision_if_all_checks_pass": "KEEP",
+    "decision_if_any_check_fails": "REJECT",
+    "final_event_used_for_confirmation": false
+  },
+  "preflight_expectations": {
+    "runs_prepared": 6,
+    "samples_per_run": 3242,
+    "train_per_run": 2270,
+    "validation_per_run": 972,
+    "models_loaded": 0,
+    "epochs_started": 0,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "future_output_locations_must_be_empty": true
+  },
+  "next_gate": "MIGUEL_SEPARATELY_AUTHORIZES_THE_EXACT_SIX_RUN_CONFIRMATION_SEQUENCE_OR_CHANGES_THE_SCOPE"
+}

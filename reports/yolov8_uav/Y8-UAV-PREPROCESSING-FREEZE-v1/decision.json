@@ -1,0 +1,365 @@
+{
+  "freeze_id": "Y8-UAV-PREPROCESSING-FREEZE-v1",
+  "date": "2026-09-01",
+  "approved_by": "Miguel",
+  "status": "FROZEN_DEVELOPMENT_PIPELINE_AWAITING_ADVISOR_REVIEW",
+  "authorization_scope": "Apply the proposed phase-11 scope reduction, close the remaining preprocessing queue without more training, freeze the current UAV development pipeline, and document the evidence for research-advisor review.",
+  "claim_boundary": "Paired development comparisons within five known UAV sources only; not evidence of unseen-source, unseen-region, unseen-flight, or unseen-event generalization.",
+  "population": {
+    "buildings": 3242,
+    "train": 2270,
+    "validation": 972,
+    "known_sources": 5,
+    "damage_classes": 4
+  },
+  "frozen_pipeline": {
+    "validity": "alpha > 0; invalid RGB black; target IGNORE=255; reject only when polygon alpha-invalid fraction is strictly greater than 0.50",
+    "building_crop": "original released polygon bounding box with 0 percent added context",
+    "input": "160x160, aspect ratio preserved, symmetric black square padding, bilinear RGB and nearest-neighbor alpha/masks",
+    "gsd": "direct R160 rendering; no intermediate fixed-GSD resampling",
+    "normalization": "native Ultralytics RGB divided by 255",
+    "exterior_treatment": "unchanged RGB context inside the tight crop",
+    "train_only_augmentation": "none",
+    "dsm": "not used"
+  },
+  "evidence_labels": {
+    "KEEP": "Passed the applicable registered evidence rule and is included.",
+    "REJECT": "Failed a registered rule, produced material harm, or was proven redundant.",
+    "OPERATIONAL_SCOPE_CLOSURE": "Not proven inferior in every plausible setting, but not selected because current evidence is inconclusive, unstable, incomplete, redundant, or too weak to justify more validation-driven testing.",
+    "NOT_AN_ABLATION": "Exact control behavior rather than a distinct treatment.",
+    "BLOCKED": "Required matched data are unavailable; this is not a negative performance result."
+  },
+  "selected_evidence": {
+    "UAV-P01": {
+      "decision": "KEEP",
+      "historical_train_annotations": 414,
+      "valid_dark_fraction_over_1_percent": 0.34782608695652173,
+      "polygon_alpha_invalid_over_50_percent": 0,
+      "maximum_observed_polygon_alpha_invalid_fraction": 0.472647,
+      "source": "reports/preprocessing/uav_missing_data/summary.json"
+    },
+    "Y8-UAV-R160": {
+      "decision": "KEEP",
+      "seeds": [
+        17,
+        29,
+        43,
+        59,
+        71
+      ],
+      "mean_equal_source_macro_f1_delta_vs_b00": 0.046170287873648,
+      "primary_ci95": [
+        0.024914187571752736,
+        0.06742638817554326
+      ],
+      "mean_major_recall_delta": 0.00434782608695653,
+      "mean_destroyed_recall_delta": 0.046666666666666655,
+      "mean_dangerous_false_negative_delta": -3.8,
+      "mean_source_macro_f1_deltas": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.03859676069529535,
+        "1001-San-Carlos-Island.geo.tif": 0.06161876437465661,
+        "1002-Ft-Myers-Beach-TFD.geo.tif": 0.019601779821714606,
+        "20210902-LA-DIV-01.geo.tif": 0.04710273571301811,
+        "20230830-SteinhatcheeRiver.geo.tif": 0.06393139876355539
+      },
+      "confirmation_checks_passed": 8,
+      "confirmation_checks_total": 8,
+      "source": "reports/yolov8_uav/Y8-UAV-R160/five_seed_confirmation.json"
+    }
+  },
+  "decision_inventory": [
+    {
+      "family": "UAV-P00",
+      "pipeline_decision": "REJECT",
+      "evidence_basis": "The dark-RGB rule conflicts with alpha validity: 144/414 historical TRAIN crops contained more than 1 percent valid dark pixels. On the full YOLO population it would exclude 17/3242 buildings, including four severe cases and four fixed-validation cases; 14/17 came from one source.",
+      "key_values": {
+        "full_population_excluded": 17,
+        "full_population_excluded_fraction": 0.005243676742751388,
+        "excluded_major": 3,
+        "excluded_destroyed": 1,
+        "excluded_from_one_source": 14
+      },
+      "sources": [
+        "reports/preprocessing/uav_missing_data/summary.json",
+        "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/pretraining_inventory.json"
+      ]
+    },
+    {
+      "family": "UAV-P02",
+      "pipeline_decision": "REJECT",
+      "evidence_basis": "Global auto-contrast did not improve source-balanced classification and materially harmed major-damage safety in the YOLO repeat; the effect was strongly source-dependent.",
+      "key_values": {
+        "equal_source_macro_f1_delta": -0.0010218938,
+        "pooled_macro_f1_delta": -0.053445013,
+        "major_recall_delta": -0.1231884058,
+        "dangerous_false_negative_delta": 17,
+        "sources_improved": 1,
+        "sources_total": 5
+      },
+      "source": "reports/yolov8_uav/Y8-UAV-P02-AUTOCONTRAST/comparison_to_b00_seed17.json"
+    },
+    {
+      "family": "UAV-P03",
+      "pipeline_decision": "REJECT",
+      "evidence_basis": "Median 3x3 smoothing changed every validation image without stable source-balanced benefit and removed damage-relevant detail: major recall fell and dangerous false negatives increased.",
+      "key_values": {
+        "equal_source_macro_f1_delta": -0.003679476,
+        "major_recall_delta": -0.115942029,
+        "dangerous_false_negative_delta": 16,
+        "building_coverage_delta": -0.00720165,
+        "ignore_aware_dice_delta": -0.00772127
+      },
+      "source": "reports/yolov8_uav/Y8-UAV-P03-MEDIAN3/comparison_to_b00_seed17.json"
+    },
+    {
+      "family": "UAV-P04",
+      "pipeline_decision": "KEEP_ZERO_PERCENT_CONTEXT_CLOSE_REMAINING_GRID",
+      "evidence_basis": "The historical 294-run ROI screen found no stable winner. At R160, a 10 percent margin had negative mean source-balanced classification over three seeds and no segmentation gain. Masking also reduced the primary metric. Continuing a dense margin grid would be validation-driven tuning.",
+      "key_values": {
+        "historical_runs": 294,
+        "m10_r160_mean_equal_source_macro_f1_delta": -0.0072195597916272876,
+        "m10_r160_paired_seed_wins": 1,
+        "m10_r160_seeds": 3,
+        "mask_seed17_equal_source_macro_f1_delta": -0.0038914061,
+        "mask_seed17_kennedy_source_delta": -0.057774
+      },
+      "sources": [
+        "reports/preprocessing/uav_p04_classifier/summary.json",
+        "reports/yolov8_uav/Y8-UAV-COMBO-M10-R160/three_seed_comparison_and_interaction.json",
+        "reports/yolov8_uav/Y8-UAV-P04-MASK/comparison_to_b00_seed17.json"
+      ]
+    },
+    {
+      "family": "UAV-P05",
+      "pipeline_decision": "OPERATIONAL_SCOPE_CLOSURE_KEEP_ORIGINAL_POLYGON",
+      "evidence_basis": "Alignment loss is real, but neither the oracle correction nor the practical 10 percent buffer passed the historical classifier gate. Correction vectors also cover only three of five current sources and 1680/3242 buildings and are not assumed available for a new orthomosaic. The buffer aliases the closed 10 percent margin.",
+      "key_values": {
+        "historical_train_audit": 207,
+        "affected_over_1_percent": 157,
+        "affected_fraction": 0.7584541062801933,
+        "median_centroid_displacement_pixels": 30.264081220449857,
+        "buffer10_recovery_fraction": 0.9363057324840764,
+        "corrected_classifier_equal_event_macro_f1_delta": 0.0184,
+        "corrected_classifier_seed_wins": 2,
+        "corrected_classifier_destroyed_recall_delta": -0.0507,
+        "buffer10_classifier_equal_event_macro_f1_delta": -0.0159,
+        "buffer10_classifier_seed_wins": 1,
+        "buffer10_classifier_destroyed_recall_delta": -0.1268,
+        "current_alignment_sources": 3,
+        "current_sources": 5,
+        "current_alignment_buildings": 1680,
+        "current_buildings": 3242
+      },
+      "sources": [
+        "reports/preprocessing/uav_p05_polygon_alignment/summary.json",
+        "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/pretraining_inventory.json"
+      ]
+    },
+    {
+      "family": "UAV-P06",
+      "pipeline_decision": "KEEP_R160_CLOSE_OTHER_SIZES",
+      "evidence_basis": "R160 is the only resolution with a completed five-seed confirmation. R256 is genuinely promising versus B00 but adds only a small and heterogeneous increment over R160, loses one of three paired seeds, is negative on two sources, slightly degrades coverage/Dice/foreground IoU, and costs about four times the measured seconds per epoch of R160-scale runs.",
+      "key_values": {
+        "r256_mean_equal_source_macro_f1_delta_vs_b00": 0.052596981119372076,
+        "r256_mean_equal_source_macro_f1_delta_vs_r160": 0.006004228383739522,
+        "r256_paired_seed_wins_vs_r160": 2,
+        "r256_sources_nonnegative_vs_r160": 3,
+        "r256_building_coverage_delta_vs_r160": -0.007201646090534974,
+        "r256_dice_delta_vs_r160": -0.007894530717041234,
+        "r256_projected_30_epoch_minutes": 192.7345
+      },
+      "sources": [
+        "reports/yolov8_uav/Y8-UAV-R160/five_seed_confirmation.json",
+        "reports/yolov8_uav/Y8-UAV-P06-R256/three_seed_comparison.json",
+        "reports/yolov8_uav/Y8-UAV-P06-R256/timing_epoch.json"
+      ]
+    },
+    {
+      "family": "UAV-P07",
+      "pipeline_decision": "REJECT_GSD03_R160_KEEP_DIRECT_R160",
+      "evidence_basis": "Across all 3242 buildings, the 3 cm intermediate stage changes RGB through interpolation but changes final physical scale by exactly zero because the same tight crop is fitted to the same R160 content dimensions.",
+      "key_values": {
+        "buildings_audited": 3242,
+        "maximum_final_physical_scale_relative_delta": 0,
+        "geometry_changes": 0,
+        "validity_changes": 0,
+        "mean_changed_rgb_fraction": 0.5755388865862122,
+        "mean_absolute_rgb_difference_0_255": 0.8333900675380423
+      },
+      "source": "reports/yolov8_uav/Y8-UAV-P07-GSD03-R160/no_training_audit.json"
+    },
+    {
+      "family": "UAV-P08",
+      "pipeline_decision": "NOT_AN_ABLATION_KEEP_NATIVE_RGB255_CLOSE_ALTERNATIVES",
+      "evidence_basis": "RGB/255 is exactly the pretrained Ultralytics processor. ImageNet or UAV mean/std standardization was not empirically rejected; it is scope-closed because it would alter the pretrained input distribution without an observed normalization failure mechanism.",
+      "key_values": {
+        "train_pixels_used_for_uav_statistics": 16763314,
+        "uav_rgb_mean": [
+          0.5275473,
+          0.5313233,
+          0.5223226
+        ],
+        "uav_rgb_std": [
+          0.2534507,
+          0.2547995,
+          0.2657246
+        ]
+      },
+      "source": "docs/preprocessing/yolov8_uav_phase11_p08_rgb255.md"
+    },
+    {
+      "family": "UAV-P09",
+      "pipeline_decision": "OPERATIONAL_SCOPE_CLOSURE_KEEP_UNCHANGED_EXTERIOR",
+      "evidence_basis": "Black exterior is the closed P04 mask. The tested attenuated exterior improved segmentation but did not improve source-balanced classification enough and traded major recall for destroyed recall, increasing dangerous false negatives. Untested mean/blur variants lack a stronger dataset-specific failure mechanism.",
+      "key_values": {
+        "attenuated_equal_source_macro_f1_delta": 0.0125920103,
+        "attenuated_major_recall_delta": -0.0942029,
+        "attenuated_destroyed_recall_delta": 0.0888889,
+        "attenuated_dangerous_false_negative_delta": 5,
+        "attenuated_dice_delta": 0.036404,
+        "attenuated_mask_map50_95_delta": 0.1686897
+      },
+      "source": "reports/yolov8_uav/Y8-UAV-P09-ATTENUATED/comparison_to_b00_seed17.json"
+    },
+    {
+      "family": "UAV-A01",
+      "pipeline_decision": "REJECT_NO_GEOMETRIC_AUGMENTATION",
+      "evidence_basis": "H/V flips fail the preregistered five-seed confidence-interval gate despite favorable mean safety signals. ROT3 is source-unstable and degrades segmentation on average. Larger rotations fail geometry before training.",
+      "key_values": {
+        "flips_mean_equal_source_macro_f1_delta": 0.018425178562849687,
+        "flips_primary_ci95": [
+          -0.0006149909565810914,
+          0.03746534808228047
+        ],
+        "flips_mean_major_recall_delta": 0.03768115942028984,
+        "flips_mean_dangerous_false_negative_delta": -7,
+        "rot3_mean_equal_source_macro_f1_delta": -0.0007025626,
+        "rot3_sources_nonnegative": 1,
+        "rot3_sources_total": 5,
+        "rot3_dice_delta": -0.0213761
+      },
+      "sources": [
+        "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/five_seed_confirmation.json",
+        "reports/yolov8_uav/Y8-UAV-A01-ROT3-R160/three_seed_comparison.json"
+      ]
+    },
+    {
+      "family": "UAV-A02",
+      "pipeline_decision": "REJECT_NO_PHOTOMETRIC_AUGMENTATION",
+      "evidence_basis": "Five-seed mild brightness/contrast augmentation had a positive mean but a confidence interval crossing zero and failed the destroyed-recall guardrail.",
+      "key_values": {
+        "mean_equal_event_macro_f1_delta": 0.02717005006491672,
+        "primary_ci95": [
+          -0.03325587346453431,
+          0.08759597359436774
+        ],
+        "mean_major_recall_delta": 0.09523809523809519,
+        "mean_destroyed_recall_delta": -0.08874458874458875,
+        "paired_seed_wins": 4,
+        "seeds": 5
+      },
+      "source": "reports/preprocessing/uav_a02_photometric_augmentation/summary.json"
+    },
+    {
+      "family": "UAV-A03",
+      "pipeline_decision": "REJECT_NO_TRANSLATION_OR_CROP_AUGMENTATION",
+      "evidence_basis": "Historical safe translations could not meet the registered all-five-seed rule. The later R160 crop90 test materially reduced source-balanced classification and segmentation and failed the destroyed-recall safeguard.",
+      "key_values": {
+        "translation5_screen_seed_wins": 2,
+        "translation5_screen_seeds": 3,
+        "crop90_equal_source_macro_f1_delta": -0.06246053664462159,
+        "crop90_destroyed_recall_delta": -0.1333333333333333,
+        "crop90_dice_delta": -0.059857793790374814,
+        "crop90_mask_map50_95_delta": -0.11585680610750837
+      },
+      "sources": [
+        "reports/preprocessing/uav_a03_translation_augmentation/summary.json",
+        "reports/yolov8_uav/Y8-UAV-A03-CROP90-R160/seed17/comparison_to_r160_seed17.json"
+      ]
+    },
+    {
+      "family": "UAV-A04",
+      "pipeline_decision": "REJECT_NO_ZOOM_OR_RESOLUTION_DEGRADATION",
+      "evidence_basis": "Zoom 10/20 percent failed geometry gates. Safe zoom5 lost one of three screen seeds and slightly reduced destroyed and small-building performance; train-only resolution degradation reduced macro F1. Degrading image detail also conflicts with the confirmed R160 improvement.",
+      "key_values": {
+        "control_equal_event_macro_f1": 0.400388112095938,
+        "zoom5_equal_event_macro_f1": 0.4071298111360993,
+        "zoom5_destroyed_recall": 0.31475468975468973,
+        "control_destroyed_recall": 0.3268398268398268,
+        "zoom5_small_building_macro_f1": 0.10555555555555556,
+        "control_small_building_macro_f1": 0.11666666666666665,
+        "resolution_degradation_equal_event_macro_f1": 0.39601000578839257
+      },
+      "source": "reports/preprocessing/uav_a04_zoom_resolution_augmentation/summary.json"
+    },
+    {
+      "family": "UAV-A05",
+      "pipeline_decision": "OPERATIONAL_SCOPE_CLOSURE_NOT_FORMAL_REJECT",
+      "evidence_basis": "One mild-shadow seed improves severe recall and dangerous false negatives but worsens the primary source-balanced metric, one source, coverage and Dice. Miguel chose not to spend seeds 29/43 on this safety-stability question before advisor review.",
+      "key_values": {
+        "equal_source_macro_f1_delta": -0.011293326204305343,
+        "major_recall_delta": 0.050724637681159424,
+        "destroyed_recall_delta": 0.033333333333333326,
+        "dangerous_false_negative_delta": -10,
+        "ft_myers_source_delta": -0.08545187740871818,
+        "building_coverage_delta": -0.03703703703703698,
+        "dice_delta": -0.03354111307778973
+      },
+      "source": "reports/yolov8_uav/Y8-UAV-A05-SHADOW10-25-R160/seed17/comparison_to_r160_seed17.json"
+    },
+    {
+      "family": "UAV-A07",
+      "pipeline_decision": "REJECT_NO_GAUSSIAN_NOISE",
+      "evidence_basis": "Gaussian sigma 2/255 produces a large source-balanced deterioration: four of five source deltas are negative, including two large losses, while small segmentation gains do not compensate.",
+      "key_values": {
+        "equal_source_macro_f1_delta": -0.023362788425758785,
+        "sources_negative": 4,
+        "sources_total": 5,
+        "kennedy_source_delta": -0.05370025343910445,
+        "ft_myers_source_delta": -0.08455372968586494,
+        "dice_delta": 0.007238069020925053
+      },
+      "source": "reports/yolov8_uav/Y8-UAV-A07-GAUSSIAN-R160/comparison_to_r160_seed17.json"
+    },
+    {
+      "family": "UAV-M01",
+      "pipeline_decision": "BLOCKED_NOT_REJECTED",
+      "evidence_basis": "No matched local DSM exists for any of the five RGB sources. DSM is a new modality, not a simple RGB preprocessing row, and requires a separately designed missing-modality and unseen-event protocol.",
+      "key_values": {
+        "local_dsm_files": 0,
+        "matched_rgb_sources": 0,
+        "rgb_sources": 5
+      },
+      "source": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/pretraining_inventory.json"
+    }
+  ],
+  "adjacent_non_preprocessing_result": {
+    "candidate": "Y8-UAV-A06-BALANCED-R160",
+    "category": "training sampling strategy, not image preprocessing",
+    "pipeline_decision": "OPERATIONAL_REJECT",
+    "equal_source_macro_f1_delta": -0.033051645350580694,
+    "major_recall_delta": 0.1449275362318841,
+    "destroyed_recall_delta": -0.033333333333333326,
+    "dangerous_false_negative_delta": -20,
+    "dice_delta": -0.026125697975734496,
+    "source": "reports/yolov8_uav/Y8-UAV-A06-BALANCED-R160/seed17/comparison_to_r160_seed17.json"
+  },
+  "scope_closure": {
+    "original_exhaustive_repeat_scope_reduced": true,
+    "remaining_phase11_training_runs_authorized": false,
+    "remaining_phase11_timing_runs_authorized": false,
+    "a05_later_seeds_authorized": false,
+    "r256_five_seed_confirmation_authorized": false,
+    "pipeline_changes_after_advisor_feedback_require_new_explicit_authorization": true
+  },
+  "execution_audit": {
+    "models_loaded_for_freeze": 0,
+    "epochs_started_for_freeze": 0,
+    "new_model_metrics_computed": 0,
+    "external_accesses": 0,
+    "laura_references": 0,
+    "laura_source_reads": 0
+  },
+  "next_gate": "MIGUEL_PRESENTS_THE_FROZEN_DEVELOPMENT_PIPELINE_AND_EVIDENCE_GAPS_TO_THE_RESEARCH_ADVISOR_BEFORE_ANY_EXCEPTION_OR_FINAL_EVENT_ACCESS",
+  "documentation": "docs/preprocessing/yolov8_uav_preprocessing_freeze_advisor_rationale.md"
+}

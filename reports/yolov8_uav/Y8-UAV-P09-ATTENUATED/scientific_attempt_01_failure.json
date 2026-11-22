@@ -1,0 +1,9 @@
+{
+  "candidate_id": "Y8-UAV-P09-ATTENUATED",
+  "error_message": "'NoneType' object is not subscriptable",
+  "error_type": "TypeError",
+  "next_gate": "RETURN_FAILURE_TO_MIGUEL_DO_NOT_RERUN",
+  "rerun_authorized": false,
+  "scientific_metrics_may_be_viewed": true,
+  "status": "FAILED_AUTHORIZATION_CONSUMED"
+}

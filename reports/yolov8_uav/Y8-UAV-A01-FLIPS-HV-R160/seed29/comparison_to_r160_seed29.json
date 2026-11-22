@@ -1,0 +1,296 @@
+{
+  "calibration": {
+    "brier_score": {
+      "candidate": 0.21963938070627848,
+      "control": 0.26897582357153993,
+      "delta": -0.049336442865261454
+    },
+    "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+    "expected_calibration_error": {
+      "candidate": 0.14785776460804223,
+      "control": 0.25594069203071435,
+      "delta": -0.10808292742267211
+    },
+    "status": "DIAGNOSTIC_ONLY"
+  },
+  "candidate_id": "Y8-UAV-A01-FLIPS-HV-R160",
+  "claim_boundary": "Within-source validation on five known UAS sources; not unseen-event evidence.",
+  "class_metrics": {
+    "destroyed": {
+      "f1": {
+        "candidate": 0.73,
+        "control": 0.7675675675675675,
+        "delta": -0.03756756756756752
+      },
+      "precision": {
+        "candidate": 0.6636363636363637,
+        "control": 0.7473684210526316,
+        "delta": -0.08373205741626788
+      },
+      "recall": {
+        "candidate": 0.8111111111111111,
+        "control": 0.7888888888888889,
+        "delta": 0.022222222222222254
+      }
+    },
+    "major damage": {
+      "f1": {
+        "candidate": 0.5637065637065636,
+        "control": 0.5176470588235293,
+        "delta": 0.04605950488303423
+      },
+      "precision": {
+        "candidate": 0.6033057851239669,
+        "control": 0.5641025641025641,
+        "delta": 0.039203221021402834
+      },
+      "recall": {
+        "candidate": 0.5289855072463768,
+        "control": 0.4782608695652174,
+        "delta": 0.050724637681159424
+      }
+    },
+    "minor damage": {
+      "f1": {
+        "candidate": 0.5277310924369747,
+        "control": 0.5212765957446808,
+        "delta": 0.006454496692293921
+      },
+      "precision": {
+        "candidate": 0.5130718954248366,
+        "control": 0.5345454545454545,
+        "delta": -0.02147355912061799
+      },
+      "recall": {
+        "candidate": 0.5432525951557093,
+        "control": 0.5086505190311419,
+        "delta": 0.03460207612456745
+      }
+    },
+    "no damage": {
+      "f1": {
+        "candidate": 0.776495278069255,
+        "control": 0.7720430107526882,
+        "delta": 0.0044522673165667825
+      },
+      "precision": {
+        "candidate": 0.7429718875502008,
+        "control": 0.7557894736842106,
+        "delta": -0.01281758613400974
+      },
+      "recall": {
+        "candidate": 0.8131868131868132,
+        "control": 0.789010989010989,
+        "delta": 0.0241758241758242
+      }
+    }
+  },
+  "confusion_matrix": {
+    "candidate": [
+      [
+        370,
+        71,
+        4,
+        4,
+        6
+      ],
+      [
+        87,
+        157,
+        31,
+        9,
+        5
+      ],
+      [
+        14,
+        33,
+        73,
+        15,
+        3
+      ],
+      [
+        3,
+        7,
+        3,
+        73,
+        4
+      ]
+    ],
+    "columns": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed",
+      "missed"
+    ],
+    "control": [
+      [
+        359,
+        74,
+        9,
+        2,
+        11
+      ],
+      [
+        93,
+        147,
+        32,
+        5,
+        12
+      ],
+      [
+        15,
+        37,
+        66,
+        12,
+        8
+      ],
+      [
+        1,
+        6,
+        5,
+        71,
+        7
+      ]
+    ],
+    "rows": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed"
+    ]
+  },
+  "control": "Y8-UAV-R160",
+  "dangerous_false_negative_count": {
+    "candidate": 64,
+    "control": 74
+  },
+  "destroyed_recall": {
+    "candidate": 0.8111111111111111,
+    "control": 0.7888888888888889,
+    "drop": -0.022222222222222254
+  },
+  "equal_source_macro_f1": {
+    "candidate": 0.5868172759843102,
+    "control": 0.5443906018848258,
+    "delta": 0.04242667409948442
+  },
+  "final_event": {
+    "name": "Hurricane Laura",
+    "references": 0,
+    "source_reads": 0,
+    "status": "SEALED"
+  },
+  "frozen_split_decision": "retain the exact frozen roles; no rebuild or remap",
+  "major_recall": {
+    "candidate": 0.5289855072463768,
+    "control": 0.4782608695652174,
+    "drop": -0.050724637681159424
+  },
+  "next_gate": "MIGUEL_REVIEWS_FLIPS_HV_SEED29_BEFORE_ANY_LATER_SEED_OR_OTHER_CANDIDATE",
+  "one_seed_keep_allowed": false,
+  "other_candidate_authorized": false,
+  "other_seed_authorized": false,
+  "pooled_balanced_accuracy": {
+    "candidate": 0.6741340066750026,
+    "control": 0.6412028166240592,
+    "delta": 0.03293119005094336
+  },
+  "pooled_macro_f1": {
+    "candidate": 0.6494832335531983,
+    "control": 0.6446335582221165
+  },
+  "pooled_weighted_f1": {
+    "candidate": 0.6680155792461959,
+    "control": 0.6609515239314958,
+    "delta": 0.007064055314700113
+  },
+  "profile": {
+    "application_scope": "train_only",
+    "family": "a01_flips_hv_r160",
+    "historical_boundary": "Reopens a YOLO/R160 question only; historical UAV-A01 remains REJECT.",
+    "horizontal_probability": 0.5,
+    "hypothesis": "Exact full-canvas reflections may reduce orientation shortcuts in overhead UAV damage recognition without interpolation, target clipping or building-evidence loss.",
+    "input_size": 160,
+    "interpolation": "none",
+    "protocol_version": "Y8-UAV-ADVISOR-AUGMENTATIONS-R160-v1",
+    "seed": 29,
+    "state_distribution": "independent H/V Bernoulli draws produce identity, H, V and H+V states",
+    "train_only": true,
+    "validation_augmentation": "none",
+    "variant_id": "Y8-UAV-A01-FLIPS-HV-R160",
+    "vertical_probability": 0.5
+  },
+  "repeat_authorized": false,
+  "scientific_decision": "NEEDS FULL DATA \u2014 STRONG IMPROVEMENT",
+  "seed": 29,
+  "segmentation": {
+    "building_coverage": {
+      "candidate": 0.9814814814814815,
+      "control": 0.9609053497942387,
+      "delta": 0.020576131687242816
+    },
+    "ignore_aware_dice": {
+      "candidate": 0.9117307264722173,
+      "control": 0.8961353119044558,
+      "delta": 0.015595414567761479
+    },
+    "ignore_aware_foreground_mean_iou": {
+      "candidate": 0.8554290860867879,
+      "control": 0.8435116789426597,
+      "delta": 0.011917407144128256
+    },
+    "ignore_aware_mask_map50_95": {
+      "candidate": 0.4610862356235321,
+      "control": 0.4486159014095669,
+      "delta": 0.012470334213965206
+    },
+    "ignore_aware_mean_iou": {
+      "candidate": 0.7261057595753208,
+      "control": 0.7293638647780593,
+      "delta": -0.003258105202738504
+    },
+    "missed_building_rate": {
+      "candidate": 0.018518518518518517,
+      "control": 0.03909465020576132,
+      "delta": -0.020576131687242802
+    }
+  },
+  "selected_checkpoint": {
+    "checkpoint_filename": "epoch23.pt",
+    "confidence_threshold": 0.45,
+    "epoch": 24,
+    "sha256": "968695b3b295037cb8a210728e39d0a544f09cabc6f6603ef64b41a7752c4e50",
+    "ultralytics_best_pt_used_for_selection": false
+  },
+  "severe_class_guardrail_failed": false,
+  "source_macro_f1": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+      "candidate": 0.456786143897255,
+      "control": 0.4674449564772146,
+      "delta": -0.010658812579959598
+    },
+    "1001-San-Carlos-Island.geo.tif": {
+      "candidate": 0.588256039092753,
+      "control": 0.5792793829860712,
+      "delta": 0.008976656106681857
+    },
+    "1002-Ft-Myers-Beach-TFD.geo.tif": {
+      "candidate": 0.7024443439978244,
+      "control": 0.6617737882926555,
+      "delta": 0.040670555705168865
+    },
+    "20210902-LA-DIV-01.geo.tif": {
+      "candidate": 0.591468253968254,
+      "control": 0.6372644054777115,
+      "delta": -0.04579615150945748
+    },
+    "20230830-SteinhatcheeRiver.geo.tif": {
+      "candidate": 0.5951315989654647,
+      "control": 0.3761904761904762,
+      "delta": 0.21894112277498856
+    }
+  },
+  "status": "PASS",
+  "timing_projection_training_minutes": 49.439
+}

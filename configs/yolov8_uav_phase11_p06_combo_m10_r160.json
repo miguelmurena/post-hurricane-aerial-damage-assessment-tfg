@@ -1,0 +1,169 @@
+{
+  "candidate_id": "Y8-UAV-COMBO-M10-R160",
+  "phase": 11,
+  "family": "UAV-P06",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "proposal_id": "Y8-UAV-COMBO-MARGIN-RES-v2",
+  "status": "THREE_AUTHORIZED_SEEDS_COMPLETE_PENDING_OWNER_REVIEW",
+  "control": "Y8-UAV-R160",
+  "control_reason": "Y8-UAV-R160 is the same-resolution control. Together with the existing paired Y8-UAV-B00 and Y8-UAV-M10 runs, this row completes the 2x2 design needed to estimate the margin-by-resolution interaction.",
+  "baseline_config": "configs/yolov8_uav_phase9_baseline.json",
+  "phase10_config": "configs/yolov8_uav_phase10.json",
+  "control_run_config": "configs/yolov8_uav_phase10.json#full_screen_runs.resolution_160",
+  "authorization": {
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-16",
+    "scope": "prepare and run Y8-UAV-COMBO-M10-R160 in parallel on a separate Apple M2 computer: materialize and freeze the dataset, run the static and real-loader no-training gates, run one seed-17 timing epoch, and, only when the measured projection is at or below the frozen 240-minute hard stop, run the 30-epoch scientific comparisons for paired seeds 17, 29 and 43",
+    "parallel_execution_authorized": true,
+    "parallel_execution_note": "This is an explicit owner-approved exception to the one-logical-candidate-at-a-time rule. Y8-UAV-COMBO-M125-R160 remains the current candidate on Miguel's computer and is not modified by this row.",
+    "do_not_combine_with_margin_10_lifted": true,
+    "do_not_combine_with_margin_10_lift_scope": "this row only (Y8-UAV-COMBO-M10-R160); configs/yolov8_uav_phase10.json remains COMPLETE and unmodified",
+    "added_to_frozen_matrix": true,
+    "added_to_frozen_matrix_note": "The original 67-row matrix already gained M125-R160; this separately declared M10-R160 row is another explicit methodology addition rather than a silent combination.",
+    "conditional_scientific_authorization": "authorized by Miguel's 2026-08-16 request after a passing timing epoch, provided the projection is no more than 240 minutes per run",
+    "execution_location_override": "Miguel clarified on 2026-08-20 that the job had not run on the other Mac and explicitly requested running the already authorized row on this Apple M2 instead. No scientific setting, seed, dataset or decision rule changed.",
+    "seed_count_chosen_by_miguel": 3,
+    "seed_count_deviation_declared": false
+  },
+  "variant": {
+    "variant_id": "Y8-UAV-COMBO-M10-R160",
+    "dataset_id": "Y8-UAV-DATASET-COMBO-M10-R160-v1",
+    "geometry": "original_polygon_margin_fraction",
+    "context_margin_fraction": 0.1,
+    "input_size": 160,
+    "role": "combined margin x resolution interaction candidate",
+    "changed_variables": "two at once versus B00: context margin 0 to 10 percent and input resolution 96 to 160 pixels",
+    "changed_variable_vs_control": "context margin only: 0 to 10 percent at the control's own 160-pixel input size"
+  },
+  "hypothesis": "At 96px the 10 percent margin improved major and destroyed damage but reduced minor-damage F1 and recall and building coverage. A 160px canvas should restore lost building detail while retaining useful surrounding context.",
+  "problem": "A context margin shrinks the building inside a fixed canvas, so the 96px M10 run may have lost the fine texture needed to separate minor from major damage.",
+  "severe_class_risk": "The margin may still reduce minor-damage recognition or trade major and destroyed recall against each other even after resolution is increased.",
+  "dataset": {
+    "materialized": true,
+    "output_root": "outputs/local_context/yolov8_uav_phase11_p06_combo_m10_r160",
+    "dataset_summary": "outputs/local_context/yolov8_uav_phase11_p06_combo_m10_r160/summary.json",
+    "materialized_manifest": "outputs/local_context/yolov8_uav_phase11_p06_combo_m10_r160/materialized_manifest.csv",
+    "dataset_yaml": "outputs/local_context/yolov8_uav_phase11_p06_combo_m10_r160/dataset/dataset.yaml",
+    "evaluation_target_root": "outputs/local_context/yolov8_uav_phase11_p06_combo_m10_r160/evaluation_targets",
+    "evaluation_target_pillow": "9.0.1",
+    "expected_evaluation_target_sha256": "9c183e175370a2e8169f91261c37e934be9cb38a15469c3fda3c9ad4e2bc9c39",
+    "expected_dataset_sha256": "7f26f389d3d0720bf9b1fa46d479bb28494a775ba738fcba32073b6cad7cd9c9",
+    "expected_materialized_manifest_sha256": "d804e0617d3198d228f8347b44cb4da2dada7a998f162659c0e48eb15cc60599",
+    "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+    "expected_counts": {
+      "train": 2270,
+      "validation": 972,
+      "total": 3242,
+      "sources": 5,
+      "validation_source_class_cells": 20
+    }
+  },
+  "no_training_result": {
+    "status": "PASS_NO_TRAINING_GATES_CONSUMED_BY_COMPLETED_EXECUTION",
+    "report_sha256": "c1102e01081b897e0ca5b4ab757f98a040e44ffbed34774b0bc2ba0d60f09e67",
+    "loader_report_sha256": "346e066727c07dc5c71f74823f284823b1474f5d9d63ac50043aa00757cf31f3"
+  },
+  "audit": {
+    "sanitized_report": "reports/yolov8_uav/Y8-UAV-COMBO-M10-R160/no_training_audit.json",
+    "sanitized_loader_report": "reports/yolov8_uav/Y8-UAV-COMBO-M10-R160/no_training_loader_audit.json"
+  },
+  "timing_epoch_authorized": true,
+  "timing_epoch_completed": true,
+  "timing_authorization_consumed": true,
+  "timing_seed": 17,
+  "allowed_timing_epochs": 1,
+  "candidate_metrics_may_be_viewed": false,
+  "scientific_training_authorized": true,
+  "scientific_training_authorized_note": "The approve stage records the already granted conditional authorization only after a passing timing report at or below 240 minutes per run.",
+  "scientific_seeds": [
+    17,
+    29,
+    43
+  ],
+  "completed_scientific_seeds": [
+    17,
+    29,
+    43
+  ],
+  "next_candidate_preparation_authorized": false,
+  "cost": {
+    "target_minutes": 60,
+    "requires_approval_above_minutes": 60,
+    "hard_stop_above_minutes": 240,
+    "reference_measurement": "Y8-UAV-R160 observed 120.1667 training-stage minutes per 30-epoch run on Miguel's computer; M125-R160 measured about 69.79 minutes per run on the same 160px canvas",
+    "expected_similar_to_control": "The canvas is the same 160x160, so cost should be close to R160 and M125-R160; the exact Apple M2 projection is measured before scientific training.",
+    "approved_projection_minutes_per_run": 46.24825,
+    "approved_by": "Miguel",
+    "approval_basis": "pre-authorized conditional gate; measured seed-17 timing on the Apple M2"
+  },
+  "environment": {
+    "required_training_environment": "configs/yolov8_uav_phase9_baseline.json environment block and requirements-yolov8-lock.txt",
+    "evaluation_targets": "pre-materialized with Pillow 9.0.1 and verified by combined SHA-256 so the second computer does not need a legacy rasterizer environment"
+  },
+  "decision_rule": {
+    "registered_rule": "paired three-seed phase-11 equal-source macro-F1 comparison against Y8-UAV-R160, with the frozen B00 variability boundary, source guard, severe-class guards and safety gates",
+    "frozen_protocol_seed_ladder": [
+      17,
+      29,
+      43
+    ],
+    "seeds_actually_authorized": [
+      17,
+      29,
+      43
+    ],
+    "interaction_estimand": "(M10-R160 minus R160) minus (M10-96 minus B00-96), calculated seed by seed and then averaged",
+    "interaction_interpretation": "diagnostic question-specific estimate; no post-hoc KEEP boundary is invented for the interaction itself",
+    "keep_allowed": false,
+    "keep_allowed_reason": "KEEP requires the five-seed phase-12 confirmation; this three-seed row may only become NEEDS FULL DATA or REJECT under the frozen rule"
+  },
+  "execution_result": {
+    "execution_date": "2026-08-20",
+    "execution_location": "current Apple M2 after Miguel's explicit location override",
+    "timing_epoch_seconds": 92.4965,
+    "timing_total_wall_seconds": 125.0077,
+    "projected_30_epoch_minutes": 46.24825,
+    "training_wall_minutes_by_seed": {
+      "17": 47.12659276111667,
+      "29": 48.479894771533324,
+      "43": 48.74030836250001
+    },
+    "selected_checkpoint_by_seed": {
+      "17": {"epoch": 27, "confidence_threshold": 0.6},
+      "29": {"epoch": 28, "confidence_threshold": 0.75},
+      "43": {"epoch": 16, "confidence_threshold": 0.5}
+    },
+    "epochs_per_seed": 30,
+    "epoch_checkpoints_per_seed": 30,
+    "checkpoint_threshold_pairs_per_seed": 570,
+    "all_scientific_checks_pass": true,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "three_seed_report": "reports/yolov8_uav/Y8-UAV-COMBO-M10-R160/three_seed_comparison_and_interaction.json",
+    "decision": "NEEDS FULL DATA — INCONCLUSIVE",
+    "keep_allowed": false,
+    "mean_equal_source_macro_f1_delta_vs_r160": -0.0072195597916272876,
+    "paired_seed_wins_vs_r160": 1,
+    "mean_nonnegative_sources_vs_r160": 3,
+    "mean_pooled_macro_f1_delta_vs_r160": 0.004866748364784031,
+    "mean_balanced_accuracy_delta_vs_r160": 0.008268823738208439,
+    "mean_combined_major_destroyed_recall_delta_vs_r160": 0.01315789473684211,
+    "mean_dangerous_false_negative_delta_vs_r160": -3.0,
+    "mean_building_coverage_delta_vs_r160": -0.002057613168724289,
+    "interaction_equal_source_macro_f1": -0.019413529756835097,
+    "interaction_note": "Diagnostic only; the interaction had no preregistered acceptance threshold and was unstable across seeds.",
+    "recommendation_pending_owner_review": "DO_NOT_SELECT_M10_R160_FOR_NOW_RETAIN_R160_NO_FIVE_SEED_CONFIRMATION"
+  },
+  "limitations": [
+    "Against B00 this row changes two variables; its direct single-variable control is Y8-UAV-R160.",
+    "The interaction is estimable because B00, M10, R160 and M10-R160 share paired seeds 17, 29 and 43, but it has no separately preregistered acceptance threshold.",
+    "Validation remains within five known sources and does not prove unseen-event generalization.",
+    "Checkpoint and confidence-threshold selection use development validation.",
+    "Hurricane Laura remains sealed and is not read.",
+    "The original plan named a separate Apple M2; Miguel explicitly moved the unstarted job to the current Apple M2 on 2026-08-20 without changing any scientific setting.",
+    "The primary direct effect versus R160 was mixed across paired seeds and sources; the severe-class gains do not establish a stable source-balanced improvement.",
+    "The 2x2 interaction was diagnostic, close to the negative variability boundary for equal-source macro F1, and unstable across only three seeds.",
+    "The frozen phase-11 split places different buildings from the same known orthomosaic in TRAIN and VALIDATION. This conflicts with the repository's current strict orthomosaic-isolation rule; the paired internal comparison remains aligned to R160, but absolute validation is optimistic and the future split protocol requires Miguel's decision."
+  ],
+  "final_event_must_remain_sealed": true
+}

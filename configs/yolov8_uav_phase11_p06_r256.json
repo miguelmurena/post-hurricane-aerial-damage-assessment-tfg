@@ -1,0 +1,510 @@
+{
+  "candidate_id": "Y8-UAV-P06-R256",
+  "dataset_variant_id": "Y8-UAV-R256",
+  "phase": 11,
+  "family": "UAV-P06",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "status": "CLOSED_BY_OWNER_DO_NOT_SELECT_R256_RETAIN_R160",
+  "control": "Y8-UAV-B00",
+  "control_reason": "This row isolates input resolution: 96px in Y8-UAV-B00 versus 256px here, with the original released polygon, zero context margin, the same population, split, weights and training controls.",
+  "baseline_config": "configs/yolov8_uav_phase9_baseline.json",
+  "authorization": {
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-16",
+    "scope": "revalidate the already materialized R256 dataset and run exactly one timing epoch with seed 17 on Miguel's Mac",
+    "parallel_execution_authorized": true,
+    "parallel_execution_scope": "R256 timing only on Miguel's Mac while Y8-UAV-COMBO-M10-R160 continues on the separate Apple M2",
+    "one_candidate_policy_exception": "owner-approved exception limited to this one R256 timing epoch and the already running M10-R160 job",
+    "scientific_training_authorized": true,
+    "next_candidate_preparation_authorized": false
+  },
+  "variant": {
+    "geometry": "original_polygon_0pct",
+    "context_margin_fraction": 0.0,
+    "input_size": 256,
+    "application_scope": "TRAIN and VALIDATION identically",
+    "augmentation": false,
+    "changed_variable_vs_control": "input resolution only: 96 to 256 pixels"
+  },
+  "problem": "At 160px the larger canvas improved the primary classification metric, but it is still unknown whether 256px preserves additional useful damage texture or only adds computation and interpolation.",
+  "hypothesis": "Increasing the padded canvas from the 96px control to 256px may preserve more real roof and facade texture and improve damage classification without changing crop geometry.",
+  "risk": "Many native crops are still resized and some are upsampled, so extra pixels may add cost without adding information; the cost projections also straddle the registered 240-minute hard stop.",
+  "dataset": {
+    "materialized": true,
+    "output_root": "outputs/local_context/yolov8_uav_phase10/resolution_256",
+    "dataset_summary": "outputs/local_context/yolov8_uav_phase10/resolution_256/summary.json",
+    "materialized_manifest": "outputs/local_context/yolov8_uav_phase10/resolution_256/materialized_manifest.csv",
+    "dataset_yaml": "outputs/local_context/yolov8_uav_phase10/resolution_256/dataset/dataset.yaml",
+    "expected_dataset_sha256": "942fa0f60ef15cdc65997519c49a7d00e16dfc475ea00b0017d87f0866fdaad9",
+    "expected_materialized_manifest_sha256": "d5233f38f76b4c4b75b0c24d4d56e8b73c07e3f33de1bad9eef4adc29df6d9c6",
+    "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+    "expected_counts": {
+      "train": 2270,
+      "validation": 972,
+      "total": 3242,
+      "sources": 5,
+      "validation_source_class_cells": 20
+    }
+  },
+  "timing_epoch_authorized": true,
+  "timing_epoch_completed": true,
+  "timing_authorization_consumed": true,
+  "timing_seed": 17,
+  "allowed_timing_epochs": 1,
+  "candidate_metrics_may_be_viewed": false,
+  "scientific_training_authorized": true,
+  "scientific_authorization_consumed": true,
+  "scientific_training_completed": true,
+  "scientific_candidate_metrics_may_be_viewed": true,
+  "allowed_scientific_epochs": 30,
+  "allowed_scientific_seed": 17,
+  "unauthorized_scientific_seeds": [
+    59,
+    71
+  ],
+  "next_candidate_preparation_authorized": false,
+  "review_closed": true,
+  "review_closure_date": "2026-08-17",
+  "scientific_authorization": {
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-16",
+    "scope": "exactly one 30-epoch Y8-UAV-P06-R256 scientific run with seed 17 at the measured projection of 192.7345 minutes",
+    "epochs": 30,
+    "seed": 17,
+    "approved_projection_minutes": 192.7345,
+    "seeds_29_and_43_authorized": false,
+    "repeat_authorized": false,
+    "other_candidate_authorized": false,
+    "final_event_access_authorized": false,
+    "one_seed_keep_allowed": false
+  },
+  "scientific_preflight": {
+    "status": "PASS",
+    "samples": 3242,
+    "train": 2270,
+    "validation": 972,
+    "input_size": 256,
+    "context_margin_fraction": 0.0,
+    "epochs_started": 0,
+    "model_loaded": false,
+    "seed_authorized": 17,
+    "seeds_29_and_43_authorized": false,
+    "repeat_authorized": false,
+    "parallel_m10_r160_job_touched": false,
+    "laura_references": 0,
+    "laura_source_reads": 0,
+    "next_gate": "RUN_EXACTLY_ONCE_WITH_STAGE_ALL"
+  },
+  "timing_result": {
+    "status": "PASS",
+    "measured_epoch_seconds_including_validation_and_checkpoint": 385.469,
+    "observed_one_epoch_total_wall_seconds": 459.0042692920106,
+    "projected_30_epoch_minutes": 192.7345,
+    "time_band": "REQUIRES_SEPARATE_SCIENTIFIC_RUN_AUTHORIZATION",
+    "report": "reports/yolov8_uav/Y8-UAV-P06-R256/timing_epoch.json",
+    "report_sha256": "48efb7c63308a064bdc440ab25f8a056d482993f86d8cbaaf9bc3f7e9dacd306",
+    "metrics_extracted_or_interpreted": false,
+    "parallel_m10_r160_job_touched": false,
+    "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_ONE_30_EPOCH_SEED17_R256_SCIENTIFIC_RUN"
+  },
+  "cost": {
+    "target_minutes": 60,
+    "requires_approval_above_minutes": 60,
+    "hard_stop_above_minutes": 240,
+    "phase10_measured_projection_minutes": 110.46357572899797,
+    "phase11_registry_projection_minutes": 244.6162110327077,
+    "r160_factor_corrected_projection_minutes": 233.78,
+    "reason_for_remeasurement": "The two current phase-11 projections fall on opposite sides of the 240-minute hard stop."
+  },
+  "decision_rule": {
+    "timing_metrics_prohibited": true,
+    "timing_result_use": "wall-clock feasibility only",
+    "if_projection_at_or_below_240": "stop and request separate authorization before any 30-epoch scientific run",
+    "if_projection_above_240": "hard stop; do not request or run scientific training under the current policy",
+    "scientific_primary_control": "Y8-UAV-B00",
+    "scientific_secondary_control": "Y8-UAV-R160",
+    "initial_scientific_seed": 17,
+    "later_review_seeds": [
+      29,
+      43
+    ],
+    "later_review_seeds_currently_authorized": false,
+    "keep_allowed": false
+  },
+  "limitations": [
+    "The timing epoch cannot support a scientific performance decision.",
+    "Validation remains within five known sources.",
+    "Centered one-building crops do not demonstrate free orthomosaic detection.",
+    "Hurricane Laura remains sealed and is not read.",
+    "R256 retains its strong-improvement eligibility against B00 but was not selected because its incremental evidence against R160 is small and mixed.",
+    "The owner closure does not authorize seeds 59/71, a repeat, another candidate or final-event access."
+  ],
+  "final_event_must_remain_sealed": true,
+  "completed_scientific_seeds": [
+    17,
+    29,
+    43
+  ],
+  "scientific_result": {
+    "status": "PASS",
+    "candidate_id": "Y8-UAV-P06-R256",
+    "dataset_variant_id": "Y8-UAV-R256",
+    "seed": 17,
+    "scientific_epochs_completed": 30,
+    "decision": "NEEDS FULL DATA \u2014 STRONG IMPROVEMENT",
+    "keep_allowed": false,
+    "selected_epoch": 14,
+    "selected_confidence_threshold": 0.5,
+    "equal_source_macro_f1": 0.5421756528312038,
+    "equal_source_macro_f1_delta_vs_b00": 0.03809846261543837,
+    "equal_source_macro_f1_delta_vs_r160": -0.013159871744289231,
+    "pooled_macro_f1_delta_vs_b00": 0.016352894473186552,
+    "pooled_macro_f1_delta_vs_r160": 0.00020024109270699864,
+    "major_recall_delta_vs_b00": 0.02173913043478265,
+    "destroyed_recall_delta_vs_b00": 0.07777777777777772,
+    "dangerous_false_negative_delta_vs_b00": -9,
+    "nonnegative_source_count_vs_b00": 5,
+    "all_scientific_checks_pass": true,
+    "scientific_authorization_consumed": true,
+    "seeds_29_and_43_authorized": false,
+    "repeat_authorized": false,
+    "parallel_m10_r160_job_touched": false,
+    "laura_references": 0,
+    "laura_source_reads": 0,
+    "summary_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed17/summary.json",
+    "summary_report_sha256": "80899da6cc820c07fdd5f6d933f5c5c04b618fb4ca15baeacd086007569cc5a7",
+    "primary_comparison_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed17/comparison_to_b00_seed17.json",
+    "primary_comparison_report_sha256": "7fb13d055a8d027248881640d6992db398bd4657e68defb8de9715924bd808c6",
+    "secondary_comparison_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed17/comparison_to_r160_seed17.json",
+    "secondary_comparison_report_sha256": "3c5006e7cac123d3b4fb078cafc3da32cb4382f9a99ef0e28877c2581a931a02",
+    "next_gate": "CLOSE_R256_SEED17_WITH_MIGUEL_BEFORE_ANY_LATER_SEED_OR_CANDIDATE"
+  },
+  "seed17_review": {
+    "recorded_date": "2026-08-17",
+    "primary_control_decision": "NEEDS FULL DATA \u2014 STRONG IMPROVEMENT against Y8-UAV-B00",
+    "primary_equal_source_macro_f1_delta": 0.03809846261543837,
+    "primary_nonnegative_sources": 5,
+    "active_base_control": "Y8-UAV-R160",
+    "secondary_equal_source_macro_f1_delta": -0.013159871744289231,
+    "secondary_pooled_macro_f1_delta": 0.00020024109270699864,
+    "secondary_nonnegative_sources": 1,
+    "secondary_major_recall_delta": 0.09420289855072467,
+    "secondary_destroyed_recall_delta": 0.033333333333333326,
+    "secondary_combined_severe_recall_delta": 0.08771929824561397,
+    "secondary_dangerous_false_negative_delta": -20,
+    "secondary_minor_recall_delta": -0.13494809688581316,
+    "secondary_building_coverage_delta": -0.021604938271604923,
+    "secondary_ignore_aware_dice_delta": -0.02408694336826489,
+    "secondary_ignore_aware_foreground_mean_iou_delta": -0.025831173515446726,
+    "observed_training_wall_minutes": 91.42003952153343,
+    "registered_projection_minutes_per_later_seed": 192.7345,
+    "recommendation": "DO_NOT_KEEP_OR_CLOSE_AS_WINNER_YET; request separate authorization for paired seeds 29 and 43 only if Miguel accepts the cost, because the primary metric and severe-safety evidence disagree against R160",
+    "owner_decision": "CONTINUE_WITH_PAIRED_SEEDS_29_AND_43",
+    "seeds_29_and_43_authorized": true
+  },
+  "later_seed_authorization": {
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-17",
+    "scope": "two separately authorized 30-epoch Y8-UAV-P06-R256 scientific runs: seed 29 and seed 43, in that order",
+    "projection_minutes_per_run": 192.7345,
+    "projected_total_minutes": 385.469,
+    "required_order": [
+      29,
+      43
+    ],
+    "seed_29": {
+      "epochs": 30,
+      "authorized": true,
+      "authorization_consumed": true,
+      "completed": true
+    },
+    "seed_43": {
+      "epochs": 30,
+      "authorized": true,
+      "authorization_consumed": true,
+      "completed": true,
+      "blocked_until_seed_29_complete": false
+    },
+    "repeat_authorized": false,
+    "other_candidate_authorized": false,
+    "finalist_seeds_59_and_71_authorized": false,
+    "final_event_access_authorized": false,
+    "keep_allowed_after_three_seeds": false
+  },
+  "later_seed_preflight": {
+    "seed_29": {
+      "status": "PASS",
+      "samples": 3242,
+      "train": 2270,
+      "validation": 972,
+      "input_size": 256,
+      "context_margin_fraction": 0.0,
+      "epochs_started": 0,
+      "model_loaded": false,
+      "repeat_authorized": false,
+      "other_candidate_authorized": false,
+      "parallel_m10_r160_job_touched": false,
+      "laura_references": 0,
+      "laura_source_reads": 0,
+      "next_gate": "RUN_EXACTLY_ONCE_SEED_29_WITH_STAGE_ALL"
+    },
+    "seed_43": {
+      "code_and_control_schema_validated": true,
+      "execution_preflight_blocked_until_seed_29_pass": true
+    }
+  },
+  "later_seed_results": {
+    "29": {
+      "status": "PASS",
+      "candidate_id": "Y8-UAV-P06-R256",
+      "seed": 29,
+      "scientific_epochs_completed": 30,
+      "decision_vs_b00": "NEEDS FULL DATA \u2014 STRONG IMPROVEMENT",
+      "keep_allowed": false,
+      "selected_epoch": 27,
+      "selected_confidence_threshold": 0.6,
+      "equal_source_macro_f1_delta_vs_b00": 0.0673507914146701,
+      "equal_source_macro_f1_delta_vs_r160": 0.019454864246114645,
+      "combined_severe_recall_delta_vs_r160": -0.01754385964912275,
+      "dangerous_false_negative_delta_vs_r160": 4,
+      "all_scientific_checks_pass": true,
+      "authorization_consumed": true,
+      "repeat_authorized": false,
+      "parallel_m10_r160_job_touched": false,
+      "laura_references": 0,
+      "laura_source_reads": 0,
+      "summary_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed29/summary.json",
+      "summary_report_sha256": "53cd7e9e1417262932a7ab744fdfa130e90ddaf0086e01da9fe249031b4a16cc",
+      "primary_comparison_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed29/comparison_to_b00_seed29.json",
+      "primary_comparison_report_sha256": "0ba2cb52882c29d9925e40e046e5e3590c5c69ec5b8e93f9ef1e0eb59a59cd2b",
+      "secondary_comparison_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed29/comparison_to_r160_seed29.json",
+      "secondary_comparison_report_sha256": "9be9174c4577697554e4880739766a30994f70cb5ce448fcea7dfe31756eac6d",
+      "next_gate": "RUN_SEED43_AFTER_CONFIRMING_THIS_SEED29_HANDOFF_PASS"
+    },
+    "43": {
+      "status": "PASS",
+      "candidate_id": "Y8-UAV-P06-R256",
+      "seed": 43,
+      "scientific_epochs_completed": 30,
+      "decision_vs_b00": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+      "keep_allowed": false,
+      "selected_epoch": 23,
+      "selected_confidence_threshold": 0.65,
+      "equal_source_macro_f1_delta_vs_b00": 0.05234168932800776,
+      "equal_source_macro_f1_delta_vs_r160": 0.011717692649393152,
+      "combined_severe_recall_delta_vs_r160": -0.00877192982456132,
+      "dangerous_false_negative_delta_vs_r160": 2,
+      "all_scientific_checks_pass": true,
+      "authorization_consumed": true,
+      "repeat_authorized": false,
+      "parallel_m10_r160_job_touched": false,
+      "laura_references": 0,
+      "laura_source_reads": 0,
+      "summary_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed43/summary.json",
+      "summary_report_sha256": "0712b948e7a146f5cd1f22f4824ae7b98f60b3e187ba0a81d2ac5112a7ed7b34",
+      "primary_comparison_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed43/comparison_to_b00_seed43.json",
+      "primary_comparison_report_sha256": "5cde94da4b5f201ee97a93648719ade4df49cfc71631c3c6fc5f6bb79adc0be7",
+      "secondary_comparison_report": "reports/yolov8_uav/Y8-UAV-P06-R256/seed43/comparison_to_r160_seed43.json",
+      "secondary_comparison_report_sha256": "2e572eb3c2b2237b70809f417f62cb8b363dffe442b939c07db6d7dd175e2a55",
+      "next_gate": "MIGUEL_REVIEWS_THREE_SEED_R256_BEFORE_ANY_FIVE_SEED_CONFIRMATION_OR_OTHER_CANDIDATE",
+      "three_seed_comparison": {
+        "status": "PASS",
+        "candidate_id": "Y8-UAV-P06-R256",
+        "seeds": [
+          17,
+          29,
+          43
+        ],
+        "decision_against_registered_b00_control": "NEEDS FULL DATA \u2014 STRONG IMPROVEMENT ELIGIBLE FOR FIVE-SEED CONFIRMATION",
+        "keep_allowed": false,
+        "five_seed_confirmation_completed": false,
+        "comparison_to_b00": {
+          "control": "Y8-UAV-B00",
+          "seeds": [
+            17,
+            29,
+            43
+          ],
+          "mean_candidate_minus_control": {
+            "equal_source_macro_f1": 0.052596981119372076,
+            "pooled_macro_f1": 0.03864614722418528,
+            "pooled_weighted_f1": 0.03181938660577369,
+            "balanced_accuracy": 0.04191510866702678,
+            "building_coverage": 0.014060356652949246,
+            "missed_building_rate": -0.014060356652949246,
+            "combined_major_destroyed_recall": 0.024853801169590684,
+            "major_recall": -0.0024154589371980415,
+            "destroyed_recall": 0.09259259259259256,
+            "dangerous_false_negative_count": -5.666666666666667,
+            "ignore_aware_dice": 0.016574311261793356,
+            "ignore_aware_foreground_mean_iou": 0.01852214445287792,
+            "ignore_aware_mask_map50_95": 0.04798591173432439,
+            "source_macro_f1": {
+              "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.07502268597271877,
+              "1001-San-Carlos-Island.geo.tif": 0.09566396822015259,
+              "1002-Ft-Myers-Beach-TFD.geo.tif": 0.013310450886132696,
+              "20210902-LA-DIV-01.geo.tif": 0.03831101559696929,
+              "20230830-SteinhatcheeRiver.geo.tif": 0.04067678492088702
+            },
+            "class_recall": {
+              "destroyed": 0.09259259259259256,
+              "major damage": -0.0024154589371980415,
+              "minor damage": 0.019607843137254905,
+              "no damage": 0.057875457875457816
+            },
+            "class_f1": {
+              "destroyed": 0.04445356455222301,
+              "major damage": 0.06250512949251229,
+              "minor damage": 0.02028835576215271,
+              "no damage": 0.027337539089853074
+            }
+          },
+          "paired_seed_results": [
+            {
+              "seed": 17,
+              "equal_source_macro_f1_delta": 0.03809846261543837,
+              "major_recall_delta": 0.02173913043478265,
+              "destroyed_recall_delta": 0.07777777777777772,
+              "dangerous_false_negative_delta": -9
+            },
+            {
+              "seed": 29,
+              "equal_source_macro_f1_delta": 0.0673507914146701,
+              "major_recall_delta": 0.03623188405797101,
+              "destroyed_recall_delta": 0.07777777777777772,
+              "dangerous_false_negative_delta": -12
+            },
+            {
+              "seed": 43,
+              "equal_source_macro_f1_delta": 0.05234168932800776,
+              "major_recall_delta": -0.06521739130434778,
+              "destroyed_recall_delta": 0.12222222222222223,
+              "dangerous_false_negative_delta": 4
+            }
+          ],
+          "paired_seed_wins": 3,
+          "paired_seed_losses": 0,
+          "paired_seed_ties": 0,
+          "mean_nonnegative_source_count": 5,
+          "all_scientific_checks_pass": true
+        },
+        "comparison_to_r160": {
+          "control": "Y8-UAV-R160",
+          "seeds": [
+            17,
+            29,
+            43
+          ],
+          "mean_candidate_minus_control": {
+            "equal_source_macro_f1": 0.006004228383739522,
+            "pooled_macro_f1": 0.014367261409021004,
+            "pooled_weighted_f1": 0.013952698746112083,
+            "balanced_accuracy": 0.014878704449187374,
+            "building_coverage": -0.007201646090534974,
+            "missed_building_rate": 0.007201646090534979,
+            "combined_major_destroyed_recall": 0.020467836257309968,
+            "major_recall": 0.016908212560386476,
+            "destroyed_recall": 0.04444444444444443,
+            "dangerous_false_negative_count": -4.666666666666667,
+            "ignore_aware_dice": -0.007894530717041234,
+            "ignore_aware_foreground_mean_iou": -0.008381005738758366,
+            "ignore_aware_mask_map50_95": 0.0005850809741444288,
+            "source_macro_f1": {
+              "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.03913165199578097,
+              "1001-San-Carlos-Island.geo.tif": 0.02914361394449379,
+              "1002-Ft-Myers-Beach-TFD.geo.tif": -0.02836957451856607,
+              "20210902-LA-DIV-01.geo.tif": 0.01821169700574295,
+              "20230830-SteinhatcheeRiver.geo.tif": -0.028096246508754013
+            },
+            "class_recall": {
+              "destroyed": 0.04444444444444443,
+              "major damage": 0.016908212560386476,
+              "minor damage": -0.031141868512110742,
+              "no damage": 0.029304029304029273
+            },
+            "class_f1": {
+              "destroyed": 0.015807185031157373,
+              "major damage": 0.02601955845457556,
+              "minor damage": -0.008623072188406392,
+              "no damage": 0.024265374338757677
+            }
+          },
+          "paired_seed_results": [
+            {
+              "seed": 17,
+              "equal_source_macro_f1_delta": -0.013159871744289231,
+              "major_recall_delta": 0.09420289855072467,
+              "destroyed_recall_delta": 0.033333333333333326,
+              "dangerous_false_negative_delta": -20
+            },
+            {
+              "seed": 29,
+              "equal_source_macro_f1_delta": 0.019454864246114645,
+              "major_recall_delta": -0.050724637681159424,
+              "destroyed_recall_delta": 0.09999999999999998,
+              "dangerous_false_negative_delta": 4
+            },
+            {
+              "seed": 43,
+              "equal_source_macro_f1_delta": 0.011717692649393152,
+              "major_recall_delta": 0.00724637681159418,
+              "destroyed_recall_delta": 0.0,
+              "dangerous_false_negative_delta": 2
+            }
+          ],
+          "paired_seed_wins": 2,
+          "paired_seed_losses": 1,
+          "paired_seed_ties": 0,
+          "mean_nonnegative_source_count": 3,
+          "all_scientific_checks_pass": true
+        },
+        "r160_incremental_reading": "R256_PRIMARY_ADVANTAGE",
+        "strong_improvement_checks": {
+          "mean_equal_source_delta_above_boundary": true,
+          "at_least_three_nonnegative_mean_sources": true,
+          "mean_major_recall_drop_within_0p05": true,
+          "mean_destroyed_recall_drop_within_0p05": true,
+          "wins_at_least_two_of_three_paired_seeds": true,
+          "all_scientific_checks_pass": true
+        },
+        "large_deterioration_reject_checks": {
+          "mean_equal_source_delta_below_negative_boundary": false,
+          "mean_major_recall_does_not_improve_by_0p05": true,
+          "mean_destroyed_recall_does_not_improve_by_0p05": false,
+          "mean_dangerous_false_negatives_do_not_decrease": false,
+          "loses_at_least_two_of_three_paired_seeds": false,
+          "all_scientific_checks_pass": true
+        },
+        "final_event": {
+          "name": "Hurricane Laura",
+          "references": 0,
+          "source_reads": 0,
+          "status": "SEALED"
+        },
+        "parallel_m10_r160_job_touched": false,
+        "next_gate": "MIGUEL_REVIEWS_THREE_SEED_R256_BEFORE_ANY_FIVE_SEED_CONFIRMATION_OR_OTHER_CANDIDATE",
+        "report": "reports/yolov8_uav/Y8-UAV-P06-R256/three_seed_comparison.json",
+        "report_sha256": "4d6656b677d9a9a9d4b754fcefcb39442a8cd906001969c72ccab6ee2c790eb5"
+      }
+    }
+  },
+  "owner_closure": {
+    "status": "CLOSED_BY_OWNER",
+    "closed_by": "Miguel",
+    "closure_date": "2026-08-17",
+    "scientific_decision_preserved": "NEEDS FULL DATA — STRONG IMPROVEMENT ELIGIBLE FOR FIVE-SEED CONFIRMATION AGAINST Y8-UAV-B00",
+    "pipeline_decision": "DO_NOT_SELECT_R256_RETAIN_Y8-UAV-R160_AS_PROVISIONAL_P06_RESOLUTION",
+    "reason": "R256 improves equal-source macro F1 only +0.00600 over R160 with 2/3 paired wins and 3/5 positive sources, while lowering building coverage, minor recall, Dice and foreground mean IoU and showing seed-unstable dangerous false negatives.",
+    "selected_resolution": 160,
+    "selected_run_id": "Y8-UAV-R160",
+    "keep_allowed": false,
+    "five_seed_confirmation_completed": false,
+    "seeds_59_and_71_authorized": false,
+    "repeat_authorized": false,
+    "other_candidate_authorized": false,
+    "final_event_access_authorized": false,
+    "parallel_m10_r160_job_touched": false,
+    "parallel_m10_r160_job_status": "PENDING_SEPARATE_EXTERNAL_HANDOFF_AND_REVIEW",
+    "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_BEFORE_ANY_NEXT_LOCAL_CANDIDATE"
+  }
+}

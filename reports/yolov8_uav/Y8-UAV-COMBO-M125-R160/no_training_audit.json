@@ -1,0 +1,48 @@
+{
+  "candidate_id": "Y8-UAV-COMBO-M125-R160",
+  "checks": {
+    "canvas_is_160": true,
+    "differs_from_control_so_the_change_is_real": true,
+    "margin_actually_enlarged_the_source_crop": true,
+    "margin_actually_shrank_the_building_in_canvas": true,
+    "margin_is_125_on_every_row": true,
+    "rejected_processing_absent": true,
+    "same_3242_identities_as_control": true,
+    "same_class_labels_as_control": true,
+    "same_train_validation_roles_as_control": true,
+    "zero_augmentation": true,
+    "zero_final_event_references": true,
+    "zero_group_leakage": true
+  },
+  "context_margin_fraction": 0.125,
+  "control": "Y8-UAV-R160",
+  "counts": {
+    "TRAIN": 2270,
+    "VALIDATION": 972
+  },
+  "dataset_fingerprint_sha256": "a054a9671d963740d7e08ae0e17f33003f1eef1b2bed437bf2f064657ee9fb14",
+  "epochs_started": 0,
+  "final_event_seal_id": "Y8-UAV-FINAL-EVENT-SEAL-v1",
+  "identities_match_control": true,
+  "input_size": 160,
+  "laura_references": 0,
+  "materialized_manifest_sha256": "12f8d162307b5650145e294af50a80a067798e6d97374b098ddc9375eb8408b4",
+  "mean_polygon_canvas_fraction_combo": {
+    "TRAIN": 0.342744799562938,
+    "VALIDATION": 0.34014500798601255
+  },
+  "mean_polygon_canvas_fraction_control": {
+    "TRAIN": 0.5375909988684187,
+    "VALIDATION": 0.5335645177148429
+  },
+  "model_weights_loaded": false,
+  "next_gate": "RUN_THE_LOADER_STAGE",
+  "rows_with_larger_source_crop_than_control": 3242,
+  "rows_with_smaller_polygon_canvas_fraction_than_control": 3242,
+  "shares_frozen_effective_assignment": true,
+  "stage": "static",
+  "status": "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION",
+  "total_rows": 3242,
+  "train_ids": 2270,
+  "validation_ids": 972
+}

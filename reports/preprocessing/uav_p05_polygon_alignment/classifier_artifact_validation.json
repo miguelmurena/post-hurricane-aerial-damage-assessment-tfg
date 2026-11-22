@@ -1,0 +1,29 @@
+{
+  "status": "pass",
+  "checks": {
+    "complete_preregistered_run_grid": true,
+    "unique_run_ids": true,
+    "paired_initialization_within_phase_and_seed": true,
+    "331_predictions_per_run": true,
+    "25_training_epochs_per_run": true,
+    "16_confusion_cells_per_run": true,
+    "two_event_rows_per_run": true,
+    "32_event_confusion_cells_per_run": true,
+    "fixed_207_training_rows": true,
+    "fixed_331_evaluation_rows": true,
+    "nested_69_training_ids": true,
+    "four_approved_official_train_orthomosaics": true,
+    "corrected_alpha_policy_passed": true
+  },
+  "counts": {
+    "expected_runs": 9,
+    "actual_runs": 9,
+    "predictions": 2979,
+    "training_curve_rows": 225,
+    "confusion_matrix_rows": 144,
+    "event_metric_rows": 18,
+    "event_confusion_matrix_rows": 288
+  },
+  "missing_run_keys": [],
+  "unexpected_run_keys": []
+}

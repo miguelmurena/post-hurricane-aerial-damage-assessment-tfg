@@ -1,0 +1,221 @@
+{
+  "candidate_results_used": false,
+  "decision_boundaries": {
+    "inconclusive_closed_interval": [
+      -0.01942753750200593,
+      0.01942753750200593
+    ],
+    "large_deterioration_equal_source_macro_f1_delta_strictly_less_than": -0.01942753750200593,
+    "maximum_destroyed_recall_drop": 0.05,
+    "maximum_major_recall_drop": 0.05,
+    "minimum_nonnegative_source_count_for_strong_improvement": 3,
+    "strong_improvement_equal_source_macro_f1_delta_strictly_greater_than": 0.01942753750200593
+  },
+  "large_deterioration_reject_requires": [
+    "equal_source_macro_f1 delta lower than the frozen negative boundary",
+    "neither major nor destroyed recall improves by at least 0.05",
+    "dangerous false negatives do not decrease",
+    "all comparison artifacts are complete and valid"
+  ],
+  "method": "maximum observed pairwise range across the three B00 seeds",
+  "metrics": {
+    "balanced_accuracy": {
+      "maximum_pairwise_range": 0.016198150845360026,
+      "mean": 0.6216934324388815,
+      "sample_standard_deviation": 0.008490012893681675,
+      "values_by_seed": {
+        "17": 0.631262802189536,
+        "29": 0.6187528437829326,
+        "43": 0.615064651344176
+      }
+    },
+    "building_coverage": {
+      "maximum_pairwise_range": 0.04526748971193417,
+      "mean": 0.9495884773662552,
+      "sample_standard_deviation": 0.02372955266393169,
+      "values_by_seed": {
+        "17": 0.9681069958847737,
+        "29": 0.9578189300411523,
+        "43": 0.9228395061728395
+      }
+    },
+    "combined_major_destroyed_recall": {
+      "maximum_pairwise_range": 0.07017543859649122,
+      "mean": 0.6476608187134504,
+      "sample_standard_deviation": 0.03730219538647096,
+      "values_by_seed": {
+        "17": 0.6622807017543859,
+        "29": 0.6052631578947368,
+        "43": 0.6754385964912281
+      }
+    },
+    "dangerous_false_negative_count": {
+      "maximum_pairwise_range": 16.0,
+      "mean": 80.33333333333333,
+      "sample_standard_deviation": 8.504900548115383,
+      "values_by_seed": {
+        "17": 77.0,
+        "29": 90.0,
+        "43": 74.0
+      }
+    },
+    "destroyed_recall": {
+      "maximum_pairwise_range": 0.12222222222222223,
+      "mean": 0.7555555555555555,
+      "sample_standard_deviation": 0.061864048475889145,
+      "values_by_seed": {
+        "17": 0.7666666666666667,
+        "29": 0.8111111111111111,
+        "43": 0.6888888888888889
+      }
+    },
+    "equal_source_macro_f1": {
+      "maximum_pairwise_range": 0.01942753750200593,
+      "mean": 0.5054980257167707,
+      "sample_standard_deviation": 0.00979139333744944,
+      "values_by_seed": {
+        "17": 0.5040771902157655,
+        "29": 0.49649467471627035,
+        "43": 0.5159222122182763
+      }
+    },
+    "ignore_aware_dice": {
+      "maximum_pairwise_range": 0.04449579600693221,
+      "mean": 0.8801725715206533,
+      "sample_standard_deviation": 0.0231050908180001,
+      "values_by_seed": {
+        "17": 0.8988206428553568,
+        "29": 0.8873722248581782,
+        "43": 0.8543248468484246
+      }
+    },
+    "ignore_aware_foreground_mean_iou": {
+      "maximum_pairwise_range": 0.04380427672603515,
+      "mean": 0.8240110923663074,
+      "sample_standard_deviation": 0.022610405329623242,
+      "values_by_seed": {
+        "17": 0.842671484065509,
+        "29": 0.8304945856939397,
+        "43": 0.7988672073394738
+      }
+    },
+    "ignore_aware_mask_map50_95": {
+      "maximum_pairwise_range": 0.027153479214255594,
+      "mean": 0.39666976184174657,
+      "sample_standard_deviation": 0.014293538364971931,
+      "values_by_seed": {
+        "17": 0.3805124938241847,
+        "29": 0.4076659730384403,
+        "43": 0.40183081866261466
+      }
+    },
+    "major_recall": {
+      "maximum_pairwise_range": 0.1739130434782608,
+      "mean": 0.48067632850241543,
+      "sample_standard_deviation": 0.08705710768570094,
+      "values_by_seed": {
+        "17": 0.4855072463768116,
+        "29": 0.391304347826087,
+        "43": 0.5652173913043478
+      }
+    },
+    "pooled_macro_f1": {
+      "maximum_pairwise_range": 0.006484274977927362,
+      "mean": 0.6244262357045766,
+      "sample_standard_deviation": 0.0036436954357038846,
+      "values_by_seed": {
+        "17": 0.6263463263034201,
+        "29": 0.6202240529161911,
+        "43": 0.6267083278941185
+      }
+    },
+    "pooled_weighted_f1": {
+      "maximum_pairwise_range": 0.015033715863716823,
+      "mean": 0.6440011020611606,
+      "sample_standard_deviation": 0.0075920731332986685,
+      "values_by_seed": {
+        "17": 0.6452320481978715,
+        "29": 0.6358687710609466,
+        "43": 0.6509024869246635
+      }
+    }
+  },
+  "otherwise": "NEEDS FULL DATA - INCONCLUSIVE",
+  "seed17_reference": {
+    "balanced_accuracy": 0.631262802189536,
+    "building_coverage": 0.9681069958847737,
+    "combined_major_destroyed_recall": 0.6622807017543859,
+    "dangerous_false_negative_count": 77,
+    "destroyed_recall": 0.7666666666666667,
+    "equal_source_macro_f1": 0.5040771902157655,
+    "ignore_aware_dice": 0.8988206428553568,
+    "ignore_aware_foreground_mean_iou": 0.842671484065509,
+    "ignore_aware_mask_map50_95": 0.3805124938241847,
+    "major_recall": 0.4855072463768116,
+    "pooled_macro_f1": 0.6263463263034201,
+    "pooled_weighted_f1": 0.6452320481978715,
+    "seed": 17,
+    "source_macro_f1": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.4707988980716254,
+      "1001-San-Carlos-Island.geo.tif": 0.5138385777931198,
+      "1002-Ft-Myers-Beach-TFD.geo.tif": 0.6418341481196077,
+      "20210902-LA-DIV-01.geo.tif": 0.5977833747135218,
+      "20230830-SteinhatcheeRiver.geo.tif": 0.2961309523809524
+    }
+  },
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "source_macro_f1": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+      "maximum_pairwise_range": 0.06137755232437897,
+      "values_by_seed": {
+        "17": 0.4707988980716254,
+        "29": 0.4497418609785507,
+        "43": 0.4094213457472464
+      }
+    },
+    "1001-San-Carlos-Island.geo.tif": {
+      "maximum_pairwise_range": 0.04269721331713938,
+      "values_by_seed": {
+        "17": 0.5138385777931198,
+        "29": 0.5328042328042327,
+        "43": 0.5565357911102592
+      }
+    },
+    "1002-Ft-Myers-Beach-TFD.geo.tif": {
+      "maximum_pairwise_range": 0.02635413262244002,
+      "values_by_seed": {
+        "17": 0.6418341481196077,
+        "29": 0.6528194028194029,
+        "43": 0.6681882807420477
+      }
+    },
+    "20210902-LA-DIV-01.geo.tif": {
+      "maximum_pairwise_range": 0.07993669642936907,
+      "values_by_seed": {
+        "17": 0.5977833747135218,
+        "29": 0.5909387831280328,
+        "43": 0.6708754795574019
+      }
+    },
+    "20230830-SteinhatcheeRiver.geo.tif": {
+      "maximum_pairwise_range": 0.03996185852981965,
+      "values_by_seed": {
+        "17": 0.2961309523809524,
+        "29": 0.25616909385113273,
+        "43": 0.27459016393442626
+      }
+    }
+  },
+  "status": "FROZEN_BEFORE_CANDIDATE_RESULTS",
+  "strong_improvement_requires": [
+    "equal_source_macro_f1 delta greater than the frozen positive boundary",
+    "at least three of five source-level macro F1 deltas are non-negative",
+    "major recall drop is not greater than 0.05",
+    "destroyed recall drop is not greater than 0.05",
+    "all data, geometry, alpha, leakage, and final-event gates pass"
+  ]
+}

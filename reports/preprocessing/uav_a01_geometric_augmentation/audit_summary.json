@@ -1,0 +1,146 @@
+{
+  "continuous_probability_when_eligible": 0.5,
+  "continuous_rotation_gates": {
+    "15": {
+      "class_pass_rates": {
+        "destroyed": 0.7,
+        "major damage": 0.7105263157894737,
+        "minor damage": 0.7361111111111112,
+        "no damage": 0.7142857142857143
+      },
+      "decision": "REJECT_GEOMETRIC_ARTIFACT",
+      "degrees": 15,
+      "median_minimum_retention": 0.9969426152398871,
+      "minimum_observed_retention": 0.9321142583960799,
+      "passing_samples": 149,
+      "required_building_area_retention": 0.99,
+      "required_sample_pass_rate": 0.95,
+      "sample_pass_rate": 0.7198067632850241,
+      "train_samples": 207
+    },
+    "40": {
+      "class_pass_rates": {
+        "destroyed": 0.5,
+        "major damage": 0.6578947368421053,
+        "minor damage": 0.6944444444444444,
+        "no damage": 0.6363636363636364
+      },
+      "decision": "REJECT_GEOMETRIC_ARTIFACT",
+      "degrees": 40,
+      "median_minimum_retention": 0.9957579185520362,
+      "minimum_observed_retention": 0.8656751933372993,
+      "passing_samples": 134,
+      "required_building_area_retention": 0.99,
+      "required_sample_pass_rate": 0.95,
+      "sample_pass_rate": 0.6473429951690821,
+      "train_samples": 207
+    }
+  },
+  "exact_transform_schedule": {
+    "d4": {
+      "interpolation": false,
+      "theoretical_changed_fraction_per_epoch": 0.875
+    },
+    "hflip": {
+      "interpolation": false,
+      "theoretical_changed_fraction_per_epoch": 0.5
+    },
+    "hvflips": {
+      "interpolation": false,
+      "theoretical_changed_fraction_per_epoch": 0.75
+    },
+    "none": {
+      "interpolation": false,
+      "theoretical_changed_fraction_per_epoch": 0.0
+    }
+  },
+  "experiment_id": "UAV-A01-GEOMETRIC-AUGMENTATION",
+  "local_visual_path": "outputs/local_context/uav_a01_geometric_augmentation/UAV-A01_visual-comparison.png",
+  "orientation_summary": [
+    {
+      "dominant_15deg_bin_count": 37,
+      "dominant_15deg_bin_fraction": 0.178743961352657,
+      "group_type": "all",
+      "group_value": "all",
+      "normalized_orientation_entropy": 0.9185932443177418,
+      "orientation_entropy_bits": 3.2931223342948917,
+      "sample_count": 207
+    },
+    {
+      "dominant_15deg_bin_count": 5,
+      "dominant_15deg_bin_fraction": 0.25,
+      "group_type": "class",
+      "group_value": "destroyed",
+      "normalized_orientation_entropy": 0.749094389881936,
+      "orientation_entropy_bits": 2.685475297227334,
+      "sample_count": 20
+    },
+    {
+      "dominant_15deg_bin_count": 7,
+      "dominant_15deg_bin_fraction": 0.18421052631578946,
+      "group_type": "class",
+      "group_value": "major damage",
+      "normalized_orientation_entropy": 0.8991178871001873,
+      "orientation_entropy_bits": 3.2233039089818094,
+      "sample_count": 38
+    },
+    {
+      "dominant_15deg_bin_count": 16,
+      "dominant_15deg_bin_fraction": 0.2222222222222222,
+      "group_type": "class",
+      "group_value": "minor damage",
+      "normalized_orientation_entropy": 0.8759526913259157,
+      "orientation_entropy_bits": 3.1402575508091815,
+      "sample_count": 72
+    },
+    {
+      "dominant_15deg_bin_count": 17,
+      "dominant_15deg_bin_fraction": 0.22077922077922077,
+      "group_type": "class",
+      "group_value": "no damage",
+      "normalized_orientation_entropy": 0.906852748312186,
+      "orientation_entropy_bits": 3.2510330963751075,
+      "sample_count": 77
+    },
+    {
+      "dominant_15deg_bin_count": 37,
+      "dominant_15deg_bin_fraction": 0.21264367816091953,
+      "group_type": "event",
+      "group_value": "Hurricane Ian",
+      "normalized_orientation_entropy": 0.8956104719178258,
+      "orientation_entropy_bits": 3.2107299570785837,
+      "sample_count": 174
+    },
+    {
+      "dominant_15deg_bin_count": 6,
+      "dominant_15deg_bin_fraction": 0.18181818181818182,
+      "group_type": "event",
+      "group_value": "Hurricane Ida",
+      "normalized_orientation_entropy": 0.8577181766194959,
+      "orientation_entropy_bits": 3.074887499367818,
+      "sample_count": 33
+    },
+    {
+      "dominant_15deg_bin_count": 37,
+      "dominant_15deg_bin_fraction": 0.21264367816091953,
+      "group_type": "orthomosaic",
+      "group_value": "1001-San-Carlos-Island.geo.tif",
+      "normalized_orientation_entropy": 0.8956104719178258,
+      "orientation_entropy_bits": 3.2107299570785837,
+      "sample_count": 174
+    },
+    {
+      "dominant_15deg_bin_count": 6,
+      "dominant_15deg_bin_fraction": 0.18181818181818182,
+      "group_type": "orthomosaic",
+      "group_value": "20210901-Cocodrie-1.geo.tif",
+      "normalized_orientation_entropy": 0.8577181766194959,
+      "orientation_entropy_bits": 3.074887499367818,
+      "sample_count": 33
+    }
+  ],
+  "selection_statistics_scope": "fixed TRAIN-30% only",
+  "source_imagery_version_controlled": false,
+  "status": "pass",
+  "visual_sample_count": 8
+}

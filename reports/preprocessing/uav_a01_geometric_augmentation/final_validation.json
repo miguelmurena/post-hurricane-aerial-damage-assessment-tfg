@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "all_raw_probabilities_and_metrics_recomputed": true,
+    "evaluation_unaugmented": true,
+    "leakage_audit_passed": true,
+    "maximum_metric_difference_within_tolerance": true,
+    "no_internal_test_official_test_or_final_event_reads": true,
+    "no_prohibited_group_overlap": true,
+    "paired_initialization": true,
+    "train_30_only": true
+  },
+  "maximum_absolute_metric_difference": 2.1879046338546537e-08,
+  "metric_values_recomputed": 264,
+  "numeric_tolerance": 1e-07,
+  "predictions_recomputed": 3972,
+  "raw_runs_validated": 12,
+  "status": "pass"
+}

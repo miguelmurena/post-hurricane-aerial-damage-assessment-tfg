@@ -1,0 +1,13 @@
+# Direct constraints for the isolated CPU feasibility environment only.
+# Not the historical YOLO environment or a complete transitive lock.
+torch==2.1.2
+torchvision==0.16.2
+numpy==1.26.4
+mmcv==2.1.0
+mmengine==0.10.7
+mmdet==3.3.0
+# Keep NumPy 1.x compatible with the older native PyTorch/MMCV stack.
+opencv-python==4.10.0.84
+# Build tooling scoped to this isolated environment.
+setuptools==69.5.1
+wheel==0.44.0

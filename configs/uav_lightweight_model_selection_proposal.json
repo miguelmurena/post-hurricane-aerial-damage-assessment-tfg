@@ -1,0 +1,84 @@
+{
+  "proposal_id": "UAV-LIGHTWEIGHT-SELECTION-PREP-v1",
+  "date": "2026-09-29",
+  "status": "FIRST_CLASSIFICATION_BLOCK_ACCEPTED_2026_09_29",
+  "executable": false,
+  "authorization": {
+    "preparation_authorized": true,
+    "evidence": "vale adelante, vamos con el primer bloque, solo para categoria de daño por edificio. dame el codigo para que pueda ejecutarlo en mi terminal",
+    "task_change_authorized": true,
+    "training_authorized": true,
+    "timing_authorized": false,
+    "inference_authorized": true,
+    "downloads_authorized": false,
+    "dependency_installation_authorized": false,
+    "external_research_authorized": false,
+    "final_event_access_authorized": false,
+    "automatic_next_candidate": false,
+    "scope": "Only first MobileNetV3 Small block: ten manually launched seed17 runs. This proposal itself remains non-executable; download requires separate terminal consent."
+  },
+  "output_task": "crop_classification",
+  "task_options": [
+    "crop_classification",
+    "damage_and_geometry",
+    "both_routes_for_advisor_review"
+  ],
+  "classification_shortlist": [
+    "mobilenet_v3_small",
+    "mobilenet_v3_large",
+    "efficientnet_b0"
+  ],
+  "conditional_segmentation_options": [
+    "lraspp_mobilenet_v3_large",
+    "deeplabv3_mobilenet_v3_large"
+  ],
+  "augmentation_arms": [
+    "R160_plain",
+    "R160_frozen_HV_flips"
+  ],
+  "development": {
+    "buildings": 3242,
+    "severe_buildings": 757,
+    "whole_orthomosaic_folds": 5,
+    "final_event": "Hurricane Laura",
+    "final_event_status": "SEALED",
+    "reference_config": "configs/yolov8_uav_orthomosaic_resampling_seed17.json",
+    "reference_config_sha256": "d26265014d996ec63e7af4479fcd0f0491733b793d537c570e525a1c1caa320f"
+  },
+  "conditional_classification_screen": {
+    "models": 3,
+    "arms": 2,
+    "folds": 5,
+    "seed": 17,
+    "proposed_epochs": 30,
+    "total_planned_runs": 30,
+    "first_proposed_model": "mobilenet_v3_small",
+    "first_proposed_block_runs": 10,
+    "authorized_runs": 10,
+    "optimizer_recipe": "AdamW and cosine schedule frozen in first_block_config",
+    "loss_recipe": "unweighted categorical cross_entropy",
+    "endpoint_frozen": true
+  },
+  "rotations": {
+    "candidate_id": "Y8-UAV-A01-ROT3-R160",
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "epochs_completed": 90,
+    "decision": "NEEDS FULL DATA — INCONCLUSIVE",
+    "scope": "within_known_source_only",
+    "current_whole_orthomosaic_retest_completed": false,
+    "repeat_authorized": false,
+    "equal_source_macro_f1_mean_delta": -0.0007025626420462672,
+    "pooled_macro_f1_mean_delta": 0.011173271319279365,
+    "dangerous_fn_mean_delta": 1.6666666666666714,
+    "evidence": "reports/yolov8_uav/Y8-UAV-A01-ROT3-R160/three_seed_comparison.json",
+    "evidence_sha256": "8a7220d2434376cd82931d5b262e40581de02f395e59dbdf986d172803d15fd4"
+  },
+  "metadata_source": "Installed official torchvision0.28.0 metadata; public literature verification pending",
+  "scientific_decision": "PENDING",
+  "next_action": "Miguel manually launches the first MobileNetV3 Small block; separately confirms the exact pretrained download in Terminal. No other model/seed authorized.",
+  "first_block_config": "configs/uav_mobilenet_v3_small_seed17.json"
+}

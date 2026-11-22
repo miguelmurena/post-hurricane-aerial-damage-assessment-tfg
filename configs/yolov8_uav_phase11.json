@@ -1,0 +1,218 @@
+{
+  "phase": 11,
+  "status": "SUPERSEDED_TECHNICAL_PILOT",
+  "scope_status": "SUPERSEDED_TECHNICAL_PILOT",
+  "scientific_training_authorized": false,
+  "superseded_by": "outputs/local_context/yolov8_uav_execution_plan.md",
+  "supersession_reason": "Miguel approved a full exact reevaluation of all non-KEEP UAV-P0X, UAV-A0X, and UAV-M0X treatments. This five-variant pilot is incomplete and does not reproduce the historical cumulative A02 or source-window A03 definitions.",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "phase_started_on": "2026-08-11",
+  "baseline_config": "configs/yolov8_uav_phase9_baseline.json",
+  "phase10_config": "configs/yolov8_uav_phase10.json",
+  "reference": {
+    "experiment_id": "Y8-UAV-R160",
+    "variant": "resolution_160",
+    "seed": 17,
+    "input_size": 160,
+    "context_margin_fraction": 0.0,
+    "augmentation": "none",
+    "decision": "PROVISIONAL BASE",
+    "summary": "reports/yolov8_uav/Y8-UAV-R160/summary.json",
+    "reuse_without_retraining": true,
+    "do_not_combine_with_margin_10": true
+  },
+  "dataset": {
+    "dataset_id": "Y8-UAV-DATASET-R160-v1",
+    "summary": "outputs/local_context/yolov8_uav_phase10/resolution_160/summary.json",
+    "materialized_manifest": "outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+    "dataset_yaml": "outputs/local_context/yolov8_uav_phase10/resolution_160/dataset/dataset.yaml",
+    "expected_dataset_sha256": "0d5b6b0e47719218adc9171ac78142f63edcfa34ac3458916906ad4cc0fd5c83",
+    "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+    "expected_materialized_manifest_sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+    "expected_counts": {
+      "train": 2270,
+      "validation": 972,
+      "total": 3242,
+      "sources": 5,
+      "validation_source_class_cells": 20
+    }
+  },
+  "screen": {
+    "design": "staged seed-17 family screen",
+    "initial_seed": 17,
+    "initial_result_label": "NEEDS FULL DATA",
+    "keep_or_definitive_reject_allowed": false,
+    "reference_reused": true,
+    "run_order": [
+      "flips_hv",
+      "rotations_90",
+      "contrast_10",
+      "brightness_10",
+      "translation_05"
+    ],
+    "review_before_seeds_29_43": true,
+    "primary_metric": "equal_source_macro_f1",
+    "maximum_major_recall_drop": 0.05,
+    "maximum_destroyed_recall_drop": 0.05
+  },
+  "variants": {
+    "flips_hv": {
+      "experiment_id": "Y8-UAV-A01",
+      "run_id": "Y8-UAV-A01__flips_hv__seed17",
+      "family": "flips",
+      "hypothesis": "Damage evidence in overhead building crops should be invariant to horizontal and vertical reflection, so exact flips may reduce orientation sensitivity without interpolation or evidence loss.",
+      "changed_variable": "independent horizontal and vertical flips, each with probability 0.5",
+      "custom_profile": {
+        "family": "flips",
+        "train_only": true,
+        "validation_augmentation": "none"
+      },
+      "ultralytics_augmentation": {
+        "flipud": 0.5,
+        "fliplr": 0.5
+      }
+    },
+    "rotations_90": {
+      "experiment_id": "Y8-UAV-A01",
+      "run_id": "Y8-UAV-A01__rotations_90__seed17",
+      "family": "right_angle_rotations",
+      "hypothesis": "Damage evidence should be invariant to cardinal orientation; exact right-angle rotations test that invariance without image interpolation while preserving continuous polygon geometry. One-pixel raster-boundary effects are audited separately.",
+      "changed_variable": "uniform random rotation by 0, 90, 180, or 270 degrees",
+      "custom_profile": {
+        "family": "right_angle_rotations",
+        "train_only": true,
+        "validation_augmentation": "none"
+      },
+      "ultralytics_augmentation": {}
+    },
+    "contrast_10": {
+      "experiment_id": "Y8-UAV-A02",
+      "run_id": "Y8-UAV-A02__contrast_10pct__seed17",
+      "family": "contrast",
+      "hypothesis": "The five UAV sources have different local tonal ranges, so mild valid-pixel contrast jitter may reduce source-specific illumination sensitivity without global auto-contrast.",
+      "changed_variable": "valid-pixel contrast factor sampled uniformly from 0.90 to 1.10",
+      "custom_profile": {
+        "family": "contrast",
+        "maximum_fraction": 0.1,
+        "train_only": true,
+        "validation_augmentation": "none"
+      },
+      "ultralytics_augmentation": {}
+    },
+    "brightness_10": {
+      "experiment_id": "Y8-UAV-A02",
+      "run_id": "Y8-UAV-A02__brightness_10pct__seed17",
+      "family": "brightness",
+      "hypothesis": "The five UAV sources have different exposure levels, so mild multiplicative brightness jitter may improve robustness without applying rejected global auto-contrast.",
+      "changed_variable": "valid-pixel brightness factor sampled uniformly from 0.90 to 1.10",
+      "custom_profile": {
+        "family": "brightness",
+        "maximum_fraction": 0.1,
+        "train_only": true,
+        "validation_augmentation": "none"
+      },
+      "ultralytics_augmentation": {}
+    },
+    "translation_05": {
+      "experiment_id": "Y8-UAV-A03",
+      "run_id": "Y8-UAV-A03__translation_05pct__seed17",
+      "family": "translation",
+      "hypothesis": "Small residual crop-centering error may make YOLO position-sensitive, so a bounded model-canvas displacement may improve robustness if severe-class building evidence remains geometrically safe.",
+      "changed_variable": "independent horizontal and vertical translation up to 5 percent of the 160-pixel canvas",
+      "custom_profile": {
+        "family": "translation",
+        "maximum_fraction": 0.05,
+        "train_only": true,
+        "validation_augmentation": "none"
+      },
+      "ultralytics_augmentation": {
+        "translate": 0.05
+      },
+      "geometry_gate": {
+        "minimum_population_fraction_retaining_90pct": 0.95,
+        "minimum_major_fraction_retaining_90pct": 0.90,
+        "minimum_destroyed_fraction_retaining_90pct": 0.90,
+        "minimum_any_building_retention": 0.80
+      }
+    }
+  },
+  "execution_gate": {
+    "status": "NEEDS_TIME_APPROVAL",
+    "full_run_variants_approved": [],
+    "first_requested_variant": null,
+    "conservative_budget_minutes_per_run": 120.17,
+    "reason": "Scientific execution of this pilot is superseded. Its timing observations remain technical evidence only; build and audit the full-registry repetition matrix before requesting any new full run."
+  },
+  "time_policy": {
+    "target_minutes": 60.0,
+    "approval_band_lower_minutes": 60.0,
+    "approval_band_upper_minutes": 240.0,
+    "hard_stop_minutes": 240.0,
+    "timing_metrics_used_for_selection": false
+  },
+  "visual_audit": {
+    "sample_rule": "one deterministic TRAIN building per available source/class cell (19 cells because Idalia destroyed has no TRAIN case), plus one additional deterministic destroyed TRAIN building",
+    "expected_samples": 20,
+    "same_samples_for_every_variant": true,
+    "artifact": "outputs/local_context/yolov8_uav_phase11/pretraining_visual_comparison.png"
+  },
+  "pretraining_audit": {
+    "status": "PASS",
+    "report": "reports/yolov8_uav/Y8-UAV-P11/pretraining_audit.json",
+    "visual_anomalies_found": 0,
+    "translation_geometry_gate": "PASS",
+    "exact_flip_rotation_geometry_gate": "PASS",
+    "zero_final_event_references": true,
+    "zero_final_event_source_reads": true
+  },
+  "timing": {
+    "status": "PASS",
+    "model_metrics_prohibited": true,
+    "all_variants_within_60_minute_target": true,
+    "historical_r160_seed17_full_training_minutes": 120.17,
+    "conservative_full_run_budget_minutes": 120.17,
+    "conservative_time_band": "REQUIRES_MIGUEL_APPROVAL_BEFORE_FULL_RUN",
+    "variants": {
+      "flips_hv": {
+        "measured_epoch_seconds": 94.518,
+        "projected_30_epoch_minutes": 47.259,
+        "artifact": "outputs/local_context/yolov8_uav_phase11/timing/flips_hv/repeat_01/result.json"
+      },
+      "rotations_90": {
+        "measured_epoch_seconds": 95.7349,
+        "projected_30_epoch_minutes": 47.86745,
+        "artifact": "outputs/local_context/yolov8_uav_phase11/timing/rotations_90/repeat_01/result.json"
+      },
+      "contrast_10": {
+        "measured_epoch_seconds": 99.6751,
+        "projected_30_epoch_minutes": 49.83755,
+        "artifact": "outputs/local_context/yolov8_uav_phase11/timing/contrast_10/repeat_01/result.json"
+      },
+      "brightness_10": {
+        "measured_epoch_seconds": 97.5692,
+        "projected_30_epoch_minutes": 48.7846,
+        "artifact": "outputs/local_context/yolov8_uav_phase11/timing/brightness_10/repeat_01/result.json"
+      },
+      "translation_05": {
+        "measured_epoch_seconds": 100.655,
+        "projected_30_epoch_minutes": 50.3275,
+        "artifact": "outputs/local_context/yolov8_uav_phase11/timing/translation_05/repeat_01/result.json"
+      }
+    }
+  },
+  "output_root": "outputs/local_context/yolov8_uav_phase11",
+  "report_root": "reports/yolov8_uav/Y8-UAV-P11",
+  "final_event_seal": "configs/yolov8_uav_final_event_seal.json",
+  "prohibited_processing": [
+    "dark_rgb_missing_data_heuristic",
+    "global_auto_contrast",
+    "median_3x3_denoising",
+    "mosaic",
+    "mixup",
+    "cutmix",
+    "copy_paste",
+    "random_erasing",
+    "unregistered_augmentation",
+    "validation_augmentation"
+  ]
+}

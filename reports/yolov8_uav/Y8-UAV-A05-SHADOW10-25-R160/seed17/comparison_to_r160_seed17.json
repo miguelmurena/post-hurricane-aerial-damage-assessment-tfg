@@ -1,0 +1,268 @@
+{
+  "calibration": {
+    "brier_score": {
+      "candidate": 0.27690224059266116,
+      "control": 0.2801188588017543,
+      "delta": -0.003216618209093136
+    },
+    "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+    "expected_calibration_error": {
+      "candidate": 0.258359682675207,
+      "control": 0.2712280494653112,
+      "delta": -0.012868366790104224
+    },
+    "status": "DIAGNOSTIC_ONLY"
+  },
+  "candidate_id": "Y8-UAV-A05-SHADOW10-25-R160",
+  "claim_boundary": "Within-source validation on five known UAS sources; not unseen-event evidence.",
+  "class_metrics": {
+    "destroyed": {
+      "f1": {
+        "candidate": 0.7916666666666666,
+        "control": 0.7978142076502732,
+        "delta": -0.006147540983606592
+      },
+      "precision": {
+        "candidate": 0.7450980392156863,
+        "control": 0.7849462365591398,
+        "delta": -0.03984819734345346
+      },
+      "recall": {
+        "candidate": 0.8444444444444444,
+        "control": 0.8111111111111111,
+        "delta": 0.033333333333333326
+      }
+    },
+    "major damage": {
+      "f1": {
+        "candidate": 0.49042145593869735,
+        "control": 0.48510638297872344,
+        "delta": 0.00531507295997391
+      },
+      "precision": {
+        "candidate": 0.5203252032520326,
+        "control": 0.5876288659793815,
+        "delta": -0.06730366272734889
+      },
+      "recall": {
+        "candidate": 0.463768115942029,
+        "control": 0.41304347826086957,
+        "delta": 0.050724637681159424
+      }
+    },
+    "minor damage": {
+      "f1": {
+        "candidate": 0.5223367697594502,
+        "control": 0.523972602739726,
+        "delta": -0.0016358329802758087
+      },
+      "precision": {
+        "candidate": 0.5187713310580204,
+        "control": 0.5186440677966102,
+        "delta": 0.00012726326141021538
+      },
+      "recall": {
+        "candidate": 0.5259515570934256,
+        "control": 0.5294117647058824,
+        "delta": -0.0034602076124568004
+      }
+    },
+    "no damage": {
+      "f1": {
+        "candidate": 0.7718894009216589,
+        "control": 0.7631027253668762,
+        "delta": 0.008786675554782741
+      },
+      "precision": {
+        "candidate": 0.8111380145278451,
+        "control": 0.7294589178356713,
+        "delta": 0.08167909669217377
+      },
+      "recall": {
+        "candidate": 0.7362637362637363,
+        "control": 0.8,
+        "delta": -0.06373626373626373
+      }
+    }
+  },
+  "confusion_matrix": {
+    "candidate": [
+      [
+        335,
+        81,
+        9,
+        4,
+        26
+      ],
+      [
+        66,
+        152,
+        41,
+        8,
+        22
+      ],
+      [
+        8,
+        45,
+        64,
+        9,
+        12
+      ],
+      [
+        2,
+        8,
+        1,
+        76,
+        3
+      ]
+    ],
+    "columns": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed",
+      "missed"
+    ],
+    "control": [
+      [
+        364,
+        73,
+        9,
+        3,
+        6
+      ],
+      [
+        100,
+        153,
+        24,
+        4,
+        8
+      ],
+      [
+        16,
+        50,
+        57,
+        8,
+        7
+      ],
+      [
+        4,
+        5,
+        2,
+        73,
+        6
+      ]
+    ],
+    "rows": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed"
+    ]
+  },
+  "control": "Y8-UAV-R160",
+  "dangerous_false_negative_count": {
+    "candidate": 78,
+    "control": 88
+  },
+  "destroyed_recall": {
+    "candidate": 0.8444444444444444,
+    "control": 0.8111111111111111,
+    "drop": -0.033333333333333326
+  },
+  "equal_source_macro_f1": {
+    "candidate": 0.5440421983711877,
+    "control": 0.5553355245754931,
+    "delta": -0.011293326204305343
+  },
+  "major_recall": {
+    "candidate": 0.463768115942029,
+    "control": 0.41304347826086957,
+    "drop": -0.050724637681159424
+  },
+  "one_seed_keep_allowed": false,
+  "pooled_balanced_accuracy": {
+    "candidate": 0.6426069634359088,
+    "control": 0.6383915885194658,
+    "delta": 0.004215374916443082
+  },
+  "pooled_macro_f1": {
+    "candidate": 0.6440785733216182,
+    "control": 0.6424989796838997
+  },
+  "pooled_weighted_f1": {
+    "candidate": 0.6595608691351607,
+    "control": 0.6557487466803475,
+    "delta": 0.003812122454813105
+  },
+  "scientific_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+  "seed": 17,
+  "segmentation": {
+    "building_coverage": {
+      "candidate": 0.9351851851851852,
+      "control": 0.9722222222222222,
+      "delta": -0.03703703703703698
+    },
+    "ignore_aware_dice": {
+      "candidate": 0.8717543040461287,
+      "control": 0.9052954171239185,
+      "delta": -0.03354111307778973
+    },
+    "ignore_aware_foreground_mean_iou": {
+      "candidate": 0.8202246479390821,
+      "control": 0.8509937577761101,
+      "delta": -0.030769109837027964
+    },
+    "ignore_aware_mask_map50_95": {
+      "candidate": 0.43162356407900404,
+      "control": 0.4313698688812725,
+      "delta": 0.0002536951977315516
+    },
+    "ignore_aware_mean_iou": {
+      "candidate": 0.7164106640314895,
+      "control": 0.7336653574845843,
+      "delta": -0.017254693453094827
+    },
+    "missed_building_rate": {
+      "candidate": 0.06481481481481481,
+      "control": 0.027777777777777776,
+      "delta": 0.037037037037037035
+    }
+  },
+  "selected_checkpoint": {
+    "checkpoint_filename": "epoch22.pt",
+    "confidence_threshold": 0.7,
+    "epoch": 23,
+    "sha256": "4977cf710e7d049a2d3b0949652bcf7713951aa3f6c40213d94d5b5ada9d5019",
+    "ultralytics_best_pt_used_for_selection": false
+  },
+  "severe_class_guardrail_failed": false,
+  "source_macro_f1": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+      "candidate": 0.49744448504039296,
+      "control": 0.48969943943829036,
+      "delta": 0.007745045602102596
+    },
+    "1001-San-Carlos-Island.geo.tif": {
+      "candidate": 0.597548399289336,
+      "control": 0.6239944695827049,
+      "delta": -0.026446070293368873
+    },
+    "1002-Ft-Myers-Beach-TFD.geo.tif": {
+      "candidate": 0.6600788973374987,
+      "control": 0.7455307747462169,
+      "delta": -0.08545187740871818
+    },
+    "20210902-LA-DIV-01.geo.tif": {
+      "candidate": 0.608113066397861,
+      "control": 0.6068256578947369,
+      "delta": 0.0012874085031241433
+    },
+    "20230830-SteinhatcheeRiver.geo.tif": {
+      "candidate": 0.3570261437908497,
+      "control": 0.3106272812155165,
+      "delta": 0.046398862575333155
+    }
+  },
+  "status": "PASS"
+}

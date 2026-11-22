@@ -1,0 +1,23 @@
+{
+  "attempt_date": "2026-08-14",
+  "attempt_id": "Y8-UAV-P04-MASK-TIMING-ATTEMPT-01",
+  "candidate_id": "Y8-UAV-P04-MASK",
+  "transform_protocol_version": "Y8-UAV-P04-MASK-B00-96-v2",
+  "status": "BLOCKED_BEFORE_EPOCH",
+  "error_type": "RuntimeError",
+  "error_message": "Only registered deterministic preprocessing may touch validation inputs",
+  "cause": "The shared phase-11 trainer allowlist and profile-validator dispatch omitted the already implemented p04_masked_building_b00 deterministic TRAIN-and-VALIDATION family.",
+  "correction": "Register p04_masked_building_b00 in the deterministic validation allowlist, use the P04-specific profile validator, and exercise that shared registration during preflight.",
+  "scientific_method_changed": false,
+  "model_loaded_from_local_weights": true,
+  "training_directory_created": false,
+  "epoch_started": false,
+  "training_batches_completed": 0,
+  "checkpoints_created": 0,
+  "timing_report_created": false,
+  "metrics_extracted_or_interpreted": false,
+  "final_event_accessed": false,
+  "authorization_consumed": true,
+  "retry_authorized": false,
+  "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_ONE_CORRECTED_P04_V2_TIMING_ATTEMPT"
+}

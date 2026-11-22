@@ -1,0 +1,26 @@
+{
+  "status": "pass",
+  "checks": {
+    "complete_15_run_grid": true,
+    "unique_run_ids": true,
+    "same_initialization_within_each_paired_seed": true,
+    "prediction_count_matches_fixed_evaluation": true,
+    "fixed_epoch_count": true,
+    "sixteen_confusion_cells_per_run": true,
+    "two_event_metric_rows_per_run": true,
+    "thirty_two_event_confusion_cells_per_run": true,
+    "manifest_has_zero_test_rows": true,
+    "manifest_uses_exactly_four_approved_orthomosaics": true
+  },
+  "counts": {
+    "runs": 15,
+    "predictions": 4965,
+    "training_curve_rows": 375,
+    "confusion_matrix_rows": 240,
+    "event_metric_rows": 30,
+    "event_confusion_matrix_rows": 480,
+    "manifest_rows": 538
+  },
+  "missing_run_keys": [],
+  "unexpected_run_keys": []
+}

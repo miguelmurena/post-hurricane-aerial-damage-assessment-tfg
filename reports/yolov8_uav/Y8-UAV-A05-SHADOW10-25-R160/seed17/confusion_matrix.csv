@@ -1,0 +1,5 @@
+true_label,no damage,minor damage,major damage,destroyed,missed
+no damage,335,81,9,4,26
+minor damage,66,152,41,8,22
+major damage,8,45,64,9,12
+destroyed,2,8,1,76,3

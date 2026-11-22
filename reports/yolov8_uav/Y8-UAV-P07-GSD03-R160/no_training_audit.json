@@ -1,0 +1,430 @@
+{
+  "artifacts": {
+    "config": "configs/yolov8_uav_p07_gsd03_r160_audit.json",
+    "local_sample_audit": "outputs/local_context/yolov8_uav_p07_gsd03_r160_audit/sample_audit.csv",
+    "local_sample_audit_sha256": "32b8a9c770e4b5d7fa969b9b90e84601494a09d5d6cb1f0a55a1cecdd13ac528",
+    "local_visual": "outputs/local_context/yolov8_uav_p07_gsd03_r160_audit/visual_comparison.png",
+    "local_visual_sha256": "bc489dbf5219da34e43203fca046468d6d18df64ad51212c422ad30ed783c6f8"
+  },
+  "audit_id": "Y8-UAV-P07-GSD03-R160-NO-TRAINING-AUDIT-v1",
+  "candidate_id": "Y8-UAV-P07-GSD03-R160",
+  "control_id": "Y8-UAV-R160",
+  "date": "2026-09-01",
+  "decision_checks": {
+    "all_20_train_visual_samples_rendered": true,
+    "all_3242_buildings_audited": true,
+    "all_frozen_inputs_hash_verified": true,
+    "final_physical_scale_unchanged_within_tolerance": true,
+    "labels_geometry_and_validity_unchanged": true,
+    "pixel_values_change_due_to_interpolation": true,
+    "reject_without_training_rule_triggered": true,
+    "stage_1_reaches_target_gsd_with_rounding_only": true
+  },
+  "decision_explanation": "The 3 cm intermediate raster is real and changes RGB pixels, but the second fit to the same tight R160 crop restores the exact control footprint and target geometry. Final metres-per-model-pixel are unchanged for all 3,242 buildings; the remaining treatment is only an additional interpolation filter.",
+  "diagnostics_by_class": {
+    "destroyed": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.899609375,
+        "mean": 0.6545287510521886,
+        "median": 0.658828125,
+        "minimum": 0.244296875
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.0018825422570369992,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 3.173203125,
+        "mean": 0.9824519938973063,
+        "median": 0.7413932291666666,
+        "minimum": 0.19440104166666666,
+        "p95": 2.246817708333333
+      },
+      "samples": 297,
+      "stage_1_directions": {
+        "UPSAMPLE": 297
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 297
+      },
+      "validity_changed_samples": 0
+    },
+    "major damage": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.8880078125,
+        "mean": 0.6005255604619565,
+        "median": 0.60771484375,
+        "minimum": 0.084609375
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.0031425331243888077,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 2.9272526041666667,
+        "mean": 0.8354513983242754,
+        "median": 0.6647981770833333,
+        "minimum": 0.0926953125,
+        "p95": 1.8445729166666651
+      },
+      "samples": 460,
+      "stage_1_directions": {
+        "UPSAMPLE": 460
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 460
+      },
+      "validity_changed_samples": 0
+    },
+    "minor damage": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.92375,
+        "mean": 0.5743153335492227,
+        "median": 0.5748828125,
+        "minimum": 0.187734375
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.0034968006392423435,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 3.56359375,
+        "mean": 0.7230675329231433,
+        "median": 0.5738151041666667,
+        "minimum": 0.14467447916666668,
+        "p95": 1.6531979166666662
+      },
+      "samples": 965,
+      "stage_1_directions": {
+        "UPSAMPLE": 965
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 965
+      },
+      "validity_changed_samples": 0
+    },
+    "no damage": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.9858203125,
+        "mean": 0.5533197214226974,
+        "median": 0.54513671875,
+        "minimum": 0.05140625
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.00392156862745093,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 7.578294270833333,
+        "mean": 0.8736806212308114,
+        "median": 0.6782747395833333,
+        "minimum": 0.080234375,
+        "p95": 2.05882421875
+      },
+      "samples": 1520,
+      "stage_1_directions": {
+        "UPSAMPLE": 1520
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 1519,
+        "UPSAMPLE": 1
+      },
+      "validity_changed_samples": 0
+    }
+  },
+  "diagnostics_by_source": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.918125,
+        "mean": 0.5514286674468624,
+        "median": 0.55076171875,
+        "minimum": 0.1366015625
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.002485137879892329,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 4.463932291666667,
+        "mean": 0.5970368642459514,
+        "median": 0.51931640625,
+        "minimum": 0.1394921875,
+        "p95": 1.1771302083333333
+      },
+      "native_gsd_cm_per_pixel": 3.458573725686,
+      "samples": 988,
+      "stage_1_directions": {
+        "UPSAMPLE": 988
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 988
+      },
+      "validity_changed_samples": 0
+    },
+    "1001-San-Carlos-Island.geo.tif": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.8962109375,
+        "mean": 0.511305648830156,
+        "median": 0.5063671875,
+        "minimum": 0.187734375
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.0034968006392423435,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 3.173203125,
+        "mean": 0.7079362091998845,
+        "median": 0.5668098958333333,
+        "minimum": 0.1636328125,
+        "p95": 1.6041848958333331
+      },
+      "native_gsd_cm_per_pixel": 4.092435469219,
+      "samples": 577,
+      "stage_1_directions": {
+        "UPSAMPLE": 577
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 577
+      },
+      "validity_changed_samples": 0
+    },
+    "1002-Ft-Myers-Beach-TFD.geo.tif": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.92375,
+        "mean": 0.661965546977661,
+        "median": 0.66296875,
+        "minimum": 0.1573046875
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.0031425331243888077,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 3.1994921875,
+        "mean": 0.9679354365144547,
+        "median": 0.7938411458333333,
+        "minimum": 0.13889322916666666,
+        "p95": 2.0688541666666667
+      },
+      "native_gsd_cm_per_pixel": 3.084663289357,
+      "samples": 761,
+      "stage_1_directions": {
+        "UPSAMPLE": 761
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 761
+      },
+      "validity_changed_samples": 0
+    },
+    "20210902-LA-DIV-01.geo.tif": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.87171875,
+        "mean": 0.6318030427631579,
+        "median": 0.6269140625,
+        "minimum": 0.3026953125
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.001508351225612432,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 2.9272526041666667,
+        "mean": 0.7586085983187134,
+        "median": 0.6357486979166667,
+        "minimum": 0.17466145833333332,
+        "p95": 1.564329427083333
+      },
+      "native_gsd_cm_per_pixel": 3.148085977743,
+      "samples": 342,
+      "stage_1_directions": {
+        "UPSAMPLE": 342
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 342
+      },
+      "validity_changed_samples": 0
+    },
+    "20230830-SteinhatcheeRiver.geo.tif": {
+      "bit_exact_r160_images": 0,
+      "changed_rgb_fraction": {
+        "maximum": 0.9858203125,
+        "mean": 0.5335013338414635,
+        "median": 0.5271484375,
+        "minimum": 0.05140625
+      },
+      "geometry_changed_samples": 0,
+      "label_changed_samples": 0,
+      "maximum_final_physical_scale_relative_delta": 0.0,
+      "maximum_stage_target_gsd_relative_error": 0.00392156862745093,
+      "mean_absolute_rgb_difference_0_255": {
+        "maximum": 7.578294270833333,
+        "mean": 1.2325017013283972,
+        "median": 1.0503255208333333,
+        "minimum": 0.080234375,
+        "p95": 2.6471067708333336
+      },
+      "native_gsd_cm_per_pixel": 12.7,
+      "samples": 574,
+      "stage_1_directions": {
+        "UPSAMPLE": 574
+      },
+      "stage_2_directions": {
+        "DOWNSAMPLE": 573,
+        "UPSAMPLE": 1
+      },
+      "validity_changed_samples": 0
+    }
+  },
+  "execution_audit": {
+    "epochs_started": 0,
+    "external_accesses": 0,
+    "laura_references": 0,
+    "laura_source_reads": 0,
+    "model_quality_metrics_computed": 0,
+    "models_loaded": 0,
+    "source_crop_pixel_diagnostics": 3242,
+    "timing_epochs_started": 0,
+    "trainable_dataset_materialized": false
+  },
+  "final_event_seal": {
+    "laura_references": 0,
+    "laura_source_reads": 0,
+    "manifest_audits": [
+      {
+        "columns_scanned": 60,
+        "path": "/path/to/research-workspace/outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+        "rows_scanned": 3367,
+        "sealed_references": 0,
+        "sha256": "26bde3bca02da73a68e7f31465223214d6deff26b59bfbdc495ea5ca3cd75f54",
+        "status": "PASS"
+      },
+      {
+        "columns_scanned": 48,
+        "path": "/path/to/research-workspace/outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+        "rows_scanned": 3242,
+        "sealed_references": 0,
+        "sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+        "status": "PASS"
+      },
+      {
+        "columns_scanned": 5,
+        "path": "/path/to/research-workspace/outputs/local_context/yolov8_uav_phase11_registry/common_visual_samples.csv",
+        "rows_scanned": 20,
+        "sealed_references": 0,
+        "sha256": "ac2bfd36fcf61bddd321533615acd5899fd95c0eb239d6abe4cfe6fafb996ea4",
+        "status": "PASS"
+      }
+    ],
+    "status": "DECLARED_AND_SEALED"
+  },
+  "formal_candidate_decision": "REJECT_NO_TRAINING_REDUNDANT_PHYSICAL_SCALE_AND_INTERPOLATION_ONLY",
+  "frozen_inputs": {
+    "final_event_seal": {
+      "path": "configs/yolov8_uav_final_event_seal.json",
+      "sha256": "c7a81da8f497abc9ec6df40abcf1bae0492ecb336114b401d7a6b96dc9fefbf6",
+      "status": "PASS"
+    },
+    "master_config": {
+      "path": "configs/yolov8_uav_master_manifest.json",
+      "sha256": "6b8ad4a983ea78d42d75de61917f6cf8e4d78b8f7c274d1b87dd4a3ca10c0fed",
+      "status": "PASS"
+    },
+    "master_manifest": {
+      "path": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+      "sha256": "26bde3bca02da73a68e7f31465223214d6deff26b59bfbdc495ea5ca3cd75f54",
+      "status": "PASS"
+    },
+    "r160_manifest": {
+      "path": "outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+      "sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+      "status": "PASS"
+    },
+    "registry_config": {
+      "path": "configs/yolov8_uav_phase11_registry_repeat.json",
+      "sha256": "2abcebb0eee58d4ab05f3528ea29984be70ab13b46facdcb06aa4af4c2d0bc8e",
+      "status": "PASS"
+    },
+    "visual_samples": {
+      "path": "outputs/local_context/yolov8_uav_phase11_registry/common_visual_samples.csv",
+      "sha256": "ac2bfd36fcf61bddd321533615acd5899fd95c0eb239d6abe4cfe6fafb996ea4",
+      "status": "PASS"
+    }
+  },
+  "interpretation_boundary": {
+    "claims": "renderer equivalence and pixel diagnostics on the frozen five-source development population only",
+    "new_fixed_physical_footprint_candidate_would_change_geometry_or_context_and_requires_new_owner_approval": true,
+    "not_a_model_quality_result": true,
+    "not_evidence_against_every_possible_physical_scale_design": true
+  },
+  "methodology": {
+    "candidate": {
+      "alpha_and_validity": "reuse the exact direct R160 nearest-neighbour validity rendering and black-fill final invalid pixels",
+      "augmentation": "none",
+      "labels_and_geometry": "reuse exact R160 labels, original polygon, zero context, aspect ratio and padding",
+      "rgb_stage_1": "Rasterio bilinear source-window resampling to round(physical crop extent / 0.03 m)",
+      "rgb_stage_2": "Pillow bilinear resampling of the stage-1 RGB crop to the exact R160 control content dimensions",
+      "target_gsd_metres_per_pixel": 0.03
+    },
+    "candidate_is_bit_exact_to_control": false,
+    "candidate_is_geometrically_equivalent_to_control": true,
+    "control": {
+      "alpha_renderer": "single-stage Rasterio nearest source-window read to aspect-preserving R160 canvas",
+      "augmentation": "none",
+      "context_margin_fraction": 0.0,
+      "crop_geometry": "original released building-polygon bounding box",
+      "input_size": 160,
+      "rgb_renderer": "single-stage Rasterio bilinear source-window read to aspect-preserving R160 canvas",
+      "square_padding": "symmetric_black"
+    },
+    "single_changed_variable": "one intermediate 3 cm/pixel RGB resampling stage before the exact R160 renderer",
+    "target_gsd_metres_per_pixel": 0.03
+  },
+  "next_gate": "MIGUEL_REVIEWS_GSD03_R160_REJECT_AND_CHOOSES_A05_FOLLOWUP_OR_PIPELINE_SCOPE_REDUCTION_AND_FREEZE",
+  "overall_diagnostics": {
+    "bit_exact_r160_images": 0,
+    "changed_rgb_fraction": {
+      "maximum": 0.9858203125,
+      "mean": 0.5755388865862122,
+      "median": 0.57474609375,
+      "minimum": 0.05140625
+    },
+    "geometry_changed_samples": 0,
+    "label_changed_samples": 0,
+    "maximum_final_physical_scale_relative_delta": 0.0,
+    "maximum_stage_target_gsd_relative_error": 0.00392156862745093,
+    "mean_absolute_rgb_difference_0_255": {
+      "maximum": 7.578294270833333,
+      "mean": 0.8333900675380423,
+      "median": 0.6318033854166667,
+      "minimum": 0.080234375,
+      "p95": 1.9178196614583325
+    },
+    "samples": 3242,
+    "stage_1_directions": {
+      "UPSAMPLE": 3242
+    },
+    "stage_2_directions": {
+      "DOWNSAMPLE": 3241,
+      "UPSAMPLE": 1
+    },
+    "validity_changed_samples": 0
+  },
+  "population": {
+    "classes": 4,
+    "sources": 5,
+    "total": 3242,
+    "train": 2270,
+    "validation": 972
+  },
+  "registered_row": "Y8-UAV-P07-GSD03",
+  "status": "PASS_AUDIT_CANDIDATE_REJECTED_NO_TRAINING"
+}

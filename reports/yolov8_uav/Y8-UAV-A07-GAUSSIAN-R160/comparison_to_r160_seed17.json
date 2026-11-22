@@ -1,0 +1,300 @@
+{
+  "calibration": {
+    "brier_score": {
+      "candidate": 0.279257043805642,
+      "control": 0.2801188588017543,
+      "delta": -0.00086181499611232
+    },
+    "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+    "expected_calibration_error": {
+      "candidate": 0.2656195176357458,
+      "control": 0.2712280494653112,
+      "delta": -0.0056085318295653885
+    },
+    "status": "DIAGNOSTIC_ONLY"
+  },
+  "candidate_id": "Y8-UAV-A07-GAUSSIAN-R160",
+  "claim_boundary": "Within-source validation on five known UAS sources; not unseen-event evidence.",
+  "class_metrics": {
+    "destroyed": {
+      "f1": {
+        "candidate": 0.7783783783783784,
+        "control": 0.7978142076502732,
+        "delta": -0.0194358292718948
+      },
+      "precision": {
+        "candidate": 0.7578947368421053,
+        "control": 0.7849462365591398,
+        "delta": -0.027051499717034466
+      },
+      "recall": {
+        "candidate": 0.8,
+        "control": 0.8111111111111111,
+        "delta": -0.011111111111111072
+      }
+    },
+    "major damage": {
+      "f1": {
+        "candidate": 0.5021276595744681,
+        "control": 0.48510638297872344,
+        "delta": 0.017021276595744705
+      },
+      "precision": {
+        "candidate": 0.6082474226804123,
+        "control": 0.5876288659793815,
+        "delta": 0.020618556701030855
+      },
+      "recall": {
+        "candidate": 0.427536231884058,
+        "control": 0.41304347826086957,
+        "delta": 0.014492753623188415
+      }
+    },
+    "minor damage": {
+      "f1": {
+        "candidate": 0.5579119086460034,
+        "control": 0.523972602739726,
+        "delta": 0.03393930590627736
+      },
+      "precision": {
+        "candidate": 0.5277777777777778,
+        "control": 0.5186440677966102,
+        "delta": 0.009133709981167581
+      },
+      "recall": {
+        "candidate": 0.5916955017301038,
+        "control": 0.5294117647058824,
+        "delta": 0.06228373702422141
+      }
+    },
+    "no damage": {
+      "f1": {
+        "candidate": 0.7634408602150539,
+        "control": 0.7631027253668762,
+        "delta": 0.0003381348481776847
+      },
+      "precision": {
+        "candidate": 0.7473684210526316,
+        "control": 0.7294589178356713,
+        "delta": 0.017909503216960276
+      },
+      "recall": {
+        "candidate": 0.7802197802197802,
+        "control": 0.8,
+        "delta": -0.01978021978021982
+      }
+    }
+  },
+  "confusion_matrix": {
+    "candidate": [
+      [
+        355,
+        88,
+        7,
+        2,
+        3
+      ],
+      [
+        86,
+        171,
+        17,
+        7,
+        8
+      ],
+      [
+        17,
+        48,
+        59,
+        8,
+        6
+      ],
+      [
+        4,
+        8,
+        2,
+        72,
+        4
+      ]
+    ],
+    "columns": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed",
+      "missed"
+    ],
+    "control": [
+      [
+        364,
+        73,
+        9,
+        3,
+        6
+      ],
+      [
+        100,
+        153,
+        24,
+        4,
+        8
+      ],
+      [
+        16,
+        50,
+        57,
+        8,
+        7
+      ],
+      [
+        4,
+        5,
+        2,
+        73,
+        6
+      ]
+    ],
+    "rows": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed"
+    ]
+  },
+  "control": "Y8-UAV-R160",
+  "dangerous_false_negative_count": {
+    "candidate": 87,
+    "control": 88
+  },
+  "destroyed_recall": {
+    "candidate": 0.8,
+    "control": 0.8111111111111111,
+    "drop": 0.011111111111111072
+  },
+  "equal_source_macro_f1": {
+    "candidate": 0.5319727361497343,
+    "control": 0.5553355245754931,
+    "delta": -0.023362788425758785
+  },
+  "final_event": {
+    "name": "Hurricane Laura",
+    "references": 0,
+    "source_reads": 0,
+    "status": "SEALED"
+  },
+  "frozen_split_decision": "retain the exact frozen roles; no rebuild or remap",
+  "major_recall": {
+    "candidate": 0.427536231884058,
+    "control": 0.41304347826086957,
+    "drop": -0.014492753623188415
+  },
+  "next_gate": "MIGUEL_REVIEWS_GAUSSIAN_SEED17_BEFORE_ANY_LATER_SEED_OR_OTHER_CANDIDATE",
+  "one_seed_keep_allowed": false,
+  "other_candidate_authorized": false,
+  "other_seed_authorized": false,
+  "pooled_balanced_accuracy": {
+    "candidate": 0.6498628784584854,
+    "control": 0.6383915885194658,
+    "delta": 0.011471289939019691
+  },
+  "pooled_macro_f1": {
+    "candidate": 0.6504647017034759,
+    "control": 0.6424989796838997
+  },
+  "pooled_weighted_f1": {
+    "candidate": 0.6666150247653037,
+    "control": 0.6557487466803475,
+    "delta": 0.010866278084956105
+  },
+  "profile": {
+    "alpha_invalid_rgb": "black",
+    "application_probability": 0.5,
+    "application_scope": "train_only",
+    "channel_sampling": "independent",
+    "family": "a07_gaussian_noise_r160",
+    "historical_boundary": "Gaussian-noise augmentation is new and does not reintroduce the rejected median 3x3 denoising transform.",
+    "hypothesis": "A single mild noise level tied to high-frequency variability measured only in TRAIN may reduce sensitivity to source-specific sensor/resampling texture without obscuring roof-break and debris cues.",
+    "input_size": 160,
+    "noise_mean_uint8": 0.0,
+    "pixel_scope": "alpha_valid_rgb",
+    "protocol_version": "Y8-UAV-ADVISOR-AUGMENTATIONS-R160-v1",
+    "seed": 17,
+    "sigma_normalized_0_1": 0.00784313725490196,
+    "sigma_selection_rule": "ceiling of TRAIN q75 robust smooth-region sigma, clipped to [1,8] uint8",
+    "sigma_uint8": 2,
+    "train_only": true,
+    "validation_augmentation": "none",
+    "variant_id": "Y8-UAV-A07-GAUSSIAN-R160"
+  },
+  "repeat_authorized": false,
+  "scientific_decision": "NEEDS FULL DATA \u2014 LARGE DETERIORATION",
+  "seed": 17,
+  "segmentation": {
+    "building_coverage": {
+      "candidate": 0.9783950617283951,
+      "control": 0.9722222222222222,
+      "delta": 0.006172839506172867
+    },
+    "ignore_aware_dice": {
+      "candidate": 0.9125334861448435,
+      "control": 0.9052954171239185,
+      "delta": 0.007238069020925053
+    },
+    "ignore_aware_foreground_mean_iou": {
+      "candidate": 0.8589118589605992,
+      "control": 0.8509937577761101,
+      "delta": 0.007918101184489101
+    },
+    "ignore_aware_mask_map50_95": {
+      "candidate": 0.43217981258093763,
+      "control": 0.4313698688812725,
+      "delta": 0.0008099436996651388
+    },
+    "ignore_aware_mean_iou": {
+      "candidate": 0.7387614460823517,
+      "control": 0.7336653574845843,
+      "delta": 0.005096088597767445
+    },
+    "missed_building_rate": {
+      "candidate": 0.021604938271604937,
+      "control": 0.027777777777777776,
+      "delta": -0.006172839506172839
+    }
+  },
+  "selected_checkpoint": {
+    "checkpoint_filename": "epoch26.pt",
+    "confidence_threshold": 0.65,
+    "epoch": 27,
+    "sha256": "a3e48e5c6f131b1d0cc05c019e6c30424bef66e9039c3b1bbef36fe34f379919",
+    "ultralytics_best_pt_used_for_selection": false
+  },
+  "severe_class_guardrail_failed": false,
+  "source_macro_f1": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+      "candidate": 0.4359991859991859,
+      "control": 0.48969943943829036,
+      "delta": -0.05370025343910445
+    },
+    "1001-San-Carlos-Island.geo.tif": {
+      "candidate": 0.6038855880961144,
+      "control": 0.6239944695827049,
+      "delta": -0.020108881486590513
+    },
+    "1002-Ft-Myers-Beach-TFD.geo.tif": {
+      "candidate": 0.6609770450603519,
+      "control": 0.7455307747462169,
+      "delta": -0.08455372968586494
+    },
+    "20210902-LA-DIV-01.geo.tif": {
+      "candidate": 0.6570727965060593,
+      "control": 0.6068256578947369,
+      "delta": 0.05024713861132246
+    },
+    "20230830-SteinhatcheeRiver.geo.tif": {
+      "candidate": 0.3019290650869599,
+      "control": 0.3106272812155165,
+      "delta": -0.008698216128556646
+    }
+  },
+  "status": "PASS",
+  "timing_projection_training_minutes": 48.410999999999994
+}

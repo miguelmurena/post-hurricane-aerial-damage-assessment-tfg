@@ -1,0 +1,925 @@
+{
+  "approved_pretraining_decisions": {
+    "UAV-M01": {
+      "download_authorized": false,
+      "state": "BLOCKED_NO_LOCAL_MATCHED_DSM"
+    },
+    "UAV-P00": {
+      "alpha_policy_unchanged": true,
+      "filter_train_and_validation": true,
+      "phase11_priority_status": "DEFERRED_BY_OWNER_PRIORITY",
+      "priority_decision_date": "2026-08-13",
+      "priority_reason": "Miguel does not consider the historical dark-RGB heuristic sufficiently relevant for the active phase-11 sequence",
+      "retained_subset_metrics": "report separately and never use them alone for selection",
+      "scientific_consequence": "P00 remains in the historical registry but will not be re-experimented in the active phase-11 queue; the project must not claim that every historical candidate was rerun",
+      "train_action": "exclude the 13 TRAIN crops whose historical dark fraction is >0.35",
+      "validation_action": "do not score the 4 filtered VALIDATION crops as ordinary retained predictions; keep all 972 frozen buildings in the coverage denominator and count each filtered crop as a missed building, including a dangerous false negative when its true label is major damage or destroyed"
+    },
+    "UAV-P07": {
+      "extend_to_13_cm_per_pixel_in_this_repetition": false,
+      "limitation": "the Hurricane Idalia development source is 12.70 cm/pixel and remains outside this historical augmentation range",
+      "registered_train_gsd_augmentation_cm_per_pixel": [
+        2.0,
+        6.0
+      ]
+    },
+    "approval_date": "2026-08-11",
+    "approved_by": "Miguel",
+    "individual_candidate_workflow": {
+      "advance_automatically": false,
+      "approval_date": "2026-08-13",
+      "approved_by": "Miguel",
+      "closure_required_before_next_candidate": true,
+      "next_candidate": "Y8-UAV-P02-AUTOCONTRAST",
+      "one_logical_candidate_per_chat": true,
+      "p00_active_queue_status": "DEFERRED_BY_OWNER_PRIORITY",
+      "p01_status": "FIXED_ALPHA_SAFETY_POLICY_NOT_A_CANDIDATE",
+      "scientific_training_authorized": false,
+      "scientific_authorization_consumed": true,
+      "scientific_result": "NEEDS FULL DATA — INCONCLUSIVE",
+      "scientific_epochs_completed": 30,
+      "next_gate": "AWAIT_MIGUEL_REVIEW_BEFORE_ANY_LATER_SEED_OR_CANDIDATE",
+      "shared_evidence_reuse": "allowed only when exact equivalence and continuing validity are demonstrated",
+      "timing_epoch_authorized": true,
+      "timing_epoch_completed": true
+    },
+    "parameter_proposals": {
+      "a03_single_polygon_safety_amendment": {
+        "approval_date": "2026-08-11",
+        "approved_by": "Miguel",
+        "crop80_affected_direction_cells_of_18160": 5,
+        "crop90_affected_direction_cells_of_18160": 1,
+        "rule": "reduce the raster-and-retention maximum to the largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon"
+      },
+      "approval_date": "2026-08-11",
+      "approved_variants": [
+        "Y8-UAV-P09-BLUR",
+        "Y8-UAV-P09-ATTENUATED",
+        "Y8-UAV-A03-CROP90",
+        "Y8-UAV-A03-CROP80",
+        "Y8-UAV-A05-SHADOW10-25",
+        "Y8-UAV-A05-SHADOW25-50"
+      ],
+      "candidate_results_may_be_viewed": false,
+      "families": [
+        "UAV-P09",
+        "UAV-A03",
+        "UAV-A05"
+      ],
+      "freeze_status": "APPROVED_FROZEN",
+      "implementation_audit_authorized": true,
+      "implementation_audit_status": "PASS_READY_FOR_VISUAL_REVIEW_AND_TIMING_APPROVAL",
+      "implementation_protocol": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+      "scientific_training_authorized": false,
+      "timing_epoch_authorized": false
+    },
+    "scope": "preparation only; no scientific training, download, dependency installation, or external access is authorized"
+  },
+  "baseline_variability": {
+    "candidate_results_used": false,
+    "decision_boundaries": {
+      "inconclusive_closed_interval": [
+        -0.01942753750200593,
+        0.01942753750200593
+      ],
+      "large_deterioration_equal_source_macro_f1_delta_strictly_less_than": -0.01942753750200593,
+      "maximum_destroyed_recall_drop": 0.05,
+      "maximum_major_recall_drop": 0.05,
+      "minimum_nonnegative_source_count_for_strong_improvement": 3,
+      "strong_improvement_equal_source_macro_f1_delta_strictly_greater_than": 0.01942753750200593
+    },
+    "large_deterioration_reject_requires": [
+      "equal_source_macro_f1 delta lower than the frozen negative boundary",
+      "neither major nor destroyed recall improves by at least 0.05",
+      "dangerous false negatives do not decrease",
+      "all comparison artifacts are complete and valid"
+    ],
+    "method": "maximum observed pairwise range across the three B00 seeds",
+    "metrics": {
+      "balanced_accuracy": {
+        "maximum_pairwise_range": 0.016198150845360026,
+        "mean": 0.6216934324388815,
+        "sample_standard_deviation": 0.008490012893681675,
+        "values_by_seed": {
+          "17": 0.631262802189536,
+          "29": 0.6187528437829326,
+          "43": 0.615064651344176
+        }
+      },
+      "building_coverage": {
+        "maximum_pairwise_range": 0.04526748971193417,
+        "mean": 0.9495884773662552,
+        "sample_standard_deviation": 0.02372955266393169,
+        "values_by_seed": {
+          "17": 0.9681069958847737,
+          "29": 0.9578189300411523,
+          "43": 0.9228395061728395
+        }
+      },
+      "combined_major_destroyed_recall": {
+        "maximum_pairwise_range": 0.07017543859649122,
+        "mean": 0.6476608187134504,
+        "sample_standard_deviation": 0.03730219538647096,
+        "values_by_seed": {
+          "17": 0.6622807017543859,
+          "29": 0.6052631578947368,
+          "43": 0.6754385964912281
+        }
+      },
+      "dangerous_false_negative_count": {
+        "maximum_pairwise_range": 16.0,
+        "mean": 80.33333333333333,
+        "sample_standard_deviation": 8.504900548115383,
+        "values_by_seed": {
+          "17": 77.0,
+          "29": 90.0,
+          "43": 74.0
+        }
+      },
+      "destroyed_recall": {
+        "maximum_pairwise_range": 0.12222222222222223,
+        "mean": 0.7555555555555555,
+        "sample_standard_deviation": 0.061864048475889145,
+        "values_by_seed": {
+          "17": 0.7666666666666667,
+          "29": 0.8111111111111111,
+          "43": 0.6888888888888889
+        }
+      },
+      "equal_source_macro_f1": {
+        "maximum_pairwise_range": 0.01942753750200593,
+        "mean": 0.5054980257167707,
+        "sample_standard_deviation": 0.00979139333744944,
+        "values_by_seed": {
+          "17": 0.5040771902157655,
+          "29": 0.49649467471627035,
+          "43": 0.5159222122182763
+        }
+      },
+      "ignore_aware_dice": {
+        "maximum_pairwise_range": 0.04449579600693221,
+        "mean": 0.8801725715206533,
+        "sample_standard_deviation": 0.0231050908180001,
+        "values_by_seed": {
+          "17": 0.8988206428553568,
+          "29": 0.8873722248581782,
+          "43": 0.8543248468484246
+        }
+      },
+      "ignore_aware_foreground_mean_iou": {
+        "maximum_pairwise_range": 0.04380427672603515,
+        "mean": 0.8240110923663074,
+        "sample_standard_deviation": 0.022610405329623242,
+        "values_by_seed": {
+          "17": 0.842671484065509,
+          "29": 0.8304945856939397,
+          "43": 0.7988672073394738
+        }
+      },
+      "ignore_aware_mask_map50_95": {
+        "maximum_pairwise_range": 0.027153479214255594,
+        "mean": 0.39666976184174657,
+        "sample_standard_deviation": 0.014293538364971931,
+        "values_by_seed": {
+          "17": 0.3805124938241847,
+          "29": 0.4076659730384403,
+          "43": 0.40183081866261466
+        }
+      },
+      "major_recall": {
+        "maximum_pairwise_range": 0.1739130434782608,
+        "mean": 0.48067632850241543,
+        "sample_standard_deviation": 0.08705710768570094,
+        "values_by_seed": {
+          "17": 0.4855072463768116,
+          "29": 0.391304347826087,
+          "43": 0.5652173913043478
+        }
+      },
+      "pooled_macro_f1": {
+        "maximum_pairwise_range": 0.006484274977927362,
+        "mean": 0.6244262357045766,
+        "sample_standard_deviation": 0.0036436954357038846,
+        "values_by_seed": {
+          "17": 0.6263463263034201,
+          "29": 0.6202240529161911,
+          "43": 0.6267083278941185
+        }
+      },
+      "pooled_weighted_f1": {
+        "maximum_pairwise_range": 0.015033715863716823,
+        "mean": 0.6440011020611606,
+        "sample_standard_deviation": 0.0075920731332986685,
+        "values_by_seed": {
+          "17": 0.6452320481978715,
+          "29": 0.6358687710609466,
+          "43": 0.6509024869246635
+        }
+      }
+    },
+    "otherwise": "NEEDS FULL DATA - INCONCLUSIVE",
+    "seed17_reference": {
+      "balanced_accuracy": 0.631262802189536,
+      "building_coverage": 0.9681069958847737,
+      "combined_major_destroyed_recall": 0.6622807017543859,
+      "dangerous_false_negative_count": 77,
+      "destroyed_recall": 0.7666666666666667,
+      "equal_source_macro_f1": 0.5040771902157655,
+      "ignore_aware_dice": 0.8988206428553568,
+      "ignore_aware_foreground_mean_iou": 0.842671484065509,
+      "ignore_aware_mask_map50_95": 0.3805124938241847,
+      "major_recall": 0.4855072463768116,
+      "pooled_macro_f1": 0.6263463263034201,
+      "pooled_weighted_f1": 0.6452320481978715,
+      "seed": 17,
+      "source_macro_f1": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.4707988980716254,
+        "1001-San-Carlos-Island.geo.tif": 0.5138385777931198,
+        "1002-Ft-Myers-Beach-TFD.geo.tif": 0.6418341481196077,
+        "20210902-LA-DIV-01.geo.tif": 0.5977833747135218,
+        "20230830-SteinhatcheeRiver.geo.tif": 0.2961309523809524
+      }
+    },
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "source_macro_f1": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "maximum_pairwise_range": 0.06137755232437897,
+        "values_by_seed": {
+          "17": 0.4707988980716254,
+          "29": 0.4497418609785507,
+          "43": 0.4094213457472464
+        }
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "maximum_pairwise_range": 0.04269721331713938,
+        "values_by_seed": {
+          "17": 0.5138385777931198,
+          "29": 0.5328042328042327,
+          "43": 0.5565357911102592
+        }
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "maximum_pairwise_range": 0.02635413262244002,
+        "values_by_seed": {
+          "17": 0.6418341481196077,
+          "29": 0.6528194028194029,
+          "43": 0.6681882807420477
+        }
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "maximum_pairwise_range": 0.07993669642936907,
+        "values_by_seed": {
+          "17": 0.5977833747135218,
+          "29": 0.5909387831280328,
+          "43": 0.6708754795574019
+        }
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "maximum_pairwise_range": 0.03996185852981965,
+        "values_by_seed": {
+          "17": 0.2961309523809524,
+          "29": 0.25616909385113273,
+          "43": 0.27459016393442626
+        }
+      }
+    },
+    "status": "FROZEN_BEFORE_CANDIDATE_RESULTS",
+    "strong_improvement_requires": [
+      "equal_source_macro_f1 delta greater than the frozen positive boundary",
+      "at least three of five source-level macro F1 deltas are non-negative",
+      "major recall drop is not greater than 0.05",
+      "destroyed recall drop is not greater than 0.05",
+      "all data, geometry, alpha, leakage, and final-event gates pass"
+    ]
+  },
+  "cost_estimates": {
+    "b00_completed_training_minutes": [
+      52.39170807916671,
+      72.98557526804991,
+      49.262124825000015
+    ],
+    "candidate_metrics_used": false,
+    "external_to_internal_wall_clock_ratio": 1.1346738495074056,
+    "generic_96px_projected_minutes": 82.81482364791069,
+    "method": "conservative reuse of completed B00/R160 wall-clock evidence; no timing-epoch metrics were viewed",
+    "model_training_performed": false,
+    "projected_minutes_by_input_size": {
+      "160": 120.16666666666667,
+      "256": 244.6162110327077,
+      "384": 550.3864748235923,
+      "512": 978.4648441308308,
+      "768": 2201.545899294369,
+      "96": 82.81482364791069
+    },
+    "r160_external_minutes": 120.16666666666667,
+    "r160_internal_minutes": 105.90414745068325
+  },
+  "dark_rgb_audit": {
+    "audited_samples": 3242,
+    "definition": "all RGB channels <=10 after UAV-P01 black fill; exclude when original crop fraction >0.35",
+    "evaluation_protocol": {
+      "alpha_policy_unchanged": true,
+      "filter_train_and_validation": true,
+      "phase11_priority_status": "DEFERRED_BY_OWNER_PRIORITY",
+      "priority_decision_date": "2026-08-13",
+      "priority_reason": "Miguel does not consider the historical dark-RGB heuristic sufficiently relevant for the active phase-11 sequence",
+      "retained_subset_metrics": "report separately and never use them alone for selection",
+      "scientific_consequence": "P00 remains in the historical registry but will not be re-experimented in the active phase-11 queue; the project must not claim that every historical candidate was rerun",
+      "train_action": "exclude the 13 TRAIN crops whose historical dark fraction is >0.35",
+      "validation_action": "do not score the 4 filtered VALIDATION crops as ordinary retained predictions; keep all 972 frozen buildings in the coverage denominator and count each filtered crop as a missed building, including a dangerous false negative when its true label is major damage or destroyed"
+    },
+    "evaluation_protocol_frozen": true,
+    "excluded_by_label": {
+      "destroyed": 1,
+      "major damage": 3,
+      "minor damage": 4,
+      "no damage": 9
+    },
+    "excluded_by_role": {
+      "TRAIN": 13,
+      "VALIDATION": 4
+    },
+    "excluded_by_source": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": 2,
+      "1001-San-Carlos-Island.geo.tif": 14,
+      "20210902-LA-DIV-01.geo.tif": 1
+    },
+    "excluded_fraction": 0.005243676742751388,
+    "excluded_samples": 17,
+    "final_event_reads": 0,
+    "maximum_dark_fraction": 0.4587121342070054,
+    "median_dark_fraction": 0.00025349387235844067,
+    "minimum_dark_fraction": 0.0,
+    "training_started": false
+  },
+  "decision_required_from_miguel": [
+    "Review the completed Y8-UAV-P02-AUTOCONTRAST seed-17 result: NEEDS FULL DATA — INCONCLUSIVE, with a 0.1232 major-damage recall drop and 17 additional dangerous false negatives.",
+    "Do not start another P02 seed or the next logical candidate without the separate approval required by the individual-candidate workflow."
+  ],
+  "equivalence_audit": {
+    "Y8-UAV-B00": {
+      "logical_aliases": [
+        "Y8-UAV-P07-DIRECT",
+        "Y8-UAV-P08-RGB255",
+        "Y8-UAV-P09-UNCHANGED"
+      ],
+      "materialized_manifest_sha256": "293cacabf9978e5904e2541628346149037f6209e6658ce3135d3f994d6c2014",
+      "scientific_runs_reused": [
+        17,
+        29,
+        43
+      ],
+      "status": "EXACT_CONTROL_REUSE"
+    },
+    "Y8-UAV-M10": {
+      "context_margin_fraction": 0.1,
+      "effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+      "geometry": "original_polygon_margin_10pct",
+      "logical_aliases": [
+        "Y8-UAV-P04-M10",
+        "Y8-UAV-P05-B10"
+      ],
+      "materialized_manifest_sha256": "267675a06c8cd0112c018df6f0d10112fb32fcf8d154b89947332f0e8aa620ae",
+      "scientific_runs_reused": [
+        17,
+        29,
+        43
+      ],
+      "status": "EXACT_EQUIVALENCE"
+    },
+    "Y8-UAV-P08-YOLOPROCESSOR": {
+      "canonical_run_id": "Y8-UAV-B00",
+      "imagenet_mean_std_applied": false,
+      "local_source_file_sha256": "98c4638e545c648719199cb19a5faf279b8a39d5e0c673997cc7e8661b58deab",
+      "pinned_version": "8.4.104",
+      "status": "EXACT_EQUIVALENCE",
+      "verified_operation": "batch[\"img\"] = batch[\"img\"].float() / 255"
+    },
+    "Y8-UAV-R160": {
+      "decision": "NEEDS FULL DATA",
+      "does_not_replace_registered_p06_sizes": true,
+      "scientific_runs_reused": [
+        17,
+        29,
+        43
+      ],
+      "status": "EXISTING_RESULT_CARRIED_FORWARD"
+    }
+  },
+  "experiment_family_id": "Y8-UAV-REGISTRY-REPEAT-v1",
+  "external_actions": {
+    "dependency_installs": 0,
+    "downloads": 0,
+    "external_services_accessed": 0
+  },
+  "frozen_implementation": {
+    "a03_single_polygon_safety_amendment": {
+      "approval_date": "2026-08-11",
+      "approved_by": "Miguel",
+      "crop80_affected_direction_cells_of_18160": 5,
+      "crop90_affected_direction_cells_of_18160": 1,
+      "rule": "reduce the raster-and-retention maximum to the largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon"
+    },
+    "protocol": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+    "scientific_training_authorized": false,
+    "status": "PASS_READY_FOR_VISUAL_REVIEW_AND_TIMING_APPROVAL",
+    "timing_epoch_authorized": false
+  },
+  "geometry_gates": {
+    "centered_zoom_in_extreme": {
+      "1.05": {
+        "destroyed_fraction_retaining_at_least_90pct": 1.0,
+        "fraction_retaining_at_least_90pct": 0.9995594713656387,
+        "major_fraction_retaining_at_least_90pct": 0.9968944099378882,
+        "minimum_retention": 0.8257566068233441,
+        "train_buildings": 2270
+      },
+      "1.10": {
+        "destroyed_fraction_retaining_at_least_90pct": 0.8792270531400966,
+        "fraction_retaining_at_least_90pct": 0.5863436123348018,
+        "major_fraction_retaining_at_least_90pct": 0.6149068322981367,
+        "minimum_retention": 0.791022444273764,
+        "train_buildings": 2270
+      },
+      "1.20": {
+        "destroyed_fraction_retaining_at_least_90pct": 0.7536231884057971,
+        "fraction_retaining_at_least_90pct": 0.47841409691629955,
+        "major_fraction_retaining_at_least_90pct": 0.5248447204968945,
+        "minimum_retention": 0.6933914516248084,
+        "train_buildings": 2270
+      }
+    },
+    "context_margin_target_rasterization": {
+      "0.000": {
+        "empty_targets": 0,
+        "median_target_pixels": 4572.5,
+        "minimum_target_pixels": 960,
+        "samples": 3242
+      },
+      "0.050": {
+        "empty_targets": 0,
+        "median_target_pixels": 3828.5,
+        "minimum_target_pixels": 880,
+        "samples": 3242
+      },
+      "0.100": {
+        "empty_targets": 0,
+        "median_target_pixels": 3195.5,
+        "minimum_target_pixels": 640,
+        "samples": 3242
+      },
+      "0.125": {
+        "empty_targets": 0,
+        "median_target_pixels": 2998.5,
+        "minimum_target_pixels": 624,
+        "samples": 3242
+      },
+      "0.150": {
+        "empty_targets": 0,
+        "median_target_pixels": 2731.5,
+        "minimum_target_pixels": 592,
+        "samples": 3242
+      },
+      "0.175": {
+        "empty_targets": 0,
+        "median_target_pixels": 2560.0,
+        "minimum_target_pixels": 576,
+        "samples": 3242
+      },
+      "0.200": {
+        "empty_targets": 0,
+        "median_target_pixels": 2408.0,
+        "minimum_target_pixels": 560,
+        "samples": 3242
+      },
+      "0.250": {
+        "empty_targets": 0,
+        "median_target_pixels": 2061.0,
+        "minimum_target_pixels": 512,
+        "samples": 3242
+      },
+      "0.350": {
+        "empty_targets": 0,
+        "median_target_pixels": 1649.0,
+        "minimum_target_pixels": 348,
+        "samples": 3242
+      },
+      "0.500": {
+        "empty_targets": 0,
+        "median_target_pixels": 1166.0,
+        "minimum_target_pixels": 288,
+        "samples": 3242
+      }
+    },
+    "continuous_rotation": {
+      "15": {
+        "decision": "REJECT_GEOMETRY_GATE",
+        "destroyed_pass_rate": 0.8067632850241546,
+        "major_pass_rate": 0.5496894409937888,
+        "median_minimum_retention": 0.9914799369357987,
+        "minimum_retention": 0.9106483036614041,
+        "population_pass_rate": 0.5185022026431718,
+        "required_population_pass_rate": 0.95,
+        "required_retention": 0.99,
+        "train_buildings": 2270
+      },
+      "40": {
+        "decision": "REJECT_GEOMETRY_GATE",
+        "destroyed_pass_rate": 0.7729468599033816,
+        "major_pass_rate": 0.5093167701863354,
+        "median_minimum_retention": 0.9883089749973153,
+        "minimum_retention": 0.8427947598253275,
+        "population_pass_rate": 0.4788546255506608,
+        "required_population_pass_rate": 0.95,
+        "required_retention": 0.99,
+        "train_buildings": 2270
+      }
+    },
+    "gate_thresholds": {
+      "destroyed_fraction_retaining_at_least_90pct": 0.9,
+      "major_fraction_retaining_at_least_90pct": 0.9,
+      "minimum_any_building_retention": 0.8,
+      "population_fraction_retaining_at_least_90pct": 0.95
+    },
+    "model_training_performed": false,
+    "resolution_native_content": {
+      "1024": {
+        "TRAIN": {
+          "downsampled": 49,
+          "equal": 0,
+          "samples": 2270,
+          "upsampled": 2221,
+          "upsampled_fraction": 0.9784140969162995
+        },
+        "VALIDATION": {
+          "downsampled": 22,
+          "equal": 0,
+          "samples": 972,
+          "upsampled": 950,
+          "upsampled_fraction": 0.977366255144033
+        }
+      },
+      "160": {
+        "TRAIN": {
+          "downsampled": 1959,
+          "equal": 4,
+          "samples": 2270,
+          "upsampled": 307,
+          "upsampled_fraction": 0.13524229074889868
+        },
+        "VALIDATION": {
+          "downsampled": 853,
+          "equal": 2,
+          "samples": 972,
+          "upsampled": 117,
+          "upsampled_fraction": 0.12037037037037036
+        }
+      },
+      "256": {
+        "TRAIN": {
+          "downsampled": 1862,
+          "equal": 1,
+          "samples": 2270,
+          "upsampled": 407,
+          "upsampled_fraction": 0.17929515418502204
+        },
+        "VALIDATION": {
+          "downsampled": 796,
+          "equal": 0,
+          "samples": 972,
+          "upsampled": 176,
+          "upsampled_fraction": 0.18106995884773663
+        }
+      },
+      "384": {
+        "TRAIN": {
+          "downsampled": 1708,
+          "equal": 0,
+          "samples": 2270,
+          "upsampled": 562,
+          "upsampled_fraction": 0.2475770925110132
+        },
+        "VALIDATION": {
+          "downsampled": 725,
+          "equal": 0,
+          "samples": 972,
+          "upsampled": 247,
+          "upsampled_fraction": 0.25411522633744854
+        }
+      },
+      "512": {
+        "TRAIN": {
+          "downsampled": 1129,
+          "equal": 2,
+          "samples": 2270,
+          "upsampled": 1139,
+          "upsampled_fraction": 0.5017621145374449
+        },
+        "VALIDATION": {
+          "downsampled": 476,
+          "equal": 2,
+          "samples": 972,
+          "upsampled": 494,
+          "upsampled_fraction": 0.5082304526748971
+        }
+      },
+      "768": {
+        "TRAIN": {
+          "downsampled": 231,
+          "equal": 1,
+          "samples": 2270,
+          "upsampled": 2038,
+          "upsampled_fraction": 0.8977973568281938
+        },
+        "VALIDATION": {
+          "downsampled": 87,
+          "equal": 2,
+          "samples": 972,
+          "upsampled": 883,
+          "upsampled_fraction": 0.9084362139917695
+        }
+      },
+      "96": {
+        "TRAIN": {
+          "downsampled": 2191,
+          "equal": 5,
+          "samples": 2270,
+          "upsampled": 74,
+          "upsampled_fraction": 0.03259911894273128
+        },
+        "VALIDATION": {
+          "downsampled": 939,
+          "equal": 1,
+          "samples": 972,
+          "upsampled": 32,
+          "upsampled_fraction": 0.03292181069958848
+        }
+      }
+    },
+    "scope": "all 2,270 frozen TRAIN buildings",
+    "translation_source_window": {
+      "0.02": {
+        "destroyed_fraction_retaining_at_least_90pct": 1.0,
+        "fraction_retaining_at_least_90pct": 0.9995594713656387,
+        "major_fraction_retaining_at_least_90pct": 0.9968944099378882,
+        "minimum_retention": 0.8325698751746242,
+        "train_buildings": 2270
+      },
+      "0.05": {
+        "destroyed_fraction_retaining_at_least_90pct": 0.9903381642512077,
+        "fraction_retaining_at_least_90pct": 0.9753303964757709,
+        "major_fraction_retaining_at_least_90pct": 0.9658385093167702,
+        "minimum_retention": 0.7865602836527552,
+        "train_buildings": 2270
+      },
+      "0.10": {
+        "destroyed_fraction_retaining_at_least_90pct": 0.8019323671497585,
+        "fraction_retaining_at_least_90pct": 0.5215859030837005,
+        "major_fraction_retaining_at_least_90pct": 0.5807453416149069,
+        "minimum_retention": 0.6852425132120273,
+        "train_buildings": 2270
+      }
+    }
+  },
+  "individual_candidate_workflow": {
+    "advance_automatically": false,
+    "approval_date": "2026-08-13",
+    "approved_by": "Miguel",
+    "closure_required_before_next_candidate": true,
+    "next_candidate": "Y8-UAV-P02-AUTOCONTRAST",
+    "one_logical_candidate_per_chat": true,
+    "p00_active_queue_status": "DEFERRED_BY_OWNER_PRIORITY",
+    "p01_status": "FIXED_ALPHA_SAFETY_POLICY_NOT_A_CANDIDATE",
+    "scientific_training_authorized": false,
+    "scientific_authorization_consumed": true,
+    "scientific_result": "NEEDS FULL DATA — INCONCLUSIVE",
+    "scientific_epochs_completed": 30,
+    "next_gate": "AWAIT_MIGUEL_REVIEW_BEFORE_ANY_LATER_SEED_OR_CANDIDATE",
+    "shared_evidence_reuse": "allowed only when exact equivalence and continuing validity are demonstrated",
+    "timing_epoch_authorized": true,
+    "timing_epoch_completed": true
+  },
+  "leakage_and_final_event": {
+    "cross_role_group_overlap": 0,
+    "final_event_seal_id": "Y8-UAV-FINAL-EVENT-SEAL-v1",
+    "final_event_source_reads": 0,
+    "materialized_augmentation_rows": 0,
+    "same_frozen_population": true,
+    "same_train_validation_roles": true,
+    "sealed_references": 0
+  },
+  "matrix": {
+    "audited_state_counts": {
+      "APPROVED_HISTORICAL_RANGE_READY_FOR_VISUAL_AND_COST_GATE": 1,
+      "BLOCKED_NO_LOCAL_MATCHED_DSM": 5,
+      "BLOCKED_PROJECTED_OVER_FOUR_HOURS": 5,
+      "BLOCKED_TRAIN_SHADOW_AUDIT": 1,
+      "BLOCKED_UNIFORM_FIVE_SOURCE_COVERAGE": 1,
+      "BLOCKED_UNTIL_BOTH_COMPONENTS_PASS": 1,
+      "BLOCKED_UNTIL_SAFE_RESOLUTION_EXISTS": 2,
+      "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE": 1,
+      "GEOMETRY_GATE_PASS_REQUIRES_TIME_APPROVAL": 2,
+      "IMPLEMENTATION_AUDIT_PASS_REQUIRES_TIMING_APPROVAL": 6,
+      "SCIENTIFIC_SEED17_COMPLETE_AWAITING_MIGUEL_REVIEW": 1,
+      "READY_AFTER_TRAIN_STATISTICS_AUDIT": 2,
+      "READY_AS_LIMITED_DIAGNOSTIC_IDALIA_DESTROYED_LT20": 3,
+      "READY_FOR_CONTENT_AUDIT_ONLY": 1,
+      "READY_FOR_IMPLEMENTATION_AND_COST_GATE": 1,
+      "READY_FOR_VISUAL_AND_COST_GATE": 18,
+      "READY_FOR_VISUAL_GEOMETRY_AND_COST_GATE": 3,
+      "REJECT_GEOMETRY_GATE": 6,
+      "REUSE_EXACT_CONTROL": 3,
+      "REUSE_EXACT_EQUIVALENCE_PASSED": 3,
+      "REUSE_EXISTING_THREE_SEED_RESULT": 1
+    },
+    "configured_state_counts": {
+      "APPROVED_HISTORICAL_RANGE_READY_FOR_VISUAL_AND_COST_GATE": 1,
+      "BLOCKED_NO_LOCAL_MATCHED_DSM": 5,
+      "BLOCKED_PROJECTED_OVER_FOUR_HOURS": 4,
+      "BLOCKED_TRAIN_SHADOW_AUDIT": 1,
+      "BLOCKED_UNIFORM_FIVE_SOURCE_COVERAGE": 1,
+      "BLOCKED_UNTIL_BOTH_COMPONENTS_PASS": 1,
+      "BLOCKED_UNTIL_SAFE_RESOLUTION_EXISTS": 2,
+      "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE": 1,
+      "IMPLEMENTATION_AUDIT_PASS_REQUIRES_TIMING_APPROVAL": 6,
+      "SCIENTIFIC_SEED17_COMPLETE_AWAITING_MIGUEL_REVIEW": 1,
+      "READY_AFTER_TRAIN_STATISTICS_AUDIT": 2,
+      "READY_AS_LIMITED_DIAGNOSTIC_IDALIA_DESTROYED_LT20": 3,
+      "READY_FOR_CONTENT_AUDIT_ONLY": 1,
+      "READY_FOR_IMPLEMENTATION_AND_COST_GATE": 1,
+      "READY_FOR_VISUAL_AND_COST_GATE": 18,
+      "READY_FOR_VISUAL_AND_TIME_APPROVAL": 1,
+      "READY_FOR_VISUAL_GEOMETRY_AND_COST_GATE": 6,
+      "READY_TO_REPEAT_GEOMETRY_GATE": 5,
+      "REUSE_EXACT_CONTROL": 3,
+      "REUSE_EXISTING_THREE_SEED_RESULT": 1,
+      "REUSE_PENDING_EXACT_EQUIVALENCE": 2,
+      "REUSE_PENDING_LOCAL_CODE_EQUIVALENCE": 1
+    },
+    "families": 16,
+    "logical_rows": 67
+  },
+  "phase": 11,
+  "population": {
+    "sources": 5,
+    "total": 3242,
+    "train": 2270,
+    "validation": 972,
+    "validation_source_class_cells": 20
+  },
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "scientific_training_authorized": false,
+  "source_inventory": {
+    "alignment_effective_buildings": 1680,
+    "alignment_effective_fraction": 0.5181986428130784,
+    "alignment_sources_present": 3,
+    "external_access_performed": false,
+    "local_dsm_file_count": 0,
+    "local_dsm_filenames": [],
+    "matched_dsm_by_source": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": [],
+      "1001-San-Carlos-Island.geo.tif": [],
+      "1002-Ft-Myers-Beach-TFD.geo.tif": [],
+      "20210902-LA-DIV-01.geo.tif": [],
+      "20230830-SteinhatcheeRiver.geo.tif": []
+    },
+    "matched_rgb_sources_with_dsm": 0,
+    "maximum_gsd_cm_per_pixel": 12.7,
+    "minimum_gsd_cm_per_pixel": 3.0846632893574957,
+    "registered_gsd_augmentation_range_cm_per_pixel": [
+      2.0,
+      6.0
+    ],
+    "rgb_sources_expected": 5,
+    "rgb_sources_present": 5,
+    "source_pixels_read_for_inventory": false,
+    "sources_outside_registered_gsd_augmentation_range": [
+      "20230830-SteinhatcheeRiver.geo.tif"
+    ]
+  },
+  "status": "P02_SEED17_COMPLETE_AWAITING_MIGUEL_REVIEW",
+  "train_rgb_statistics": {
+    "all_train": {
+      "mean_rgb_0_1": [
+        0.5275473261689991,
+        0.5313232848125078,
+        0.5223225920368597
+      ],
+      "std_rgb_0_1": [
+        0.2534507347629632,
+        0.2547995257126271,
+        0.2657246109423358
+      ],
+      "valid_pixel_count": 16763314
+    },
+    "by_source": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "mean_rgb_0_1": [
+          0.5079262004033194,
+          0.5115127912102022,
+          0.5007054785473007
+        ],
+        "std_rgb_0_1": [
+          0.26504574505005857,
+          0.26961656738708834,
+          0.2816565154041748
+        ],
+        "valid_pixel_count": 5017751
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "mean_rgb_0_1": [
+          0.5219206367818856,
+          0.5257263183315747,
+          0.5182259957043349
+        ],
+        "std_rgb_0_1": [
+          0.26896361421846066,
+          0.26884549095078814,
+          0.27048235941181126
+        ],
+        "valid_pixel_count": 2690381
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "mean_rgb_0_1": [
+          0.5214023117284169,
+          0.5202732013783473,
+          0.5058660603058778
+        ],
+        "std_rgb_0_1": [
+          0.22714736703383492,
+          0.22889417705197376,
+          0.23620896080347845
+        ],
+        "valid_pixel_count": 4441800
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "mean_rgb_0_1": [
+          0.5621632963904438,
+          0.5388253699332003,
+          0.5200527564746573
+        ],
+        "std_rgb_0_1": [
+          0.21425450389941622,
+          0.21816011738690502,
+          0.23906647472038897
+        ],
+        "valid_pixel_count": 2085513
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "mean_rgb_0_1": [
+          0.5547222829763369,
+          0.5898305337692106,
+          0.6003808664104726
+        ],
+        "std_rgb_0_1": [
+          0.280042914505651,
+          0.2710875165921141,
+          0.283194058349214
+        ],
+        "valid_pixel_count": 2527869
+      }
+    },
+    "final_event_pixels_used": 0,
+    "scope": "TRAIN only; alpha-valid and non-padding rendered pixels",
+    "train_samples": 2270,
+    "validation_pixels_used": 0
+  },
+  "training": {
+    "candidate_metrics_auto_emitted_by_trainer": true,
+    "candidate_metrics_extracted_interpreted_or_used_for_selection": true,
+    "scientific_runs_started": 1,
+    "scientific_runs_completed": 1,
+    "timing_epochs_run": 1
+  },
+  "visual_evidence": {
+    "approved_parameter_visuals": [
+      "outputs/local_context/yolov8_uav_phase11_registry/parameter_proposal_visuals/P09_parameter_grid.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/parameter_proposal_visuals/A03_crop_geometry_proposals.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/parameter_proposal_visuals/A05_shadow_proposals.png"
+    ],
+    "artifacts": [
+      "outputs/local_context/yolov8_uav_phase11_registry/visuals/P00_P02_P03.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/visuals/P04.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/visuals/P05_P09.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/visuals/P06_P07.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/visuals/A01.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/visuals/A02.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/visuals/A03.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/visuals/A04.png"
+    ],
+    "blocked_visual_definitions": [
+      "UAV-P07 exact 2 cm and 3 cm two-stage renderer",
+      "UAV-M01 because no local matched DSM exists"
+    ],
+    "final_event_samples": 0,
+    "missing_train_cell": "Hurricane Idalia / destroyed",
+    "same_samples_across_ready_families": true,
+    "sample_count": 20,
+    "selection_role": "TRAIN only",
+    "status": "PARTIAL_PASS_WITH_EXPLICIT_BLOCKS"
+  }
+}

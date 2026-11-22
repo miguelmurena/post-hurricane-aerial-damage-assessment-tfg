@@ -1,0 +1,130 @@
+{
+  "manifest_id": "Y8-UAV-MASTER-MANIFEST-v1",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "created_date": "2026-08-05",
+  "dataset_repository": "CRASAR/CRASAR-U-DROIDs",
+  "sample_id_namespace": "y8-uav-master-sample-v1",
+  "building_group_namespace": "y8-uav-building-v1",
+  "eligible_labels": {
+    "no damage": 0,
+    "minor damage": 1,
+    "major damage": 2,
+    "destroyed": 3
+  },
+  "excluded_labels": [
+    "un-classified",
+    "obscured"
+  ],
+  "crop_policy": {
+    "geometry": "original released polygon bounding box",
+    "margin_fraction": 0.0,
+    "clip_bounds_to_raster": true,
+    "render_size": 96,
+    "preserve_aspect_ratio": true,
+    "square_padding": "symmetric black",
+    "rgb_interpolation": "bilinear",
+    "alpha_interpolation": "nearest"
+  },
+  "alpha_policy": {
+    "valid_when": "alpha > 0",
+    "invalid_rgb_fill": [
+      0,
+      0,
+      0
+    ],
+    "target_ignore_value": 255,
+    "rejection_operator": ">",
+    "rejection_threshold": 0.5
+  },
+  "duplicate_policy": {
+    "exact_hash": "sha256 of deterministic 96x96 alpha-masked RGB crop",
+    "perceptual_hash": "64-bit pHash of the same deterministic crop",
+    "phash_hamming_threshold": 6,
+    "perceptual_candidates_require_visual_review": true,
+    "unreviewed_candidates_are_not_merged": true
+  },
+  "prohibited_processing": [
+    "dark_rgb_missing_data_heuristic",
+    "global_auto_contrast",
+    "median_3x3_denoising",
+    "augmentation"
+  ],
+  "final_event_seal": "configs/yolov8_uav_final_event_seal.json",
+  "sources": [
+    {
+      "orthomosaic": "1001-San-Carlos-Island.geo.tif",
+      "event": "Hurricane Ian",
+      "publisher_partition": "Train",
+      "project_development_override": false,
+      "catalog_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+      "imagery_path": "train/imagery/UAS/1001-San-Carlos-Island.geo.tif",
+      "annotation_path": "train/annotations/UAS/building_damage_assessment/1001-San-Carlos-Island.geo.tif.json",
+      "expected_raw_records": 585,
+      "expected_four_class_records": 577,
+      "imagery_size_bytes": 1778565976,
+      "imagery_sha256": "4056bf84a6cc8cf96b09bc5c7abd1bea530fa4a405ed747bb548928dcd1107d5",
+      "annotation_size_bytes": 947916,
+      "annotation_sha256": "8c92c6abcfee0d055cb0f36ce2e7a5ea2a7f4aa63809ec9a59f4a465e3b6895a"
+    },
+    {
+      "orthomosaic": "1002-Ft-Myers-Beach-TFD.geo.tif",
+      "event": "Hurricane Ian",
+      "publisher_partition": "Train",
+      "project_development_override": false,
+      "catalog_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+      "imagery_path": "train/imagery/UAS/1002-Ft-Myers-Beach-TFD.geo.tif",
+      "annotation_path": "train/annotations/UAS/building_damage_assessment/1002-Ft-Myers-Beach-TFD.geo.tif.json",
+      "expected_raw_records": 772,
+      "expected_four_class_records": 761,
+      "imagery_size_bytes": 3536113635,
+      "imagery_sha256": "b741c319b874e498b1989d5ee9c93d919e15becae9dab86b64e60656133170bb",
+      "annotation_size_bytes": 1289511,
+      "annotation_sha256": "ba279479ef19c2bee7aecd9c71cfa52b9fbc4a62c311d424677eceb64e36b00c"
+    },
+    {
+      "orthomosaic": "20210902-LA-DIV-01.geo.tif",
+      "event": "Hurricane Ida",
+      "publisher_partition": "Train",
+      "project_development_override": false,
+      "catalog_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+      "imagery_path": "train/imagery/UAS/20210902-LA-DIV-01.geo.tif",
+      "annotation_path": "train/annotations/UAS/building_damage_assessment/20210902-LA-DIV-01.geo.tif.json",
+      "expected_raw_records": 348,
+      "expected_four_class_records": 342,
+      "imagery_size_bytes": 3640165000,
+      "imagery_sha256": "35f6c7a41dacb99b5e0e796d153f4c7a2443f22f14468f5328b2aa0debf8c938",
+      "annotation_size_bytes": 530094,
+      "annotation_sha256": "e7d5742d73a6b3889e6e4cc84ba85e20b172698aa2a516b035c50e4a7a72cbc9"
+    },
+    {
+      "orthomosaic": "20230830-SteinhatcheeRiver.geo.tif",
+      "event": "Hurricane Idalia",
+      "publisher_partition": "Test",
+      "project_development_override": true,
+      "catalog_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+      "imagery_path": "test/imagery/UAS/20230830-SteinhatcheeRiver.geo.tif",
+      "annotation_path": "test/annotations/UAS/building_damage_assessment/20230830-SteinhatcheeRiver.geo.tif.json",
+      "expected_raw_records": 619,
+      "expected_four_class_records": 574,
+      "imagery_size_bytes": 552849062,
+      "imagery_sha256": "610e61cb10e6a21d233d03f6f303a6a93e2b88ea8594bddc5bc60eff77e6ea0e",
+      "annotation_size_bytes": 963649,
+      "annotation_sha256": "25b22f54f6dfe5537651b5d2c974d27f254b89ea7ccd8532dae47c4e4fa1a112"
+    },
+    {
+      "orthomosaic": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+      "event": "Hurricane Ian",
+      "publisher_partition": "Train",
+      "project_development_override": false,
+      "catalog_revision": "16c84a44376d03b7f4e851c2389c321ef9d9c5f2",
+      "imagery_path": "train/imagery/UAS/1001-Kennedy-Green-Mobile-Homes.geo.tif",
+      "annotation_path": "train/annotations/UAS/building_damage_assessment/1001-Kennedy-Green-Mobile-Homes.geo.tif.json",
+      "expected_raw_records": 1043,
+      "expected_four_class_records": 994,
+      "imagery_size_bytes": 2240216777,
+      "imagery_sha256": "ffab4194aaeddbbc214649647a53954201b12c0cd42b3127f0b10c8fc2d3da82",
+      "annotation_size_bytes": 1834101,
+      "annotation_sha256": "431bbe4a42d56d16d81b94bf3fcf842e9dd4932624343b823173003535d08475"
+    }
+  ]
+}

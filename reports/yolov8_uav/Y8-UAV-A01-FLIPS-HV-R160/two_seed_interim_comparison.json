@@ -1,0 +1,92 @@
+{
+  "all_scientific_checks_pass": true,
+  "candidate_id": "Y8-UAV-A01-FLIPS-HV-R160",
+  "claim_boundary": "within-known-source paired comparison only; not unseen-source, unseen-region, or unseen-event generalization",
+  "control": "Y8-UAV-R160",
+  "keep_allowed": false,
+  "mean_candidate_minus_control": {
+    "calibration_brier_score": -0.04270997047290645,
+    "calibration_expected_calibration_error": -0.08824018776266274,
+    "dangerous_false_negative_count": -12.5,
+    "ignore_aware_dice": 0.0005800003693435252,
+    "ignore_aware_foreground_mean_iou": -0.00043585785041766467,
+    "ignore_aware_mask_map50_95": 0.02101407202404934,
+    "major_recall": 0.07971014492753623,
+    "missed_building_rate": -0.002057613168724281,
+    "pooled_balanced_accuracy": 0.02960011567089954,
+    "pooled_macro_f1": 0.017333106672803966,
+    "pooled_weighted_f1": 0.014533307446632449,
+    "source_balanced_macro_f1": 0.02295630750122879
+  },
+  "mean_class_metric_deltas": {
+    "destroyed": {
+      "f1": -0.011097481015513777,
+      "precision": -0.032165233944225546,
+      "recall": 0.016666666666666663
+    },
+    "major damage": {
+      "f1": 0.061726560952155396,
+      "precision": 0.03087192328372257,
+      "recall": 0.07971014492753623
+    },
+    "minor damage": {
+      "f1": 0.011464699127747002,
+      "precision": -0.0012231970202579157,
+      "recall": 0.024221453287197214
+    },
+    "no damage": {
+      "f1": 0.007238647626827632,
+      "precision": 0.01627896655820582,
+      "recall": -0.00219780219780219
+    }
+  },
+  "mean_dangerous_false_negative_count": {
+    "candidate": 68.5,
+    "control": 81.0,
+    "delta": -12.5
+  },
+  "mean_nonnegative_source_count": 3,
+  "mean_source_macro_f1_deltas": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.007682510879404553,
+    "1001-San-Carlos-Island.geo.tif": 0.009160183436610125,
+    "1002-Ft-Myers-Beach-TFD.geo.tif": -0.0225048889552506,
+    "20210902-LA-DIV-01.geo.tif": -0.0008150356783440116,
+    "20230830-SteinhatcheeRiver.geo.tif": 0.12125876782372383
+  },
+  "next_gate": "MIGUEL_AUTHORIZES_FLIPS_HV_SEED43_OR_CLOSES_DEFERS_ROW",
+  "paired_seed_losses": 0,
+  "paired_seed_results": [
+    {
+      "dangerous_false_negative_delta": -15,
+      "decision": "NEEDS FULL DATA — INCONCLUSIVE",
+      "destroyed_recall_delta": 0.011111111111111072,
+      "major_recall_delta": 0.10869565217391303,
+      "seed": 17,
+      "source_balanced_macro_f1_delta": 0.0034859409029731614
+    },
+    {
+      "dangerous_false_negative_delta": -10,
+      "decision": "NEEDS FULL DATA — STRONG IMPROVEMENT",
+      "destroyed_recall_delta": 0.022222222222222254,
+      "major_recall_delta": 0.050724637681159424,
+      "seed": 29,
+      "source_balanced_macro_f1_delta": 0.04242667409948442
+    }
+  ],
+  "paired_seed_wins": 2,
+  "planned_screen_seeds": [
+    17,
+    29,
+    43
+  ],
+  "recommendation": "AUTHORIZE_SEED43_AS_THE_SEPARATE_FINAL_PAIRED_SCREEN_SEED_IF_MIGUEL_WANTS_TO_RESOLVE_FLIPS",
+  "registered_strong_boundary": 0.01942753750200593,
+  "seeds_completed": [
+    17,
+    29
+  ],
+  "status": "PASS",
+  "three_seed_screen_complete": false,
+  "two_seed_interim_decision": "NEEDS FULL DATA — INCONCLUSIVE",
+  "two_seed_interpretation": "Promising but incomplete: both paired seeds improve the primary metric and the two-seed mean exceeds the registered boundary, but source effects change sign, the mean gain is concentrated in Idalia, and destroyed precision/F1 deteriorate on average despite higher recall."
+}

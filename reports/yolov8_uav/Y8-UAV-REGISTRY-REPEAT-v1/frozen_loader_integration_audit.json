@@ -1,0 +1,115 @@
+{
+  "audit_date": "2026-08-11",
+  "checks": {
+    "a03_and_a05_validation_bit_exact_to_b00": "PASS",
+    "a03_cache_bridge_lossless": "PASS",
+    "alpha_invalid_rgb_black": "PASS",
+    "candidate_metrics_computed": 0,
+    "no_epoch_started": "PASS",
+    "no_model_loaded": "PASS",
+    "p09_validation_targets_unchanged": "PASS",
+    "six_train_profiles_loaded": "PASS"
+  },
+  "deterministic_p09_validation_preprocessing": {
+    "Y8-UAV-P09-ATTENUATED": "PASS_TARGETS_UNCHANGED_RGB_PREPROCESSED",
+    "Y8-UAV-P09-BLUR": "PASS_TARGETS_UNCHANGED_RGB_PREPROCESSED"
+  },
+  "implementation_id": "Y8-UAV-P11-FROZEN-IMPLEMENTATION-v1",
+  "status": "PASS",
+  "train_only_validation_identity": {
+    "Y8-UAV-A03-CROP90": "PASS_BIT_EXACT_TO_B00",
+    "Y8-UAV-A05-SHADOW10-25": "PASS_BIT_EXACT_TO_B00"
+  },
+  "train_profiles": {
+    "Y8-UAV-A03-CROP80": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        96,
+        96
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "validity_shape": [
+        96,
+        96
+      ]
+    },
+    "Y8-UAV-A03-CROP90": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        96,
+        96
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "validity_shape": [
+        96,
+        96
+      ]
+    },
+    "Y8-UAV-A05-SHADOW10-25": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        96,
+        96
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "validity_shape": [
+        96,
+        96
+      ]
+    },
+    "Y8-UAV-A05-SHADOW25-50": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        96,
+        96
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "validity_shape": [
+        96,
+        96
+      ]
+    },
+    "Y8-UAV-P09-ATTENUATED": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        96,
+        96
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "validity_shape": [
+        96,
+        96
+      ]
+    },
+    "Y8-UAV-P09-BLUR": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        96,
+        96
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "validity_shape": [
+        96,
+        96
+      ]
+    }
+  }
+}

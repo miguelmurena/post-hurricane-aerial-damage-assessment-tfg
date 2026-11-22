@@ -1,0 +1,33 @@
+{
+  "candidate_id": "Y8-UAV-P02-AUTOCONTRAST",
+  "checks": {
+    "metrics_not_used_for_selection": true,
+    "next_candidate_not_prepared": true,
+    "one_checkpoint_written": true,
+    "one_epoch_only": true,
+    "registered_p02_profile_used": true,
+    "same_full_population": true,
+    "same_initial_weights": true,
+    "same_seed_17": true,
+    "same_train_validation_roles": true,
+    "scientific_training_not_run": true,
+    "zero_final_event_references": true,
+    "zero_final_event_source_reads": true
+  },
+  "complete_timing_epochs": 1,
+  "control": "Y8-UAV-B00",
+  "measured_epoch_seconds_including_validation_and_checkpoint": 143.549,
+  "metrics_extracted_to_timing_report": false,
+  "metrics_interpreted": false,
+  "metrics_used_for_scientific_selection": false,
+  "model_metrics_prohibited": true,
+  "next_candidate_prepared": false,
+  "observed_one_epoch_total_wall_seconds": 191.0958530830003,
+  "projected_30_epoch_minutes": 71.7745,
+  "purpose": "one-epoch timing only",
+  "scientific_training_completed": false,
+  "seed": 17,
+  "status": "PASS",
+  "time_band": "REQUIRES_SEPARATE_SCIENTIFIC_RUN_AUTHORIZATION",
+  "trainer_console_auto_emitted_metrics": true
+}

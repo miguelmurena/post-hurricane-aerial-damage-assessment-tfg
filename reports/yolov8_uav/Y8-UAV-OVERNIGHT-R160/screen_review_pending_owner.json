@@ -1,0 +1,54 @@
+{
+  "status": "PASS_COMPLETE_AWAITING_OWNER_REVIEW",
+  "plan_id": "Y8-UAV-OVERNIGHT-R160-v1",
+  "control": "Y8-UAV-R160",
+  "seed": 17,
+  "primary_metric": "equal_source_macro_f1",
+  "primary_control": 0.5553355245754931,
+  "candidates": {
+    "Y8-UAV-A06-BALANCED-R160": {
+      "primary_delta": -0.033051645350580694,
+      "nonnegative_sources": 2,
+      "major_recall_delta": 0.1449275362318841,
+      "destroyed_recall_delta": -0.033333333333333326,
+      "dangerous_false_negative_delta": -20,
+      "dice_delta": -0.026125697975734496,
+      "runner_label": "NEEDS FULL DATA - LARGE DETERIORATION",
+      "formal_label": "PENDING_METHODOLOGY_CONFLICT",
+      "recommendation": "PRESERVE_FROZEN_REGISTRY_RULE_AND_REVIEW_OPERATIONAL_REJECTION"
+    },
+    "Y8-UAV-A03-CROP90-R160": {
+      "primary_delta": -0.06246053664462159,
+      "nonnegative_sources": 1,
+      "major_recall_delta": 0.13768115942028986,
+      "destroyed_recall_delta": -0.1333333333333333,
+      "dangerous_false_negative_delta": -17,
+      "dice_delta": -0.059857793790374814,
+      "formal_label": "NEEDS FULL DATA - SEVERE-CLASS SAFEGUARD FAILED",
+      "recommendation": "REJECT_NO_LATER_SEEDS"
+    },
+    "Y8-UAV-A05-SHADOW10-25-R160": {
+      "primary_delta": -0.011293326204305343,
+      "nonnegative_sources": 3,
+      "major_recall_delta": 0.050724637681159424,
+      "destroyed_recall_delta": 0.033333333333333326,
+      "dangerous_false_negative_delta": -10,
+      "dice_delta": -0.03354111307778973,
+      "formal_label": "NEEDS FULL DATA - INCONCLUSIVE",
+      "recommendation": "ONLY_BALANCED_CANDIDATE_FOR_OWNER_REVIEW_OF_PAIRED_SEEDS_29_43"
+    }
+  },
+  "methodology_conflict": {
+    "id": "Y8-UAV-A06-LARGE-DETERIORATION-RULE-CONFLICT",
+    "runner_rule": "primary delta below frozen negative boundary after severe-drop guardrails pass",
+    "frozen_registry_rule": "also requires neither severe recall to improve by at least 0.05 and dangerous false negatives not to decrease",
+    "recommended_resolution": "PRESERVE_THE_PREEXISTING_FROZEN_REGISTRY_RULE",
+    "owner_decision_required": true
+  },
+  "pipeline_changed": false,
+  "later_seeds_authorized": false,
+  "combined_augmentations_run": false,
+  "final_event_references": 0,
+  "final_event_source_reads": 0,
+  "claim_boundary": "Within-source validation on five known UAS sources; not unseen-event evidence."
+}

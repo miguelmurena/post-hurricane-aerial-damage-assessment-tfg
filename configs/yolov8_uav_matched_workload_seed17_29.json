@@ -1,0 +1,135 @@
+{
+  "experiment_id": "Y8-UAV-MATCHED-WORKLOAD-S17-S29",
+  "date": "2026-09-15",
+  "status": "AUTHORIZED_CACHED_EXPLORATORY_ANALYSIS",
+  "output_root": "outputs/local_context/yolov8_uav_matched_workload_seed17_29",
+  "parent_output": "outputs/local_context/yolov8_uav_paired_seed29",
+  "seed17_output": "outputs/local_context/yolov8_uav_orthomosaic_flips_seed17",
+  "seed17_control_output": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17",
+  "strict_reference_config": "configs/yolov8_uav_orthomosaic_resampling_seed17.json",
+  "strict_preparation": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/preparation_summary.json",
+  "expected_buildings": 3242,
+  "expected_severe": 757,
+  "seeds": [
+    17,
+    29
+  ],
+  "checkpoint_epoch": 30,
+  "fixed_threshold": 0.5,
+  "cached_confidence_floor": 0.001,
+  "score": "maximum confidence among saved predictions whose predicted class is major/destroyed; None if absent",
+  "severe_class_ids": [
+    2,
+    3
+  ],
+  "ensemble_score": "maximum member score; identical to OR at any common threshold",
+  "strategies": {
+    "r160_17": [
+      "r160_17"
+    ],
+    "flips_17": [
+      "flips_17"
+    ],
+    "mixed_17": [
+      "r160_17",
+      "flips_17"
+    ],
+    "r160_29": [
+      "r160_29"
+    ],
+    "flips_29": [
+      "flips_29"
+    ],
+    "mixed_29": [
+      "r160_29",
+      "flips_29"
+    ],
+    "ordinary_pair": [
+      "r160_17",
+      "r160_29"
+    ]
+  },
+  "anchors": {
+    "17": {
+      "strategy": "mixed_17",
+      "global_budget": 1214,
+      "source_budgets": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": 535,
+        "1001-San-Carlos-Island.geo.tif": 136,
+        "1002-Ft-Myers-Beach-TFD.geo.tif": 340,
+        "20210902-LA-DIV-01.geo.tif": 138,
+        "20230830-SteinhatcheeRiver.geo.tif": 65
+      },
+      "primary_comparators": [
+        "r160_17",
+        "flips_17",
+        "mixed_17",
+        "ordinary_pair"
+      ]
+    },
+    "29": {
+      "strategy": "mixed_29",
+      "global_budget": 1146,
+      "source_budgets": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": 458,
+        "1001-San-Carlos-Island.geo.tif": 190,
+        "1002-Ft-Myers-Beach-TFD.geo.tif": 296,
+        "20210902-LA-DIV-01.geo.tif": 154,
+        "20230830-SteinhatcheeRiver.geo.tif": 48
+      },
+      "primary_comparators": [
+        "r160_29",
+        "flips_29",
+        "mixed_29",
+        "ordinary_pair"
+      ]
+    }
+  },
+  "primary_matching": "same alert count within each source as the fixed mixed OR anchor; pooled and equal-source results",
+  "secondary_matching": "same total alert count pooled across sources; show source reallocation",
+  "rank_tie_break": "ascending immutable sample_id after descending score; no true label, IoU or event in ranking",
+  "no_score_policy": "do not rank crops without a retained severe prediction; unmatched budget marked NOT_ATTAINABLE_WITH_CACHED_SCORES; no arbitrary zero-score filling",
+  "curve_policy": "complete global prefix ranking from zero to number of retained severe-score crops; step curve, no smoothing or threshold choice",
+  "endpoints": [
+    "binary severe recall",
+    "precision",
+    "tp",
+    "fn",
+    "fp",
+    "tn",
+    "alerts",
+    "false_positive_rate",
+    "binary F1",
+    "balanced accuracy",
+    "equal-source recall",
+    "per-source/event/true-class counts"
+  ],
+  "false_positive_budget_matching": false,
+  "source_specific_thresholds_are_deployable": false,
+  "registered_previous_classification_outputs": "unchanged; four-class F1/masks not replaced by binary alert metrics",
+  "visual_reference": "outputs/local_context/yolov8_uav_orthomosaic_flips_error_review/visual_selection.json",
+  "visual_policy": "same frozen56 crops, original images/targets and tabulated fixed/matched alert decisions; no new selection from favorable outcomes",
+  "authorization": {
+    "by": "Miguel",
+    "message": "vale hazlo",
+    "cached_analysis": true,
+    "cross_seed_ordinary_or": true,
+    "threshold_curves_for_description": true,
+    "operational_threshold_change": false,
+    "new_inference": false,
+    "new_training": false,
+    "new_member_selection": false,
+    "external_access": false,
+    "final_event_access": false
+  },
+  "decision": "PENDING",
+  "keep_allowed": false,
+  "limitations": [
+    "Descriptive development-only ranking study; all comparison choices finalized before new metrics.",
+    "Same3242 buildings and overlapping model members; neither independent doubled sample nor untouched-event confirmation.",
+    "Source-matched quotas are retrospective workload controls, not deployable per-source thresholds.",
+    "A single-model topK workload comparator changes alert sensitivity, not model weights.",
+    "Saved predictions retain winning class only and post-NMS detections; cannot recover subfloor or suppressed predictions.",
+    "The ordinary two-model pair is one cross-seed comparator, not two independent replications."
+  ]
+}

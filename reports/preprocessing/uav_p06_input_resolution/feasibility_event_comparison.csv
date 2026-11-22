@@ -1,0 +1,11 @@
+variant,event,seed_count,evaluation_count,macro_f1_mean,macro_f1_std,recall_major_damage_mean,recall_destroyed_mean,ordinal_mae_mean
+size_256_pad_bilinear,Hurricane Ian,1,228,0.10553633217993079,0.0,0.0,0.0,0.9254385964912281
+size_256_pad_bilinear,Hurricane Ida,1,103,0.11278195488721805,0.0,0.0,0.0,0.912621359223301
+size_384_pad_bilinear,Hurricane Ian,1,228,0.10553633217993079,0.0,0.0,0.0,0.9254385964912281
+size_384_pad_bilinear,Hurricane Ida,1,103,0.11278195488721805,0.0,0.0,0.0,0.912621359223301
+size_512_pad_bilinear,Hurricane Ian,1,228,0.11048993374108051,0.0,0.0,0.0,0.9210526315789473
+size_512_pad_bilinear,Hurricane Ida,1,103,0.11278195488721805,0.0,0.0,0.0,0.912621359223301
+size_768_pad_bilinear,Hurricane Ian,1,228,0.11048993374108051,0.0,0.0,0.0,0.9210526315789473
+size_768_pad_bilinear,Hurricane Ida,1,103,0.11278195488721805,0.0,0.0,0.0,0.912621359223301
+size_96_pad_bilinear,Hurricane Ian,1,228,0.10553633217993079,0.0,0.0,0.0,0.9254385964912281
+size_96_pad_bilinear,Hurricane Ida,1,103,0.11278195488721805,0.0,0.0,0.0,0.912621359223301

@@ -1,0 +1,466 @@
+{
+  "alpha_geometry_and_leakage": {
+    "augmentation_rows": 0,
+    "boxes_changed": 0,
+    "building_exclusions": 0,
+    "building_rgb_maximum_absolute_difference": 0,
+    "claim_boundary": "within-source development validation only",
+    "cross_role_identity_or_duplicate_group_overlaps": 0,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "invalid_rgb_nonblack_pixels": 0,
+    "labels_changed": 0,
+    "masks_changed": 0,
+    "validity_sidecars_changed": 0
+  },
+  "artifacts": {
+    "local_sample_audit": "outputs/local_context/yolov8_uav_phase11_p04_mask/sample_effects.csv",
+    "local_visual": "outputs/local_context/yolov8_uav_phase11_p04_mask/P04_mask_visual.png",
+    "sanitized_report": "reports/yolov8_uav/Y8-UAV-P04-MASK/no_training_audit.json"
+  },
+  "audit_date": "2026-08-14",
+  "audit_id": "Y8-UAV-P04-MASK-NO-TRAINING-AUDIT-v2",
+  "candidate_id": "Y8-UAV-P04-MASK",
+  "canonical_alias": "Y8-UAV-P09-BLACK",
+  "control": "Y8-UAV-B00",
+  "cost": {
+    "candidate_scientific_epoch_completed": false,
+    "candidate_timing_epoch_completed": false,
+    "full_static_audit_ms_per_sample": 2.9633098781615757,
+    "full_static_audit_seconds": 9.607050624999829,
+    "mask_application_microseconds_per_sample": 580.9703038494403,
+    "mask_application_seconds_for_all_b00_samples": 1.8835057250798855,
+    "shared_conservative_projection_minutes_30_epochs": 82.81
+  },
+  "definition": {
+    "alpha_invalid_restoration": "black after masking",
+    "application_scope": "train_and_validation",
+    "augmentation": false,
+    "building_support": "released polygon rasterized on B00 canvas",
+    "exterior_treatment": "set every pixel outside the polygon to black",
+    "historical_evidence": "The earlier five-seed small-CNN tie-break rejected masking after equal-event macro F1 fell by 0.0461 and major/destroyed recall fell materially; this is context, not a YOLO result.",
+    "hypothesis": "Replacing every pixel outside the released building polygon with black may improve damage recognition by forcing attention onto the building.",
+    "known_risk": "Masking removes debris, flooding, displaced materials, vegetation, and neighboring-damage context that may be important for major damage and destroyed buildings.",
+    "pixel_application_stage": "frozen B00 96x96 uint8 image before RGB/255 normalization",
+    "problem": "The incidental exterior context inside the current 0% bounding box may let the model use background shortcuts instead of building damage evidence."
+  },
+  "evidence_reuse": {
+    "b00_seed_17_scientific_control": "REUSE_PLANNED_ONLY_AFTER_TIMING_APPROVAL",
+    "historical_small_cnn_result": "CONTEXT_ONLY_NOT_A_YOLO_RESULT",
+    "same_20_train_visual_ids": true,
+    "shared_population_split_leakage_and_laura_gate": "REUSED_AFTER_HASH_AND_CURRENT_STATE_VERIFICATION"
+  },
+  "exactness": {
+    "b00_image_file_hashes_verified": 3242,
+    "b00_label_hashes_verified": 3242,
+    "b00_renderer_reused_bit_exact_before_masking": true,
+    "b00_validity_hashes_verified": 3242,
+    "building_masks_reconstructed_from_hash_verified_frozen_labels": 3242,
+    "canonical_p09_black_equivalence": "EXACT_BY_DEFINITION",
+    "determinism_failures": 0,
+    "maximum_absolute_stored_polygon_pixel_count_delta": 4,
+    "pillow_version": "12.3.0",
+    "rows_different_from_stored_build_time_polygon_count": 62,
+    "stored_count_difference_interpretation": "The hash-verified YOLO labels are the geometry source of truth. Pillow 12.3.0 reconstructs 62 label masks with 1-4 more boundary pixels than the count stored by the earlier build environment; labels, boxes, and training targets are unchanged."
+  },
+  "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_EXACTLY_ONE_TIMING_EPOCH",
+  "pixel_effect": {
+    "by_class": {
+      "destroyed": {
+        "changed_samples": 293,
+        "mean_absolute_rgb_difference": {
+          "maximum": 91.11029182272159,
+          "mean": 51.917745643481226,
+          "median": 58.37564599483204,
+          "minimum": 0.0,
+          "q25": 41.90267412935324,
+          "q75": 68.60693705673759
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9865319865319865,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 297,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.7050561797752809,
+          "mean": 0.4233388738005071,
+          "median": 0.500438596491228,
+          "minimum": 0.0,
+          "q25": 0.39287935323383083,
+          "q75": 0.5221064814814815
+        }
+      },
+      "major damage": {
+        "changed_samples": 448,
+        "mean_absolute_rgb_difference": {
+          "maximum": 100.24376673360108,
+          "mean": 38.27279483147006,
+          "median": 42.50806838815559,
+          "minimum": 0.0,
+          "q25": 13.139862551203278,
+          "q75": 59.18969120573424
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9739130434782609,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 460,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.8046568627450981,
+          "mean": 0.3374171170998883,
+          "median": 0.4151976495726496,
+          "minimum": 0.0,
+          "q25": 0.11903669114516816,
+          "q75": 0.513893002595161
+        }
+      },
+      "minor damage": {
+        "changed_samples": 944,
+        "mean_absolute_rgb_difference": {
+          "maximum": 106.18996913580247,
+          "mean": 33.70865485375674,
+          "median": 34.36251653439153,
+          "minimum": 0.0,
+          "q25": 10.013573232323232,
+          "q75": 53.34559461805556
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9782383419689119,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 965,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.7152777777777778,
+          "mean": 0.31141002581761446,
+          "median": 0.36159003831417624,
+          "minimum": 0.0,
+          "q25": 0.11029411764705882,
+          "q75": 0.5019778481012658
+        }
+      },
+      "no damage": {
+        "changed_samples": 1488,
+        "mean_absolute_rgb_difference": {
+          "maximum": 113.36797924297925,
+          "mean": 29.583226829101545,
+          "median": 24.165084628126166,
+          "minimum": 0.0,
+          "q25": 7.011462279040405,
+          "q75": 51.19942704472449
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9789473684210527,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 1520,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.7257326007326007,
+          "mean": 0.26842125240060366,
+          "median": 0.20848673970306514,
+          "minimum": 0.0,
+          "q25": 0.06523899652664714,
+          "q75": 0.4892322097378277
+        }
+      }
+    },
+    "by_role": {
+      "TRAIN": {
+        "changed_samples": 2221,
+        "mean_absolute_rgb_difference": {
+          "maximum": 113.36797924297925,
+          "mean": 33.78406857932684,
+          "median": 33.591062416583256,
+          "minimum": 0.0,
+          "q25": 8.836058402886454,
+          "q75": 55.29437134502924
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9784140969162995,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 2270,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.7525052742616034,
+          "mean": 0.30303553266148575,
+          "median": 0.3418851075915531,
+          "minimum": 0.0,
+          "q25": 0.09012515262515262,
+          "q75": 0.5017590190264394
+        }
+      },
+      "VALIDATION": {
+        "changed_samples": 952,
+        "mean_absolute_rgb_difference": {
+          "maximum": 106.18996913580247,
+          "mean": 34.80512049138666,
+          "median": 36.529259492784085,
+          "minimum": 0.0,
+          "q25": 9.104784961992044,
+          "q75": 55.75114836516204
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9794238683127572,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 972,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.8046568627450981,
+          "mean": 0.31025086296917925,
+          "median": 0.36478004715491175,
+          "minimum": 0.0,
+          "q25": 0.0891567518605562,
+          "q75": 0.5007156841016549
+        }
+      }
+    },
+    "by_source": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "changed_samples": 940,
+        "mean_absolute_rgb_difference": {
+          "maximum": 84.20825617283951,
+          "mean": 21.047683718768695,
+          "median": 13.600164707977207,
+          "minimum": 0.0,
+          "q25": 6.103483555515702,
+          "q75": 36.22362434462593
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.951417004048583,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 988,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.7152777777777778,
+          "mean": 0.19579722159654292,
+          "median": 0.12915641058859093,
+          "minimum": 0.0,
+          "q25": 0.07284902597402598,
+          "q75": 0.3640013415404041
+        }
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "changed_samples": 570,
+        "mean_absolute_rgb_difference": {
+          "maximum": 82.63492838541667,
+          "mean": 37.0978253351107,
+          "median": 37.92676352339181,
+          "minimum": 0.0,
+          "q25": 23.680037313432837,
+          "q75": 51.62042824074074
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9878682842287695,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 577,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.6640277777777778,
+          "mean": 0.3683926625289131,
+          "median": 0.42058691756272404,
+          "minimum": 0.0,
+          "q25": 0.25949754901960786,
+          "q75": 0.5043859649122807
+        }
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "changed_samples": 752,
+        "mean_absolute_rgb_difference": {
+          "maximum": 93.16379123263889,
+          "mean": 49.447964937846415,
+          "median": 54.3627025462963,
+          "minimum": 0.0,
+          "q25": 44.376763668430335,
+          "q75": 63.34487007168459
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.988173455978975,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 761,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.6955321285140562,
+          "mean": 0.4201645054198034,
+          "median": 0.49780701754385964,
+          "minimum": 0.0,
+          "q25": 0.4365997942386831,
+          "q75": 0.5140008960573477
+        }
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "changed_samples": 342,
+        "mean_absolute_rgb_difference": {
+          "maximum": 113.36797924297925,
+          "mean": 63.42476995226958,
+          "median": 62.24440573593873,
+          "minimum": 20.995306776556777,
+          "q25": 55.55852141203704,
+          "q75": 70.2247340425532
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "minimum": 1.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 342,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.8046568627450981,
+          "mean": 0.5393711767659002,
+          "median": 0.5286181294326242,
+          "minimum": 0.19516941391941392,
+          "q25": 0.5029080547863924,
+          "q75": 0.5557140272362047
+        }
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "changed_samples": 569,
+        "mean_absolute_rgb_difference": {
+          "maximum": 89.14013732833958,
+          "mean": 15.677148813275409,
+          "median": 8.067609090482534,
+          "minimum": 0.0,
+          "q25": 5.216710249467817,
+          "q75": 19.655299272486772
+        },
+        "removed_context_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9912891986062717,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "samples": 574,
+        "valid_exterior_pixel_fraction": {
+          "maximum": 0.6679964539007093,
+          "mean": 0.138038581276375,
+          "median": 0.06686889499389499,
+          "minimum": 0.0,
+          "q25": 0.04893968456947997,
+          "q75": 0.1897970715408805
+        }
+      }
+    },
+    "changed_samples": 3173,
+    "identity_samples": 69,
+    "mean_absolute_rgb_difference": {
+      "maximum": 113.36797924297925,
+      "mean": 34.09019518590368,
+      "median": 34.41095508560824,
+      "minimum": 0.0,
+      "q25": 8.866688520882239,
+      "q75": 55.47331766645346
+    },
+    "removed_context_pixel_fraction": {
+      "maximum": 1.0,
+      "mean": 0.9787168414558914,
+      "median": 1.0,
+      "minimum": 0.0,
+      "q25": 1.0,
+      "q75": 1.0
+    },
+    "severe_classes": {
+      "changed_samples": 741,
+      "mean_absolute_rgb_difference": {
+        "maximum": 100.24376673360108,
+        "mean": 43.62622995850746,
+        "median": 50.142105263157895,
+        "minimum": 0.0,
+        "q25": 18.75375224014337,
+        "q75": 63.415189125295505
+      },
+      "removed_context_pixel_fraction": {
+        "maximum": 1.0,
+        "mean": 0.9788639365918098,
+        "median": 1.0,
+        "minimum": 0.0,
+        "q25": 1.0,
+        "q75": 1.0
+      },
+      "samples": 757,
+      "valid_exterior_pixel_fraction": {
+        "maximum": 0.8046568627450981,
+        "mean": 0.37112750248969517,
+        "median": 0.4774509803921569,
+        "minimum": 0.0,
+        "q25": 0.15176971326164876,
+        "q75": 0.5166015625
+      }
+    },
+    "valid_building_pixel_fraction": {
+      "maximum": 1.0,
+      "mean": 0.6948012035941966,
+      "median": 0.6483241053553553,
+      "minimum": 0.19534313725490196,
+      "q25": 0.4986842105263158,
+      "q75": 0.9102959892680242
+    },
+    "valid_exterior_pixel_fraction": {
+      "maximum": 0.8046568627450981,
+      "mean": 0.30519879640580344,
+      "median": 0.35167589464464466,
+      "minimum": 0.0,
+      "q25": 0.08970401073197579,
+      "q75": 0.5013157894736842
+    }
+  },
+  "prohibited_actions_confirmed": {
+    "candidate_metrics_computed": false,
+    "download_or_install": false,
+    "epoch_started": false,
+    "external_service_access": false,
+    "later_candidate_prepared": false,
+    "model_loaded": false,
+    "source_geotiffs_opened": false
+  },
+  "scientific_decision": "PENDING",
+  "scope": {
+    "classes": 4,
+    "samples": 3242,
+    "severe_samples": 757,
+    "sources": 5,
+    "train": 2270,
+    "validation": 972,
+    "visual_train_samples": 20
+  },
+  "status": "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION",
+  "transform_protocol_version": "Y8-UAV-P04-MASK-B00-96-v2"
+}

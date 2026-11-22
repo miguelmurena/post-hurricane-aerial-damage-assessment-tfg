@@ -1,0 +1,24 @@
+{
+  "status": "pass",
+  "checks": {
+    "exact_207_geometry_rows": true,
+    "unique_sample_ids": true,
+    "only_train_role": true,
+    "two_training_orthomosaics": true,
+    "both_development_events": true,
+    "all_four_damage_classes": true,
+    "all_corrections_available": true,
+    "geometry_values_finite": true,
+    "geometry_fractions_bounded": true,
+    "one_overall_summary": true,
+    "four_verified_adjustment_files": true,
+    "downloads_under_50mb": true,
+    "deterministic_visual_ids_unique": true
+  },
+  "counts": {
+    "geometry_rows": 207,
+    "summary_rows": 13,
+    "visual_rows": 8,
+    "alignment_files": 4
+  }
+}

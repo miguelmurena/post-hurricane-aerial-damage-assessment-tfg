@@ -1,0 +1,131 @@
+{
+  "assignment_fingerprint_sha256": "637c861b1fa1533dd0d2f6849146232118b51a1a9388cd34ec25cb7847cdfc65",
+  "checks": {
+    "all_rows_eligible": true,
+    "authorization_is_metadata_only": true,
+    "each_sample_is_train_four_times": true,
+    "each_sample_is_validation_once": true,
+    "each_source_is_held_out_once": true,
+    "expected_master_eligible_row_count": true,
+    "expected_materialization_exclusion_count": true,
+    "expected_materialization_exclusion_ids": true,
+    "expected_materialized_row_count": true,
+    "expected_sources_exact": true,
+    "final_event_seal_active": true,
+    "final_event_seal_sha256_matches": true,
+    "five_unique_fold_definitions": true,
+    "fixed_r160_pipeline_exact": true,
+    "input_sha256_matches": true,
+    "label_class_ids_match": true,
+    "labels_valid": true,
+    "mandatory_groups_do_not_cross_sources": true,
+    "master_sample_ids_unique": true,
+    "master_sha256_matches": true,
+    "no_unexpected_materialized_rows": true,
+    "official_test_overrides_approved": true,
+    "r160_master_metadata_match": true,
+    "r160_sample_ids_unique": true,
+    "sealed_final_event_absent": true,
+    "zero_fold_group_overlap": true
+  },
+  "claim_boundary": "development leave-one-orthomosaic-out evaluation; not unseen-event validation and not final-test evidence",
+  "config_sha256": "667bca84f9d31961563890b162c4bce5047850bad2c6181be74b463f975ad1b4",
+  "decision_date": "2026-09-02",
+  "execution_audit": {
+    "epochs_started": 0,
+    "external_accesses": 0,
+    "final_event_source_reads": 0,
+    "image_materialization_performed": false,
+    "model_metrics_computed": 0,
+    "models_loaded": 0,
+    "training_authorized": false
+  },
+  "folds": [
+    {
+      "fold_id": "fold_01_kennedy_green",
+      "held_out_source": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+      "manifest_sha256": "edfe739b93ebeaf0e3c9bc3f6eb54a06e397e8a2e90808a4065ee22b6cc04a1e",
+      "train_rows": 2254,
+      "validation_class_counts": {
+        "destroyed": 24,
+        "major damage": 196,
+        "minor damage": 403,
+        "no damage": 365
+      },
+      "validation_rows": 988
+    },
+    {
+      "fold_id": "fold_02_san_carlos",
+      "held_out_source": "1001-San-Carlos-Island.geo.tif",
+      "manifest_sha256": "6c7ca78599fa2dfb2475be3a9fe8ca0da032ea467df4ee6a7b733ad0959423ed",
+      "train_rows": 2665,
+      "validation_class_counts": {
+        "destroyed": 55,
+        "major damage": 73,
+        "minor damage": 221,
+        "no damage": 228
+      },
+      "validation_rows": 577
+    },
+    {
+      "fold_id": "fold_03_ft_myers",
+      "held_out_source": "1002-Ft-Myers-Beach-TFD.geo.tif",
+      "manifest_sha256": "c1cc2abd117e3de2cb72dae5d5920c27907f40cea378c42feec44a064f83d3eb",
+      "train_rows": 2481,
+      "validation_class_counts": {
+        "destroyed": 148,
+        "major damage": 51,
+        "minor damage": 203,
+        "no damage": 359
+      },
+      "validation_rows": 761
+    },
+    {
+      "fold_id": "fold_04_ida",
+      "held_out_source": "20210902-LA-DIV-01.geo.tif",
+      "manifest_sha256": "9b0446c94d6bb8883c07c631c8fbdc366713b8c06139191d6c24cd7bd0002e88",
+      "train_rows": 2900,
+      "validation_class_counts": {
+        "destroyed": 69,
+        "major damage": 116,
+        "minor damage": 100,
+        "no damage": 57
+      },
+      "validation_rows": 342
+    },
+    {
+      "fold_id": "fold_05_idalia",
+      "held_out_source": "20230830-SteinhatcheeRiver.geo.tif",
+      "manifest_sha256": "5e4be883a747d1d09731581c009f38468896cbd5e436e0230aebdd62ab005b58",
+      "train_rows": 2668,
+      "validation_class_counts": {
+        "destroyed": 1,
+        "major damage": 24,
+        "minor damage": 38,
+        "no damage": 511
+      },
+      "validation_rows": 574
+    }
+  ],
+  "fold_count": 5,
+  "future_experiment": {
+    "candidate": "class-only weights 1/sqrt(training-fold class count), replacement, unchanged epoch length",
+    "confidence_threshold": 0.5,
+    "control": "ordinary-sampling R160 with no augmentation",
+    "evaluation_checkpoint": "final epoch 30",
+    "initial_seed": 17,
+    "macro_f1_floor_delta": -0.01,
+    "training_bagging_selected": false
+  },
+  "input_manifest_sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+  "master_manifest_sha256": "26bde3bca02da73a68e7f31465223214d6deff26b59bfbdc495ea5ca3cd75f54",
+  "protocol_id": "Y8-UAV-ORTHO-LOOO-v1",
+  "sample_count": 3242,
+  "split_integrity_pass": true,
+  "status": "PASS_WITH_LIMITATIONS",
+  "under_supported_validation_cells": {
+    "fold_05_idalia": {
+      "destroyed": 1
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "experiment_id": "UAV-HYBRID-SEVERE-UNION-R160-S17",
+  "date": "2026-10-12",
+  "baseline_comparison": "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/comparison.json",
+  "local_output_root": "outputs/local_context/uav_hybrid_severe_union_seed17",
+  "rule": "mobilenet_unless_mobile_safe_and_yolo_severe",
+  "scope": {
+    "evaluation_buildings": 3242,
+    "source_folds": 5,
+    "train_sources_per_fold": 4,
+    "evaluation_sources_per_fold": 1,
+    "seed": 17,
+    "checkpoint_epoch": 30,
+    "confidence_threshold": 0.5,
+    "mask_match_iou": 0.5,
+    "new_trainings": 0,
+    "new_model_forwards": 0
+  },
+  "authorization": {
+    "evidence": "vale vamos a probar eso",
+    "assistant_cached_evaluation": true,
+    "training": false,
+    "inference": false,
+    "final_event": false,
+    "external_services": false,
+    "downloads": false,
+    "installations": false,
+    "extra_rule_or_seed": false
+  },
+  "decision": {
+    "scientific_decision": "PENDING",
+    "desired_severe_recall_improvement_vs_yolo": true,
+    "report_macro_f1_retention_vs_mobilenet": true,
+    "false_alarm_budget": null,
+    "automatic_keep": false
+  },
+  "input_pins": {
+    "configs/uav_hybrid_five_orthomosaics_seed17.json": "f652fdb8132098f135417b1dfec7809c524e6f35198e738be30b9b529afc5823",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/comparison.json": "a8e7f66acb13b5c6545c3d69bb2f1388dcaaf1135bc706fdd45840eb70011f69",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/batch_complete.json": "1c7a1532b5209d7dc9245d086fcde8efc46bc6c4bccfe04ae6fb08d14350772e",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/preparation_audit.json": "2a976f3e28af42d060fd637bfffb9ab182b8a87678e08f0ac4748c5744eb68d3",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/registration.json": "193ecf2ef6333f584dab8c338bb903afe84bd6f8c46f7a36ad681700cf588d1f",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/completion_review_20261012/independent_validation.json": "c5317714b02540acc52683dda2b56249bb11aa55f1f3547fe0be72e051d490d4",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/folds/fold_01_kennedy_green/reference_predictions.json": "360eca803312200397660b16ac7ddad9daeff804849d5e5c37b544423e3eabd0",
+    "outputs/local_context/uav_hybrid_fixed_kennedy_seed17/models/mobilenet/fold_01_kennedy_green/predictions.json": "f2cc8363dd74f7bf0e3187819ab3821e2c5106df5df2148f3a5e6503cf7b8a3e",
+    "outputs/local_context/uav_hybrid_fixed_kennedy_seed17/models/mobilenet/fold_01_kennedy_green/complete.json": "c42697f33c1c5257be765de185f9de095cf2a64459a038743eca848e14135506",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/folds/fold_02_san_carlos/reference_predictions.json": "857bda73a8ab4aed0c0f8f09fc73a2fdbaf73254dc699ece244f54ad7b935bc8",
+    "outputs/local_context/uav_hybrid_finetune_seed17/models/mobilenet/fold_02_san_carlos/predictions.json": "f2cea0c911569c919e3fc4e8491b23b7d2ecf5671a3a3860f71171190e5a246c",
+    "outputs/local_context/uav_hybrid_finetune_seed17/models/mobilenet/fold_02_san_carlos/complete.json": "fccc0eef33fc25ae1553937fec3eacf9aff5474e9965c3f72c2d365f04986bdf",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/folds/fold_03_ft_myers/reference_predictions.json": "27ff7d49bf7fb308677e5b306045c013931cda86e557c641aedf322bb50fc827",
+    "outputs/local_context/uav_hybrid_finetune_seed17/models/mobilenet/fold_03_ft_myers/predictions.json": "9439e3a60b42b6382e21e878ef1de7c8236f2ae70c39b17c4dfc93562c63f0f2",
+    "outputs/local_context/uav_hybrid_finetune_seed17/models/mobilenet/fold_03_ft_myers/complete.json": "52fccd34162b0cdb1f32a66a2d1e221e5b18a9fc02e6884c87d1ee3ee56e836f",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/folds/fold_04_ida/reference_predictions.json": "8c31b9fd31b0aab0fa2737e3b06a9337816ae258400ca6fe9a66d91c5cdef590",
+    "outputs/local_context/uav_hybrid_finetune_seed17/models/mobilenet/fold_04_ida/predictions.json": "e50771eb8a503142b11fadb824a17a8f5eb0763f307dc0cc0c83505c3d6e99bb",
+    "outputs/local_context/uav_hybrid_finetune_seed17/models/mobilenet/fold_04_ida/complete.json": "b8417b1ac556ab18bea45b73deef79e571e9f0f5d131878f56fa954f0f13c260",
+    "outputs/local_context/uav_hybrid_five_orthomosaics_seed17/folds/fold_05_idalia/reference_predictions.json": "d2803c64bb3648e326dc1fe34fdeef5886b9c0b7a69c4cc00b5f8c3f494ff1d0",
+    "outputs/local_context/uav_hybrid_finetune_seed17/models/mobilenet/fold_05_idalia/predictions.json": "c858b6b9bd27d4226ea335c2aaf92182e0260eea0e9dd1f35fcb8576c247469e",
+    "outputs/local_context/uav_hybrid_finetune_seed17/models/mobilenet/fold_05_idalia/complete.json": "5e62a18343478bdde20d5360835fae68d1e215cda1704e34bccc7521020cae71"
+  },
+  "claim_boundary": "One fixed post hoc development hypothesis using saved paired five-source 4+1 predictions; no new model inference or training, no tuning or unseen-event claim. Laura sealed."
+}

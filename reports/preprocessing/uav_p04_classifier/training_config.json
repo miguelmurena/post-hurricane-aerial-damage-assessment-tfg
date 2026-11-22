@@ -1,0 +1,161 @@
+{
+  "experiment_id": "UAV-P04-CLASSIFIER-LOOO",
+  "created_date": "2026-07-31",
+  "config": {
+    "input_size": 96,
+    "epochs": 25,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "dropout": 0.2,
+    "initial_seeds": [
+      17,
+      29,
+      43
+    ],
+    "final_seeds": [
+      17,
+      29,
+      43,
+      59,
+      71
+    ],
+    "normalization": "uint8 / 127.5 - 1.0",
+    "augmentation": "none",
+    "loss": "cross_entropy",
+    "class_weighting": "n / (4 * class_count), computed from each TRAIN subset",
+    "optimizer": "AdamW",
+    "scheduler": "none",
+    "checkpoint_policy": "final epoch; no early stopping",
+    "phash_threshold": 6,
+    "relevant_recall_drop": 0.05,
+    "torch_version": "2.2.2",
+    "device": "cpu"
+  },
+  "architecture": {
+    "name": "SmallDamageCNN",
+    "initialization": "PyTorch seeded default initialization; paired by seed",
+    "pretrained_weights": false,
+    "all_weights_trainable": true,
+    "blocks": [
+      "Conv3x3 3->8, GroupNorm(2), ReLU, MaxPool2",
+      "Conv3x3 8->16, GroupNorm(4), ReLU, MaxPool2",
+      "Conv3x3 16->32, GroupNorm(8), ReLU, MaxPool2",
+      "Conv3x3 32->64, GroupNorm(8), ReLU"
+    ],
+    "pooling": "adaptive average pooling to 1x1",
+    "head": "flatten, dropout 0.20, linear 64->4"
+  },
+  "roi_rendering": {
+    "margin_definition": "add margin_fraction * bbox width to left/right and margin_fraction * bbox height to top/bottom",
+    "boundary_policy": "clip to GeoTIFF extent",
+    "resize": "bilinear RGB; nearest alpha",
+    "aspect_ratio": "preserved",
+    "square_padding": "symmetric black",
+    "invalid_pixels": "alpha == 0 RGB black-filled",
+    "masked_control": "0% box with pixels outside polygon black",
+    "global_autocontrast": false,
+    "median_filter": false
+  },
+  "initial_variants": [
+    {
+      "variant_id": "masked_building",
+      "display_name": "Masked building",
+      "margin_fraction": null,
+      "masked": true
+    },
+    {
+      "variant_id": "margin_0",
+      "display_name": "0%",
+      "margin_fraction": 0.0,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_5",
+      "display_name": "+5%",
+      "margin_fraction": 0.05,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_10",
+      "display_name": "+10%",
+      "margin_fraction": 0.1,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_15",
+      "display_name": "+15%",
+      "margin_fraction": 0.15,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_20",
+      "display_name": "+20%",
+      "margin_fraction": 0.2,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_25",
+      "display_name": "+25%",
+      "margin_fraction": 0.25,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_35",
+      "display_name": "+35%",
+      "margin_fraction": 0.35,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_50",
+      "display_name": "+50%",
+      "margin_fraction": 0.5,
+      "masked": false
+    }
+  ],
+  "directions": {
+    "ian_to_ida": {
+      "train_event": "Hurricane Ian",
+      "eval_event": "Hurricane Ida"
+    },
+    "ida_to_ian": {
+      "train_event": "Hurricane Ida",
+      "eval_event": "Hurricane Ian"
+    }
+  },
+  "expected_train_counts": {
+    "ian_to_ida": {
+      "train_10pct": 58,
+      "train_20pct": 116,
+      "train_30pct": 174
+    },
+    "ida_to_ian": {
+      "train_10pct": 11,
+      "train_20pct": 22,
+      "train_30pct": 33
+    }
+  },
+  "expected_eval_counts": {
+    "ian_to_ida": 22,
+    "ida_to_ian": 116
+  },
+  "legacy_counts": {
+    "legacy_train_rows": 207,
+    "legacy_val_rows": 138
+  },
+  "source_paths": {
+    "manifest": "/path/to/research-workspace/reports/preprocessing/uav_p04_classifier/uav_p04_looo_manifest.csv",
+    "imagery": {
+      "1001-San-Carlos-Island.geo.tif": "/path/to/local-storage/Desktop/post-hurricane-aerial-damage-assessment/data/raw/crasar_uas_preprocessing_dev_v1/train/imagery/UAS/1001-San-Carlos-Island.geo.tif",
+      "20210901-Cocodrie-1.geo.tif": "/path/to/local-storage/Desktop/post-hurricane-aerial-damage-assessment/data/raw/crasar_uas_preprocessing_dev_v1/train/imagery/UAS/20210901-Cocodrie-1.geo.tif"
+    }
+  },
+  "test_access": {
+    "internal_test_rows_in_new_manifest": 0,
+    "internal_test_annotation_records_selected": 0,
+    "internal_test_annotation_objects_decoded": 0,
+    "internal_test_pixel_reads": 0,
+    "final_event_reads": 0
+  },
+  "calibration_policy": "Brier and 10-bin ECE are computed for every run; calibration is marked viable only when evaluation n >= 100."
+}

@@ -1,0 +1,239 @@
+{
+  "all_scientific_checks_pass": true,
+  "candidate_id": "Y8-UAV-A01-ROT3-R160",
+  "checkpoint_threshold_pairs_evaluated": 1710,
+  "claim_boundary": "within-known-source paired comparison only; not unseen-source, unseen-region, or unseen-event generalization",
+  "control": "Y8-UAV-R160",
+  "final_event": {
+    "name": "Hurricane Laura",
+    "references": 0,
+    "source_reads": 0,
+    "status": "SEALED"
+  },
+  "five_seed_confirmation_completed": false,
+  "keep_allowed": false,
+  "large_deterioration_checks": {
+    "all_scientific_checks_pass": true,
+    "loses_at_least_two_of_three_paired_seeds": false,
+    "mean_dangerous_false_negatives_do_not_decrease": true,
+    "mean_destroyed_recall_does_not_improve_by_0p05": true,
+    "mean_equal_source_delta_below_negative_boundary": false,
+    "mean_major_recall_does_not_improve_by_0p05": true
+  },
+  "mean_candidate_minus_control": {
+    "class_metrics": {
+      "destroyed": {
+        "f1": {
+          "candidate": 0.7912684064456678,
+          "control": 0.780659173299564,
+          "delta": 0.010609233146103736
+        },
+        "precision": {
+          "candidate": 0.7878882551482526,
+          "control": 0.7590708722651484,
+          "delta": 0.028817382883104203
+        },
+        "recall": {
+          "candidate": 0.7962962962962963,
+          "control": 0.8037037037037037,
+          "delta": -0.007407407407407418
+        }
+      },
+      "major damage": {
+        "f1": {
+          "candidate": 0.5521454714301322,
+          "control": 0.5163127269193587,
+          "delta": 0.03583274451077345
+        },
+        "precision": {
+          "candidate": 0.6633779657035471,
+          "control": 0.588114680898186,
+          "delta": 0.07526328480536115
+        },
+        "recall": {
+          "candidate": 0.48067632850241543,
+          "control": 0.4613526570048309,
+          "delta": 0.019323671497584516
+        }
+      },
+      "minor damage": {
+        "f1": {
+          "candidate": 0.5315432944053087,
+          "control": 0.5343138353922382,
+          "delta": -0.002770540986929526
+        },
+        "precision": {
+          "candidate": 0.5367159537640087,
+          "control": 0.5241975024722305,
+          "delta": 0.012518451291778199
+        },
+        "recall": {
+          "candidate": 0.5282583621683968,
+          "control": 0.5467128027681661,
+          "delta": -0.018454440599769306
+        }
+      },
+      "no damage": {
+        "f1": {
+          "candidate": 0.7645563990749724,
+          "control": 0.7635347504678024,
+          "delta": 0.0010216486071700226
+        },
+        "precision": {
+          "candidate": 0.7482682111572153,
+          "control": 0.7452635636230408,
+          "delta": 0.0030046475341745094
+        },
+        "recall": {
+          "candidate": 0.7816849816849816,
+          "control": 0.7831501831501831,
+          "delta": -0.001465201465201571
+        }
+      }
+    },
+    "classification": {
+      "equal_source_macro_f1": {
+        "candidate": 0.551388215810357,
+        "control": 0.5520907784524033,
+        "delta": -0.0007025626420462672
+      },
+      "pooled_balanced_accuracy": {
+        "candidate": 0.6467289921630225,
+        "control": 0.648729836656721,
+        "delta": -0.002000844493698528
+      },
+      "pooled_macro_f1": {
+        "candidate": 0.6598783928390203,
+        "control": 0.6487051215197409,
+        "delta": 0.011173271319279365
+      },
+      "pooled_weighted_f1": {
+        "candidate": 0.6675919807610237,
+        "control": 0.6618677899208222,
+        "delta": 0.005724190840201482
+      }
+    },
+    "dangerous_false_negative_count": {
+      "candidate": 81.0,
+      "control": 79.33333333333333,
+      "delta": 1.6666666666666714
+    },
+    "segmentation": {
+      "building_coverage": {
+        "candidate": 0.9492455418381344,
+        "control": 0.9708504801097394,
+        "delta": -0.021604938271605034
+      },
+      "ignore_aware_dice": {
+        "candidate": 0.8832652957466877,
+        "control": 0.9046414134994878,
+        "delta": -0.021376117752800128
+      },
+      "ignore_aware_foreground_mean_iou": {
+        "candidate": 0.8296073828896345,
+        "control": 0.8509142425579438,
+        "delta": -0.021306859668309253
+      },
+      "ignore_aware_mask_map50_95": {
+        "candidate": 0.4477650300945311,
+        "control": 0.44407059260192655,
+        "delta": 0.003694437492604563
+      },
+      "ignore_aware_mean_iou": {
+        "candidate": 0.7193361089923663,
+        "control": 0.7335758866868373,
+        "delta": -0.014239777694470934
+      },
+      "missed_building_rate": {
+        "candidate": 0.05075445816186557,
+        "control": 0.02914951989026063,
+        "delta": 0.02160493827160494
+      }
+    },
+    "source_macro_f1": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "candidate": 0.5188922199850575,
+        "control": 0.4792117355760786,
+        "delta": 0.03968048440897892
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "candidate": 0.5916319045587622,
+        "control": 0.6009132215115294,
+        "delta": -0.009281316952767127
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "candidate": 0.6770705637647829,
+        "control": 0.6959606359650515,
+        "delta": -0.018890072200268615
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "candidate": 0.6378832445923645,
+        "control": 0.6399651977242119,
+        "delta": -0.002081953131847447
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "candidate": 0.3314631461508181,
+        "control": 0.3444031014851448,
+        "delta": -0.01293995533432668
+      }
+    }
+  },
+  "mean_nonnegative_source_count": 1,
+  "next_gate": "MIGUEL_REVIEWS_ROT3_THREE_SEED_SCREEN_BEFORE_ANY_FIVE_SEED_CONFIRMATION_OR_OTHER_CANDIDATE",
+  "other_candidate_authorized": false,
+  "paired_seed_losses": 1,
+  "paired_seed_results": [
+    {
+      "comparison_report": "reports/yolov8_uav/Y8-UAV-A01-ROT3-R160/comparison_to_r160_seed17.json",
+      "comparison_report_sha256": "5cb2f8b5971008ed3fd928e8e5d3ce0e6c15a6fc081b5f5fbdb3df9fc24d8808",
+      "dangerous_false_negative_delta": -20,
+      "destroyed_recall_delta": 0.022222222222222254,
+      "equal_source_macro_f1_delta": -0.017820899850559235,
+      "isolated_scientific_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+      "major_recall_delta": 0.13768115942028986,
+      "seed": 17
+    },
+    {
+      "comparison_report": "reports/yolov8_uav/Y8-UAV-A01-ROT3-R160/seed29/comparison_to_r160_seed29.json",
+      "comparison_report_sha256": "96c0352be49168642b7b1c28310ea3e69eb404976a6417014c9f3c4271d6b48a",
+      "dangerous_false_negative_delta": 18,
+      "destroyed_recall_delta": -0.05555555555555558,
+      "equal_source_macro_f1_delta": 0.01512780535100633,
+      "isolated_scientific_decision": "NEEDS FULL DATA \u2014 SEVERE-CLASS SAFEGUARD FAILED",
+      "major_recall_delta": -0.043478260869565244,
+      "seed": 29
+    },
+    {
+      "comparison_report": "reports/yolov8_uav/Y8-UAV-A01-ROT3-R160/seed43/comparison_to_r160_seed43.json",
+      "comparison_report_sha256": "5eec1cc3159e404b16cea3f2c041b3808d342ce77d79af11efd454b9b2a47b80",
+      "dangerous_false_negative_delta": 7,
+      "destroyed_recall_delta": 0.011111111111111072,
+      "equal_source_macro_f1_delta": 0.0005854065734143266,
+      "isolated_scientific_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+      "major_recall_delta": -0.036231884057971064,
+      "seed": 43
+    }
+  ],
+  "paired_seed_ties": 0,
+  "paired_seed_wins": 2,
+  "registered_strong_boundary": 0.01942753750200593,
+  "repeat_authorized": false,
+  "scientific_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "seeds_59_and_71_authorized": false,
+  "status": "PASS",
+  "strong_improvement_checks": {
+    "all_scientific_checks_pass": true,
+    "at_least_three_nonnegative_mean_sources": false,
+    "mean_destroyed_recall_drop_within_0p05": true,
+    "mean_equal_source_delta_above_boundary": false,
+    "mean_major_recall_drop_within_0p05": true,
+    "wins_at_least_two_of_three_paired_seeds": true
+  },
+  "three_seed_screen_complete": true,
+  "total_scientific_epochs": 90
+}

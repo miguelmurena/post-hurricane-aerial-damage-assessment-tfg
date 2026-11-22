@@ -1,0 +1,300 @@
+{
+  "calibration": {
+    "brier_score": {
+      "candidate": 0.23750930836082754,
+      "control": 0.26897582357153993,
+      "delta": -0.03146651521071239
+    },
+    "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+    "expected_calibration_error": {
+      "candidate": 0.19753763429095264,
+      "control": 0.25594069203071435,
+      "delta": -0.058403057739761705
+    },
+    "status": "DIAGNOSTIC_ONLY"
+  },
+  "candidate_id": "Y8-UAV-A01-ROT3-R160",
+  "claim_boundary": "Within-source validation on five known UAS sources; not unseen-event evidence.",
+  "class_metrics": {
+    "destroyed": {
+      "f1": {
+        "candidate": 0.7630057803468209,
+        "control": 0.7675675675675675,
+        "delta": -0.004561787220746627
+      },
+      "precision": {
+        "candidate": 0.7951807228915663,
+        "control": 0.7473684210526316,
+        "delta": 0.0478123018389347
+      },
+      "recall": {
+        "candidate": 0.7333333333333333,
+        "control": 0.7888888888888889,
+        "delta": -0.05555555555555558
+      }
+    },
+    "major damage": {
+      "f1": {
+        "candidate": 0.5309734513274336,
+        "control": 0.5176470588235293,
+        "delta": 0.013326392503904216
+      },
+      "precision": {
+        "candidate": 0.6818181818181818,
+        "control": 0.5641025641025641,
+        "delta": 0.11771561771561767
+      },
+      "recall": {
+        "candidate": 0.43478260869565216,
+        "control": 0.4782608695652174,
+        "delta": -0.043478260869565244
+      }
+    },
+    "minor damage": {
+      "f1": {
+        "candidate": 0.5276752767527676,
+        "control": 0.5212765957446808,
+        "delta": 0.006398681008086826
+      },
+      "precision": {
+        "candidate": 0.5652173913043478,
+        "control": 0.5345454545454545,
+        "delta": 0.030671936758893237
+      },
+      "recall": {
+        "candidate": 0.49480968858131485,
+        "control": 0.5086505190311419,
+        "delta": -0.013840830449827035
+      }
+    },
+    "no damage": {
+      "f1": {
+        "candidate": 0.7679144385026737,
+        "control": 0.7720430107526882,
+        "delta": -0.004128572250014506
+      },
+      "precision": {
+        "candidate": 0.7479166666666667,
+        "control": 0.7557894736842106,
+        "delta": -0.007872807017543892
+      },
+      "recall": {
+        "candidate": 0.789010989010989,
+        "control": 0.789010989010989,
+        "delta": 0.0
+      }
+    }
+  },
+  "confusion_matrix": {
+    "candidate": [
+      [
+        359,
+        57,
+        5,
+        3,
+        31
+      ],
+      [
+        99,
+        143,
+        17,
+        3,
+        27
+      ],
+      [
+        14,
+        41,
+        60,
+        5,
+        18
+      ],
+      [
+        3,
+        3,
+        5,
+        66,
+        13
+      ]
+    ],
+    "columns": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed",
+      "missed"
+    ],
+    "control": [
+      [
+        359,
+        74,
+        9,
+        2,
+        11
+      ],
+      [
+        93,
+        147,
+        32,
+        5,
+        12
+      ],
+      [
+        15,
+        37,
+        66,
+        12,
+        8
+      ],
+      [
+        1,
+        6,
+        5,
+        71,
+        7
+      ]
+    ],
+    "rows": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed"
+    ]
+  },
+  "control": "Y8-UAV-R160",
+  "dangerous_false_negative_count": {
+    "candidate": 92,
+    "control": 74
+  },
+  "destroyed_recall": {
+    "candidate": 0.7333333333333333,
+    "control": 0.7888888888888889,
+    "drop": 0.05555555555555558
+  },
+  "equal_source_macro_f1": {
+    "candidate": 0.5595184072358321,
+    "control": 0.5443906018848258,
+    "delta": 0.01512780535100633
+  },
+  "final_event": {
+    "name": "Hurricane Laura",
+    "references": 0,
+    "source_reads": 0,
+    "status": "SEALED"
+  },
+  "frozen_split_decision": "retain the exact frozen roles; no rebuild or remap",
+  "major_recall": {
+    "candidate": 0.43478260869565216,
+    "control": 0.4782608695652174,
+    "drop": 0.043478260869565244
+  },
+  "next_gate": "RUN_ROT3_SEED43_AFTER_CONFIRMING_SEED29_HANDOFF_PASS",
+  "one_seed_keep_allowed": false,
+  "other_candidate_authorized": false,
+  "other_seed_authorized": false,
+  "pooled_balanced_accuracy": {
+    "candidate": 0.6129841549053223,
+    "control": 0.6412028166240592,
+    "delta": -0.02821866171873688
+  },
+  "pooled_macro_f1": {
+    "candidate": 0.6473922367324239,
+    "control": 0.6446335582221165
+  },
+  "pooled_weighted_f1": {
+    "candidate": 0.6623910298504796,
+    "control": 0.6609515239314958,
+    "delta": 0.0014395059189837855
+  },
+  "profile": {
+    "angle_distribution": "continuous uniform [-3,+3] degrees when applied",
+    "application_probability": 0.5,
+    "application_scope": "train_only",
+    "family": "a01_safe_small_rotation_r160",
+    "fit_mode": "full_source_canvas_inside_output",
+    "historical_boundary": "Does not erase the prior +/-15 and +/-40 degree REJECT results; it is a new fit-inside definition.",
+    "hypothesis": "A very small orientation perturbation may reduce flight-direction shortcuts if the complete visible building is preserved; fitting the entire source canvas avoids the clipping that invalidated prior continuous rotations.",
+    "input_size": 160,
+    "mask_interpolation": "nearest",
+    "maximum_absolute_degrees": 3.0,
+    "minimum_linear_scale_retention": 0.95,
+    "new_fill_rgb": "black",
+    "new_fill_validity": "invalid",
+    "protocol_version": "Y8-UAV-ADVISOR-AUGMENTATIONS-R160-v1",
+    "rgb_interpolation": "bilinear",
+    "seed": 29,
+    "train_only": true,
+    "validation_augmentation": "none",
+    "variant_id": "Y8-UAV-A01-ROT3-R160"
+  },
+  "repeat_authorized": false,
+  "scientific_decision": "NEEDS FULL DATA \u2014 SEVERE-CLASS SAFEGUARD FAILED",
+  "seed": 29,
+  "segmentation": {
+    "building_coverage": {
+      "candidate": 0.9084362139917695,
+      "control": 0.9609053497942387,
+      "delta": -0.05246913580246915
+    },
+    "ignore_aware_dice": {
+      "candidate": 0.8406951146206334,
+      "control": 0.8961353119044558,
+      "delta": -0.055440197283822434
+    },
+    "ignore_aware_foreground_mean_iou": {
+      "candidate": 0.7858160776606227,
+      "control": 0.8435116789426597,
+      "delta": -0.05769560128203699
+    },
+    "ignore_aware_mask_map50_95": {
+      "candidate": 0.4511755634490823,
+      "control": 0.4486159014095669,
+      "delta": 0.0025596620395153535
+    },
+    "ignore_aware_mean_iou": {
+      "candidate": 0.6881492806590598,
+      "control": 0.7293638647780593,
+      "delta": -0.041214584118999475
+    },
+    "missed_building_rate": {
+      "candidate": 0.09156378600823045,
+      "control": 0.03909465020576132,
+      "delta": 0.05246913580246913
+    }
+  },
+  "selected_checkpoint": {
+    "checkpoint_filename": "epoch14.pt",
+    "confidence_threshold": 0.65,
+    "epoch": 15,
+    "sha256": "0e689056790620cb15a965582ee251f6adb35a37d7b17a86076530095933cdfd",
+    "ultralytics_best_pt_used_for_selection": false
+  },
+  "severe_class_guardrail_failed": true,
+  "source_macro_f1": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+      "candidate": 0.4761534761534762,
+      "control": 0.4674449564772146,
+      "delta": 0.008708519676261572
+    },
+    "1001-San-Carlos-Island.geo.tif": {
+      "candidate": 0.6130572274417695,
+      "control": 0.5792793829860712,
+      "delta": 0.033777844455698314
+    },
+    "1002-Ft-Myers-Beach-TFD.geo.tif": {
+      "candidate": 0.6914970722094209,
+      "control": 0.6617737882926555,
+      "delta": 0.029723283916765375
+    },
+    "20210902-LA-DIV-01.geo.tif": {
+      "candidate": 0.6389206780630856,
+      "control": 0.6372644054777115,
+      "delta": 0.0016562725853741522
+    },
+    "20230830-SteinhatcheeRiver.geo.tif": {
+      "candidate": 0.37796358231140836,
+      "control": 0.3761904761904762,
+      "delta": 0.0017731061209321775
+    }
+  },
+  "status": "PASS"
+}

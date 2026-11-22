@@ -1,0 +1,863 @@
+{
+  "combined_augmentations_run": [],
+  "final_event_references": 0,
+  "final_event_source_reads": 0,
+  "later_seeds_run": [],
+  "one_seed_keep_allowed": false,
+  "plan_id": "Y8-UAV-OVERNIGHT-R160-v1",
+  "preflight_status": "PASS_READY_FOR_UNATTENDED_TIMING_AND_SCIENCE",
+  "results": [
+    {
+      "candidate_id": "Y8-UAV-A06-BALANCED-R160",
+      "comparison": {
+        "calibration": {
+          "brier_score": {
+            "candidate": 0.25820660814313723,
+            "control": 0.2801188588017543,
+            "delta": -0.021912250658617072
+          },
+          "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+          "expected_calibration_error": {
+            "candidate": 0.22140197808600817,
+            "control": 0.2712280494653112,
+            "delta": -0.04982607137930303
+          },
+          "status": "DIAGNOSTIC_ONLY"
+        },
+        "candidate_id": "Y8-UAV-A06-BALANCED-R160",
+        "claim_boundary": "Within-source validation on five known UAS sources; not unseen-event evidence.",
+        "class_metrics": {
+          "destroyed": {
+            "f1": {
+              "candidate": 0.7650273224043715,
+              "control": 0.7978142076502732,
+              "delta": -0.032786885245901676
+            },
+            "precision": {
+              "candidate": 0.7526881720430108,
+              "control": 0.7849462365591398,
+              "delta": -0.032258064516129004
+            },
+            "recall": {
+              "candidate": 0.7777777777777778,
+              "control": 0.8111111111111111,
+              "delta": -0.033333333333333326
+            }
+          },
+          "major damage": {
+            "f1": {
+              "candidate": 0.5384615384615384,
+              "control": 0.48510638297872344,
+              "delta": 0.053355155482815
+            },
+            "precision": {
+              "candidate": 0.5202702702702703,
+              "control": 0.5876288659793815,
+              "delta": -0.06735859570911118
+            },
+            "recall": {
+              "candidate": 0.5579710144927537,
+              "control": 0.41304347826086957,
+              "delta": 0.1449275362318841
+            }
+          },
+          "minor damage": {
+            "f1": {
+              "candidate": 0.4288747346072187,
+              "control": 0.523972602739726,
+              "delta": -0.09509786813250731
+            },
+            "precision": {
+              "candidate": 0.554945054945055,
+              "control": 0.5186440677966102,
+              "delta": 0.03630098714844476
+            },
+            "recall": {
+              "candidate": 0.3494809688581315,
+              "control": 0.5294117647058824,
+              "delta": -0.17993079584775085
+            }
+          },
+          "no damage": {
+            "f1": {
+              "candidate": 0.783047426841574,
+              "control": 0.7631027253668762,
+              "delta": 0.019944701474697846
+            },
+            "precision": {
+              "candidate": 0.7238805970149254,
+              "control": 0.7294589178356713,
+              "delta": -0.005578320820745941
+            },
+            "recall": {
+              "candidate": 0.8527472527472527,
+              "control": 0.8,
+              "delta": 0.05274725274725267
+            }
+          }
+        },
+        "confusion_matrix": {
+          "candidate": [
+            [
+              388,
+              33,
+              14,
+              3,
+              17
+            ],
+            [
+              120,
+              101,
+              46,
+              4,
+              18
+            ],
+            [
+              17,
+              28,
+              77,
+              8,
+              8
+            ],
+            [
+              5,
+              5,
+              5,
+              70,
+              5
+            ]
+          ],
+          "columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "control": [
+            [
+              364,
+              73,
+              9,
+              3,
+              6
+            ],
+            [
+              100,
+              153,
+              24,
+              4,
+              8
+            ],
+            [
+              16,
+              50,
+              57,
+              8,
+              7
+            ],
+            [
+              4,
+              5,
+              2,
+              73,
+              6
+            ]
+          ],
+          "rows": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed"
+          ]
+        },
+        "control": "Y8-UAV-R160",
+        "dangerous_false_negative_count": {
+          "candidate": 68,
+          "control": 88
+        },
+        "destroyed_recall": {
+          "candidate": 0.7777777777777778,
+          "control": 0.8111111111111111,
+          "drop": 0.033333333333333326
+        },
+        "equal_source_macro_f1": {
+          "candidate": 0.5222838792249124,
+          "control": 0.5553355245754931,
+          "delta": -0.033051645350580694
+        },
+        "major_recall": {
+          "candidate": 0.5579710144927537,
+          "control": 0.41304347826086957,
+          "drop": -0.1449275362318841
+        },
+        "one_seed_keep_allowed": false,
+        "pooled_balanced_accuracy": {
+          "candidate": 0.6344942534689789,
+          "control": 0.6383915885194658,
+          "delta": -0.0038973350504868387
+        },
+        "pooled_macro_f1": {
+          "candidate": 0.6288527555786757,
+          "control": 0.6424989796838997
+        },
+        "pooled_weighted_f1": {
+          "candidate": 0.6413493095046174,
+          "control": 0.6557487466803475,
+          "delta": -0.014399437175730112
+        },
+        "scientific_decision": "NEEDS FULL DATA \u2014 LARGE DETERIORATION",
+        "seed": 17,
+        "segmentation": {
+          "building_coverage": {
+            "candidate": 0.9506172839506173,
+            "control": 0.9722222222222222,
+            "delta": -0.021604938271604923
+          },
+          "ignore_aware_dice": {
+            "candidate": 0.879169719148184,
+            "control": 0.9052954171239185,
+            "delta": -0.026125697975734496
+          },
+          "ignore_aware_foreground_mean_iou": {
+            "candidate": 0.822372442345641,
+            "control": 0.8509937577761101,
+            "delta": -0.028621315430469085
+          },
+          "ignore_aware_mask_map50_95": {
+            "candidate": 0.4165922193874179,
+            "control": 0.4313698688812725,
+            "delta": -0.014777649493854572
+          },
+          "ignore_aware_mean_iou": {
+            "candidate": 0.7008948053151534,
+            "control": 0.7336653574845843,
+            "delta": -0.03277055216943092
+          },
+          "missed_building_rate": {
+            "candidate": 0.04938271604938271,
+            "control": 0.027777777777777776,
+            "delta": 0.021604938271604937
+          }
+        },
+        "selected_checkpoint": {
+          "checkpoint_filename": "epoch13.pt",
+          "confidence_threshold": 0.6,
+          "epoch": 14,
+          "sha256": "73f0e5cfd4275f68df466ce12bb2106a0946fba851f97fc3675ba6d43149a4b0",
+          "ultralytics_best_pt_used_for_selection": false
+        },
+        "severe_class_guardrail_failed": false,
+        "source_macro_f1": {
+          "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+            "candidate": 0.48711606422877735,
+            "control": 0.48969943943829036,
+            "delta": -0.002583375209513017
+          },
+          "1001-San-Carlos-Island.geo.tif": {
+            "candidate": 0.564975308296661,
+            "control": 0.6239944695827049,
+            "delta": -0.0590191612860439
+          },
+          "1002-Ft-Myers-Beach-TFD.geo.tif": {
+            "candidate": 0.5844413778324595,
+            "control": 0.7455307747462169,
+            "delta": -0.16108939691375734
+          },
+          "20210902-LA-DIV-01.geo.tif": {
+            "candidate": 0.6520530107049222,
+            "control": 0.6068256578947369,
+            "delta": 0.045227352810185306
+          },
+          "20230830-SteinhatcheeRiver.geo.tif": {
+            "candidate": 0.32283363506174173,
+            "control": 0.3106272812155165,
+            "delta": 0.012206353846225204
+          }
+        },
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "timing": {
+        "candidate_id": "Y8-UAV-A06-BALANCED-R160",
+        "continued_regardless_of_projection": true,
+        "inside_240_minute_gate": true,
+        "metrics_used_for_selection": false,
+        "projected_30_epoch_minutes": 61.98182062499109,
+        "status": "PASS",
+        "timing_epochs": 1,
+        "total_wall_seconds": 123.96364124998217
+      }
+    },
+    {
+      "candidate_id": "Y8-UAV-A03-CROP90-R160",
+      "comparison": {
+        "calibration": {
+          "brier_score": {
+            "candidate": 0.24072074608578714,
+            "control": 0.2801188588017543,
+            "delta": -0.03939811271596716
+          },
+          "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+          "expected_calibration_error": {
+            "candidate": 0.1409844447032036,
+            "control": 0.2712280494653112,
+            "delta": -0.1302436047621076
+          },
+          "status": "DIAGNOSTIC_ONLY"
+        },
+        "candidate_id": "Y8-UAV-A03-CROP90-R160",
+        "claim_boundary": "Within-source validation on five known UAS sources; not unseen-event evidence.",
+        "class_metrics": {
+          "destroyed": {
+            "f1": {
+              "candidate": 0.5700934579439253,
+              "control": 0.7978142076502732,
+              "delta": -0.22772074970634792
+            },
+            "precision": {
+              "candidate": 0.49193548387096775,
+              "control": 0.7849462365591398,
+              "delta": -0.293010752688172
+            },
+            "recall": {
+              "candidate": 0.6777777777777778,
+              "control": 0.8111111111111111,
+              "delta": -0.1333333333333333
+            }
+          },
+          "major damage": {
+            "f1": {
+              "candidate": 0.4810126582278481,
+              "control": 0.48510638297872344,
+              "delta": -0.004093724750875327
+            },
+            "precision": {
+              "candidate": 0.42696629213483145,
+              "control": 0.5876288659793815,
+              "delta": -0.16066257384455002
+            },
+            "recall": {
+              "candidate": 0.5507246376811594,
+              "control": 0.41304347826086957,
+              "delta": 0.13768115942028986
+            }
+          },
+          "minor damage": {
+            "f1": {
+              "candidate": 0.41980198019801984,
+              "control": 0.523972602739726,
+              "delta": -0.10417062254170617
+            },
+            "precision": {
+              "candidate": 0.49074074074074076,
+              "control": 0.5186440677966102,
+              "delta": -0.027903327055869453
+            },
+            "recall": {
+              "candidate": 0.36678200692041524,
+              "control": 0.5294117647058824,
+              "delta": -0.16262975778546712
+            }
+          },
+          "no damage": {
+            "f1": {
+              "candidate": 0.7502679528403,
+              "control": 0.7631027253668762,
+              "delta": -0.012834772526576166
+            },
+            "precision": {
+              "candidate": 0.7322175732217573,
+              "control": 0.7294589178356713,
+              "delta": 0.0027586553860859953
+            },
+            "recall": {
+              "candidate": 0.7692307692307693,
+              "control": 0.8,
+              "delta": -0.03076923076923077
+            }
+          }
+        },
+        "confusion_matrix": {
+          "candidate": [
+            [
+              350,
+              54,
+              20,
+              14,
+              17
+            ],
+            [
+              86,
+              106,
+              60,
+              22,
+              15
+            ],
+            [
+              12,
+              21,
+              76,
+              17,
+              12
+            ],
+            [
+              9,
+              4,
+              3,
+              61,
+              13
+            ]
+          ],
+          "columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "control": [
+            [
+              364,
+              73,
+              9,
+              3,
+              6
+            ],
+            [
+              100,
+              153,
+              24,
+              4,
+              8
+            ],
+            [
+              16,
+              50,
+              57,
+              8,
+              7
+            ],
+            [
+              4,
+              5,
+              2,
+              73,
+              6
+            ]
+          ],
+          "rows": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed"
+          ]
+        },
+        "control": "Y8-UAV-R160",
+        "dangerous_false_negative_count": {
+          "candidate": 71,
+          "control": 88
+        },
+        "destroyed_recall": {
+          "candidate": 0.6777777777777778,
+          "control": 0.8111111111111111,
+          "drop": 0.1333333333333333
+        },
+        "equal_source_macro_f1": {
+          "candidate": 0.4928749879308715,
+          "control": 0.5553355245754931,
+          "delta": -0.06246053664462159
+        },
+        "major_recall": {
+          "candidate": 0.5507246376811594,
+          "control": 0.41304347826086957,
+          "drop": -0.13768115942028986
+        },
+        "one_seed_keep_allowed": false,
+        "pooled_balanced_accuracy": {
+          "candidate": 0.5911287979025304,
+          "control": 0.6383915885194658,
+          "delta": -0.04726279061693539
+        },
+        "pooled_macro_f1": {
+          "candidate": 0.5552940123025233,
+          "control": 0.6424989796838997
+        },
+        "pooled_weighted_f1": {
+          "candidate": 0.5971016963682722,
+          "control": 0.6557487466803475,
+          "delta": -0.0586470503120754
+        },
+        "scientific_decision": "NEEDS FULL DATA \u2014 SEVERE-CLASS SAFEGUARD FAILED",
+        "seed": 17,
+        "segmentation": {
+          "building_coverage": {
+            "candidate": 0.941358024691358,
+            "control": 0.9722222222222222,
+            "delta": -0.030864197530864224
+          },
+          "ignore_aware_dice": {
+            "candidate": 0.8454376233335437,
+            "control": 0.9052954171239185,
+            "delta": -0.059857793790374814
+          },
+          "ignore_aware_foreground_mean_iou": {
+            "candidate": 0.7743098955633108,
+            "control": 0.8509937577761101,
+            "delta": -0.07668386221279933
+          },
+          "ignore_aware_mask_map50_95": {
+            "candidate": 0.3155130627737641,
+            "control": 0.4313698688812725,
+            "delta": -0.11585680610750837
+          },
+          "ignore_aware_mean_iou": {
+            "candidate": 0.6575707644518709,
+            "control": 0.7336653574845843,
+            "delta": -0.07609459303271338
+          },
+          "missed_building_rate": {
+            "candidate": 0.05864197530864197,
+            "control": 0.027777777777777776,
+            "delta": 0.030864197530864196
+          }
+        },
+        "selected_checkpoint": {
+          "checkpoint_filename": "epoch24.pt",
+          "confidence_threshold": 0.45,
+          "epoch": 25,
+          "sha256": "f813455f9bec71e4c113ba2d80d01caedd1b31226aef03f206785d077eee9845",
+          "ultralytics_best_pt_used_for_selection": false
+        },
+        "severe_class_guardrail_failed": true,
+        "source_macro_f1": {
+          "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+            "candidate": 0.40387040361027476,
+            "control": 0.48969943943829036,
+            "delta": -0.0858290358280156
+          },
+          "1001-San-Carlos-Island.geo.tif": {
+            "candidate": 0.5885155566165353,
+            "control": 0.6239944695827049,
+            "delta": -0.03547891296616956
+          },
+          "1002-Ft-Myers-Beach-TFD.geo.tif": {
+            "candidate": 0.5896511627906977,
+            "control": 0.7455307747462169,
+            "delta": -0.15587961195551914
+          },
+          "20210902-LA-DIV-01.geo.tif": {
+            "candidate": 0.5137322060757933,
+            "control": 0.6068256578947369,
+            "delta": -0.09309345181894357
+          },
+          "20230830-SteinhatcheeRiver.geo.tif": {
+            "candidate": 0.3686056105610561,
+            "control": 0.3106272812155165,
+            "delta": 0.05797832934553959
+          }
+        },
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "timing": {
+        "candidate_id": "Y8-UAV-A03-CROP90-R160",
+        "continued_regardless_of_projection": true,
+        "inside_240_minute_gate": true,
+        "metrics_used_for_selection": false,
+        "projected_30_epoch_minutes": 90.60793170800025,
+        "status": "PASS",
+        "timing_epochs": 1,
+        "total_wall_seconds": 181.2158634160005
+      }
+    },
+    {
+      "candidate_id": "Y8-UAV-A05-SHADOW10-25-R160",
+      "comparison": {
+        "calibration": {
+          "brier_score": {
+            "candidate": 0.27690224059266116,
+            "control": 0.2801188588017543,
+            "delta": -0.003216618209093136
+          },
+          "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+          "expected_calibration_error": {
+            "candidate": 0.258359682675207,
+            "control": 0.2712280494653112,
+            "delta": -0.012868366790104224
+          },
+          "status": "DIAGNOSTIC_ONLY"
+        },
+        "candidate_id": "Y8-UAV-A05-SHADOW10-25-R160",
+        "claim_boundary": "Within-source validation on five known UAS sources; not unseen-event evidence.",
+        "class_metrics": {
+          "destroyed": {
+            "f1": {
+              "candidate": 0.7916666666666666,
+              "control": 0.7978142076502732,
+              "delta": -0.006147540983606592
+            },
+            "precision": {
+              "candidate": 0.7450980392156863,
+              "control": 0.7849462365591398,
+              "delta": -0.03984819734345346
+            },
+            "recall": {
+              "candidate": 0.8444444444444444,
+              "control": 0.8111111111111111,
+              "delta": 0.033333333333333326
+            }
+          },
+          "major damage": {
+            "f1": {
+              "candidate": 0.49042145593869735,
+              "control": 0.48510638297872344,
+              "delta": 0.00531507295997391
+            },
+            "precision": {
+              "candidate": 0.5203252032520326,
+              "control": 0.5876288659793815,
+              "delta": -0.06730366272734889
+            },
+            "recall": {
+              "candidate": 0.463768115942029,
+              "control": 0.41304347826086957,
+              "delta": 0.050724637681159424
+            }
+          },
+          "minor damage": {
+            "f1": {
+              "candidate": 0.5223367697594502,
+              "control": 0.523972602739726,
+              "delta": -0.0016358329802758087
+            },
+            "precision": {
+              "candidate": 0.5187713310580204,
+              "control": 0.5186440677966102,
+              "delta": 0.00012726326141021538
+            },
+            "recall": {
+              "candidate": 0.5259515570934256,
+              "control": 0.5294117647058824,
+              "delta": -0.0034602076124568004
+            }
+          },
+          "no damage": {
+            "f1": {
+              "candidate": 0.7718894009216589,
+              "control": 0.7631027253668762,
+              "delta": 0.008786675554782741
+            },
+            "precision": {
+              "candidate": 0.8111380145278451,
+              "control": 0.7294589178356713,
+              "delta": 0.08167909669217377
+            },
+            "recall": {
+              "candidate": 0.7362637362637363,
+              "control": 0.8,
+              "delta": -0.06373626373626373
+            }
+          }
+        },
+        "confusion_matrix": {
+          "candidate": [
+            [
+              335,
+              81,
+              9,
+              4,
+              26
+            ],
+            [
+              66,
+              152,
+              41,
+              8,
+              22
+            ],
+            [
+              8,
+              45,
+              64,
+              9,
+              12
+            ],
+            [
+              2,
+              8,
+              1,
+              76,
+              3
+            ]
+          ],
+          "columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "control": [
+            [
+              364,
+              73,
+              9,
+              3,
+              6
+            ],
+            [
+              100,
+              153,
+              24,
+              4,
+              8
+            ],
+            [
+              16,
+              50,
+              57,
+              8,
+              7
+            ],
+            [
+              4,
+              5,
+              2,
+              73,
+              6
+            ]
+          ],
+          "rows": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed"
+          ]
+        },
+        "control": "Y8-UAV-R160",
+        "dangerous_false_negative_count": {
+          "candidate": 78,
+          "control": 88
+        },
+        "destroyed_recall": {
+          "candidate": 0.8444444444444444,
+          "control": 0.8111111111111111,
+          "drop": -0.033333333333333326
+        },
+        "equal_source_macro_f1": {
+          "candidate": 0.5440421983711877,
+          "control": 0.5553355245754931,
+          "delta": -0.011293326204305343
+        },
+        "major_recall": {
+          "candidate": 0.463768115942029,
+          "control": 0.41304347826086957,
+          "drop": -0.050724637681159424
+        },
+        "one_seed_keep_allowed": false,
+        "pooled_balanced_accuracy": {
+          "candidate": 0.6426069634359088,
+          "control": 0.6383915885194658,
+          "delta": 0.004215374916443082
+        },
+        "pooled_macro_f1": {
+          "candidate": 0.6440785733216182,
+          "control": 0.6424989796838997
+        },
+        "pooled_weighted_f1": {
+          "candidate": 0.6595608691351607,
+          "control": 0.6557487466803475,
+          "delta": 0.003812122454813105
+        },
+        "scientific_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+        "seed": 17,
+        "segmentation": {
+          "building_coverage": {
+            "candidate": 0.9351851851851852,
+            "control": 0.9722222222222222,
+            "delta": -0.03703703703703698
+          },
+          "ignore_aware_dice": {
+            "candidate": 0.8717543040461287,
+            "control": 0.9052954171239185,
+            "delta": -0.03354111307778973
+          },
+          "ignore_aware_foreground_mean_iou": {
+            "candidate": 0.8202246479390821,
+            "control": 0.8509937577761101,
+            "delta": -0.030769109837027964
+          },
+          "ignore_aware_mask_map50_95": {
+            "candidate": 0.43162356407900404,
+            "control": 0.4313698688812725,
+            "delta": 0.0002536951977315516
+          },
+          "ignore_aware_mean_iou": {
+            "candidate": 0.7164106640314895,
+            "control": 0.7336653574845843,
+            "delta": -0.017254693453094827
+          },
+          "missed_building_rate": {
+            "candidate": 0.06481481481481481,
+            "control": 0.027777777777777776,
+            "delta": 0.037037037037037035
+          }
+        },
+        "selected_checkpoint": {
+          "checkpoint_filename": "epoch22.pt",
+          "confidence_threshold": 0.7,
+          "epoch": 23,
+          "sha256": "4977cf710e7d049a2d3b0949652bcf7713951aa3f6c40213d94d5b5ada9d5019",
+          "ultralytics_best_pt_used_for_selection": false
+        },
+        "severe_class_guardrail_failed": false,
+        "source_macro_f1": {
+          "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+            "candidate": 0.49744448504039296,
+            "control": 0.48969943943829036,
+            "delta": 0.007745045602102596
+          },
+          "1001-San-Carlos-Island.geo.tif": {
+            "candidate": 0.597548399289336,
+            "control": 0.6239944695827049,
+            "delta": -0.026446070293368873
+          },
+          "1002-Ft-Myers-Beach-TFD.geo.tif": {
+            "candidate": 0.6600788973374987,
+            "control": 0.7455307747462169,
+            "delta": -0.08545187740871818
+          },
+          "20210902-LA-DIV-01.geo.tif": {
+            "candidate": 0.608113066397861,
+            "control": 0.6068256578947369,
+            "delta": 0.0012874085031241433
+          },
+          "20230830-SteinhatcheeRiver.geo.tif": {
+            "candidate": 0.3570261437908497,
+            "control": 0.3106272812155165,
+            "delta": 0.046398862575333155
+          }
+        },
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "timing": {
+        "candidate_id": "Y8-UAV-A05-SHADOW10-25-R160",
+        "continued_regardless_of_projection": true,
+        "inside_240_minute_gate": true,
+        "metrics_used_for_selection": false,
+        "projected_30_epoch_minutes": 60.08965093748702,
+        "status": "PASS",
+        "timing_epochs": 1,
+        "total_wall_seconds": 120.17930187497404
+      }
+    }
+  ],
+  "run_order": [
+    "Y8-UAV-A06-BALANCED-R160",
+    "Y8-UAV-A03-CROP90-R160",
+    "Y8-UAV-A05-SHADOW10-25-R160"
+  ],
+  "status": "PASS_OVERNIGHT_SEQUENCE_COMPLETE"
+}

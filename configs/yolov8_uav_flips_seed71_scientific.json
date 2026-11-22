@@ -1,0 +1,229 @@
+{
+  "artifacts": {
+    "comparison_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed71/comparison_to_r160_seed71.json",
+    "failure_report": "reports/yolov8_uav/Y8-UAV-P12-R160-FLIPS/flips_seed71_failure.json",
+    "flips_five_seed_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/five_seed_confirmation.json",
+    "handoff_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed71/handoff.json",
+    "output_root": "outputs/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed71",
+    "report_root": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed71"
+  },
+  "authorization_consumed": true,
+  "authorization_date": "2026-09-01",
+  "authorization_id": "Y8-UAV-FLIPS-SEED71-SCIENTIFIC-AUTH-v1",
+  "authorized_by": "Miguel",
+  "authorized_scope": "execute exactly one scientific Y8-UAV-A01-FLIPS-HV-R160 seed-71 run with 30 epochs and all 570 registered checkpoint-threshold evaluations against the completed paired R160 seed-71 control, then aggregate the frozen five paired flips seeds without additional training; stop after flips and do not run a retry, another seed or candidate, a split change, an external service, or Hurricane Laura",
+  "b00_seed71_authorized": false,
+  "condition": "Y8-UAV-A01-FLIPS-HV-R160",
+  "expected_parent_preparation_sha256": "65833f6e5b7892883711a99c3dc2e10793fceac8c6c7f9695eab3b5dfa02b30b",
+  "expected_r160_five_seed_report_sha256": "636453bd2dd1278ce455afd00663454f1fdb7e42b72afb9ee0ce0cfce0581fa4",
+  "expected_r160_seed71_authorization_config_sha256": "fc3c3f895e9b901e3186ef60d6620f4a65df9d834073660beafb662a7388c599",
+  "expected_r160_seed71_handoff_sha256": "751af6f3f6cf8c4f2aeb735baf134c73d06b64d827035479f329712ee398194d",
+  "expected_r160_seed71_summary_sha256": "6c009357bd1889ba0a96fa11dfda8ca3296f410485cd5a0557cdf1b10b2fc06e",
+  "external_service_access_authorized": false,
+  "final_event_access_authorized": false,
+  "flips_profile": {
+    "application_scope": "train_only",
+    "horizontal_probability": 0.5,
+    "independent_axis_draws": true,
+    "interpolation": "none",
+    "validation_augmentation": "none",
+    "vertical_probability": 0.5
+  },
+  "flips_seed71_authorized": true,
+  "model_loading_authorized": false,
+  "next_gate": "MIGUEL_REVIEWS_R160_AND_FLIPS_FIVE_SEED_DECISIONS_BEFORE_FREEZING_PIPELINE",
+  "other_candidate_authorized": false,
+  "other_seed_authorized": false,
+  "parent_preparation_config": "configs/yolov8_uav_r160_flips_five_seed_confirmation.json",
+  "previous_r160_authorization_config": "configs/yolov8_uav_r160_seed71_scientific.json",
+  "previous_r160_handoff": "reports/yolov8_uav/Y8-UAV-R160/seed71/handoff.json",
+  "previous_r160_summary": "reports/yolov8_uav/Y8-UAV-R160/seed71/summary.json",
+  "r160_five_seed_report": "reports/yolov8_uav/Y8-UAV-R160/five_seed_confirmation.json",
+  "r160_seed71_authorized": false,
+  "repeat_authorized": false,
+  "required_completed_prior_artifacts": [
+    {
+      "path": "configs/yolov8_uav_b00_seed59_scientific.json",
+      "sha256": "177aa13b1c2cdf8e797c54a57b6fac78560018136643690045a7f866706f5894"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-B00/seed59/summary.json",
+      "sha256": "53481ab2d2afe8e313889bc5ae741c1a1dc792b94428b5efbdfc83db46412208"
+    },
+    {
+      "path": "configs/yolov8_uav_r160_seed59_scientific.json",
+      "sha256": "4630efdeaa7617e3f4dbe8780e1321b17419c1877544394326c15e5f5cbeaedb"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-R160/seed59/summary.json",
+      "sha256": "8eafeff07d87ffedf75e535eb24a6f6f2f00c5e9c3ddbe84f7371377c395ea2a"
+    },
+    {
+      "path": "configs/yolov8_uav_flips_seed59_scientific.json",
+      "sha256": "5a6ea24d35402e1e29f0296c28c145e19b6890c477c7a2b32c9f31fc6f54928f"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed59/summary.json",
+      "sha256": "0182ced80d72ba90258441b83cf46007ae6831adc2f03738ed67d717e5e490b6"
+    },
+    {
+      "path": "configs/yolov8_uav_b00_seed71_scientific.json",
+      "sha256": "ce3b5c28d877ea8eb892f02873ebcabf52c89913fe9e36506bda536c1aa10296"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-B00/seed71/summary.json",
+      "sha256": "04d30d0e6ef693e8aab314b9bb7e43fb38929e1d0ba25423c55ff5c537c7b392"
+    },
+    {
+      "path": "configs/yolov8_uav_r160_seed71_scientific.json",
+      "sha256": "fc3c3f895e9b901e3186ef60d6620f4a65df9d834073660beafb662a7388c599"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-R160/seed71/summary.json",
+      "sha256": "6c009357bd1889ba0a96fa11dfda8ca3296f410485cd5a0557cdf1b10b2fc06e"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-R160/seed71/handoff.json",
+      "sha256": "751af6f3f6cf8c4f2aeb735baf134c73d06b64d827035479f329712ee398194d"
+    },
+    {
+      "path": "reports/yolov8_uav/Y8-UAV-R160/five_seed_confirmation.json",
+      "sha256": "636453bd2dd1278ce455afd00663454f1fdb7e42b72afb9ee0ce0cfce0581fa4"
+    }
+  ],
+  "run_id": "Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed71",
+  "scientific_design": {
+    "amp": false,
+    "batch": 16,
+    "checkpoint_evaluation_time_additional": true,
+    "checkpoint_threshold_pairs": 570,
+    "deterministic": true,
+    "device": "cpu",
+    "early_stopping": false,
+    "epochs": 30,
+    "fresh_checkpoint_evaluation_minutes_mean_seeds17_29_43": 9.315507692822232,
+    "input_size": 160,
+    "projected_total_minutes_including_fresh_checkpoint_evaluation": 55.39059086597223,
+    "projected_training_minutes_mean_seeds17_29_43": 46.07508317315,
+    "save_every_epoch": true
+  },
+  "scientific_metrics_authorized": true,
+  "scientific_result": {
+    "all_scientific_checks_pass": true,
+    "authorization_id": "Y8-UAV-FLIPS-SEED71-SCIENTIFIC-AUTH-v1",
+    "b00_seed71_complete": true,
+    "balanced_accuracy": 0.687815833264908,
+    "balanced_accuracy_delta_vs_r160": 0.043328257921307456,
+    "building_coverage_delta_vs_r160": 0.04732510288065839,
+    "checkpoint_threshold_pairs_evaluated": 570,
+    "claim_boundary": "within-known-source paired comparison only; not unseen-source, unseen-region, or unseen-event generalization",
+    "class_metrics": {
+      "destroyed": {
+        "f1": 0.7999999999999999,
+        "precision": 0.7789473684210526,
+        "recall": 0.8222222222222222,
+        "support": 90
+      },
+      "major damage": {
+        "f1": 0.5799256505576208,
+        "precision": 0.5954198473282443,
+        "recall": 0.5652173913043478,
+        "support": 138
+      },
+      "minor damage": {
+        "f1": 0.5928338762214984,
+        "precision": 0.56,
+        "recall": 0.629757785467128,
+        "support": 289
+      },
+      "no damage": {
+        "f1": 0.7573696145124715,
+        "precision": 0.7822014051522248,
+        "recall": 0.734065934065934,
+        "support": 455
+      }
+    },
+    "combined_major_destroyed_recall": 0.7324561403508771,
+    "comparison_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed71/comparison_to_r160_seed71.json",
+    "comparison_report_sha256": "b68a9896600874c97532068caec300993af575706cf22a42de35c5b677c494d5",
+    "condition": "Y8-UAV-A01-FLIPS-HV-R160",
+    "control_condition": "Y8-UAV-R160",
+    "dangerous_false_negative_count": 61,
+    "dangerous_false_negative_delta_vs_r160": -23.0,
+    "destroyed_recall_delta_vs_r160": 0.0,
+    "epoch_checkpoints": 30,
+    "equal_source_macro_f1": 0.5617672481056829,
+    "equal_source_macro_f1_delta_vs_r160": 0.01636504772376335,
+    "five_seed_flips_decision": "REJECT",
+    "flips_five_seed_confirmation_checks": {
+      "all_scientific_checks_pass": true,
+      "mean_destroyed_recall_drop_within_0p05": true,
+      "mean_major_recall_drop_within_0p05": true,
+      "mean_primary_delta_at_least_0p01": true,
+      "no_source_mean_drop_below_minus_0p02": true,
+      "paired_95_percent_interval_above_zero": false,
+      "positive_after_removing_each_seed": true,
+      "positive_after_removing_each_source": true
+    },
+    "flips_five_seed_mean_dangerous_false_negative_delta": -7.0,
+    "flips_five_seed_mean_destroyed_recall_delta": 0.011111111111111117,
+    "flips_five_seed_mean_major_recall_delta": 0.03768115942028984,
+    "flips_five_seed_mean_primary_delta": 0.018425178562849687,
+    "flips_five_seed_mean_source_macro_f1_delta": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": -0.006240065560965147,
+      "1001-San-Carlos-Island.geo.tif": 0.007278365925670905,
+      "1002-Ft-Myers-Beach-TFD.geo.tif": -0.0014304255257815424,
+      "20210902-LA-DIV-01.geo.tif": 0.007604119734196701,
+      "20230830-SteinhatcheeRiver.geo.tif": 0.08491389824112752
+    },
+    "flips_five_seed_primary_ci95": {
+      "ci95_high": 0.03746534808228047,
+      "ci95_low": -0.0006149909565810914,
+      "mean": 0.018425178562849687,
+      "standard_deviation": 0.015336856393575913
+    },
+    "flips_five_seed_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/five_seed_confirmation.json",
+    "flips_five_seed_report_sha256": "98a8889b2fa437157a4873861274f186c72c269728a158e99c333aae3037c39c",
+    "flips_seed71_run": true,
+    "ignore_aware_dice_delta_vs_r160": 0.04268487091553297,
+    "ignore_aware_foreground_mean_iou_delta_vs_r160": 0.039300044766919506,
+    "ignore_aware_mask_map50_95_delta_vs_r160": 0.022720223185847765,
+    "individual_pipeline_decision": "NONE_AWAITING_MIGUEL_PIPELINE_REVIEW",
+    "laura_references": 0,
+    "laura_source_reads": 0,
+    "macro_f1": 0.6825322853228977,
+    "macro_f1_delta_vs_r160": 0.019537803450131896,
+    "major_recall_delta_vs_r160": 0.1159420289855072,
+    "next_gate": "MIGUEL_REVIEWS_R160_AND_FLIPS_FIVE_SEED_DECISIONS_BEFORE_FREEZING_PIPELINE",
+    "r160_five_seed_decision": "KEEP",
+    "r160_seed71_complete": true,
+    "repeat_authorized": false,
+    "run_id": "Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed71",
+    "scientific_authorization_consumed": true,
+    "scientific_epochs_completed": 30,
+    "seed": 71,
+    "seed71_run": true,
+    "selected_confidence_threshold": 0.5,
+    "selected_epoch": 25,
+    "source_macro_f1_delta_vs_r160": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": -0.06632193951742321,
+      "1001-San-Carlos-Island.geo.tif": 0.030246022484885393,
+      "1002-Ft-Myers-Beach-TFD.geo.tif": 0.005432826092085397,
+      "20210902-LA-DIV-01.geo.tif": 0.059981857019864804,
+      "20230830-SteinhatcheeRiver.geo.tif": 0.05248647253940408
+    },
+    "status": "PASS",
+    "summary_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed71/summary.json",
+    "summary_report_sha256": "9d148ebe0f6af67f912457ab7982af6dbd5d6f45f3ed920d69fdd3eb4a0fc248",
+    "training_wall_minutes": 92.7100324,
+    "weighted_f1": 0.6872036055639293,
+    "weighted_f1_delta_vs_r160": 0.008264435090862943
+  },
+  "scientific_training_authorized": false,
+  "scientific_training_completed": true,
+  "seed": 71,
+  "seed71_authorized": true,
+  "split_rebuild_or_remap_authorized": false,
+  "status": "FLIPS_SEED71_SCIENTIFIC_COMPLETE_WAITING_MIGUEL_REVIEW",
+  "superseded_broad_authorization_config": "configs/yolov8_uav_r160_flips_five_seed_scientific.json"
+}

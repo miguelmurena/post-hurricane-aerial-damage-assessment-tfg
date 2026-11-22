@@ -1,0 +1,92 @@
+{
+  "authorization_id": "Y8-UAV-R160-FLIPS-FIVE-SEED-SCIENTIFIC-AUTH-v1",
+  "authorization_date": "2026-08-30",
+  "authorized_by": "Miguel",
+    "authorized_scope": "superseded before execution by Miguel's narrower instruction to run only B00 seed 59 first; this six-run authorization must not be executed",
+    "status": "SUPERSEDED_BY_B00_SEED59_ONLY_AUTHORIZATION",
+  "parent_preparation_config": "configs/yolov8_uav_r160_flips_five_seed_confirmation.json",
+  "expected_parent_preparation_sha256": "65833f6e5b7892883711a99c3dc2e10793fceac8c6c7f9695eab3b5dfa02b30b",
+  "timing_report": "reports/yolov8_uav/Y8-UAV-R160/timing_seed59_epoch.json",
+  "expected_timing_report_sha256": "f12e87450223290ca408b694208449d720d2053f55cc23c737b5e9705def1178",
+    "scientific_training_authorized": false,
+    "scientific_metrics_authorized": false,
+  "authorization_consumed": false,
+  "sequence_execution_in_progress": false,
+  "sequence_completed": false,
+  "repeat_authorized": false,
+  "other_seed_authorized": false,
+  "other_candidate_authorized": false,
+  "split_rebuild_or_remap_authorized": false,
+  "external_service_access_authorized": false,
+  "final_event_access_authorized": false,
+  "execution_order": [
+    "Y8-UAV-B00__baseline_no_augmentation__seed59",
+    "Y8-UAV-R160__resolution_160__seed59",
+    "Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed59",
+    "Y8-UAV-B00__baseline_no_augmentation__seed71",
+    "Y8-UAV-R160__resolution_160__seed71",
+    "Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed71"
+  ],
+  "runs": [
+    {
+      "condition": "Y8-UAV-B00",
+      "seed": 59,
+      "run_id": "Y8-UAV-B00__baseline_no_augmentation__seed59",
+      "status": "PENDING"
+    },
+    {
+      "condition": "Y8-UAV-R160",
+      "seed": 59,
+      "run_id": "Y8-UAV-R160__resolution_160__seed59",
+      "status": "PENDING"
+    },
+    {
+      "condition": "Y8-UAV-A01-FLIPS-HV-R160",
+      "seed": 59,
+      "run_id": "Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed59",
+      "status": "PENDING"
+    },
+    {
+      "condition": "Y8-UAV-B00",
+      "seed": 71,
+      "run_id": "Y8-UAV-B00__baseline_no_augmentation__seed71",
+      "status": "PENDING"
+    },
+    {
+      "condition": "Y8-UAV-R160",
+      "seed": 71,
+      "run_id": "Y8-UAV-R160__resolution_160__seed71",
+      "status": "PENDING"
+    },
+    {
+      "condition": "Y8-UAV-A01-FLIPS-HV-R160",
+      "seed": 71,
+      "run_id": "Y8-UAV-A01-FLIPS-HV-R160__flips_hv__seed71",
+      "status": "PENDING"
+    }
+  ],
+  "scientific_design": {
+    "epochs_per_run": 30,
+    "checkpoint_threshold_pairs_per_run": 570,
+    "total_runs": 6,
+    "total_epochs": 180,
+    "total_checkpoint_threshold_pairs": 3420,
+    "device": "cpu",
+    "batch": 16,
+    "amp": false,
+    "deterministic": true,
+    "early_stopping": false,
+    "save_every_epoch": true,
+    "projected_training_only_minutes": 304.4304372611111,
+    "checkpoint_evaluation_time_additional": true
+  },
+  "artifacts": {
+    "progress_report": "reports/yolov8_uav/Y8-UAV-P12-R160-FLIPS/progress.json",
+    "failure_report": "reports/yolov8_uav/Y8-UAV-P12-R160-FLIPS/failure.json",
+    "final_handoff": "reports/yolov8_uav/Y8-UAV-P12-R160-FLIPS/final_handoff.json"
+  },
+    "superseded_on": "2026-08-30",
+    "superseded_by": "configs/yolov8_uav_b00_seed59_scientific.json",
+    "superseded_reason": "Miguel explicitly limited the current authorization to B00 seed 59, 30 epochs, first and only that run.",
+    "next_gate": "DO_NOT_RUN_THIS_SEQUENCE_USE_THE_B00_SEED59_ONLY_RUNNER"
+}

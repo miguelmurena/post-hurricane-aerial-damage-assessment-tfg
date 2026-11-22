@@ -1,0 +1,124 @@
+{
+  "candidate_id": "Y8-UAV-COMBO-M125-R160",
+  "phase": 11,
+  "family": "UAV-P06",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "proposal_id": "Y8-UAV-COMBO-MARGIN-RES-v2",
+  "status": "COMPLETE_REVIEW_CLOSED_INCONCLUSIVE",
+  "review_closure": {
+    "closed_by": "Miguel",
+    "closure_date": "2026-08-16",
+    "scientific_decision": "NEEDS FULL DATA - INCONCLUSIVE",
+    "pipeline_decision": "REJECT_COMBO_FOR_NOW_RETAIN_NORMAL_R160",
+    "reason": "Two authorized seeds split 1-1 on equal-source macro F1 against R160 and only two of five sources improved on the mean; Miguel chose normal R160 before opening R256.",
+    "additional_seeds_authorized": false
+  },
+  "control": "Y8-UAV-R160",
+  "control_reason": "Y8-UAV-P04-M125 has no 96px YOLO run, so the only same-resolution control is the resolution-only run R160. This cell measures the simple effect of a 12.5 percent context margin at 160px, not the margin x resolution interaction.",
+  "baseline_config": "configs/yolov8_uav_phase9_baseline.json",
+  "phase10_config": "configs/yolov8_uav_phase10.json",
+  "control_run_config": "configs/yolov8_uav_phase10.json#full_screen_runs.resolution_160",
+  "authorization": {
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-16",
+    "scope": "prepare the combined margin 12.5 percent x resolution 160 candidate: materialize the dataset, run the no-training audit, run one timing epoch on seed 17, then the 30-epoch scientific runs on seeds 17 and 29",
+    "do_not_combine_with_margin_10_lifted": true,
+    "do_not_combine_with_margin_10_lift_scope": "this row only (Y8-UAV-COMBO-M125-R160); the flag in configs/yolov8_uav_phase10.json phase11_base remains true for every other row and phase 10 stays COMPLETE and unmodified",
+    "added_to_frozen_matrix": true,
+    "added_to_frozen_matrix_note": "the frozen 67-row matrix gains one declared row; this is a recorded methodology change, not a silent addition",
+    "seed_count_chosen_by_miguel": 2,
+    "seed_count_deviation_declared": true
+  },
+  "variant": {
+    "variant_id": "Y8-UAV-COMBO-M125-R160",
+    "dataset_id": "Y8-UAV-DATASET-COMBO-M125-R160-v1",
+    "geometry": "original_polygon_margin_fraction",
+    "context_margin_fraction": 0.125,
+    "input_size": 160,
+    "role": "combined margin x resolution candidate",
+    "changed_variables": "two at once: context margin 0 to 12.5 percent, and input resolution 96 to 160 pixels",
+    "changed_variable_vs_control": "context margin only: 0 to 12.5 percent, at the control's own 160 pixel input size"
+  },
+  "hypothesis": "at 96px a 10 percent margin improved major damage and destroyed but cost minor damage 0.0751 F1 and 0.1211 recall while building coverage fell from 0.9681 to 0.9424, which is the signature of lost building detail; a 160px canvas should give that detail back and let the added context help without the minor-damage penalty",
+  "problem": "a context margin shrinks the building inside a fixed canvas, so at low resolution the fine damage texture that separates minor from major damage is destroyed",
+  "severe_class_risk": "if minor damage recall still falls at 160px, the margin itself is harmful and the resolution is not the explanation",
+  "dataset": {
+    "materialized": true,
+    "output_root": "outputs/local_context/yolov8_uav_phase11_p06_combo_m125_r160",
+    "dataset_summary": "outputs/local_context/yolov8_uav_phase11_p06_combo_m125_r160/summary.json",
+    "materialized_manifest": "outputs/local_context/yolov8_uav_phase11_p06_combo_m125_r160/materialized_manifest.csv",
+    "dataset_yaml": "outputs/local_context/yolov8_uav_phase11_p06_combo_m125_r160/dataset/dataset.yaml",
+    "expected_dataset_sha256": "a054a9671d963740d7e08ae0e17f33003f1eef1b2bed437bf2f064657ee9fb14",
+    "expected_materialized_manifest_sha256": "12f8d162307b5650145e294af50a80a067798e6d97374b098ddc9375eb8408b4",
+    "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+    "expected_counts": {
+      "train": 2270,
+      "validation": 972,
+      "total": 3242,
+      "sources": 5,
+      "validation_source_class_cells": 20
+    }
+  },
+  "no_training_result": {
+    "status": "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION",
+    "report_sha256": "11090baf5bece45e6a4ed76813de039ec2bbaa59f7961af22fef3519de6645a9",
+    "loader_report_sha256": "9d2bcfed11796608ca7a1ec3cf8ae8f2efe3e5d06c8549b773fe8dd681822d68"
+  },
+  "audit": {
+    "sanitized_report": "reports/yolov8_uav/Y8-UAV-COMBO-M125-R160/no_training_audit.json",
+    "sanitized_loader_report": "reports/yolov8_uav/Y8-UAV-COMBO-M125-R160/no_training_loader_audit.json"
+  },
+  "timing_epoch_authorized": true,
+  "timing_epoch_completed": true,
+  "timing_authorization_consumed": true,
+  "timing_seed": 17,
+  "allowed_timing_epochs": 1,
+  "candidate_metrics_may_be_viewed": false,
+  "scientific_training_authorized": true,
+  "scientific_training_authorized_note": "set to true only after Miguel approves the measured timing-epoch projection",
+  "scientific_seeds": [
+    17,
+    29
+  ],
+  "completed_scientific_seeds": [
+    17,
+    29
+  ],
+  "next_candidate_preparation_authorized": false,
+  "cost": {
+    "target_minutes": 60,
+    "requires_approval_above_minutes": 60,
+    "hard_stop_above_minutes": 240,
+    "reference_measurement": "Y8-UAV-R160 observed 120.1667 training-stage minutes per 30-epoch run at seed 17",
+    "expected_similar_to_control": "the canvas is the same 160x160, so the training cost should be close to R160; the source crop is larger but is resampled to the same canvas",
+    "approved_projection_minutes_per_run": 69.79,
+    "approved_by": "Miguel",
+    "approval_basis": "measured one-epoch timing on seed 17"
+  },
+  "environment": {
+    "required_pillow_version_source": "configs/yolov8_uav_phase9_baseline.json environment block governs; no extra rasterizer requirement applies to this dataset-level candidate"
+  },
+  "decision_rule": {
+    "registered_rule": "phase-11 equal-source macro F1 delta against the control, with paired seed wins",
+    "frozen_protocol_seed_ladder": [
+      17,
+      29,
+      43
+    ],
+    "seeds_actually_authorized": [
+      17,
+      29
+    ],
+    "limitation": "Miguel authorized two seeds on 2026-08-16. The registered 'win 2 of 3 paired seeds' rule cannot be applied with two seeds, and this row is therefore not directly comparable with B00, M10 or R160, which all used the paired 17/29/43 ladder. Any reading of this row must state this limitation. Seed 43 may be added later only under a separate authorization.",
+    "keep_allowed": false,
+    "keep_allowed_reason": "KEEP requires the five-seed phase-12 confirmation; no phase-11 row may produce KEEP"
+  },
+  "limitations": [
+    "Two changed variables against B00 (margin and resolution); only the comparison against Y8-UAV-R160 is single-variable.",
+    "+12.5 percent was never run alone at 96px, so the margin x resolution interaction cannot be estimated from this row.",
+    "Two seeds instead of the frozen paired ladder of three.",
+    "Validation remains within five known sources.",
+    "Hurricane Laura remains sealed and is not read."
+  ],
+  "final_event_must_remain_sealed": true
+}

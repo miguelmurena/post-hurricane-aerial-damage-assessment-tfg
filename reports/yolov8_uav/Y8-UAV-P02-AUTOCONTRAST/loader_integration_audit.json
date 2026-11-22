@@ -1,0 +1,36 @@
+{
+  "audit_date": "2026-08-13",
+  "audit_id": "Y8-UAV-P02-AUTOCONTRAST-NO-TRAINING-AUDIT-v1",
+  "candidate_id": "Y8-UAV-P02-AUTOCONTRAST",
+  "checks": {
+    "alpha_invalid_rgb_black": true,
+    "candidate_metrics_computed": false,
+    "epoch_started": false,
+    "model_loaded": false,
+    "next_candidate_prepared": false,
+    "real_yolo_loader_used": true,
+    "rgb_channel_order_verified": true,
+    "targets_bit_exact_to_b00": true,
+    "train_and_validation_preprocessed": true
+  },
+  "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_EXACTLY_ONE_TIMING_EPOCH",
+  "roles": {
+    "TRAIN": {
+      "candidate_rgb_bit_exact_to_source_derived_lut": true,
+      "changed_samples": 19,
+      "invalid_rgb_nonblack_pixels": 0,
+      "samples": 20,
+      "status": "PASS",
+      "targets_bit_exact_to_b00": true
+    },
+    "VALIDATION": {
+      "candidate_rgb_bit_exact_to_source_derived_lut": true,
+      "changed_samples": 17,
+      "invalid_rgb_nonblack_pixels": 0,
+      "samples": 20,
+      "status": "PASS",
+      "targets_bit_exact_to_b00": true
+    }
+  },
+  "status": "PASS"
+}

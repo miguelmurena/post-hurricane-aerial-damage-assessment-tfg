@@ -1,0 +1,65 @@
+{
+  "approved_protocol": "TRAIN-30% only",
+  "batch_size": 16,
+  "checkpoint_policy": "final epoch; no early stopping",
+  "deferred_crop_variants": {
+    "roi_80": "deferred to UAV-A04 because crop-and-resize changes scale",
+    "roi_90": "deferred to UAV-A04 because crop-and-resize changes scale"
+  },
+  "epochs": 25,
+  "experiment_id": "UAV-A03-TRANSLATION-AUGMENTATION",
+  "extension_seeds": [
+    59,
+    71
+  ],
+  "geometry_gate_thresholds": {
+    "minimum_retention_floor": 0.8,
+    "population_pass_rate": 0.95,
+    "retention_threshold": 0.9,
+    "severe_class_pass_rate": 0.9
+  },
+  "loss": "class-weighted cross-entropy",
+  "model": "SmallDamageCNN",
+  "normalization": "uint8 / 127.5 - 1.0 after translation rendering",
+  "optimizer": "AdamW",
+  "scheduler": "none",
+  "screen_seeds": [
+    17,
+    29,
+    43
+  ],
+  "shared_translation_draws": true,
+  "translation_stage": "source window before frozen 96x96 renderer",
+  "variants_registered": [
+    {
+      "max_fraction": 0.0,
+      "variant_id": "none"
+    },
+    {
+      "max_fraction": 0.02,
+      "variant_id": "translation_2"
+    },
+    {
+      "max_fraction": 0.05,
+      "variant_id": "translation_5"
+    },
+    {
+      "max_fraction": 0.1,
+      "variant_id": "translation_10"
+    }
+  ],
+  "variants_trained": [
+    {
+      "max_fraction": 0.0,
+      "variant_id": "none"
+    },
+    {
+      "max_fraction": 0.02,
+      "variant_id": "translation_2"
+    },
+    {
+      "max_fraction": 0.05,
+      "variant_id": "translation_5"
+    }
+  ]
+}

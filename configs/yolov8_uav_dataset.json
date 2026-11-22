@@ -1,0 +1,108 @@
+{
+  "dataset_id": "Y8-UAV-DATASET-v1",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "master_manifest_id": "Y8-UAV-MASTER-MANIFEST-v1",
+  "split_id": "Y8-UAV-SPLIT-v1",
+  "split_freeze_id": "Y8-UAV-SPLIT-FREEZE-v1",
+  "created_date": "2026-08-05",
+  "phase": 7,
+  "master_manifest_config": "configs/yolov8_uav_master_manifest.json",
+  "split_freeze_config": "configs/yolov8_uav_split_freeze.json",
+  "final_event_seal": "configs/yolov8_uav_final_event_seal.json",
+  "expected_combined_manifest_fingerprint_sha256": "ed5a12faab2bfde6c43becd1c6c7d96982470ce8b80fd3be4b910c76dcab5bb7",
+  "expected_counts": {
+    "frozen_train": 2270,
+    "frozen_validation": 973,
+    "frozen_total": 3243,
+    "materialized_train": 2270,
+    "materialized_validation": 972,
+    "materialized_total": 3242,
+    "materialization_exclusions": 1,
+    "nonempty_role_source_class_cells": 39
+  },
+  "roles": {
+    "TRAIN": "train",
+    "VALIDATION": "val"
+  },
+  "classes": [
+    {
+      "id": 0,
+      "name": "no damage",
+      "slug": "no_damage"
+    },
+    {
+      "id": 1,
+      "name": "minor damage",
+      "slug": "minor_damage"
+    },
+    {
+      "id": 2,
+      "name": "major damage",
+      "slug": "major_damage"
+    },
+    {
+      "id": 3,
+      "name": "destroyed",
+      "slug": "destroyed"
+    }
+  ],
+  "materialization": {
+    "input_size": 96,
+    "crop_geometry": "original released building-polygon bounding box",
+    "context_margin_fraction": 0.0,
+    "preserve_aspect_ratio": true,
+    "square_padding": "symmetric_black",
+    "rgb_interpolation": "bilinear",
+    "alpha_interpolation": "nearest",
+    "image_format": "PNG",
+    "image_mode": "RGB",
+    "label_format": "YOLO segmentation polygon",
+    "instances_per_image": 1,
+    "validity_sidecar_suffix": ".valid.png"
+  },
+  "alpha_policy": {
+    "valid_when": "alpha > 0",
+    "invalid_rgb_fill": [
+      0,
+      0,
+      0
+    ],
+    "target_ignore_value": 255,
+    "rejection_operator": ">",
+    "rejection_threshold": 0.5,
+    "mask_loss_policy": "zero weight wherever the validity sidecar is zero"
+  },
+  "multipart_visible_target_policy": {
+    "status": "APPROVED",
+    "decision_date": "2026-08-08",
+    "approved_by": "Miguel",
+    "current_action": "exclude deterministically",
+    "rule": "exclude a crop when raster-boundary clipping makes the 96x96 visible target contain more than one 8-connected component",
+    "reason": "YOLO represents one contour per instance; a special connector is not justified for one affected building",
+    "expected_excluded_sample_ids": [
+      "bfafbd821213fa77a7ec5200c723ceaf07447ed42f394e6213186c9e7363dfd3"
+    ]
+  },
+  "prohibited_processing": [
+    "dark_rgb_missing_data_heuristic",
+    "global_auto_contrast",
+    "median_3x3_denoising",
+    "augmentation"
+  ],
+  "source_hash_verification_required": true,
+  "visual_review": {
+    "role": "VALIDATION",
+    "samples_per_source_class": 1,
+    "selection_rule": "closest source-class crop area to the validation median, then lower target invalid fraction, then sample ID",
+    "expected_examples": 20,
+    "approval_required_from": "Miguel"
+  },
+  "claim_boundary": "within-source validation only",
+  "local_only_artifacts": [
+    "materialized images",
+    "YOLO labels",
+    "validity sidecars",
+    "visual review examples",
+    "materialized manifest with local dataset paths"
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "experiment_id": "UAV-MNV3S-R160-FLIPS-S17",
+  "date": "2026-09-29",
+  "task": "four_class_building_crop_classification",
+  "local_output_root": "outputs/local_context/uav_mobilenet_v3_small_seed17",
+  "reference_config": "configs/yolov8_uav_orthomosaic_resampling_seed17.json",
+  "reference_config_sha256": "d26265014d996ec63e7af4479fcd0f0491733b793d537c570e525a1c1caa320f",
+  "reference_preparation": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/preparation_summary.json",
+  "reference_preparation_sha256": "efc07483e20e8f0f3d99227357ba051d0ed4223c7d591f06c7db34f8d3d73a7b",
+  "profile": {
+    "application_scope": "train_only",
+    "family": "a01_flips_hv_r160",
+    "historical_boundary": "Reopens a YOLO/R160 question only; historical UAV-A01 remains REJECT.",
+    "horizontal_probability": 0.5,
+    "hypothesis": "Exact full-canvas reflections may reduce orientation shortcuts in overhead UAV damage recognition without interpolation, target clipping or building-evidence loss.",
+    "input_size": 160,
+    "interpolation": "none",
+    "protocol_version": "Y8-UAV-ADVISOR-AUGMENTATIONS-R160-v1",
+    "seed": 17,
+    "state_distribution": "independent H/V Bernoulli draws produce identity, H, V and H+V states",
+    "train_only": true,
+    "validation_augmentation": "none",
+    "variant_id": "Y8-UAV-A01-FLIPS-HV-R160",
+    "vertical_probability": 0.5
+  },
+  "training": {
+    "architecture": "mobilenet_v3_small",
+    "seed": 17,
+    "epochs": 30,
+    "checkpoint_epoch": 30,
+    "batch_size": 16,
+    "device": "cpu",
+    "threads": 4,
+    "workers": 0,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epsilon": 1e-08,
+    "scheduler": "CosineAnnealingLR",
+    "eta_min": 3e-06,
+    "loss": "cross_entropy",
+    "label_smoothing": 0.0,
+    "class_weights": null,
+    "full_fine_tuning": true,
+    "dropout": 0.2,
+    "drop_last": false,
+    "amp": false,
+    "sampling": "torch.randperm without replacement; independent generator seed=17+zero_based_epoch"
+  },
+  "input": {
+    "size": 160,
+    "resize": false,
+    "center_crop": false,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "alpha_invalid_fill_before_normalization": 0
+  },
+  "classes": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ],
+  "evaluation": {
+    "decision": "argmax_four_classes_first_index_tie",
+    "abstention": false,
+    "severe_classes": [
+      2,
+      3
+    ],
+    "macro_f1_labels": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "zero_division": 0,
+    "balanced_accuracy": "mean recall over classes with positive support",
+    "ece_bins": 15,
+    "brier": "mean per-sample sum of squared probability errors",
+    "nll_epsilon": 1e-12
+  },
+  "weights": {
+    "enum": "MobileNet_V3_Small_Weights.IMAGENET1K_V1",
+    "url": "https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth",
+    "sha256_prefix": "047dcff4",
+    "maximum_bytes": 15000000,
+    "local_path": "outputs/local_context/uav_mobilenet_v3_small_seed17/weights/mobilenet_v3_small-047dcff4.pth",
+    "download_requires_interactive_explicit_consent": true
+  },
+  "environment": {
+    "python": "3.13.2",
+    "torch": "2.13.0",
+    "torchvision": "0.28.0",
+    "numpy": "2.5.2",
+    "pillow": "12.3.0"
+  },
+  "decision_rule": {
+    "primary": "pooled_binary_severe_recall",
+    "strict_improvement": true,
+    "severe_fn_must_not_increase": true,
+    "equal_source_macro_f1_floor_delta": -0.01,
+    "supported_class_minimum": 20,
+    "major_destroyed_recall_floor_delta": -0.05,
+    "single_seed_decision": "PENDING"
+  },
+  "authorization": {
+    "evidence": "vale adelante, vamos con el primer bloque, solo para categoria de da\u00f1o por edificio. dame el codigo para que pueda ejecutarlo en mi terminal",
+    "manual_launch_by_miguel": true,
+    "training": true,
+    "fixed_evaluation": true,
+    "authorized_runs": 10,
+    "next_candidate": false,
+    "partial_training_retry": false,
+    "partial_training_resume": false,
+    "downloads_preapproved": false,
+    "installation": false,
+    "final_event": false
+  },
+  "block_budget": {
+    "maximum_wall_seconds": null,
+    "termination_grace_seconds": 10
+  },
+  "runs": [
+    {
+      "run_id": "fold_01_kennedy_green__plain__seed17",
+      "fold_id": "fold_01_kennedy_green",
+      "arm": "plain"
+    },
+    {
+      "run_id": "fold_01_kennedy_green__flips_hv__seed17",
+      "fold_id": "fold_01_kennedy_green",
+      "arm": "flips_hv"
+    },
+    {
+      "run_id": "fold_02_san_carlos__plain__seed17",
+      "fold_id": "fold_02_san_carlos",
+      "arm": "plain"
+    },
+    {
+      "run_id": "fold_02_san_carlos__flips_hv__seed17",
+      "fold_id": "fold_02_san_carlos",
+      "arm": "flips_hv"
+    },
+    {
+      "run_id": "fold_03_ft_myers__plain__seed17",
+      "fold_id": "fold_03_ft_myers",
+      "arm": "plain"
+    },
+    {
+      "run_id": "fold_03_ft_myers__flips_hv__seed17",
+      "fold_id": "fold_03_ft_myers",
+      "arm": "flips_hv"
+    },
+    {
+      "run_id": "fold_04_ida__plain__seed17",
+      "fold_id": "fold_04_ida",
+      "arm": "plain"
+    },
+    {
+      "run_id": "fold_04_ida__flips_hv__seed17",
+      "fold_id": "fold_04_ida",
+      "arm": "flips_hv"
+    },
+    {
+      "run_id": "fold_05_idalia__plain__seed17",
+      "fold_id": "fold_05_idalia",
+      "arm": "plain"
+    },
+    {
+      "run_id": "fold_05_idalia__flips_hv__seed17",
+      "fold_id": "fold_05_idalia",
+      "arm": "flips_hv"
+    }
+  ],
+  "claim_boundary": "Single-seed development screen; fixed epoch30; no YOLO cross-task ranking; no independent unseen-event estimate; Laura sealed."
+}

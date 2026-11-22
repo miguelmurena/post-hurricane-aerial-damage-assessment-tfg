@@ -1,0 +1,65 @@
+{
+  "audit_id": "Y8-UAV-P07-GSD03-R160-NO-TRAINING-AUDIT-v1",
+  "authorization": {
+    "authorized_by": "Miguel",
+    "date": "2026-09-01",
+    "scope": "prepare and audit Y8-UAV-P07-GSD03-R160 without timing or scientific training",
+    "timing_epoch_authorized": false,
+    "scientific_training_authorized": false,
+    "final_event_access_authorized": false
+  },
+  "registered_family": "UAV-P07",
+  "registered_row": "Y8-UAV-P07-GSD03",
+  "candidate_id": "Y8-UAV-P07-GSD03-R160",
+  "control_id": "Y8-UAV-R160",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "population": {
+    "train": 2270,
+    "validation": 972,
+    "total": 3242,
+    "sources": 5,
+    "classes": 4
+  },
+  "control": {
+    "input_size": 160,
+    "crop_geometry": "original released building-polygon bounding box",
+    "context_margin_fraction": 0.0,
+    "rgb_renderer": "single-stage Rasterio bilinear source-window read to aspect-preserving R160 canvas",
+    "alpha_renderer": "single-stage Rasterio nearest source-window read to aspect-preserving R160 canvas",
+    "square_padding": "symmetric_black",
+    "augmentation": "none"
+  },
+  "candidate": {
+    "target_gsd_metres_per_pixel": 0.03,
+    "rgb_stage_1": "Rasterio bilinear source-window resampling to round(physical crop extent / 0.03 m)",
+    "rgb_stage_2": "Pillow bilinear resampling of the stage-1 RGB crop to the exact R160 control content dimensions",
+    "alpha_and_validity": "reuse the exact direct R160 nearest-neighbour validity rendering and black-fill final invalid pixels",
+    "labels_and_geometry": "reuse exact R160 labels, original polygon, zero context, aspect ratio and padding",
+    "augmentation": "none"
+  },
+  "decision_rule": {
+    "meaningful_treatment_requires_nonzero_final_physical_scale_change": true,
+    "final_physical_scale_relative_tolerance": 1e-12,
+    "reject_without_training_when_final_physical_scale_is_unchanged_and_only_rgb_interpolation_differs": true,
+    "pixel_difference_does_not_override_physical_scale_redundancy": true
+  },
+  "inputs": {
+    "registry_config": "configs/yolov8_uav_phase11_registry_repeat.json",
+    "registry_config_sha256": "2abcebb0eee58d4ab05f3528ea29984be70ab13b46facdcb06aa4af4c2d0bc8e",
+    "master_config": "configs/yolov8_uav_master_manifest.json",
+    "master_config_sha256": "6b8ad4a983ea78d42d75de61917f6cf8e4d78b8f7c274d1b87dd4a3ca10c0fed",
+    "master_manifest": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+    "master_manifest_sha256": "26bde3bca02da73a68e7f31465223214d6deff26b59bfbdc495ea5ca3cd75f54",
+    "r160_manifest": "outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+    "r160_manifest_sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+    "visual_samples": "outputs/local_context/yolov8_uav_phase11_registry/common_visual_samples.csv",
+    "visual_samples_sha256": "ac2bfd36fcf61bddd321533615acd5899fd95c0eb239d6abe4cfe6fafb996ea4",
+    "final_event_seal": "configs/yolov8_uav_final_event_seal.json",
+    "final_event_seal_sha256": "c7a81da8f497abc9ec6df40abcf1bae0492ecb336114b401d7a6b96dc9fefbf6"
+  },
+  "outputs": {
+    "sanitized_report": "reports/yolov8_uav/Y8-UAV-P07-GSD03-R160/no_training_audit.json",
+    "local_sample_audit": "outputs/local_context/yolov8_uav_p07_gsd03_r160_audit/sample_audit.csv",
+    "local_visual": "outputs/local_context/yolov8_uav_p07_gsd03_r160_audit/visual_comparison.png"
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "protocol_date": "2026-08-05",
+  "status": "PHASE_1_COMPLETE",
+  "scope": "Within-source UAV development with a separately sealed final disaster event",
+  "model": {
+    "architecture": "YOLOv8n-seg",
+    "task": "instance_segmentation",
+    "initial_weights": "yolov8n-seg.pt",
+    "initial_weights_origin": "COCO-pretrained Ultralytics weights",
+    "initial_weights_sha256": "a7cd8f929e1903d78a12a48efecab430209f18dc46cb96c3599a5980c63c423c",
+    "weights_download_requires_authorization": true,
+    "ultralytics_version": "8.4.104",
+    "torch_version": "2.13.0",
+    "torchvision_version": "0.28.0",
+    "version_must_be_pinned_before_training": true
+  },
+  "case": {
+    "unit": "one annotated building crop",
+    "instances_per_case": 1,
+    "crop_geometry": "original released building-polygon bounding box",
+    "baseline_context_margin_fraction": 0.0,
+    "baseline_input_size": 96,
+    "preserve_aspect_ratio": true,
+    "square_padding": "symmetric_black",
+    "rgb_interpolation": "bilinear",
+    "mask_and_validity_interpolation": "nearest"
+  },
+  "classes": [
+    {
+      "id": 0,
+      "name": "no damage",
+      "slug": "no_damage"
+    },
+    {
+      "id": 1,
+      "name": "minor damage",
+      "slug": "minor_damage"
+    },
+    {
+      "id": 2,
+      "name": "major damage",
+      "slug": "major_damage"
+    },
+    {
+      "id": 3,
+      "name": "destroyed",
+      "slug": "destroyed"
+    }
+  ],
+  "excluded_labels": [
+    "un-classified",
+    "obscured"
+  ],
+  "development_split": {
+    "train_fraction": 0.7,
+    "validation_fraction": 0.3,
+    "split_each_source_independently": true,
+    "stratify_by_damage_class": true,
+    "seed": 17,
+    "augmentation_after_split_train_only": true,
+    "groups_that_must_not_cross_roles": [
+      "building_id",
+      "derived_sample_group",
+      "confirmed_exact_duplicate_group",
+      "confirmed_perceptual_duplicate_group"
+    ],
+    "different_buildings_from_same_source_file_may_cross_roles": true,
+    "claim_boundary": "within-source validation only"
+  },
+  "final_event": {
+    "status": "DECLARED_AND_SEALED_PHASE_3",
+    "canonical_name": "Hurricane Laura",
+    "project_role": "final_test_only",
+    "publisher_partition": "Train",
+    "catalog_revision": "16c84a44376d03b7f4e851c2389c321ef9d9c5f2",
+    "seal_config": "configs/yolov8_uav_final_event_seal.json",
+    "sealed_until_phase": 13,
+    "permitted_uses_before_freeze": [],
+    "prohibited_uses": [
+      "data_selection",
+      "preprocessing_selection",
+      "augmentation_selection",
+      "architecture_selection",
+      "hyperparameter_selection",
+      "checkpoint_selection",
+      "threshold_selection",
+      "early_stopping",
+      "normalization_statistics",
+      "failure_analysis"
+    ]
+  },
+  "training": {
+    "epochs": 30,
+    "batch_size": 16,
+    "device": "cpu",
+    "amp": false,
+    "backend_approved_by_miguel": "2026-08-10",
+    "backend_evidence": "Y8-UAV-PHASE8-CPU-DETERMINISM-AUDIT-v1",
+    "early_stopping": false,
+    "save_every_epoch": true,
+    "deterministic": true,
+    "screen_seeds": [
+      17,
+      29,
+      43
+    ],
+    "confirmation_seeds": [
+      17,
+      29,
+      43,
+      59,
+      71
+    ],
+    "optimizer_policy": "Use the pinned Ultralytics YOLOv8 default resolved in phase 8 and preserve the complete resolved configuration across paired variants",
+    "time_target_minutes_per_run": 60,
+    "time_warning_lower_minutes": 60,
+    "time_warning_upper_minutes": 240,
+    "time_stop_minutes": 240
+  },
+  "baseline_augmentation": {
+    "semantic_requirement": "No stochastic image, crop, color, mixing, erasing, or multi-scale transformation",
+    "verify_resolved_configuration_after_version_pin": true,
+    "ultralytics_arguments": {
+      "hsv_h": 0.0,
+      "hsv_s": 0.0,
+      "hsv_v": 0.0,
+      "degrees": 0.0,
+      "translate": 0.0,
+      "scale": 0.0,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.0,
+      "bgr": 0.0,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "cutmix": 0.0,
+      "copy_paste": 0.0,
+      "erasing": 0.0,
+      "crop_fraction": 1.0,
+      "multi_scale": false
+    }
+  },
+  "alpha_validity": {
+    "valid_pixel_rule": "alpha > 0",
+    "invalid_rgb_fill": [
+      0,
+      0,
+      0
+    ],
+    "dark_rgb_is_validity_signal": false,
+    "building_polygon_invalid_fraction_operator": ">",
+    "building_polygon_invalid_fraction_threshold": 0.5,
+    "yolo_polygon_target": "original released polygon",
+    "yolo_box_target": "bounding box of original released polygon",
+    "validity_sidecar_suffix": ".valid.png",
+    "mask_loss_policy": "zero weight wherever alpha <= 0",
+    "box_and_class_loss_policy": "retain instance-level supervision for every eligible building",
+    "pixel_metric_policy": "exclude alpha-invalid pixels from IoU and Dice",
+    "required_implementation_checks": [
+      "alpha-invalid pixels have zero segmentation-loss gradient",
+      "all-valid sidecars reproduce the unmasked segmentation loss",
+      "dark RGB with alpha > 0 remains supervised",
+      "a fraction equal to 0.50 is retained",
+      "a fraction greater than 0.50 is rejected"
+    ]
+  },
+  "checkpoint_selection": {
+    "data_boundary": "development validation only",
+    "candidate_epochs": "1 through 30",
+    "confidence_threshold_grid": {
+      "start": 0.05,
+      "stop": 0.95,
+      "step": 0.05
+    },
+    "instance_match_mask_iou": 0.5,
+    "primary_metric": "equal_source_macro_f1",
+    "similar_primary_band": 0.005,
+    "tie_break_order": [
+      "higher combined major-plus-destroyed recall",
+      "higher minimum of major recall and destroyed recall",
+      "higher ignore-aware mask mAP50-95",
+      "earlier epoch",
+      "higher confidence threshold"
+    ],
+    "ultralytics_best_pt_is_authoritative": false,
+    "selected_checkpoint_and_threshold_must_be_recorded": true
+  },
+  "metrics": {
+    "classification": [
+      "macro_f1",
+      "weighted_f1",
+      "balanced_accuracy",
+      "per_class_precision",
+      "per_class_recall",
+      "per_class_f1",
+      "confusion_matrix_with_missed_column",
+      "combined_major_destroyed_recall",
+      "dangerous_false_negatives",
+      "calibration_when_viable"
+    ],
+    "detection_and_segmentation": [
+      "box_precision",
+      "box_recall",
+      "box_map50",
+      "box_map50_95",
+      "mask_precision",
+      "mask_recall",
+      "mask_map50",
+      "mask_map50_95",
+      "ignore_aware_mean_iou",
+      "ignore_aware_foreground_mean_iou",
+      "ignore_aware_per_class_iou",
+      "ignore_aware_dice",
+      "building_coverage",
+      "missed_building_rate"
+    ],
+    "loss_curves": [
+      "train_box_loss",
+      "validation_box_loss",
+      "train_segmentation_loss",
+      "validation_segmentation_loss",
+      "train_classification_loss",
+      "validation_classification_loss",
+      "train_distribution_focal_loss",
+      "validation_distribution_focal_loss",
+      "train_total_or_equivalent_loss",
+      "validation_total_or_equivalent_loss"
+    ],
+    "loss_function_visualization": {
+      "function": "binary_cross_entropy_log_loss",
+      "x_axis": "predicted_probability",
+      "y_axis": "loss",
+      "true_labels": [
+        0,
+        1
+      ],
+      "applies_to": [
+        "classification_binary_decisions",
+        "instance_mask_pixels"
+      ],
+      "does_not_replace_epoch_loss_curves": true,
+      "illustrative_not_experimental": true
+    },
+    "reporting_slices": [
+      "pooled",
+      "source",
+      "event",
+      "damage_class",
+      "imagery_modality"
+    ]
+  },
+  "selection_rules": {
+    "screen": {
+      "design": "staged paired screen approved by Miguel on 2026-08-10",
+      "initial_seed": 17,
+      "initial_seed_role": "resource screen only; cannot produce KEEP or definitive REJECT",
+      "initial_seed_label": "NEEDS FULL DATA",
+      "promising_or_uncertain_expansion_seeds": [
+        17,
+        29,
+        43
+      ],
+      "expansion_decision": "review the seed-17 equal-source macro-F1 delta, major and destroyed recall, dangerous false negatives, source slices, segmentation, and loss curves with Miguel before running seeds 29 and 43",
+      "minimum_mean_primary_delta": 0.0,
+      "minimum_positive_seed_wins": 2,
+      "maximum_major_recall_drop": 0.05,
+      "maximum_destroyed_recall_drop": 0.05
+    },
+    "keep_confirmation": {
+      "paired_seeds": [
+        17,
+        29,
+        43,
+        59,
+        71
+      ],
+      "minimum_mean_primary_delta": 0.01,
+      "paired_95_percent_interval_must_be_above_zero": true,
+      "maximum_mean_source_macro_f1_drop": 0.02,
+      "maximum_major_recall_drop": 0.05,
+      "maximum_destroyed_recall_drop": 0.05,
+      "must_not_be_driven_by_one_source_or_seed": true
+    },
+    "inconclusive_label": "NEEDS FULL DATA",
+    "ethical_tie_break": "prefer higher dangerous-building recall when primary performance is within 0.005"
+  },
+  "artifacts": {
+    "experiment_id_pattern": "Y8-UAV-[A-Z][0-9]{2}",
+    "run_id_pattern": "<experiment_id>__<variant_slug>__seed<seed>",
+    "local_run_root": "outputs/yolov8_uav/<experiment_id>/<run_id>/",
+    "small_report_root": "reports/yolov8_uav/<experiment_id>/",
+    "required_per_run": [
+      "resolved_config.json",
+      "protocol_snapshot.json",
+      "environment.json",
+      "data_fingerprint.json",
+      "training_curves.csv",
+      "checkpoint_selection.csv",
+      "selected_checkpoint.json",
+      "metrics_summary.json",
+      "metrics_by_source.csv",
+      "metrics_by_event.csv",
+      "metrics_by_class.csv",
+      "confusion_matrix.csv",
+      "segmentation_metrics.csv",
+      "timing.json"
+    ],
+    "local_only": [
+      "datasets",
+      "images",
+      "validity_sidecars",
+      "predictions",
+      "weights",
+      "checkpoints",
+      "raw_training_logs"
+    ],
+    "never_commit": [
+      "datasets",
+      "source_imagery",
+      "generated_crops",
+      "validity_sidecars",
+      "predictions_with_private_paths",
+      "weights",
+      "checkpoints",
+      "credentials",
+      ".env"
+    ]
+  },
+  "known_limitations": [
+    "Centered building crops do not demonstrate free detection over a complete orthomosaic",
+    "The 70/30 boundary estimates validation within known sources and is not transfer evidence for an unseen source or disaster event",
+    "Hurricane Laura is a custom project-level final holdout from the publisher Train partition, not the publisher's official untouched Test partition",
+    "Hurricane Laura class support, examples, imagery, annotations, and distributions remain sealed until phase 13",
+    "Ultralytics 8.4.104 with PyTorch 2.13.0 is pinned from phase 8; MPS warns that two backward operations are not bitwise deterministic"
+  ]
+}

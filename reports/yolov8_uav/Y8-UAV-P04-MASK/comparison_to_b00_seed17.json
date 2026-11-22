@@ -1,0 +1,230 @@
+{
+  "baseline_seed17_metrics": {
+    "balanced_accuracy": 0.631262802189536,
+    "building_coverage": 0.9681069958847737,
+    "combined_major_destroyed_recall": 0.6622807017543859,
+    "dangerous_false_negative_count": 77,
+    "destroyed_recall": 0.7666666666666667,
+    "equal_source_macro_f1": 0.5040771902157655,
+    "ignore_aware_dice": 0.8988206428553568,
+    "ignore_aware_foreground_mean_iou": 0.842671484065509,
+    "ignore_aware_mask_map50_95": 0.3805124938241847,
+    "major_recall": 0.4855072463768116,
+    "pooled_macro_f1": 0.6263463263034201,
+    "pooled_weighted_f1": 0.6452320481978715,
+    "seed": 17,
+    "source_macro_f1": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.4707988980716254,
+      "1001-San-Carlos-Island.geo.tif": 0.5138385777931198,
+      "1002-Ft-Myers-Beach-TFD.geo.tif": 0.6418341481196077,
+      "20210902-LA-DIV-01.geo.tif": 0.5977833747135218,
+      "20230830-SteinhatcheeRiver.geo.tif": 0.2961309523809524
+    }
+  },
+  "candidate_id": "Y8-UAV-P04-MASK",
+  "candidate_metrics": {
+    "balanced_accuracy": 0.6210934803457746,
+    "building_coverage": 0.9567901234567902,
+    "class_metrics": {
+      "destroyed": {
+        "class_id": 3,
+        "f1": 0.7400000000000001,
+        "false_negative": 16,
+        "false_positive": 36,
+        "ignore_aware_foreground_iou": 0.8884457084407221,
+        "precision": 0.6727272727272727,
+        "recall": 0.8222222222222222,
+        "support": 90,
+        "true_positive": 74
+      },
+      "major damage": {
+        "class_id": 2,
+        "f1": 0.4610169491525424,
+        "false_negative": 70,
+        "false_positive": 89,
+        "ignore_aware_foreground_iou": 0.8768847202259927,
+        "precision": 0.43312101910828027,
+        "recall": 0.4927536231884058,
+        "support": 138,
+        "true_positive": 68
+      },
+      "minor damage": {
+        "class_id": 1,
+        "f1": 0.45778611632270166,
+        "false_negative": 167,
+        "false_positive": 122,
+        "ignore_aware_foreground_iou": 0.8871996979676182,
+        "precision": 0.5,
+        "recall": 0.42214532871972316,
+        "support": 289,
+        "true_positive": 122
+      },
+      "no damage": {
+        "class_id": 0,
+        "f1": 0.7464324917672887,
+        "false_negative": 115,
+        "false_positive": 116,
+        "ignore_aware_foreground_iou": 0.9200762781068293,
+        "precision": 0.7456140350877193,
+        "recall": 0.7472527472527473,
+        "support": 455,
+        "true_positive": 340
+      }
+    },
+    "combined_major_destroyed_recall": 0.706140350877193,
+    "confusion_matrix": [
+      [
+        340,
+        75,
+        19,
+        9,
+        12
+      ],
+      [
+        88,
+        122,
+        51,
+        11,
+        17
+      ],
+      [
+        14,
+        35,
+        68,
+        12,
+        9
+      ],
+      [
+        1,
+        4,
+        7,
+        74,
+        4
+      ]
+    ],
+    "confusion_matrix_columns": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed",
+      "missed"
+    ],
+    "dangerous_false_negative_count": 67,
+    "destroyed_recall": 0.8222222222222222,
+    "equal_source_macro_f1": 0.5001857840829731,
+    "ignore_aware_dice": 0.9280157728202357,
+    "ignore_aware_foreground_mean_iou": 0.9012403543231493,
+    "ignore_aware_mask_map50_95": 0.5155845190775372,
+    "major_recall": 0.4927536231884058,
+    "missed_building_rate": 0.043209876543209874,
+    "pooled_macro_f1": 0.6013088893106332,
+    "pooled_weighted_f1": 0.6194931176485885,
+    "source_macro_f1": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.4130247186489163,
+      "1001-San-Carlos-Island.geo.tif": 0.5213986770185524,
+      "1002-Ft-Myers-Beach-TFD.geo.tif": 0.6646645818738451,
+      "20210902-LA-DIV-01.geo.tif": 0.6016551383399209,
+      "20230830-SteinhatcheeRiver.geo.tif": 0.30018580453363064
+    }
+  },
+  "candidate_minus_b00": {
+    "balanced_accuracy": -0.010169321843761403,
+    "building_coverage": -0.011316872427983515,
+    "combined_major_destroyed_recall": 0.04385964912280704,
+    "dangerous_false_negative_count": -10,
+    "destroyed_recall": 0.05555555555555547,
+    "equal_source_macro_f1": -0.0038914061327923744,
+    "ignore_aware_dice": 0.02919512996487894,
+    "ignore_aware_foreground_mean_iou": 0.05856887025764035,
+    "ignore_aware_mask_map50_95": 0.1350720252533525,
+    "major_recall": 0.007246376811594235,
+    "pooled_macro_f1": -0.025037436992786932,
+    "pooled_weighted_f1": -0.025738930549283
+  },
+  "canonical_alias": "Y8-UAV-P09-BLACK",
+  "claim_boundary": "within-source development validation only",
+  "control": "Y8-UAV-B00",
+  "decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+  "decision_boundary": 0.01942753750200593,
+  "evaluation_preprocessing": {
+    "aggregate_image_sha256": "1287a13da6030e464be6ec56318f0be17ddcd8ce60997178641edfa1c15baf92",
+    "building_rgb_maximum_absolute_difference": 0,
+    "building_support": "released polygon rasterized on B00 canvas",
+    "candidate_id": "Y8-UAV-P04-MASK",
+    "changed_samples": 952,
+    "exterior_nonblack_values": 0,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "invalid_rgb_nonblack_values": 0,
+    "labels_masks_and_validity_changed": false,
+    "pixel_application_stage": "frozen B00 96x96 uint8 image before RGB/255 normalization",
+    "role": "VALIDATION",
+    "samples": 972,
+    "status": "PASS",
+    "transform_protocol_version": "Y8-UAV-P04-MASK-B00-96-v2"
+  },
+  "final_event": {
+    "name": "Hurricane Laura",
+    "references": 0,
+    "source_reads": 0,
+    "status": "SEALED"
+  },
+  "historical_cnn_decision_preserved": "REJECT",
+  "keep_allowed": false,
+  "large_deterioration_reject_checks": {
+    "all_scientific_checks_pass": true,
+    "dangerous_false_negatives_do_not_decrease": false,
+    "destroyed_recall_does_not_improve_by_0p05": false,
+    "equal_source_delta_strictly_below_negative_boundary": false,
+    "major_recall_does_not_improve_by_0p05": true
+  },
+  "next_candidate_prepared": false,
+  "next_gate": "CLOSE_P04_WITH_MIGUEL_BEFORE_ANY_LATER_SEED_OR_CANDIDATE",
+  "scientific_checks": {
+    "all_30_epoch_checkpoints_present": true,
+    "all_30_epochs_completed": true,
+    "all_30_epochs_evaluated": true,
+    "all_570_epoch_threshold_pairs_evaluated": true,
+    "all_evaluation_targets_match_phase7_exactly": true,
+    "alpha_validity_adapter_used": true,
+    "approved_cpu_backend_used": true,
+    "authoritative_checkpoint_selected_by_registered_rule": true,
+    "automatic_mixed_precision_disabled": true,
+    "dangerous_false_negatives_audited": true,
+    "full_frozen_manifest_used": true,
+    "phase11_preprocessing_train_and_validation": true,
+    "pooled_source_event_and_class_metrics_present": true,
+    "registered_phase11_preprocessing_used": true,
+    "training_and_validation_loss_curves_present": true,
+    "zero_final_event_references": true,
+    "zero_final_event_source_reads": true
+  },
+  "seed": 17,
+  "selected_checkpoint": {
+    "confidence_threshold": 0.6,
+    "epoch": 16,
+    "sha256": "29c5778c2046f2044fed02af4a6c81711b54a51cc84b5b65cd55056781e7137d",
+    "ultralytics_best_pt_used_for_selection": false
+  },
+  "source_macro_f1_deltas": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": -0.05777417942270907,
+    "1001-San-Carlos-Island.geo.tif": 0.007560099225432548,
+    "1002-Ft-Myers-Beach-TFD.geo.tif": 0.022830433754237434,
+    "20210902-LA-DIV-01.geo.tif": 0.003871763626399072,
+    "20230830-SteinhatcheeRiver.geo.tif": 0.004054852152678257
+  },
+  "status": "PASS",
+  "strong_improvement_checks": {
+    "all_scientific_checks_pass": true,
+    "at_least_three_nonnegative_sources": true,
+    "destroyed_recall_drop_within_0p05": true,
+    "equal_source_delta_strictly_above_boundary": false,
+    "major_recall_drop_within_0p05": true
+  },
+  "timing_bypass": {
+    "authorized": true,
+    "candidate_specific_timing_result_available": false,
+    "failed_attempt_report": "reports/yolov8_uav/Y8-UAV-P04-MASK/timing_attempt_01_failure.json"
+  },
+  "transform_protocol_version": "Y8-UAV-P04-MASK-B00-96-v2"
+}

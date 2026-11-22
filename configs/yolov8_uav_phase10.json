@@ -1,0 +1,338 @@
+{
+  "phase": 10,
+  "status": "COMPLETE",
+  "experiment_family_id": "Y8-UAV-P10",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "baseline_experiment_id": "Y8-UAV-B00",
+  "baseline_dataset_id": "Y8-UAV-DATASET-v1",
+  "baseline_config": "configs/yolov8_uav_phase9_baseline.json",
+  "master_manifest_config": "configs/yolov8_uav_master_manifest.json",
+  "master_manifest": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+  "baseline_materialized_manifest": "outputs/local_context/yolov8_uav_phase7_dataset/materialized_manifest.csv",
+  "baseline_visual_manifest": "outputs/local_context/yolov8_uav_phase7_dataset/visual_review/visual_review_manifest.csv",
+  "baseline_dataset_summary": "outputs/local_context/yolov8_uav_phase7_dataset/summary.json",
+  "expected_baseline_manifest_sha256": "293cacabf9978e5904e2541628346149037f6209e6658ce3135d3f994d6c2014",
+  "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+  "expected_counts": {
+    "train": 2270,
+    "validation": 972,
+    "total": 3242,
+    "sources": 5,
+    "validation_source_class_cells": 20
+  },
+  "fixed_comparison": {
+    "weights_initialization": "COCO-pretrained yolov8n-seg.pt with the phase-9 pinned SHA-256",
+    "initial_seed": 17,
+    "paired_seeds": [17, 29, 43],
+    "epochs": 30,
+    "batch": 16,
+    "device": "cpu",
+    "amp": false,
+    "augmentation": "none",
+    "checkpoint_threshold_selection": "identical to Y8-UAV-B00",
+    "split": "identical 3242 phase-7 effective assignments",
+    "alpha_policy": "UAV-P01 with alpha > 0 and zero segmentation-loss weight on invalid pixels",
+    "final_event": "Hurricane Laura remains sealed"
+  },
+  "approved_screen": {
+    "approved_by_miguel_on": "2026-08-10",
+    "design": "staged",
+    "initial_seed": 17,
+    "selected_resolution_variant": "resolution_160",
+    "independent_geometry_variant": "margin_10",
+    "initial_run_order": [
+      "resolution_160",
+      "margin_10"
+    ],
+    "initial_result_label": "NEEDS FULL DATA",
+    "initial_seed_cannot_produce": [
+      "KEEP",
+      "definitive REJECT"
+    ],
+    "later_paired_seeds_if_approved": [
+      17,
+      29,
+      43
+    ],
+    "requires_review_before_expansion": false,
+    "closure_authorized_by_miguel_on": "2026-08-10",
+    "closure_authorization": "Complete the recommended phase-10 closure: M10 timing and seed 17, then paired seeds 29 and 43 wherever needed to resolve promising or uncertain candidates; do not start phase 11."
+  },
+  "execution_gate": {
+    "status": "APPROVED",
+    "reason": "Miguel approved continuing through the recommended phase-10 closure. The measured M10 seed-17 projection is 71.1425 minutes; additional paired screen seeds are authorized where required for a scientifically defensible phase-10 decision.",
+    "approved_by_miguel_on": "2026-08-10",
+    "approval_scope": "Phase-10 recommended closure only: M10 seed 17 plus paired seeds 29 and 43 for baseline and promising or uncertain candidates; excludes phase 11",
+    "approved_variants": [
+      "resolution_160",
+      "margin_10"
+    ],
+    "measured_complete_epochs": 3,
+    "measurements": [
+      {
+        "label": "initial_full_condition_timing",
+        "seconds_per_epoch_including_validation_and_checkpoint": 251.469,
+        "projected_30_epoch_minutes": 125.7345,
+        "artifact": "outputs/yolov8_uav/Y8-UAV-R160/Y8-UAV-R160__resolution_160__seed17/interrupted_attempts/attempt_03/"
+      },
+      {
+        "label": "repeat_01_machine_free",
+        "seconds_per_epoch_including_validation_and_checkpoint": 213.961,
+        "projected_30_epoch_minutes": 106.9805,
+        "artifact": "outputs/local_context/yolov8_uav_phase10/full_conditions_timing/resolution_160/repeat_01/result.json"
+      },
+      {
+        "label": "margin_10_repeat_01_machine_free",
+        "seconds_per_epoch_including_validation_and_checkpoint": 142.285,
+        "projected_30_epoch_minutes": 71.1425,
+        "artifact": "outputs/local_context/yolov8_uav_phase10/full_conditions_timing/margin_10/repeat_01/result.json"
+      }
+    ],
+    "projected_30_epoch_minutes_range": [
+      106.9805,
+      125.7345
+    ],
+    "conservative_approval_minutes": 125.7345,
+    "conservative_approval_minutes_per_run": 125.7345,
+    "model_metrics_from_timing_epoch_prohibited": true,
+    "requires_miguel_approval_before_restart": false,
+    "closure_completed_on": "2026-08-11",
+    "completed_experiments": [
+      "baseline paired seeds 17, 29, 43",
+      "resolution_160 paired seeds 17, 29, 43",
+      "margin_10 paired seeds 17, 29, 43"
+    ]
+  },
+  "resolution_audit": {
+    "baseline_input_size": 96,
+    "candidate_input_sizes": [128, 160, 192, 256],
+    "geometry_population": "TRAIN only for selection; VALIDATION summarized descriptively",
+    "cost_measurement": "one epoch with metrics ignored for candidate selection",
+    "target_minutes_per_full_run": 60,
+    "approval_band_minutes": [60, 240],
+    "hard_stop_above_minutes": 240,
+    "full_run_selection": "resolution_160 approved by Miguel on 2026-08-10",
+    "recommended_full_run_candidate": "resolution_160",
+    "recommendation_basis": "highest audited resolution below the registered 60-minute projection target; 192 and 256 require Miguel's explicit approval",
+    "one_epoch_cost_results": {
+      "resolution_128": {
+        "projected_30_epoch_minutes": 43.267022395499225,
+        "time_band": "WITHIN_TARGET",
+        "train_downsampled_fraction": 0.9092511013215859,
+        "train_upsampled_fraction": 0.0907488986784141,
+        "decision": "NEEDS FULL DATA"
+      },
+      "resolution_160": {
+        "projected_30_epoch_minutes": 56.779076103997795,
+        "time_band": "WITHIN_TARGET",
+        "train_downsampled_fraction": 0.8629955947136564,
+        "train_upsampled_fraction": 0.13524229074889868,
+        "decision": "NEEDS FULL DATA"
+      },
+      "resolution_192": {
+        "projected_30_epoch_minutes": 67.52115404150027,
+        "time_band": "REQUIRES_MIGUEL_APPROVAL_BEFORE_FULL_RUN",
+        "train_downsampled_fraction": 0.8436123348017621,
+        "train_upsampled_fraction": 0.15594713656387665,
+        "decision": "BLOCKED pending Miguel's explicit time approval"
+      },
+      "resolution_256": {
+        "projected_30_epoch_minutes": 110.46357572899797,
+        "time_band": "REQUIRES_MIGUEL_APPROVAL_BEFORE_FULL_RUN",
+        "train_downsampled_fraction": 0.8202643171806168,
+        "train_upsampled_fraction": 0.17929515418502204,
+        "decision": "BLOCKED pending Miguel's explicit time approval"
+      }
+    },
+    "cost_metrics_selection_prohibited": true
+  },
+  "variants": {
+    "resolution_128": {
+      "variant_id": "Y8-UAV-R128",
+      "dataset_id": "Y8-UAV-DATASET-R128-v1",
+      "geometry": "original_polygon_0pct",
+      "input_size": 128,
+      "context_margin_fraction": 0.0,
+      "role": "resolution feasibility candidate"
+    },
+    "resolution_160": {
+      "variant_id": "Y8-UAV-R160",
+      "dataset_id": "Y8-UAV-DATASET-R160-v1",
+      "geometry": "original_polygon_0pct",
+      "input_size": 160,
+      "context_margin_fraction": 0.0,
+      "role": "resolution feasibility candidate"
+    },
+    "resolution_192": {
+      "variant_id": "Y8-UAV-R192",
+      "dataset_id": "Y8-UAV-DATASET-R192-v1",
+      "geometry": "original_polygon_0pct",
+      "input_size": 192,
+      "context_margin_fraction": 0.0,
+      "role": "resolution feasibility candidate"
+    },
+    "resolution_256": {
+      "variant_id": "Y8-UAV-R256",
+      "dataset_id": "Y8-UAV-DATASET-R256-v1",
+      "geometry": "original_polygon_0pct",
+      "input_size": 256,
+      "context_margin_fraction": 0.0,
+      "role": "resolution feasibility candidate"
+    },
+    "margin_10": {
+      "variant_id": "Y8-UAV-M10",
+      "dataset_id": "Y8-UAV-DATASET-M10-v1",
+      "geometry": "original_polygon_margin_10pct",
+      "input_size": 96,
+      "context_margin_fraction": 0.1,
+      "role": "full phase-10 candidate",
+      "pretraining_decision": "NEEDS FULL DATA"
+    },
+    "oracle_partial": {
+      "variant_id": "Y8-UAV-O01",
+      "dataset_id": "Y8-UAV-DATASET-O01-v1",
+      "geometry": "manual_corrected_polygon_where_locally_available",
+      "input_size": 96,
+      "context_margin_fraction": 0.0,
+      "role": "diagnostic only; never an automatic production KEEP",
+      "covered_sources": [
+        "1001-San-Carlos-Island.geo.tif",
+        "1002-Ft-Myers-Beach-TFD.geo.tif",
+        "20210902-LA-DIV-01.geo.tif"
+      ],
+      "uncovered_sources": [
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+        "20230830-SteinhatcheeRiver.geo.tif"
+      ],
+      "coverage_decision": "BLOCKED for a uniform five-source treatment; eligible only as a clearly labelled partial diagnostic"
+    }
+  },
+  "pretraining_audit": {
+    "status": "PASS",
+    "same_twenty_validation_cases_visually_reviewed": true,
+    "visual_anomalies_found": 0,
+    "oracle_covered_cases": 1680,
+    "oracle_total_cases": 3242,
+    "oracle_coverage_fraction": 0.5181986428130784,
+    "oracle_uniform_five_source_decision": "BLOCKED",
+    "full_training_started": true,
+    "initial_screen_started_on": "2026-08-10",
+    "minority_class_model_effects_available": true,
+    "minority_class_model_effects_note": "The paired three-seed screen is complete. Both candidates satisfy the registered mean major/destroyed recall guardrails. R160 is the more consistent primary-metric result and is the provisional phase-11 base."
+  },
+  "full_screen_runs": {
+    "resolution_160": {
+      "experiment_id": "Y8-UAV-R160",
+      "run_id_pattern": "Y8-UAV-R160__resolution_160__seed{seed}",
+      "paired_seeds": [17, 29, 43],
+      "status": "COMPLETE",
+      "dataset_id": "Y8-UAV-DATASET-R160-v1",
+      "dataset_summary": "outputs/local_context/yolov8_uav_phase10/resolution_160/summary.json",
+      "materialized_manifest": "outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+      "dataset_yaml": "outputs/local_context/yolov8_uav_phase10/resolution_160/dataset/dataset.yaml",
+      "expected_dataset_sha256": "0d5b6b0e47719218adc9171ac78142f63edcfa34ac3458916906ad4cc0fd5c83",
+      "expected_materialized_manifest_sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+      "input_size": 160,
+      "changed_variable": "input resolution only: 96 to 160 pixels",
+      "output_root": "outputs/yolov8_uav/Y8-UAV-R160/Y8-UAV-R160__resolution_160__seed17",
+      "sanitized_report_root": "reports/yolov8_uav/Y8-UAV-R160",
+      "seed17_execution_result": {
+        "status": "COMPLETE",
+        "decision": "NEEDS FULL DATA",
+        "selected_epoch": 30,
+        "selected_confidence_threshold": 0.65,
+        "pooled_macro_f1": 0.6424989796838997,
+        "pooled_weighted_f1": 0.6557487466803475,
+        "balanced_accuracy": 0.6383915885194658,
+        "combined_major_destroyed_recall": 0.6140350877192983,
+        "major_recall": 0.41304347826086957,
+        "destroyed_recall": 0.8111111111111111,
+        "dangerous_false_negative_count": 88,
+        "ignore_aware_mask_map50_95": 0.4313698688812725,
+        "observed_training_stage_minutes": 120.16666666666667,
+        "report": "docs/preprocessing/yolov8_uav_phase10_r160_screen.md"
+      },
+      "three_seed_result": {
+        "status": "COMPLETE",
+        "decision": "NEEDS FULL DATA",
+        "paired_seed_wins": 3,
+        "paired_seed_losses": 0,
+        "mean_equal_source_macro_f1_delta": 0.04659275273563255,
+        "mean_major_recall_delta": -0.019323671497584516,
+        "mean_destroyed_recall_delta": 0.04814814814814813,
+        "mean_dangerous_false_negative_delta": -1.0,
+        "advances_to_five_seed_confirmation": true
+      }
+    },
+    "margin_10": {
+      "experiment_id": "Y8-UAV-M10",
+      "run_id_pattern": "Y8-UAV-M10__margin_10pct__seed{seed}",
+      "paired_seeds": [17, 29, 43],
+      "status": "COMPLETE",
+      "dataset_id": "Y8-UAV-DATASET-M10-v1",
+      "dataset_summary": "outputs/local_context/yolov8_uav_phase10/margin_10/summary.json",
+      "materialized_manifest": "outputs/local_context/yolov8_uav_phase10/margin_10/materialized_manifest.csv",
+      "dataset_yaml": "outputs/local_context/yolov8_uav_phase10/margin_10/dataset/dataset.yaml",
+      "expected_dataset_sha256": "34147127b8f82e31067556c87373e2847a641d8a0704e30daeccbb9b5c7ea391",
+      "expected_materialized_manifest_sha256": "267675a06c8cd0112c018df6f0d10112fb32fcf8d154b89947332f0e8aa620ae",
+      "input_size": 96,
+      "changed_variable": "context margin only: 0 to 10 percent on every side",
+      "output_root": "outputs/yolov8_uav/Y8-UAV-M10/Y8-UAV-M10__margin_10pct__seed17",
+      "sanitized_report_root": "reports/yolov8_uav/Y8-UAV-M10",
+      "three_seed_result": {
+        "status": "COMPLETE",
+        "decision": "NEEDS FULL DATA",
+        "paired_seed_wins": 2,
+        "paired_seed_losses": 1,
+        "mean_equal_source_macro_f1_delta": 0.01219396996520781,
+        "mean_major_recall_delta": -0.00724637681159418,
+        "mean_destroyed_recall_delta": 0.011111111111111072,
+        "mean_dangerous_false_negative_delta": 2.6666666666666665,
+        "advances_to_five_seed_confirmation": true,
+        "report": "docs/preprocessing/yolov8_uav_phase10_m10_screen.md"
+      }
+    }
+  },
+  "three_seed_screen": {
+    "status": "COMPLETE",
+    "seeds": [17, 29, 43],
+    "primary_metric": "equal_source_macro_f1",
+    "result_artifact": "reports/yolov8_uav/Y8-UAV-P10/phase10_three_seed_screen.json",
+    "conclusion_report": "docs/preprocessing/yolov8_uav_phase10_multiseed_conclusion.md",
+    "keep_allowed_at_three_seeds": false,
+    "five_seed_confirmation_seeds": [17, 29, 43, 59, 71]
+  },
+  "phase11_base": {
+    "experiment": "resolution_160",
+    "experiment_id": "Y8-UAV-R160",
+    "input_size": 160,
+    "context_margin_fraction": 0.0,
+    "decision": "PROVISIONAL BASE",
+    "basis": "Highest positive mean paired equal-source macro-F1 delta among candidates passing every registered three-seed check.",
+    "provisional_until_phase12_confirmation": true,
+    "do_not_combine_with_margin_10": true
+  },
+  "phase10_closure": {
+    "status": "COMPLETE",
+    "completed_on": "2026-08-11",
+    "resolution_160_decision": "NEEDS FULL DATA",
+    "margin_10_decision": "NEEDS FULL DATA",
+    "oracle_partial_decision": "BLOCKED",
+    "resolution_128_decision": "NEEDS FULL DATA pretraining audit only; not promoted",
+    "resolution_192_decision": "BLOCKED; not required after R160 passed",
+    "resolution_256_decision": "BLOCKED; not required after R160 passed",
+    "phase11_started": false,
+    "final_event_status": "SEALED",
+    "final_event_references_across_nine_runs": 0,
+    "final_event_source_reads_across_nine_runs": 0,
+    "claim_boundary": "Within-source development validation only; no unseen-event generalization claim."
+  },
+  "output_root": "outputs/local_context/yolov8_uav_phase10",
+  "final_event_seal": "configs/yolov8_uav_final_event_seal.json",
+  "prohibited_processing": [
+    "dark_rgb_missing_data_heuristic",
+    "global_auto_contrast",
+    "median_3x3_denoising",
+    "augmentation"
+  ]
+}

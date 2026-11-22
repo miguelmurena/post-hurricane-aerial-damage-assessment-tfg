@@ -1,0 +1,179 @@
+{
+  "plan_id": "Y8-UAV-OVERNIGHT-R160-v1",
+  "status": "COMPLETE_OWNER_REVIEW_RECORDED_NO_LATER_SEEDS_AUTHORIZED",
+  "owner_review": {
+    "reviewed_by": "Miguel",
+    "review_date": "2026-08-18",
+    "a06_formal_rule": "PRESERVE_FROZEN_REGISTRY_RULE",
+    "a06_scientific_decision": "NEEDS FULL DATA - INCONCLUSIVE",
+    "a06_pipeline_decision": "REJECT_NO_LATER_SEEDS",
+    "a03_pipeline_decision": "REJECT_NO_LATER_SEEDS",
+    "a05_scientific_decision": "NEEDS FULL DATA - INCONCLUSIVE",
+    "a05_pipeline_decision": "PENDING_RETAIN_R160_NO_LATER_SEEDS_NOW",
+    "later_seeds_authorized": false,
+    "combined_augmentations_authorized": false,
+    "final_event_access_authorized": false
+  },
+  "created_date": "2026-08-18",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "authorization": {
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-18",
+    "scope": "Prepare, audit, time, train and evaluate exactly three independent R160 seed-17 candidates unattended in the fixed order A06 balanced sampling, A03 crop90 and A05 soft shadow.",
+    "one_candidate_policy_exception": true,
+    "unattended_continuation_authorized": true,
+    "timing_epochs_authorized": 1,
+    "scientific_epochs_per_candidate": 30,
+    "scientific_seed": 17,
+    "candidate_metrics_may_be_viewed": true,
+    "automatic_continue_rule": "continue from each timing epoch to its scientific run regardless of the projected duration",
+    "owner_overrode_240_minute_stop": true,
+    "later_seeds_authorized": false,
+    "candidate_repeats_authorized": false,
+    "combined_augmentations_authorized": false,
+    "final_event_access_authorized": false
+  },
+  "baseline_config": "configs/yolov8_uav_phase9_baseline.json",
+  "control": {
+    "experiment_id": "Y8-UAV-R160",
+    "summary": "reports/yolov8_uav/Y8-UAV-R160/summary.json",
+    "input_size": 160,
+    "context_margin_fraction": 0.0,
+    "augmentation": "none",
+    "reuse_without_retraining": true
+  },
+  "dataset": {
+    "dataset_id": "Y8-UAV-DATASET-R160-v1",
+    "summary": "outputs/local_context/yolov8_uav_phase10/resolution_160/summary.json",
+    "materialized_manifest": "outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+    "dataset_yaml": "outputs/local_context/yolov8_uav_phase10/resolution_160/dataset/dataset.yaml",
+    "master_manifest": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+    "master_manifest_config": "configs/yolov8_uav_master_manifest.json",
+    "expected_dataset_sha256": "0d5b6b0e47719218adc9171ac78142f63edcfa34ac3458916906ad4cc0fd5c83",
+    "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+    "expected_materialized_manifest_sha256": "91b47eaf81bac32c5fcf05202190658ead0ec5fe8ebed70c75b19b1b09a28857",
+    "expected_counts": {
+      "train": 2270,
+      "validation": 972,
+      "total": 3242,
+      "sources": 5,
+      "validation_source_class_cells": 20
+    }
+  },
+  "training": {
+    "input_size": 160,
+    "batch": 16,
+    "workers": 0,
+    "seed": 17,
+    "epochs": 30,
+    "device": "cpu",
+    "amp": false,
+    "deterministic": true,
+    "patience": 0,
+    "save_period": 1,
+    "maximum_projected_minutes": null,
+    "cost_gate_enforced": false,
+    "timing_metrics_may_be_used_for_selection": false
+  },
+  "run_order": [
+    "Y8-UAV-A06-BALANCED-R160",
+    "Y8-UAV-A03-CROP90-R160",
+    "Y8-UAV-A05-SHADOW10-25-R160"
+  ],
+  "candidates": {
+    "Y8-UAV-A06-BALANCED-R160": {
+      "family": "UAV-A06",
+      "run_id": "Y8-UAV-A06-BALANCED-R160__seed17",
+      "changed_variable": "TRAIN sampling weight 1/sqrt(class_count*source_count), with replacement and 2270 draws per epoch",
+      "hypothesis": "Tempered class-and-source balancing may improve major and destroyed damage learning while reducing dominant-source shortcuts without altering image evidence.",
+      "known_risk": "Repeated exposure to rare buildings may overfit individual severe examples.",
+      "profile": {
+        "variant_id": "Y8-UAV-A06-BALANCED-R160",
+        "protocol_version": "Y8-UAV-A06-BALANCED-R160-v1",
+        "family": "balanced_class_source_sampling_r160",
+        "application_scope": "train_only",
+        "train_only": true,
+        "validation_augmentation": "none",
+        "weight_formula": "1/sqrt(class_count*source_count)",
+        "replacement": true,
+        "samples_per_epoch": 2270,
+        "sampler_seed": 17,
+        "scientific_seed": 17,
+        "materialized_manifest": "outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv",
+        "expected_class_counts": {
+          "no damage": 1065,
+          "minor damage": 676,
+          "major damage": 322,
+          "destroyed": 207
+        },
+        "expected_source_counts": {
+          "1001-Kennedy-Green-Mobile-Homes.geo.tif": 692,
+          "1001-San-Carlos-Island.geo.tif": 404,
+          "1002-Ft-Myers-Beach-TFD.geo.tif": 533,
+          "20210902-LA-DIV-01.geo.tif": 239,
+          "20230830-SteinhatcheeRiver.geo.tif": 402
+        }
+      }
+    },
+    "Y8-UAV-A03-CROP90-R160": {
+      "family": "UAV-A03",
+      "run_id": "Y8-UAV-A03-CROP90-R160__seed17",
+      "changed_variable": "TRAIN-only adaptive source-window displacement retaining at least 90 percent of B00-visible building evidence, rendered at 160 pixels",
+      "hypothesis": "Safe variation in crop position may reduce dependence on perfect centering without adding artificial padding or losing more than 10 percent of visible building evidence.",
+      "known_risk": "Peripheral debris evidence may be omitted, especially for severe damage.",
+      "profile": {
+        "variant_id": "Y8-UAV-A03-CROP90-R160",
+        "protocol_version": "Y8-UAV-P11-R160-AUGMENTATIONS-v1",
+        "family": "a03_adaptive_source_crop",
+        "seed": 17,
+        "target_retention": 0.9,
+        "directions": [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+        "direction_distribution": "discrete uniform",
+        "step_distribution": "discrete uniform from zero through the direction-specific maximum, inclusive",
+        "application_probability": 1.0,
+        "render_size": 160,
+        "geometry_safety": "largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon",
+        "application_scope": "train_only",
+        "train_only": true,
+        "validation_augmentation": "none",
+        "source_window_cache_root": "outputs/local_context/yolov8_uav_overnight_r160/a03_cache"
+      }
+    },
+    "Y8-UAV-A05-SHADOW10-25-R160": {
+      "family": "UAV-A05",
+      "run_id": "Y8-UAV-A05-SHADOW10-25-R160__seed17",
+      "changed_variable": "TRAIN-only soft coherent shadow with probability 0.5, 10-25 percent building coverage and R160-scaled edge radius",
+      "hypothesis": "Mild coherent shadows may reduce sensitivity to illumination differences between UAV flights while retaining visible damage texture.",
+      "known_risk": "Synthetic darkness may obscure real roof or debris evidence and can interact with already dark materials.",
+      "profile": {
+        "variant_id": "Y8-UAV-A05-SHADOW10-25-R160",
+        "protocol_version": "Y8-UAV-P11-R160-AUGMENTATIONS-v1",
+        "family": "a05_cast_shadow",
+        "seed": 17,
+        "application_probability": 0.5,
+        "direction_degrees_uniform": [0.0, 180.0],
+        "building_coverage_uniform": [0.1, 0.25],
+        "transmission_uniform": [0.7, 0.85],
+        "gaussian_radius_px_uniform": [3.3333333333333335, 6.666666666666667],
+        "application_scope": "train_only",
+        "train_only": true,
+        "validation_augmentation": "none"
+      }
+    }
+  },
+  "decision_gates": {
+    "primary_metric": "equal_source_macro_f1",
+    "strong_improvement_delta_strictly_greater_than": 0.01942754,
+    "large_deterioration_delta_strictly_less_than": -0.01942754,
+    "maximum_major_recall_drop": 0.05,
+    "maximum_destroyed_recall_drop": 0.05,
+    "one_seed_keep_allowed": false
+  },
+  "artifacts": {
+    "local_root": "outputs/local_context/yolov8_uav_overnight_r160",
+    "log": "outputs/local_context/yolov8_uav_overnight_r160/overnight.log",
+    "sanitized_preflight": "reports/yolov8_uav/Y8-UAV-OVERNIGHT-R160/preflight.json",
+    "sanitized_final_summary": "reports/yolov8_uav/Y8-UAV-OVERNIGHT-R160/summary.json",
+    "paste_ready_results": "outputs/local_context/yolov8_uav_overnight_r160/OVERNIGHT_RESULTS_TO_PASTE.txt"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "experiment_id": "Y8-UAV-R160",
+  "run_id": "Y8-UAV-R160__resolution_160__seed17",
+  "status": "PASS_WITH_RECOVERED_REPORT_FINALIZATION",
+  "approved_training_budget_minutes": 125.7345,
+  "registered_monitor": {
+    "total_wall_seconds": 6354.248847040995,
+    "total_wall_minutes": 105.90414745068325,
+    "scope": "training and validation callbacks"
+  },
+  "observed_training_stage": {
+    "start_artifact": "training args.yaml",
+    "start_local_time": "2026-08-10 17:40:45 Europe/Madrid",
+    "completion_artifact": "training_complete.json",
+    "completion_local_time": "2026-08-10 19:40:55 Europe/Madrid",
+    "elapsed_seconds": 7210,
+    "elapsed_minutes": 120.16666666666667,
+    "minutes_below_approved_budget": 5.567833333333335
+  },
+  "unmonitored_setup_and_system_delay": {
+    "seconds": 855.751152959005,
+    "minutes": 14.262519215983417,
+    "note": "Difference between the artifact interval and callback monitor; system load pauses were observed during the run."
+  },
+  "checkpoint_grid": {
+    "training_completion_local_time": "2026-08-10 19:40:55 Europe/Madrid",
+    "epoch30_prediction_local_time": "2026-08-10 19:56:56 Europe/Madrid",
+    "approximate_elapsed_seconds": 961,
+    "approximate_elapsed_minutes": 16.016666666666666,
+    "note": "Approximation from local artifact timestamps; the original process aborted after all 30 prediction records and before writing its summary timer."
+  },
+  "report_finalization": {
+    "initial_status": "ABORTED_AFTER_METRICS_DURING_INTERACTIVE_MATPLOTLIB_FIGURE_CREATION",
+    "recovery": "Reused all 30 cached prediction records with MPLBACKEND=Agg; training was not repeated.",
+    "final_status": "PASS",
+    "summary_local_time": "2026-08-10 19:58:19 Europe/Madrid"
+  },
+  "interpretation": "The observed training stage stayed within the approved budget. Evaluation was additional to the registered 30-epoch training estimate."
+}

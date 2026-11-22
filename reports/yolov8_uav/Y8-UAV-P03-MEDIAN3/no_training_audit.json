@@ -1,0 +1,674 @@
+{
+  "alpha_geometry_and_leakage": {
+    "augmentation_rows": 0,
+    "boxes_changed": 0,
+    "building_exclusions": 0,
+    "claim_boundary": "within-source development validation only",
+    "cross_role_sample_building_or_split_group_overlaps": 0,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "invalid_rgb_nonblack_pixels": 0,
+    "labels_changed": 0,
+    "masks_changed": 0,
+    "validity_sidecars_changed": 0
+  },
+  "artifacts": {
+    "local_sample_audit": "outputs/local_context/yolov8_uav_phase11_p03_median3/sample_effects.csv",
+    "local_visual": "outputs/local_context/yolov8_uav_phase11_p03_median3/P03_median3_visual.png",
+    "sanitized_report": "reports/yolov8_uav/Y8-UAV-P03-MEDIAN3/no_training_audit.json"
+  },
+  "audit_date": "2026-08-14",
+  "audit_id": "Y8-UAV-P03-MEDIAN3-NO-TRAINING-AUDIT-v1",
+  "candidate_id": "Y8-UAV-P03-MEDIAN3",
+  "control": "Y8-UAV-B00",
+  "cost": {
+    "candidate_scientific_epoch_completed": false,
+    "candidate_timing_epoch_completed": false,
+    "filter_application_microseconds_per_sample": 215.86439510808327,
+    "filter_application_seconds_for_all_b00_samples": 0.699832368940406,
+    "full_static_audit_ms_per_sample": 3.063953346699663,
+    "full_static_audit_seconds": 9.933336750000308,
+    "shared_conservative_projection_minutes_30_epochs": 82.81
+  },
+  "definition": {
+    "alpha_invalid_restoration": "black after median filtering",
+    "application_scope": "train_and_validation",
+    "augmentation": false,
+    "filter_support": "all B00 pixels, including the existing black alpha-invalid fill",
+    "function": "cv2.medianBlur",
+    "historical_difference": "The historical CNN experiment filtered the native crop before resizing. This YOLO adaptation filters B00 at 96x96 to isolate denoising from renderer and overview differences.",
+    "hypothesis": "A fixed 3x3 median filter may suppress isolated pixel noise enough to improve damage recognition without changing geometry, labels, validity, or population.",
+    "kernel_size": 3,
+    "known_limitation": "A 3x3 window at 96x96 covers a larger physical area than a 3x3 window on most native crops, so this is a stronger smoothing treatment than the historical implementation.",
+    "library": "OpenCV",
+    "pixel_application_stage": "frozen B00 96x96 uint8 image before RGB/255 normalization",
+    "problem": "Isolated pixel noise may obscure small roof breaks, debris edges, and texture cues in UAV building crops."
+  },
+  "evidence_reuse": {
+    "b00_seed_17_scientific_control": "REUSE_PLANNED_WITHOUT_RETRAINING_AFTER_TIMING_APPROVAL",
+    "b00_variability_boundary": 0.01942754,
+    "historical_cnn_reject": "CONTEXT_ONLY_NOT_A_YOLO_RESULT",
+    "old_combined_visual": "SUPERSEDED_BY_APPROVED_B00_ISOLATED_96_DEFINITION",
+    "shared_population_split_leakage_and_laura_gate": "REUSED_AFTER_FINGERPRINT_AND_CURRENT_STATE_VERIFICATION"
+  },
+  "exactness": {
+    "b00_image_file_hashes_verified": 3242,
+    "b00_label_hashes_verified": 3242,
+    "b00_renderer_reused_bit_exact_before_filter": true,
+    "b00_validity_hashes_verified": 3242,
+    "determinism_failures": 0,
+    "opencv_version": "5.0.0"
+  },
+  "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_EXACTLY_ONE_TIMING_EPOCH",
+  "pixel_effect": {
+    "by_class": {
+      "destroyed": {
+        "changed_samples": 297,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9004296656080703,
+          "mean": 0.7877184948854469,
+          "median": 0.8045679303037439,
+          "minimum": 0.5437424058323208,
+          "q25": 0.7625248289560803,
+          "q75": 0.8258084197681513
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.8951822916666666,
+          "mean": 0.7879122405825609,
+          "median": 0.8030806737588653,
+          "minimum": 0.5935283687943262,
+          "q25": 0.7639802631578947,
+          "q75": 0.8229166666666666
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -3.237082004547119,
+          "mean": -34.74237136969261,
+          "median": -34.47847366333008,
+          "minimum": -91.8467788696289,
+          "q25": -44.241355895996094,
+          "q75": -23.32094955444336
+        },
+        "luminance_std_delta": {
+          "maximum": -0.024154684138281368,
+          "mean": -2.0005333171777577,
+          "median": -1.871357821974847,
+          "minimum": -6.392659682793038,
+          "q25": -2.5390827980975175,
+          "q75": -1.243209472031623
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 13.646971766848816,
+          "mean": 5.45090101418034,
+          "median": 5.47046783625731,
+          "minimum": 0.6431737588652482,
+          "q25": 3.8253113026819925,
+          "q75": 7.009978070175438
+        },
+        "samples": 297
+      },
+      "major damage": {
+        "changed_samples": 460,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9588338704951656,
+          "mean": 0.7771599044823968,
+          "median": 0.7959375192022402,
+          "minimum": 0.3380327868852459,
+          "q25": 0.7444255845993754,
+          "q75": 0.8322253056823823
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.9545558608058609,
+          "mean": 0.7739367812399277,
+          "median": 0.7858051215277778,
+          "minimum": 0.3744877049180328,
+          "q25": 0.7442150792331561,
+          "q75": 0.8166466346153847
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -6.176403045654297,
+          "mean": -29.060148071206136,
+          "median": -27.531280517578125,
+          "minimum": -110.16379165649414,
+          "q25": -34.27175807952881,
+          "q75": -21.81309413909912
+        },
+        "luminance_std_delta": {
+          "maximum": 0.045356484475419734,
+          "mean": -1.1235939787856315,
+          "median": -0.9631117722287499,
+          "minimum": -5.834260636956728,
+          "q25": -1.498100676181327,
+          "q75": -0.6042515905628569
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 15.699900793650794,
+          "mean": 4.609666096285495,
+          "median": 4.46617405994915,
+          "minimum": 1.235233918128655,
+          "q25": 3.587931762341338,
+          "q75": 5.439867785405543
+        },
+        "samples": 460
+      },
+      "minor damage": {
+        "changed_samples": 965,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9430864647938708,
+          "mean": 0.7497407412391953,
+          "median": 0.7660568834290292,
+          "minimum": 0.27935023381737634,
+          "q25": 0.71012832263978,
+          "q75": 0.81575567289853
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.9420289855072463,
+          "mean": 0.7576696121155668,
+          "median": 0.7673141891891891,
+          "minimum": 0.39268410852713176,
+          "q25": 0.7173245614035088,
+          "q75": 0.8091435185185185
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -3.277355194091797,
+          "mean": -24.036847182753174,
+          "median": -22.786724090576172,
+          "minimum": -104.59090805053711,
+          "q25": -28.808704376220703,
+          "q75": -18.090957641601562
+        },
+        "luminance_std_delta": {
+          "maximum": 0.20278774525684184,
+          "mean": -0.7833961225084969,
+          "median": -0.6882767254165714,
+          "minimum": -5.38688853463924,
+          "q25": -1.088871726745964,
+          "q75": -0.35852671761472266
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 15.747363683127572,
+          "mean": 3.8577734717291214,
+          "median": 3.6816626409017714,
+          "minimum": 0.8583937198067633,
+          "q25": 2.9826899509803924,
+          "q75": 4.578687402190924
+        },
+        "samples": 965
+      },
+      "no damage": {
+        "changed_samples": 1520,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9806056989407728,
+          "mean": 0.7517034150243801,
+          "median": 0.7678181968766966,
+          "minimum": 0.08857652833556448,
+          "q25": 0.6953563244940408,
+          "q75": 0.8303433521720294
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.9788812785388128,
+          "mean": 0.763936512190412,
+          "median": 0.7702193932827736,
+          "minimum": 0.29030797101449274,
+          "q25": 0.7110686022120518,
+          "q75": 0.8271361592427507
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -2.3491477966308594,
+          "mean": -23.71796871549205,
+          "median": -20.764434814453125,
+          "minimum": -123.64785766601562,
+          "q25": -28.018712997436523,
+          "q75": -15.60632610321045
+        },
+        "luminance_std_delta": {
+          "maximum": 0.5774698413942048,
+          "mean": -0.6396834411700949,
+          "median": -0.5090990698639573,
+          "minimum": -4.221672056023547,
+          "q25": -0.8747587647674191,
+          "q75": -0.2366927246460495
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 14.882426697530864,
+          "mean": 3.6915861983652407,
+          "median": 3.3586029243556506,
+          "minimum": 0.5806737588652482,
+          "q25": 2.5978616381448414,
+          "q75": 4.371869488536156
+        },
+        "samples": 1520
+      }
+    },
+    "by_role": {
+      "TRAIN": {
+        "changed_samples": 2270,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9806056989407728,
+          "mean": 0.7585911523522203,
+          "median": 0.7785617082698886,
+          "minimum": 0.25477410340009315,
+          "q25": 0.7125908136151274,
+          "q75": 0.8266862574154241
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.9788812785388128,
+          "mean": 0.7664462202951855,
+          "median": 0.7778825511919774,
+          "minimum": 0.29030797101449274,
+          "q25": 0.7229917316911465,
+          "q75": 0.8212051998389208
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -2.3491477966308594,
+          "mean": -25.782605541750197,
+          "median": -23.150278091430664,
+          "minimum": -113.58706665039062,
+          "q25": -30.983328819274902,
+          "q75": -17.40816354751587
+        },
+        "luminance_std_delta": {
+          "maximum": 0.38027271356962444,
+          "mean": -0.891703844004036,
+          "median": -0.7117049824223081,
+          "minimum": -6.257804315674356,
+          "q25": -1.216402588900083,
+          "q75": -0.350828473368086
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 15.699900793650794,
+          "mean": 4.0605945088198565,
+          "median": 3.768441457093557,
+          "minimum": 0.5806737588652482,
+          "q25": 2.876442495126706,
+          "q75": 4.794571035879629
+        },
+        "samples": 2270
+      },
+      "VALIDATION": {
+        "changed_samples": 972,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.96125,
+          "mean": 0.7567212338850015,
+          "median": 0.7754009945345528,
+          "minimum": 0.08857652833556448,
+          "q25": 0.711253820855166,
+          "q75": 0.8228741029164758
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.9595410628019324,
+          "mean": 0.7639121491504779,
+          "median": 0.7716843890248878,
+          "minimum": 0.3744877049180328,
+          "q25": 0.7212808328118481,
+          "q75": 0.8164070960580463
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -3.237082004547119,
+          "mean": -25.10957593486142,
+          "median": -22.83429718017578,
+          "minimum": -123.64785766601562,
+          "q25": -30.015106201171875,
+          "q75": -17.04573678970337
+        },
+        "luminance_std_delta": {
+          "maximum": 0.5774698413942048,
+          "mean": -0.8386213871947185,
+          "median": -0.6402299170697816,
+          "minimum": -6.392659682793038,
+          "q25": -1.1304433971053456,
+          "q75": -0.3419214188836204
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 15.747363683127572,
+          "mean": 3.9668486545427792,
+          "median": 3.67980190868618,
+          "minimum": 0.6431737588652482,
+          "q25": 2.7507694851444855,
+          "q75": 4.732856583072101
+        },
+        "samples": 972
+      }
+    },
+    "by_source": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "changed_samples": 988,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9083675905052381,
+          "mean": 0.7767764255677796,
+          "median": 0.7914862375090452,
+          "minimum": 0.3572733661278988,
+          "q25": 0.7432455518386898,
+          "q75": 0.8280633345778472
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.9100694444444445,
+          "mean": 0.7779521604262254,
+          "median": 0.7905828154236836,
+          "minimum": 0.3744877049180328,
+          "q25": 0.7483309659090909,
+          "q75": 0.82345458090087
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -6.171224594116211,
+          "mean": -23.705783523528684,
+          "median": -22.584861755371094,
+          "minimum": -65.62741088867188,
+          "q25": -28.993718147277832,
+          "q75": -17.54280185699463
+        },
+        "luminance_std_delta": {
+          "maximum": 0.25329591732062795,
+          "mean": -0.6435628452224261,
+          "median": -0.5156152604591213,
+          "minimum": -5.38688853463924,
+          "q25": -0.8986541442601812,
+          "q75": -0.2545051834480425
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 10.441893424036282,
+          "mean": 3.764908757674952,
+          "median": 3.6054750856523246,
+          "minimum": 1.2822012937595129,
+          "q25": 2.8332885213744587,
+          "q75": 4.536774864003347
+        },
+        "samples": 988
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "changed_samples": 577,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9110232328225408,
+          "mean": 0.7074214716162092,
+          "median": 0.7225485765928604,
+          "minimum": 0.3880916030534351,
+          "q25": 0.6478350515463918,
+          "q75": 0.7787192118226601
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.8990036231884058,
+          "mean": 0.7268822867225421,
+          "median": 0.7313112745098039,
+          "minimum": 0.502375730994152,
+          "q25": 0.6822916666666666,
+          "q75": 0.7730571161048689
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -4.236507415771484,
+          "mean": -26.39128200888014,
+          "median": -22.45446014404297,
+          "minimum": -104.59090805053711,
+          "q25": -30.41924285888672,
+          "q75": -17.312236785888672
+        },
+        "luminance_std_delta": {
+          "maximum": 0.2713755482621849,
+          "mean": -0.9428070287660241,
+          "median": -0.6786729677150163,
+          "minimum": -6.392659682793038,
+          "q25": -1.175108130783741,
+          "q75": -0.3430038031538558
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 15.747363683127572,
+          "mean": 4.305159804659549,
+          "median": 3.7153228715728717,
+          "minimum": 0.5909722222222222,
+          "q25": 2.9753086419753085,
+          "q75": 4.872073412698413
+        },
+        "samples": 577
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "changed_samples": 761,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9069031032298923,
+          "mean": 0.7591831646308795,
+          "median": 0.7745520526196417,
+          "minimum": 0.26510507880910683,
+          "q25": 0.7310396785534907,
+          "q75": 0.8108791903858318
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.9040570175438597,
+          "mean": 0.7673297426795772,
+          "median": 0.778479609929078,
+          "minimum": 0.396455223880597,
+          "q25": 0.7431752873563219,
+          "q75": 0.8055921052631579
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -5.214824676513672,
+          "mean": -25.807030971040863,
+          "median": -23.848175048828125,
+          "minimum": -68.55555725097656,
+          "q25": -30.489131927490234,
+          "q75": -18.99642562866211
+        },
+        "luminance_std_delta": {
+          "maximum": 0.35005309088762004,
+          "mean": -1.210064104849174,
+          "median": -1.0544579950982467,
+          "minimum": -5.834260636956728,
+          "q25": -1.5822434034916668,
+          "q75": -0.6782280717631153
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 10.550073099415204,
+          "mean": 4.194889483686315,
+          "median": 3.948439366786141,
+          "minimum": 0.984349087893864,
+          "q25": 3.23260195035461,
+          "q75": 4.910228587962963
+        },
+        "samples": 761
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "changed_samples": 342,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9004242018307658,
+          "mean": 0.6830322701455075,
+          "median": 0.7072851490654563,
+          "minimum": 0.08857652833556448,
+          "q25": 0.6030413200258414,
+          "q75": 0.7771478552084322
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.8475177304964538,
+          "mean": 0.6934621210424695,
+          "median": 0.703729868498818,
+          "minimum": 0.39089912280701755,
+          "q25": 0.6336437900841245,
+          "q75": 0.7547415355867916
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -2.3491477966308594,
+          "mean": -15.437916747310705,
+          "median": -13.879179000854492,
+          "minimum": -41.78229904174805,
+          "q25": -19.77324390411377,
+          "q75": -10.006257057189941
+        },
+        "luminance_std_delta": {
+          "maximum": 0.043773097587433085,
+          "mean": -0.7544181339427599,
+          "median": -0.560418810615193,
+          "minimum": -3.2199227240268797,
+          "q25": -1.0458042423080656,
+          "q75": -0.2814263282768117
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 6.554868344907407,
+          "mean": 2.581184126992622,
+          "median": 2.339690776287388,
+          "minimum": 0.5806737588652482,
+          "q25": 1.7363733362268519,
+          "q75": 3.2713225450095273
+        },
+        "samples": 342
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "changed_samples": 574,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 0.9806056989407728,
+          "mean": 0.8197948308682572,
+          "median": 0.8442203380295925,
+          "minimum": 0.27937158469945356,
+          "q25": 0.7785892942886405,
+          "q75": 0.8855696632054256
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 0.9788812785388128,
+          "mean": 0.8244350793181799,
+          "median": 0.8445665452364233,
+          "minimum": 0.29030797101449274,
+          "q25": 0.7844785179899672,
+          "q75": 0.8861057664591261
+        },
+        "high_frequency_energy_delta": {
+          "maximum": -5.307692527770996,
+          "mean": -33.73696942777999,
+          "median": -30.91239356994629,
+          "minimum": -123.64785766601562,
+          "q25": -40.55961513519287,
+          "q75": -21.85833168029785
+        },
+        "luminance_std_delta": {
+          "maximum": 0.5774698413942048,
+          "mean": -0.8372790626585889,
+          "median": -0.6197075627292037,
+          "minimum": -4.221672056023547,
+          "q25": -1.161329262454525,
+          "q75": -0.2649577562949865
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 15.699900793650794,
+          "mean": 4.868368464892824,
+          "median": 4.533781240590184,
+          "minimum": 1.0122204184704184,
+          "q25": 3.2728421668795233,
+          "q75": 5.873740211403417
+        },
+        "samples": 574
+      }
+    },
+    "changed_samples": 3242,
+    "changed_valid_building_pixel_fraction": {
+      "maximum": 0.9806056989407728,
+      "mean": 0.7580305228796304,
+      "median": 0.7776539140682486,
+      "minimum": 0.08857652833556448,
+      "q25": 0.7120582239368121,
+      "q75": 0.8256174254931454
+    },
+    "changed_valid_pixel_fraction": {
+      "maximum": 0.9788812785388128,
+      "mean": 0.7656864679347117,
+      "median": 0.775931631455399,
+      "minimum": 0.29030797101449274,
+      "q25": 0.72265625,
+      "q75": 0.8192590030189765
+    },
+    "high_frequency_energy_delta": {
+      "maximum": -2.3491477966308594,
+      "mean": -25.58082121790816,
+      "median": -23.0531587600708,
+      "minimum": -123.64785766601562,
+      "q25": -30.721152305603027,
+      "q75": -17.331488609313965
+    },
+    "high_frequency_energy_ratio": {
+      "maximum": 0.9098864242478341,
+      "mean": 0.6329993663540647,
+      "median": 0.6374405479535858,
+      "minimum": 0.30554638534411716,
+      "q25": 0.5858758699834965,
+      "q75": 0.6833201775765114
+    },
+    "identity_samples": 0,
+    "luminance_std_delta": {
+      "maximum": 0.5774698413942048,
+      "mean": -0.8757889309816249,
+      "median": -0.6892194647075627,
+      "minimum": -6.392659682793038,
+      "q25": -1.190113328026463,
+      "q75": -0.3471206636817037
+    },
+    "mean_absolute_rgb_difference": {
+      "maximum": 15.747363683127572,
+      "mean": 4.0324881021704675,
+      "median": 3.73632135715211,
+      "minimum": 0.5806737588652482,
+      "q25": 2.84811056998557,
+      "q75": 4.7686803233945785
+    },
+    "severe_classes": {
+      "changed_valid_building_pixel_fraction": {
+        "maximum": 0.9588338704951656,
+        "mean": 0.7813024425929725,
+        "median": 0.7993988292991615,
+        "minimum": 0.3380327868852459,
+        "q25": 0.7491548343475322,
+        "q75": 0.8306888933520787
+      },
+      "changed_valid_pixel_fraction": {
+        "maximum": 0.9545558608058609,
+        "mean": 0.7794198874813572,
+        "median": 0.7905765503875969,
+        "minimum": 0.3744877049180328,
+        "q25": 0.7488918439716312,
+        "q75": 0.8207799145299145
+      },
+      "high_frequency_energy_delta": {
+        "maximum": -3.237082004547119,
+        "mean": -31.289501201523816,
+        "median": -29.133365631103516,
+        "minimum": -110.16379165649414,
+        "q25": -38.397071838378906,
+        "q75": -22.131317138671875
+      },
+      "high_frequency_energy_ratio": {
+        "maximum": 0.8589624117419142,
+        "mean": 0.6036586329097202,
+        "median": 0.6002006836637176,
+        "minimum": 0.34896324318046185,
+        "q25": 0.5615442430604973,
+        "q75": 0.6431342746237438
+      },
+      "luminance_std_delta": {
+        "maximum": 0.045356484475419734,
+        "mean": -1.4676507601627273,
+        "median": -1.2656895257974767,
+        "minimum": -6.392659682793038,
+        "q25": -1.9952041834580285,
+        "q75": -0.7402332646999099
+      },
+      "mean_absolute_rgb_difference": {
+        "maximum": 15.699900793650794,
+        "mean": 4.939714670413327,
+        "median": 4.662852112676056,
+        "minimum": 0.6431737588652482,
+        "q25": 3.6231011284722223,
+        "q75": 5.983260233918129
+      },
+      "samples": 757
+    }
+  },
+  "prohibited_actions_confirmed": {
+    "candidate_metrics_computed": false,
+    "download_or_install": false,
+    "epoch_started": false,
+    "external_service_access": false,
+    "model_loaded": false,
+    "next_candidate_prepared": false,
+    "source_geotiffs_opened": false
+  },
+  "scope": {
+    "classes": 4,
+    "samples": 3242,
+    "sources": 5,
+    "train": 2270,
+    "validation": 972,
+    "visual_train_samples": 20
+  },
+  "status": "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION"
+}

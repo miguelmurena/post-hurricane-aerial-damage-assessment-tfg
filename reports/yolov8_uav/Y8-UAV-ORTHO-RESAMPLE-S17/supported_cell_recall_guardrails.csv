@@ -1,0 +1,11 @@
+fold_id,source_file,class,support,supported,control_recall,candidate_recall,delta,guardrail_pass
+fold_01_kennedy_green,1001-Kennedy-Green-Mobile-Homes.geo.tif,major damage,196,True,0.35714285714285715,0.1989795918367347,-0.15816326530612246,False
+fold_01_kennedy_green,1001-Kennedy-Green-Mobile-Homes.geo.tif,destroyed,24,True,0.6666666666666666,0.5,-0.16666666666666663,False
+fold_02_san_carlos,1001-San-Carlos-Island.geo.tif,major damage,73,True,0.2328767123287671,0.2054794520547945,-0.0273972602739726,True
+fold_02_san_carlos,1001-San-Carlos-Island.geo.tif,destroyed,55,True,0.43636363636363634,0.43636363636363634,0.0,True
+fold_03_ft_myers,1002-Ft-Myers-Beach-TFD.geo.tif,major damage,51,True,0.5294117647058824,0.49019607843137253,-0.03921568627450983,True
+fold_03_ft_myers,1002-Ft-Myers-Beach-TFD.geo.tif,destroyed,148,True,0.8040540540540541,0.6824324324324325,-0.1216216216216216,False
+fold_04_ida,20210902-LA-DIV-01.geo.tif,major damage,116,True,0.2413793103448276,0.31896551724137934,0.07758620689655174,True
+fold_04_ida,20210902-LA-DIV-01.geo.tif,destroyed,69,True,0.6086956521739131,0.5507246376811594,-0.05797101449275366,False
+fold_05_idalia,20230830-SteinhatcheeRiver.geo.tif,major damage,24,True,0.20833333333333334,0.16666666666666666,-0.041666666666666685,True
+fold_05_idalia,20230830-SteinhatcheeRiver.geo.tif,destroyed,1,False,1.0,0.0,-1.0,True

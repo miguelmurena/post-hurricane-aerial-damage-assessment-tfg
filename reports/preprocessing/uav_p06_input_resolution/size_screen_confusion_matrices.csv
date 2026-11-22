@@ -1,0 +1,241 @@
+batch_size,count,direction,epochs,geometry,historical_source_run_id,input_size,phase,predicted_label,rgb_interpolation,run_id,seed,subset,true_label,variant,variant_name
+16,83,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,11,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,23,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,8,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,32,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,11,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,37,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,11,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,8,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,1,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,28,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,13,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,6,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,3,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,34,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,22,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed17,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed17__epochs25,17,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,87,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,26,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,9,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,3,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,32,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,29,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,28,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,2,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,10,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,6,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,22,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,12,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,1,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,7,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,30,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,27,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed29,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed29__epochs25,29,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,97,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,15,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,10,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,3,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,no damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,36,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,25,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,30,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,0,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,minor damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,10,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,2,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,35,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,3,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,major damage,size_96_pad_bilinear,96 px · pad · bilinear
+16,11,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,no damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,5,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,minor damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,38,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,major damage,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+16,11,current_two_to_new_two,25,pad,margin_0__train_30pct__current_two_to_new_two__seed43,96,size_screen,destroyed,bilinear,size_screen__size_96_pad_bilinear__seed43__epochs25,43,train_30pct,destroyed,size_96_pad_bilinear,96 px · pad · bilinear
+,90,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,no damage,size_256_pad_bilinear,
+,24,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,no damage,size_256_pad_bilinear,
+,6,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,no damage,size_256_pad_bilinear,
+,5,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,no damage,size_256_pad_bilinear,
+,37,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,minor damage,size_256_pad_bilinear,
+,28,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,minor damage,size_256_pad_bilinear,
+,20,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,minor damage,size_256_pad_bilinear,
+,6,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,minor damage,size_256_pad_bilinear,
+,10,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,major damage,size_256_pad_bilinear,
+,3,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,major damage,size_256_pad_bilinear,
+,21,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,major damage,size_256_pad_bilinear,
+,16,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,major damage,size_256_pad_bilinear,
+,8,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,destroyed,size_256_pad_bilinear,
+,8,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,destroyed,size_256_pad_bilinear,
+,27,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,destroyed,size_256_pad_bilinear,
+,22,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed17__epochs25,17,,destroyed,size_256_pad_bilinear,
+,104,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,no damage,size_256_pad_bilinear,
+,18,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,no damage,size_256_pad_bilinear,
+,3,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,no damage,size_256_pad_bilinear,
+,0,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,no damage,size_256_pad_bilinear,
+,55,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,minor damage,size_256_pad_bilinear,
+,29,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,minor damage,size_256_pad_bilinear,
+,7,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,minor damage,size_256_pad_bilinear,
+,0,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,minor damage,size_256_pad_bilinear,
+,15,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,major damage,size_256_pad_bilinear,
+,12,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,major damage,size_256_pad_bilinear,
+,22,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,major damage,size_256_pad_bilinear,
+,1,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,major damage,size_256_pad_bilinear,
+,13,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,destroyed,size_256_pad_bilinear,
+,15,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,destroyed,size_256_pad_bilinear,
+,31,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,destroyed,size_256_pad_bilinear,
+,6,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed29__epochs25,29,,destroyed,size_256_pad_bilinear,
+,99,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,no damage,size_256_pad_bilinear,
+,12,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,no damage,size_256_pad_bilinear,
+,11,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,no damage,size_256_pad_bilinear,
+,3,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,no damage,size_256_pad_bilinear,
+,34,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,minor damage,size_256_pad_bilinear,
+,23,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,minor damage,size_256_pad_bilinear,
+,31,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,minor damage,size_256_pad_bilinear,
+,3,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,minor damage,size_256_pad_bilinear,
+,7,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,major damage,size_256_pad_bilinear,
+,1,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,major damage,size_256_pad_bilinear,
+,34,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,major damage,size_256_pad_bilinear,
+,8,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,major damage,size_256_pad_bilinear,
+,16,,,,,,size_screen,no damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,destroyed,size_256_pad_bilinear,
+,6,,,,,,size_screen,minor damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,destroyed,size_256_pad_bilinear,
+,33,,,,,,size_screen,major damage,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,destroyed,size_256_pad_bilinear,
+,10,,,,,,size_screen,destroyed,,size_screen__size_256_pad_bilinear__seed43__epochs25,43,,destroyed,size_256_pad_bilinear,
+,82,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,no damage,size_384_pad_bilinear,
+,28,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,no damage,size_384_pad_bilinear,
+,9,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,no damage,size_384_pad_bilinear,
+,6,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,no damage,size_384_pad_bilinear,
+,33,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,minor damage,size_384_pad_bilinear,
+,23,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,minor damage,size_384_pad_bilinear,
+,21,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,minor damage,size_384_pad_bilinear,
+,14,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,minor damage,size_384_pad_bilinear,
+,10,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,major damage,size_384_pad_bilinear,
+,3,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,major damage,size_384_pad_bilinear,
+,20,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,major damage,size_384_pad_bilinear,
+,17,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,major damage,size_384_pad_bilinear,
+,7,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,destroyed,size_384_pad_bilinear,
+,9,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,destroyed,size_384_pad_bilinear,
+,29,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,destroyed,size_384_pad_bilinear,
+,20,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed17__epochs25,17,,destroyed,size_384_pad_bilinear,
+,104,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,no damage,size_384_pad_bilinear,
+,17,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,no damage,size_384_pad_bilinear,
+,3,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,no damage,size_384_pad_bilinear,
+,1,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,no damage,size_384_pad_bilinear,
+,53,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,minor damage,size_384_pad_bilinear,
+,30,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,minor damage,size_384_pad_bilinear,
+,8,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,minor damage,size_384_pad_bilinear,
+,0,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,minor damage,size_384_pad_bilinear,
+,16,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,major damage,size_384_pad_bilinear,
+,14,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,major damage,size_384_pad_bilinear,
+,18,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,major damage,size_384_pad_bilinear,
+,2,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,major damage,size_384_pad_bilinear,
+,17,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,destroyed,size_384_pad_bilinear,
+,20,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,destroyed,size_384_pad_bilinear,
+,22,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,destroyed,size_384_pad_bilinear,
+,6,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed29__epochs25,29,,destroyed,size_384_pad_bilinear,
+,86,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,no damage,size_384_pad_bilinear,
+,12,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,no damage,size_384_pad_bilinear,
+,18,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,no damage,size_384_pad_bilinear,
+,9,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,no damage,size_384_pad_bilinear,
+,25,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,minor damage,size_384_pad_bilinear,
+,15,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,minor damage,size_384_pad_bilinear,
+,31,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,minor damage,size_384_pad_bilinear,
+,20,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,minor damage,size_384_pad_bilinear,
+,7,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,major damage,size_384_pad_bilinear,
+,1,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,major damage,size_384_pad_bilinear,
+,31,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,major damage,size_384_pad_bilinear,
+,11,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,major damage,size_384_pad_bilinear,
+,12,,,,,,size_screen,no damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,destroyed,size_384_pad_bilinear,
+,5,,,,,,size_screen,minor damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,destroyed,size_384_pad_bilinear,
+,23,,,,,,size_screen,major damage,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,destroyed,size_384_pad_bilinear,
+,25,,,,,,size_screen,destroyed,,size_screen__size_384_pad_bilinear__seed43__epochs25,43,,destroyed,size_384_pad_bilinear,
+,88,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,no damage,size_512_pad_bilinear,
+,15,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,no damage,size_512_pad_bilinear,
+,12,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,no damage,size_512_pad_bilinear,
+,10,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,no damage,size_512_pad_bilinear,
+,35,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,minor damage,size_512_pad_bilinear,
+,16,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,minor damage,size_512_pad_bilinear,
+,25,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,minor damage,size_512_pad_bilinear,
+,15,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,minor damage,size_512_pad_bilinear,
+,10,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,major damage,size_512_pad_bilinear,
+,2,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,major damage,size_512_pad_bilinear,
+,23,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,major damage,size_512_pad_bilinear,
+,15,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,major damage,size_512_pad_bilinear,
+,13,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,destroyed,size_512_pad_bilinear,
+,3,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,destroyed,size_512_pad_bilinear,
+,30,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,destroyed,size_512_pad_bilinear,
+,19,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed17__epochs25,17,,destroyed,size_512_pad_bilinear,
+,106,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,no damage,size_512_pad_bilinear,
+,17,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,no damage,size_512_pad_bilinear,
+,2,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,no damage,size_512_pad_bilinear,
+,0,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,no damage,size_512_pad_bilinear,
+,57,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,minor damage,size_512_pad_bilinear,
+,28,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,minor damage,size_512_pad_bilinear,
+,6,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,minor damage,size_512_pad_bilinear,
+,0,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,minor damage,size_512_pad_bilinear,
+,19,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,major damage,size_512_pad_bilinear,
+,13,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,major damage,size_512_pad_bilinear,
+,17,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,major damage,size_512_pad_bilinear,
+,1,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,major damage,size_512_pad_bilinear,
+,27,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,destroyed,size_512_pad_bilinear,
+,16,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,destroyed,size_512_pad_bilinear,
+,17,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,destroyed,size_512_pad_bilinear,
+,5,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed29__epochs25,29,,destroyed,size_512_pad_bilinear,
+,91,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,no damage,size_512_pad_bilinear,
+,9,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,no damage,size_512_pad_bilinear,
+,16,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,no damage,size_512_pad_bilinear,
+,9,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,no damage,size_512_pad_bilinear,
+,27,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,minor damage,size_512_pad_bilinear,
+,13,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,minor damage,size_512_pad_bilinear,
+,37,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,minor damage,size_512_pad_bilinear,
+,14,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,minor damage,size_512_pad_bilinear,
+,7,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,major damage,size_512_pad_bilinear,
+,0,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,major damage,size_512_pad_bilinear,
+,33,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,major damage,size_512_pad_bilinear,
+,10,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,major damage,size_512_pad_bilinear,
+,18,,,,,,size_screen,no damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,destroyed,size_512_pad_bilinear,
+,2,,,,,,size_screen,minor damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,destroyed,size_512_pad_bilinear,
+,28,,,,,,size_screen,major damage,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,destroyed,size_512_pad_bilinear,
+,17,,,,,,size_screen,destroyed,,size_screen__size_512_pad_bilinear__seed43__epochs25,43,,destroyed,size_512_pad_bilinear,
+,73,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,no damage,size_768_pad_bilinear,
+,11,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,no damage,size_768_pad_bilinear,
+,25,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,no damage,size_768_pad_bilinear,
+,16,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,no damage,size_768_pad_bilinear,
+,22,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,minor damage,size_768_pad_bilinear,
+,12,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,minor damage,size_768_pad_bilinear,
+,33,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,minor damage,size_768_pad_bilinear,
+,24,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,minor damage,size_768_pad_bilinear,
+,6,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,major damage,size_768_pad_bilinear,
+,0,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,major damage,size_768_pad_bilinear,
+,26,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,major damage,size_768_pad_bilinear,
+,18,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,major damage,size_768_pad_bilinear,
+,6,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,destroyed,size_768_pad_bilinear,
+,1,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,destroyed,size_768_pad_bilinear,
+,32,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,destroyed,size_768_pad_bilinear,
+,26,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed17__epochs25,17,,destroyed,size_768_pad_bilinear,
+,102,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,no damage,size_768_pad_bilinear,
+,17,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,no damage,size_768_pad_bilinear,
+,5,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,no damage,size_768_pad_bilinear,
+,1,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,no damage,size_768_pad_bilinear,
+,45,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,minor damage,size_768_pad_bilinear,
+,27,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,minor damage,size_768_pad_bilinear,
+,17,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,minor damage,size_768_pad_bilinear,
+,2,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,minor damage,size_768_pad_bilinear,
+,11,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,major damage,size_768_pad_bilinear,
+,5,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,major damage,size_768_pad_bilinear,
+,24,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,major damage,size_768_pad_bilinear,
+,10,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,major damage,size_768_pad_bilinear,
+,19,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,destroyed,size_768_pad_bilinear,
+,8,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,destroyed,size_768_pad_bilinear,
+,24,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,destroyed,size_768_pad_bilinear,
+,14,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed29__epochs25,29,,destroyed,size_768_pad_bilinear,
+,78,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,no damage,size_768_pad_bilinear,
+,14,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,no damage,size_768_pad_bilinear,
+,20,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,no damage,size_768_pad_bilinear,
+,13,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,no damage,size_768_pad_bilinear,
+,24,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,minor damage,size_768_pad_bilinear,
+,7,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,minor damage,size_768_pad_bilinear,
+,32,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,minor damage,size_768_pad_bilinear,
+,28,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,minor damage,size_768_pad_bilinear,
+,7,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,major damage,size_768_pad_bilinear,
+,0,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,major damage,size_768_pad_bilinear,
+,27,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,major damage,size_768_pad_bilinear,
+,16,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,major damage,size_768_pad_bilinear,
+,11,,,,,,size_screen,no damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,destroyed,size_768_pad_bilinear,
+,4,,,,,,size_screen,minor damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,destroyed,size_768_pad_bilinear,
+,23,,,,,,size_screen,major damage,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,destroyed,size_768_pad_bilinear,
+,27,,,,,,size_screen,destroyed,,size_screen__size_768_pad_bilinear__seed43__epochs25,43,,destroyed,size_768_pad_bilinear,

@@ -1,0 +1,43 @@
+{
+  "split_id": "Y8-UAV-SPLIT-v1",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "master_manifest_id": "Y8-UAV-MASTER-MANIFEST-v1",
+  "created_date": "2026-08-05",
+  "input_manifest": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+  "expected_input_sha256": "26bde3bca02da73a68e7f31465223214d6deff26b59bfbdc495ea5ca3cd75f54",
+  "expected_eligible_rows": 3243,
+  "expected_sources": [
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+    "1001-San-Carlos-Island.geo.tif",
+    "1002-Ft-Myers-Beach-TFD.geo.tif",
+    "20210902-LA-DIV-01.geo.tif",
+    "20230830-SteinhatcheeRiver.geo.tif"
+  ],
+  "expected_labels": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ],
+  "source_field": "source_file",
+  "stratify_field": "label",
+  "eligible_status": "ELIGIBLE",
+  "seed": 17,
+  "selection_namespace": "y8-uav-split-selection-v1",
+  "split_group_namespace": "y8-uav-split-group-v1",
+  "train_fraction": 0.7,
+  "validation_fraction": 0.3,
+  "rounding_rule": "round_half_up_on_group_count",
+  "minimum_validation_groups_per_nonempty_stratum": 1,
+  "minimum_training_groups_when_stratum_has_at_least_two": 1,
+  "singleton_stratum_role": "VALIDATION",
+  "group_fields": [
+    "building_group_id",
+    "exact_duplicate_group",
+    "perceptual_duplicate_group"
+  ],
+  "derivation_group_source": "building_group_id",
+  "excluded_row_role": "EXCLUDED",
+  "final_event_seal": "configs/yolov8_uav_final_event_seal.json",
+  "claim_boundary": "within-source validation only"
+}

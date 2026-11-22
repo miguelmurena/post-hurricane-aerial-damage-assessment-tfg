@@ -1,0 +1,321 @@
+{
+  "experiment_id": "UAV-P04-CLASSIFIER-LOOO",
+  "status": "complete",
+  "decision": "NEEDS FULL DATA",
+  "best_by_subset": {
+    "train_10pct": {
+      "raw_best_variant": "margin_50",
+      "raw_best_macro_f1": 0.23041180308186635,
+      "raw_best_major_recall_difference_vs_margin_0": 0.007878787878787818,
+      "raw_best_destroyed_recall_difference_vs_margin_0": -0.12272727272727273,
+      "raw_best_minority_recall_guardrail_passed": false,
+      "best_guardrail_eligible_variant": "masked_building",
+      "best_guardrail_eligible_macro_f1": 0.22703608232109884,
+      "best_guardrail_eligible_numeric_margin_variant": "margin_0",
+      "best_guardrail_eligible_numeric_margin_macro_f1": 0.20512899312390465,
+      "smaller_numeric_margin_preferred_by_paired_ci": "margin_0",
+      "selected_variant_after_guardrail_and_tie_rule": "masked_building"
+    },
+    "train_20pct": {
+      "raw_best_variant": "margin_0",
+      "raw_best_macro_f1": 0.29036627002217263,
+      "raw_best_major_recall_difference_vs_margin_0": 0.0,
+      "raw_best_destroyed_recall_difference_vs_margin_0": 0.0,
+      "raw_best_minority_recall_guardrail_passed": true,
+      "best_guardrail_eligible_variant": "margin_0",
+      "best_guardrail_eligible_macro_f1": 0.29036627002217263,
+      "best_guardrail_eligible_numeric_margin_variant": "margin_0",
+      "best_guardrail_eligible_numeric_margin_macro_f1": 0.29036627002217263,
+      "smaller_numeric_margin_preferred_by_paired_ci": "margin_0",
+      "selected_variant_after_guardrail_and_tie_rule": "margin_0"
+    },
+    "train_30pct": {
+      "raw_best_variant": "margin_12p5",
+      "raw_best_macro_f1": 0.25822068701193407,
+      "raw_best_major_recall_difference_vs_margin_0": -0.09333333333333335,
+      "raw_best_destroyed_recall_difference_vs_margin_0": 0.14090909090909093,
+      "raw_best_minority_recall_guardrail_passed": false,
+      "best_guardrail_eligible_variant": "margin_0",
+      "best_guardrail_eligible_macro_f1": 0.25097762296457493,
+      "best_guardrail_eligible_numeric_margin_variant": "margin_0",
+      "best_guardrail_eligible_numeric_margin_macro_f1": 0.25097762296457493,
+      "smaller_numeric_margin_preferred_by_paired_ci": "margin_0",
+      "selected_variant_after_guardrail_and_tie_rule": "margin_0"
+    }
+  },
+  "stability": {
+    "raw_best_30pct": "margin_12p5",
+    "selected_variant_30pct_after_guardrail_and_tie_rule": "margin_0",
+    "selected_margin_fraction": 0.0,
+    "raw_winners_by_subset": {
+      "train_10pct": "margin_50",
+      "train_20pct": "margin_0",
+      "train_30pct": "margin_12p5"
+    },
+    "selected_after_guardrail_and_tie_rule_by_subset": {
+      "train_10pct": "masked_building",
+      "train_20pct": "margin_0",
+      "train_30pct": "margin_0"
+    },
+    "direction_winners_30pct": {
+      "ian_to_ida": "margin_15",
+      "ida_to_ian": "masked_building"
+    },
+    "seed_winners_30pct_equal_direction": {
+      "17": "margin_12p5",
+      "29": "masked_building",
+      "43": "margin_17p5",
+      "59": "margin_10",
+      "71": "margin_0"
+    },
+    "major_recall_difference_vs_margin_0": 0.0,
+    "destroyed_recall_difference_vs_margin_0": 0.0,
+    "minority_recall_guardrail_passed": true,
+    "same_raw_winner_across_subsets": false,
+    "same_selected_winner_across_subsets": false,
+    "same_winner_across_directions": false,
+    "same_winner_across_seeds": false,
+    "paired_macro_f1_vs_margin_0": {
+      "left_variant": "margin_0",
+      "right_variant": "margin_0",
+      "subset": "train_30pct",
+      "metric": "macro_f1",
+      "seed_count": 5,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "statistically_indistinguishable": true
+    },
+    "paired_macro_f1_vs_margin_10": {
+      "left_variant": "margin_0",
+      "right_variant": "margin_10",
+      "subset": "train_30pct",
+      "metric": "macro_f1",
+      "seed_count": 5,
+      "mean": 0.0007400431956413878,
+      "std": 0.05352991558614262,
+      "ci95_low": -0.0657154703050191,
+      "ci95_high": 0.06719555669630188,
+      "statistically_indistinguishable": true
+    },
+    "stable_winner": false,
+    "empirical_conclusion": "NO STABLE WINNER WITH CURRENT DATA",
+    "decision": "NEEDS FULL DATA"
+  },
+  "preliminary_selection": {
+    "initial_winners_by_subset": {
+      "train_10pct": "margin_50",
+      "train_20pct": "margin_5",
+      "train_30pct": "margin_15"
+    },
+    "initial_numeric_winner_30pct": "margin_15",
+    "initial_numeric_winner_margin_fraction": 0.15,
+    "refined_margin_fractions": [
+      0.125,
+      0.175
+    ],
+    "finalist_variant_ids": [
+      "margin_0",
+      "margin_10",
+      "margin_12p5",
+      "margin_15",
+      "margin_17p5",
+      "margin_5",
+      "margin_50",
+      "masked_building"
+    ]
+  },
+  "variants": [
+    {
+      "variant_id": "masked_building",
+      "display_name": "Masked building",
+      "margin_fraction": null,
+      "masked": true
+    },
+    {
+      "variant_id": "margin_0",
+      "display_name": "0%",
+      "margin_fraction": 0.0,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_5",
+      "display_name": "+5%",
+      "margin_fraction": 0.05,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_10",
+      "display_name": "+10%",
+      "margin_fraction": 0.1,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_15",
+      "display_name": "+15%",
+      "margin_fraction": 0.15,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_20",
+      "display_name": "+20%",
+      "margin_fraction": 0.2,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_25",
+      "display_name": "+25%",
+      "margin_fraction": 0.25,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_35",
+      "display_name": "+35%",
+      "margin_fraction": 0.35,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_50",
+      "display_name": "+50%",
+      "margin_fraction": 0.5,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_12p5",
+      "display_name": "+12.5%",
+      "margin_fraction": 0.125,
+      "masked": false
+    },
+    {
+      "variant_id": "margin_17p5",
+      "display_name": "+17.5%",
+      "margin_fraction": 0.175,
+      "masked": false
+    }
+  ],
+  "run_counts": {
+    "completed_unique_runs": 294,
+    "initial_search_expected": 162,
+    "failed_runs": 0
+  },
+  "seeds": {
+    "initial": [
+      17,
+      29,
+      43
+    ],
+    "final": [
+      17,
+      29,
+      43,
+      59,
+      71
+    ],
+    "initialization_hashes": {
+      "17": "b661f72c3c6f0091ea32b0285784d3e1113c034c883ee5e3a2b893067c3d8d0d",
+      "29": "689e222e575a39cd61916f69eb6e357486ad4d6b3c50905535444168698f2247",
+      "43": "3346ddd19335fffbfefcc7f23cfcbb0107ba5af73d7577a0283a2bc68dc13921",
+      "59": "78ff9897002a12ea5486afba7b60ce68df09b99a66715c36e2a3203e79461301",
+      "71": "4f642628529ab8b258d154064f01bf4d081fa27f8d190f03ba1b18f9abe8d5fd"
+    }
+  },
+  "leakage_audit": {
+    "status": "pass",
+    "phash_threshold": 6,
+    "active_rows": 345,
+    "internal_test_rows_in_new_manifest": 0,
+    "native_flight_sequence_ids_available": false,
+    "flight_sequence_surrogate": "orthomosaic",
+    "exact_duplicate_pair_count": 0,
+    "perceptual_candidate_pair_count": 0,
+    "cross_event_duplicate_candidate_count": 0,
+    "minimum_cross_event_phash_distance": 14,
+    "fold_checks": {
+      "ian_to_ida": {
+        "status": "pass",
+        "train_30pct_count": 174,
+        "evaluation_count": 22,
+        "overlap_counts": {
+          "orthomosaic_group": 0,
+          "flight_group": 0,
+          "sequence_group": 0,
+          "exact_duplicate_group": 0,
+          "perceptual_duplicate_group": 0
+        },
+        "overlap_values": {
+          "orthomosaic_group": [],
+          "flight_group": [],
+          "sequence_group": [],
+          "exact_duplicate_group": [],
+          "perceptual_duplicate_group": []
+        }
+      },
+      "ida_to_ian": {
+        "status": "pass",
+        "train_30pct_count": 33,
+        "evaluation_count": 116,
+        "overlap_counts": {
+          "orthomosaic_group": 0,
+          "flight_group": 0,
+          "sequence_group": 0,
+          "exact_duplicate_group": 0,
+          "perceptual_duplicate_group": 0
+        },
+        "overlap_values": {
+          "orthomosaic_group": [],
+          "flight_group": [],
+          "sequence_group": [],
+          "exact_duplicate_group": [],
+          "perceptual_duplicate_group": []
+        }
+      }
+    }
+  },
+  "artifact_validation": {
+    "status": "pass",
+    "checks": {
+      "unique_run_ids": true,
+      "complete_expected_grid": true,
+      "one_initialization_hash_per_seed": true,
+      "prediction_count_matches_each_evaluation": true,
+      "curve_count_matches_fixed_epochs": true,
+      "confusion_matrix_has_16_cells_per_run": true,
+      "manifest_has_only_train_or_val": true,
+      "manifest_has_only_approved_orthomosaics": true,
+      "manifest_has_zero_internal_test_rows": true
+    },
+    "counts": {
+      "expected_unique_runs": 294,
+      "actual_unique_runs": 294,
+      "run_rows": 294,
+      "prediction_rows": 20286,
+      "curve_rows": 7350,
+      "confusion_matrix_rows": 4704,
+      "manifest_rows": 345
+    },
+    "missing_run_keys": [],
+    "unexpected_run_keys": []
+  },
+  "test_access": {
+    "internal_test_rows_in_new_manifest": 0,
+    "internal_test_annotation_records_selected": 0,
+    "internal_test_annotation_objects_decoded": 0,
+    "internal_test_pixel_reads": 0,
+    "final_event_reads": 0
+  },
+  "limitations": [
+    "Only two orthomosaics are available.",
+    "Ida TRAIN subsets contain only 11, 22, and 33 buildings.",
+    "The Ida evaluation fold contains only 22 buildings.",
+    "The reference CNN is trained from scratch because no local pretrained weights are available.",
+    "Native flight/sequence identifiers are unavailable; orthomosaic is used as a conservative surrogate group.",
+    "Calibration for the 22-building Ida evaluation fold is not statistically viable.",
+    "The selected result is the best among tested margins, not a continuous mathematical optimum."
+  ],
+  "execution": {
+    "duration_seconds": 2513.460751541,
+    "device": "cpu",
+    "torch_threads": 4
+  }
+}

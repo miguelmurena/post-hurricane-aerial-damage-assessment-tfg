@@ -1,0 +1,197 @@
+{
+  "checks": {
+    "all_supported_cells_within_recall_guardrail": false,
+    "all_ten_runs_and_300_epochs_complete": true,
+    "candidate_sampler_train_only_and_exact": true,
+    "dangerous_false_negatives_not_increased": false,
+    "decision_robust_to_metric_wording_conflict": true,
+    "equal_orthomosaic_macro_f1_also_within_absolute_delta_floor": true,
+    "final_event_not_accessed": true,
+    "fixed_epoch30_threshold050_without_selection": true,
+    "independent_fold_metrics_match": true,
+    "independent_pooled_metrics_match": true,
+    "macro_f1_within_absolute_delta_floor": true,
+    "mean_exact_major_destroyed_recall_also_declined": true,
+    "no_external_access": true,
+    "primary_recall_improved": false,
+    "raw_predictions_complete_unique_valid_and_paired": true,
+    "strict_orthomosaic_and_group_isolation": true
+  },
+  "claim_boundary": "Development leave-one-orthomosaic-out seed-17 comparison; not unseen-event validation and not final-test evidence",
+  "data_quality_findings": [
+    {
+      "finding": "Only one scientific seed was run; the rejection is a preregistered seed-17 screen, not a universal claim about all resampling methods.",
+      "severity": "MEDIUM"
+    },
+    {
+      "finding": "The folds hold out development orthomosaics from known events, not an unseen disaster event or the sealed final event.",
+      "severity": "MEDIUM"
+    },
+    {
+      "finding": "The Idalia destroyed cell has one building and is excluded from the n>=20 cell guardrail.",
+      "severity": "MEDIUM"
+    },
+    {
+      "finding": "No confidence interval is available because the separately gated hierarchical bootstrap was not authorized.",
+      "severity": "LOW"
+    },
+    {
+      "finding": "The preregistration prose is inconsistent about pooled versus equal-orthomosaic macro F1 and combined safety recall versus the mean of exact severe-class recalls. Both macro-F1 versions pass the -0.01 floor and both recall versions decline, so the seed-17 rejection is unchanged; the wording must be resolved before another experiment.",
+      "severity": "MEDIUM"
+    }
+  ],
+  "decision": "REJECT_AT_SEED17_GUARDRAIL_FAILURE",
+  "experiment_id": "Y8-UAV-ORTHO-RESAMPLE-S17",
+  "independent_metrics": {
+    "candidate_minus_control": {
+      "combined_major_destroyed_recall": -0.0990752972258917,
+      "dangerous_false_negative_count": 75,
+      "destroyed_recall": -0.09090909090909094,
+      "equal_orthomosaic_mean_macro_f1": -0.0017394836249796097,
+      "major_recall": -0.05869565217391304,
+      "pooled_balanced_accuracy": -0.024691545738026732,
+      "pooled_macro_f1": 0.00373606132151022,
+      "pooled_weighted_f1": -0.0017523953002104853
+    },
+    "class_only_resampling": {
+      "combined_major_destroyed_recall": 0.5416116248348745,
+      "dangerous_false_negative_count": 347,
+      "destroyed_recall": 0.5892255892255892,
+      "equal_orthomosaic_mean_macro_f1": 0.3838749940179035,
+      "major_recall": 0.2608695652173913,
+      "mean_exact_major_destroyed_recall": 0.4250475772214902,
+      "pooled_macro_f1": 0.42731588252185676
+    },
+    "control": {
+      "combined_major_destroyed_recall": 0.6406869220607662,
+      "dangerous_false_negative_count": 272,
+      "destroyed_recall": 0.6801346801346801,
+      "equal_orthomosaic_mean_macro_f1": 0.3856144776428831,
+      "major_recall": 0.31956521739130433,
+      "mean_exact_major_destroyed_recall": 0.49984994876299227,
+      "pooled_macro_f1": 0.42357982120034654
+    }
+  },
+  "methodology_wording_conflict": {
+    "macro_f1_versions": {
+      "both_pass_absolute_floor": true,
+      "equal_orthomosaic_delta": -0.0017394836249796097,
+      "pooled_delta": 0.00373606132151022
+    },
+    "severe_recall_versions": {
+      "both_decline": true,
+      "combined_safety_recall_delta": -0.0990752972258917,
+      "mean_exact_recall_delta": -0.07480237154150204
+    },
+    "status": "OPEN_NO_EFFECT_ON_SEED17_DECISION"
+  },
+  "prediction_records": [
+    {
+      "records": 988,
+      "run_id": "fold_01_kennedy_green__control__seed17",
+      "sha256": "d9bbad1f45641c0ce36a1c492971d2c0f0e7e2d9e94b3b73698b75875e2f2a53"
+    },
+    {
+      "records": 988,
+      "run_id": "fold_01_kennedy_green__class_only_resampling__seed17",
+      "sha256": "aa1d962e58f65f754b7e8c405f2b04a3589cd86fd7e35cc3b0d113ab4e644433"
+    },
+    {
+      "records": 577,
+      "run_id": "fold_02_san_carlos__control__seed17",
+      "sha256": "cc511143073a4d186767465b963079cc015c7fd60bb2cb8a1e0bc2c291576c71"
+    },
+    {
+      "records": 577,
+      "run_id": "fold_02_san_carlos__class_only_resampling__seed17",
+      "sha256": "62b2ca0a32542ceb4d5923c6d140caea134f5ae24b3f76850d6834ba631c0e21"
+    },
+    {
+      "records": 761,
+      "run_id": "fold_03_ft_myers__control__seed17",
+      "sha256": "a9714f1cc3858b2d47394ea59ed1ef981c0e7644d18819ff875038edcaf78816"
+    },
+    {
+      "records": 761,
+      "run_id": "fold_03_ft_myers__class_only_resampling__seed17",
+      "sha256": "2c91d2014d4b27a4f9f91b7689ceefdf8a64b069ccc6842de50004cdb5938a31"
+    },
+    {
+      "records": 342,
+      "run_id": "fold_04_ida__control__seed17",
+      "sha256": "941e3d85ada26adc98a1bd2bd9c6a3a0964567f823394e47d3ebc23b6a84a2ac"
+    },
+    {
+      "records": 342,
+      "run_id": "fold_04_ida__class_only_resampling__seed17",
+      "sha256": "2d3920042863b5661213cb7de5418c1bc3a0a63333b2a6d9069f7481c4dd2848"
+    },
+    {
+      "records": 574,
+      "run_id": "fold_05_idalia__control__seed17",
+      "sha256": "11cde13706c6dac3e981e94abebc880d3d86e511e515156ca27c10410906bd21"
+    },
+    {
+      "records": 574,
+      "run_id": "fold_05_idalia__class_only_resampling__seed17",
+      "sha256": "64190b6a88cffe40f9f611a2d482b955c32bfc6884d61c7c1f785340568e4a26"
+    }
+  ],
+  "readiness": "READY_TO_SHARE_WITH_CAVEATS",
+  "split_profile": {
+    "each_sample_validation_once": true,
+    "each_source_held_out_once": true,
+    "folds": 5,
+    "unique_samples": 3242,
+    "unique_sources": 5,
+    "validation_augmentation_disabled": true,
+    "zero_source_and_group_overlap": true
+  },
+  "status": "PASS",
+  "supported_cell_guardrail_failures": [
+    {
+      "class": "major damage",
+      "delta": -0.15816326530612246,
+      "fold_id": "fold_01_kennedy_green",
+      "pass": false,
+      "support": 196,
+      "supported": true
+    },
+    {
+      "class": "destroyed",
+      "delta": -0.16666666666666663,
+      "fold_id": "fold_01_kennedy_green",
+      "pass": false,
+      "support": 24,
+      "supported": true
+    },
+    {
+      "class": "destroyed",
+      "delta": -0.1216216216216216,
+      "fold_id": "fold_03_ft_myers",
+      "pass": false,
+      "support": 148,
+      "supported": true
+    },
+    {
+      "class": "destroyed",
+      "delta": -0.05797101449275366,
+      "fold_id": "fold_04_ida",
+      "pass": false,
+      "support": 69,
+      "supported": true
+    }
+  ],
+  "training_profile": {
+    "authorized_runs": 10,
+    "candidate_sampler_profiles": 5,
+    "checkpoint_epoch": 30,
+    "completed_runs": 10,
+    "confidence_threshold": 0.5,
+    "external_accesses": 0,
+    "final_event_source_reads": 0,
+    "fixed_evaluations": 10,
+    "scientific_epochs": 300
+  },
+  "validation_scope": "Independent QA of seed-17 decision-driving metrics and provenance"
+}

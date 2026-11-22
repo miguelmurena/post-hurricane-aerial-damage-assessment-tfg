@@ -1,0 +1,7 @@
+variant,operation,sample_count,total_seconds,milliseconds_per_building,rendered_input_sha256,repetitions,median_total_seconds,device,batch_size
+original_0pct,roi_rendering,538,3.994526708000002,7.424770832713759,53d2c65e70e281d7361f0bf7d9d4ce00c3fcc63884841eddaac19382021e672d,,,,
+corrected_reference_0pct,roi_rendering,538,4.612555957999994,8.573524085501848,0758921fa34897e36f55540b8b450d1efe00c6fbd9e2b025a964db52f59d83d2,,,,
+original_buffer_10pct,roi_rendering,538,7.102683834000004,13.202014561338297,e406d76f09cc7c45fd72e7bb50879e79e563d8a15a1013f0dc5daa4f16df18d0,,,,
+original_0pct,model_inference_benchmark,331,,2.872490809667665,,5,0.9507944579999972,cpu,16
+corrected_reference_0pct,model_inference_benchmark,331,,1.9449979848942456,,5,0.6437943329999953,cpu,16
+original_buffer_10pct,model_inference_benchmark,331,,1.6660094410876067,,5,0.5514491249999978,cpu,16

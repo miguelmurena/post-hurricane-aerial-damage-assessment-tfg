@@ -1,0 +1,300 @@
+{
+  "calibration": {
+    "bins": [
+      {
+        "count": 68,
+        "empirical_precision": 0.4117647058823529,
+        "lower": 0.6,
+        "mean_confidence": 0.6526396800489986,
+        "upper": 0.7
+      },
+      {
+        "count": 68,
+        "empirical_precision": 0.47058823529411764,
+        "lower": 0.7,
+        "mean_confidence": 0.7563089737120796,
+        "upper": 0.8
+      },
+      {
+        "count": 137,
+        "empirical_precision": 0.5328467153284672,
+        "lower": 0.8,
+        "mean_confidence": 0.857204362858821,
+        "upper": 0.9
+      },
+      {
+        "count": 703,
+        "empirical_precision": 0.7197724039829303,
+        "lower": 0.9,
+        "mean_confidence": 0.9690038012406904,
+        "upper": 1.0
+      }
+    ],
+    "brier_score": 0.28120300912284707,
+    "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+    "detection_count": 976,
+    "expected_calibration_error": 0.26173686315534544,
+    "status": "DIAGNOSTIC_ONLY"
+  },
+  "checks": {
+    "all_30_epoch_checkpoints_present": true,
+    "all_30_epochs_completed": true,
+    "all_30_epochs_evaluated": true,
+    "all_570_epoch_threshold_pairs_evaluated": true,
+    "all_evaluation_targets_match_phase7_exactly": true,
+    "alpha_validity_adapter_used": true,
+    "approved_cpu_backend_used": true,
+    "authoritative_checkpoint_selected_by_registered_rule": true,
+    "automatic_mixed_precision_disabled": true,
+    "dangerous_false_negatives_audited": true,
+    "full_frozen_manifest_used": true,
+    "pooled_source_event_and_class_metrics_present": true,
+    "training_and_validation_loss_curves_present": true,
+    "zero_augmentation": true,
+    "zero_final_event_references": true,
+    "zero_final_event_source_reads": true
+  },
+  "claim_boundary": "Within-source validation on five known UAS sources; not evidence of unseen-source, unseen-hurricane, or full-orthomosaic free detection.",
+  "dataset_id": "Y8-UAV-DATASET-v1",
+  "experiment_id": "Y8-UAV-B00",
+  "limitations": [
+    "Validation is within the five known sources; different buildings from the same orthomosaic deliberately occur in train and validation.",
+    "Centered one-building crops do not demonstrate free detection over a complete orthomosaic.",
+    "Hurricane Laura remained sealed and was not read; definitive cross-hurricane generalization is not evaluated in phase 9.",
+    "Hurricane Idalia has one destroyed validation building and no destroyed training building, so its destroyed-class estimate is unstable.",
+    "Checkpoint and threshold selection use development validation, so the selected validation metrics are optimistic and not a final unbiased estimate.",
+    "The calibration result is a detection-confidence diagnostic, not full four-class probability calibration.",
+    "The reported component-sum curves are sums of Ultralytics' four reported loss components, not a separately optimized loss scalar.",
+    "Evaluation target masks use the exact Pillow 9.0.1 polygon rasterizer from phase 7 because Pillow 12.3.0 changes 18 polygon boundaries by one to four pixels."
+  ],
+  "metrics_by_event": {
+    "Hurricane Ian": {
+      "building_coverage": 0.9655667144906743,
+      "combined_major_destroyed_recall": 0.6524390243902439,
+      "ignore_aware_mask_map50_95": 0.36928351644940505,
+      "macro_f1": 0.6008099587768413,
+      "target_count": 697
+    },
+    "Hurricane Ida": {
+      "building_coverage": 0.9514563106796117,
+      "combined_major_destroyed_recall": 0.7678571428571429,
+      "ignore_aware_mask_map50_95": 0.32719320354475456,
+      "macro_f1": 0.5977833747135218,
+      "target_count": 103
+    },
+    "Hurricane Idalia": {
+      "building_coverage": 0.9883720930232558,
+      "combined_major_destroyed_recall": 0.125,
+      "ignore_aware_mask_map50_95": 0.20585803150550247,
+      "macro_f1": 0.2961309523809524,
+      "target_count": 172
+    }
+  },
+  "metrics_by_source": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+      "building_coverage": 0.9695945945945946,
+      "combined_major_destroyed_recall": 0.5303030303030303,
+      "ignore_aware_mask_map50_95": 0.2808491516398308,
+      "macro_f1": 0.4707988980716254,
+      "target_count": 296
+    },
+    "1001-San-Carlos-Island.geo.tif": {
+      "building_coverage": 0.9653179190751445,
+      "combined_major_destroyed_recall": 0.5641025641025641,
+      "ignore_aware_mask_map50_95": 0.3799954127710279,
+      "macro_f1": 0.5138385777931198,
+      "target_count": 173
+    },
+    "1002-Ft-Myers-Beach-TFD.geo.tif": {
+      "building_coverage": 0.9605263157894737,
+      "combined_major_destroyed_recall": 0.847457627118644,
+      "ignore_aware_mask_map50_95": 0.36992374437575753,
+      "macro_f1": 0.6418341481196077,
+      "target_count": 228
+    },
+    "20210902-LA-DIV-01.geo.tif": {
+      "building_coverage": 0.9514563106796117,
+      "combined_major_destroyed_recall": 0.7678571428571429,
+      "ignore_aware_mask_map50_95": 0.32719320354475456,
+      "macro_f1": 0.5977833747135218,
+      "target_count": 103
+    },
+    "20230830-SteinhatcheeRiver.geo.tif": {
+      "building_coverage": 0.9883720930232558,
+      "combined_major_destroyed_recall": 0.125,
+      "ignore_aware_mask_map50_95": 0.20585803150550247,
+      "macro_f1": 0.2961309523809524,
+      "target_count": 172
+    }
+  },
+  "phase": 9,
+  "pooled_metrics": {
+    "balanced_accuracy": 0.631262802189536,
+    "box_map50": 0.5975945496686914,
+    "box_map50_95": 0.5903412464149249,
+    "box_precision": 0.6598360655737705,
+    "box_recall": 0.6625514403292181,
+    "building_coverage": 0.9681069958847737,
+    "class_metrics": {
+      "destroyed": {
+        "class_id": 3,
+        "f1": 0.745945945945946,
+        "false_negative": 21,
+        "false_positive": 26,
+        "ignore_aware_foreground_iou": 0.7390352264805995,
+        "precision": 0.7263157894736842,
+        "recall": 0.7666666666666667,
+        "support": 90,
+        "true_positive": 69
+      },
+      "major damage": {
+        "class_id": 2,
+        "f1": 0.4855072463768116,
+        "false_negative": 71,
+        "false_positive": 71,
+        "ignore_aware_foreground_iou": 0.8082345018420981,
+        "precision": 0.4855072463768116,
+        "recall": 0.4855072463768116,
+        "support": 138,
+        "true_positive": 67
+      },
+      "minor damage": {
+        "class_id": 1,
+        "f1": 0.5217391304347826,
+        "false_negative": 139,
+        "false_positive": 136,
+        "ignore_aware_foreground_iou": 0.8509818374519997,
+        "precision": 0.5244755244755245,
+        "recall": 0.5190311418685121,
+        "support": 289,
+        "true_positive": 150
+      },
+      "no damage": {
+        "class_id": 0,
+        "f1": 0.7521929824561403,
+        "false_negative": 112,
+        "false_positive": 114,
+        "ignore_aware_foreground_iou": 0.8683371425287545,
+        "precision": 0.75054704595186,
+        "recall": 0.7538461538461538,
+        "support": 455,
+        "true_positive": 343
+      }
+    },
+    "combined_major_destroyed_recall": 0.6622807017543859,
+    "confusion_matrix": [
+      [
+        343,
+        82,
+        16,
+        7,
+        7
+      ],
+      [
+        84,
+        150,
+        37,
+        9,
+        9
+      ],
+      [
+        16,
+        41,
+        67,
+        5,
+        9
+      ],
+      [
+        2,
+        3,
+        10,
+        69,
+        6
+      ]
+    ],
+    "confusion_matrix_columns": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed",
+      "missed"
+    ],
+    "dangerous_false_negative_count": 77,
+    "ignore_aware_dice": 0.8988206428553568,
+    "ignore_aware_foreground_mean_iou": 0.842671484065509,
+    "ignore_aware_mask_map50": 0.5749703244289323,
+    "ignore_aware_mask_map50_95": 0.3805124938241847,
+    "ignore_aware_mean_iou": 0.711380753147075,
+    "macro_f1": 0.6263463263034201,
+    "mask_map50": 0.5743170182082563,
+    "mask_map50_95": 0.37856374633627016,
+    "mask_precision": 0.6547131147540983,
+    "mask_recall": 0.6574074074074074,
+    "missed_building_rate": 0.03189300411522634,
+    "weighted_f1": 0.6452320481978715
+  },
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "run_id": "Y8-UAV-B00__baseline_no_augmentation__seed17",
+  "selected_checkpoint": {
+    "checkpoint_filename": "epoch23.pt",
+    "confidence_threshold": 0.6,
+    "epoch": 24,
+    "sha256": "c2e696991a610518271f24f1677237a73f5f70ff90be2d2b216449c3a25592a4",
+    "ultralytics_best_pt_used_for_selection": false
+  },
+  "selection_rule": {
+    "best_observed_primary": 0.5085674952785795,
+    "primary_metric": "equal_source_macro_f1",
+    "rule": [
+      "retain candidates within 0.005 of the highest equal-source macro F1",
+      "higher combined major-plus-destroyed recall",
+      "higher minimum of exact major and destroyed recall",
+      "higher ignore-aware mask mAP50-95",
+      "earlier epoch",
+      "higher confidence threshold"
+    ],
+    "selected_confidence_threshold": 0.6,
+    "selected_epoch": 24,
+    "shortlist_size": 5,
+    "similar_primary_band": 0.005,
+    "ultralytics_best_pt_authoritative": false
+  },
+  "status": "COMPLETE",
+  "training": {
+    "amp": false,
+    "augmentation": "none",
+    "device": "cpu",
+    "epoch_checkpoint_count": 30,
+    "epochs": 30,
+    "optimizer": "AdamW",
+    "seed": 17,
+    "wall_minutes": 52.39170807916671
+  },
+  "ultralytics_selected_epoch_metrics": {
+    "epoch": 24.0,
+    "lr/pg0": 0.00030125,
+    "lr/pg1": 0.00030125,
+    "lr/pg2": 0.00030125,
+    "metrics/mAP50(B)": 0.67935,
+    "metrics/mAP50(M)": 0.66137,
+    "metrics/mAP50-95(B)": 0.67824,
+    "metrics/mAP50-95(M)": 0.45497,
+    "metrics/precision(B)": 0.63211,
+    "metrics/precision(M)": 0.62282,
+    "metrics/recall(B)": 0.67261,
+    "metrics/recall(M)": 0.66269,
+    "time": 16410.4,
+    "train/box_loss": 0.07092,
+    "train/cls_loss": 0.09976,
+    "train/component_sum_loss": 1.38199,
+    "train/dfl_loss": 0.92581,
+    "train/seg_loss": 0.2855,
+    "train/sem_loss": 0.0,
+    "val/box_loss": 0.0783,
+    "val/cls_loss": 1.03836,
+    "val/component_sum_loss": 4.54395,
+    "val/dfl_loss": 0.92929,
+    "val/seg_loss": 2.498,
+    "val/sem_loss": 0.0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "candidate_id": "Y8-UAV-COMBO-M10-R160",
+  "checks": {
+    "loader_binds_no_phase11_transform": true,
+    "loader_same_population_and_split": true,
+    "loader_uses_160_input": true,
+    "loader_uses_the_audited_dataset": true,
+    "loader_zero_augmentation": true,
+    "loader_zero_final_event": true
+  },
+  "counts": {
+    "TRAIN": 2270,
+    "VALIDATION": 972
+  },
+  "epochs_started": 0,
+  "laura_references": 0,
+  "laura_source_reads": 0,
+  "model_weights_loaded": false,
+  "next_gate": "RUN_THE_SINGLE_AUTHORIZED_TIMING_EPOCH",
+  "phase11_transform_bound": false,
+  "resolved_dataset_yaml": "outputs/local_context/yolov8_uav_phase11_p06_combo_m10_r160/dataset/dataset.runtime.yaml",
+  "resolved_input_size": 160,
+  "resolved_manifest_sha256": "d804e0617d3198d228f8347b44cb4da2dada7a998f162659c0e48eb15cc60599",
+  "stage": "loader",
+  "static_audit_sha256": "c1102e01081b897e0ca5b4ab757f98a040e44ffbed34774b0bc2ba0d60f09e67",
+  "status": "PASS",
+  "total": 3242,
+  "zero_augmentation": true
+}

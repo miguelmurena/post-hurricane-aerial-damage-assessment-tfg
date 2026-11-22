@@ -1,0 +1,8 @@
+{
+  "actual_stream_and_optimizer_budget": "PASS",
+  "final_event_source_reads": 0,
+  "independent_classification_metrics": "PASS",
+  "paired_buildings": 3242,
+  "status": "PASS",
+  "summary_sha256": "cd63fbee03a41e2a17062d138e6ddc15a97b330974befe0eb868610c9f8d3975"
+}

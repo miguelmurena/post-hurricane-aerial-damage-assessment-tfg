@@ -1,0 +1,855 @@
+{
+  "phase": 11,
+  "status": "P09_ATTENUATED_CLOSED_REJECT_RETAIN_B00_WAITING_SEPARATE_NEXT_CANDIDATE_AUTHORIZATION",
+  "experiment_family_id": "Y8-UAV-REGISTRY-REPEAT-v1",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "created_date": "2026-08-11",
+  "scientific_training_authorized": false,
+  "scope": "Every non-approved UAV-P0X, UAV-A0X, and UAV-M0X treatment, including rejected alternatives inside KEEP families and the registered cross-event confirmations",
+  "reference": {
+    "experiment_id": "Y8-UAV-B00",
+    "input_size": 96,
+    "context_margin_fraction": 0.0,
+    "polygon": "original released polygon",
+    "normalization": "RGB divided by 255",
+    "augmentation": "none",
+    "seed": 17,
+    "reuse_without_retraining": true
+  },
+  "dataset": {
+    "dataset_id": "Y8-UAV-DATASET-v1",
+    "master_manifest_config": "configs/yolov8_uav_master_manifest.json",
+    "master_manifest": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+    "materialized_manifest": "outputs/local_context/yolov8_uav_phase7_dataset/materialized_manifest.csv",
+    "dataset_summary": "outputs/local_context/yolov8_uav_phase7_dataset/summary.json",
+    "expected_materialized_manifest_sha256": "293cacabf9978e5904e2541628346149037f6209e6658ce3135d3f994d6c2014",
+    "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+    "expected_counts": {
+      "train": 2270,
+      "validation": 972,
+      "total": 3242,
+      "sources": 5,
+      "validation_source_class_cells": 20
+    }
+  },
+  "fixed_protocol": {
+    "initial_seed": 17,
+    "future_review_seeds": [
+      29,
+      43
+    ],
+    "finalist_only_seeds": [
+      59,
+      71
+    ],
+    "epochs": 30,
+    "batch": 16,
+    "device": "cpu",
+    "amp": false,
+    "validation_augmentation": "none",
+    "primary_metric": "equal_source_macro_f1",
+    "maximum_major_recall_drop": 0.05,
+    "maximum_destroyed_recall_drop": 0.05,
+    "one_seed_keep_allowed": false,
+    "candidate_results_viewed_before_threshold_freeze": false,
+    "final_event": "Hurricane Laura",
+    "claim_boundary": "within-source development validation only"
+  },
+  "baseline_variability": {
+    "source": "reports/yolov8_uav/Y8-UAV-P10/phase10_three_seed_screen.json",
+    "reference_experiment_id": "Y8-UAV-B00",
+    "seeds": [
+      17,
+      29,
+      43
+    ],
+    "threshold_method": "maximum observed pairwise range across the three B00 seeds",
+    "large_change_comparison": "strictly exceeds the frozen B00 range in the relevant direction",
+    "strong_improvement_requires": [
+      "equal_source_macro_f1 delta greater than the frozen positive boundary",
+      "at least three of five source-level macro F1 deltas are non-negative",
+      "major recall drop is not greater than 0.05",
+      "destroyed recall drop is not greater than 0.05",
+      "all data, geometry, alpha, leakage, and final-event gates pass"
+    ],
+    "large_deterioration_reject_requires": [
+      "equal_source_macro_f1 delta lower than the frozen negative boundary",
+      "neither major nor destroyed recall improves by at least 0.05",
+      "dangerous false negatives do not decrease",
+      "all comparison artifacts are complete and valid"
+    ],
+    "otherwise": "NEEDS FULL DATA - INCONCLUSIVE"
+  },
+  "cost_policy": {
+    "target_minutes": 60.0,
+    "approval_band_minutes": [
+      60.0,
+      240.0
+    ],
+    "hard_stop_above_minutes": 240.0,
+    "cost_metrics_used_for_selection": false,
+    "generic_96px_estimate_source": "maximum completed B00 training time adjusted by the observed R160 external/internal wall-clock ratio",
+    "larger_input_estimate_source": "maximum of the corrected phase-10 timing projection and conservative pixel-area extrapolation",
+    "every_60_to_240_minute_run_requires_separate_approval": true
+  },
+  "alpha_policy": {
+    "valid_when": "alpha > 0",
+    "invalid_rgb_fill": [
+      0,
+      0,
+      0
+    ],
+    "target_ignore_value": 255,
+    "rejection_operator": ">",
+    "rejection_threshold": 0.5,
+    "dark_rgb_may_replace_alpha": false
+  },
+  "approved_pretraining_decisions": {
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-11",
+    "scope": "preparation only; no scientific training, download, dependency installation, or external access is authorized",
+    "UAV-P00": {
+      "filter_train_and_validation": true,
+      "train_action": "exclude the 13 TRAIN crops whose historical dark fraction is >0.35",
+      "validation_action": "do not score the 4 filtered VALIDATION crops as ordinary retained predictions; keep all 972 frozen buildings in the coverage denominator and count each filtered crop as a missed building, including a dangerous false negative when its true label is major damage or destroyed",
+      "retained_subset_metrics": "report separately and never use them alone for selection",
+      "alpha_policy_unchanged": true,
+      "phase11_priority_status": "DEFERRED_BY_OWNER_PRIORITY",
+      "priority_decision_date": "2026-08-13",
+      "priority_reason": "Miguel does not consider the historical dark-RGB heuristic sufficiently relevant for the active phase-11 sequence",
+      "scientific_consequence": "P00 remains in the historical registry but will not be re-experimented in the active phase-11 queue; the project must not claim that every historical candidate was rerun"
+    },
+    "individual_candidate_workflow": {
+      "approved_by": "Miguel",
+      "approval_date": "2026-08-13",
+      "one_logical_candidate_per_chat": true,
+      "advance_automatically": false,
+      "next_candidate": null,
+      "current_family": "UAV-P04",
+      "next_family_if_separately_authorized": "UAV-P04",
+      "p00_active_queue_status": "DEFERRED_BY_OWNER_PRIORITY",
+      "p01_status": "FIXED_ALPHA_SAFETY_POLICY_NOT_A_CANDIDATE",
+      "closure_required_before_next_candidate": true,
+      "shared_evidence_reuse": "allowed only when exact equivalence and continuing validity are demonstrated",
+      "timing_epoch_authorized": false,
+      "timing_epoch_completed": false,
+      "timing_authorization_consumed": true,
+      "timing_attempt_blocked_before_epoch": true,
+      "scientific_training_authorized": false,
+      "scientific_training_completed": true,
+      "scientific_authorization_consumed": true,
+      "scientific_timing_bypass_authorized": true,
+      "allowed_scientific_epochs": 30,
+      "allowed_scientific_seed": 17,
+      "candidate_metrics_may_be_viewed": true,
+      "scientific_epochs_completed": 30,
+      "scientific_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+      "one_seed_keep_allowed": false,
+      "later_seed_authorized": false,
+      "current_candidate_closed": true,
+      "current_candidate_review_closed_by": "Miguel",
+      "current_candidate_review_closure_date": "2026-08-15",
+      "current_candidate_scientific_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE",
+      "current_candidate_pipeline_decision": "REJECT",
+      "retained_pipeline_control": "Y8-UAV-B00",
+      "masked_building_included_in_pipeline": false,
+      "current_candidate_definition": "black exterior outside the released polygon on frozen B00-96",
+      "current_candidate_canonical_alias": "Y8-UAV-P09-BLACK",
+      "current_candidate_transform_protocol": "Y8-UAV-P04-MASK-B00-96-v2",
+      "current_candidate_no_training_gate": "PASS_V2_STATIC_AND_REAL_LOADER",
+      "next_candidate_preparation_authorized": false,
+      "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_BEFORE_PREPARING_ANY_NEXT_CANDIDATE"
+    },
+    "UAV-P07": {
+      "registered_train_gsd_augmentation_cm_per_pixel": [
+        2.0,
+        6.0
+      ],
+      "extend_to_13_cm_per_pixel_in_this_repetition": false,
+      "limitation": "the Hurricane Idalia development source is 12.70 cm/pixel and remains outside this historical augmentation range"
+    },
+    "parameter_proposals": {
+      "families": [
+        "UAV-P09",
+        "UAV-A03",
+        "UAV-A05"
+      ],
+      "authorization": "prepare TRAIN-only numerical and visual proposals",
+      "freeze_status": "APPROVED_FROZEN",
+      "approval_date": "2026-08-11",
+      "approved_variants": [
+        "Y8-UAV-P09-BLUR",
+        "Y8-UAV-P09-ATTENUATED",
+        "Y8-UAV-A03-CROP90",
+        "Y8-UAV-A03-CROP80",
+        "Y8-UAV-A05-SHADOW10-25",
+        "Y8-UAV-A05-SHADOW25-50"
+      ],
+      "candidate_results_may_be_viewed": false,
+      "implementation_audit_authorized": true,
+      "implementation_audit_status": "PASS_READY_FOR_VISUAL_REVIEW_AND_TIMING_APPROVAL",
+      "implementation_protocol": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+      "a03_single_polygon_safety_amendment": {
+        "approved_by": "Miguel",
+        "approval_date": "2026-08-11",
+        "rule": "reduce the raster-and-retention maximum to the largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon",
+        "crop90_affected_direction_cells_of_18160": 1,
+        "crop80_affected_direction_cells_of_18160": 5
+      },
+      "timing_epoch_authorized": false,
+      "scientific_training_authorized": false
+    },
+    "UAV-M01": {
+      "state": "BLOCKED_NO_LOCAL_MATCHED_DSM",
+      "download_authorized": false
+    }
+  },
+  "families": {
+    "UAV-P00": {
+      "historical_decision": "REJECT",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P00-DARK35",
+          "name": "historical dark-RGB exclusion",
+          "definition": "after UAV-P01 black fill and before resize, mark a pixel dark when R,G,B are all <=10 and exclude a crop when the dark fraction is >0.35",
+          "mode": "dataset_filter",
+          "preparation_state": "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE"
+        }
+      ]
+    },
+    "UAV-P02": {
+      "historical_decision": "REJECT",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P02-AUTOCONTRAST",
+          "name": "global auto-contrast",
+          "definition": "derive Pillow cutoff=0 per-channel RGB auto-contrast lookup tables from the native UAV-P01-filled crop before reduction, apply those tables to the frozen B00 96x96 RGB to isolate contrast from rendering, then restore alpha-invalid pixels to black",
+          "mode": "deterministic_preprocessing",
+          "preparation_state": "CLOSED_NO_LATER_SEEDS_RETAIN_HISTORICAL_REJECT",
+          "canonical_run_id": "Y8-UAV-P02-AUTOCONTRAST__autocontrast__seed17",
+          "result_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE"
+        }
+      ]
+    },
+    "UAV-P03": {
+      "historical_decision": "REJECT",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P03-MEDIAN3",
+          "name": "median 3x3",
+          "definition": "OpenCV medianBlur kernel 3 on the frozen 96x96 B00 uint8 image before RGB/255 normalization, followed by restoration of alpha-invalid pixels to black",
+          "mode": "deterministic_preprocessing",
+          "preparation_state": "CLOSED_NO_LATER_SEEDS_RETAIN_HISTORICAL_REJECT",
+          "canonical_run_id": "Y8-UAV-P03-MEDIAN3__median3__seed17",
+          "result_decision": "NEEDS FULL DATA \u2014 INCONCLUSIVE"
+        }
+      ]
+    },
+    "UAV-P04": {
+      "historical_decision": "KEEP 0%; REJECT added treatments",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P04-MASK",
+          "name": "masked building",
+          "definition": "black exterior outside the released building polygon",
+          "mode": "deterministic_preprocessing",
+          "canonical_run_id": "Y8-UAV-P04-MASK__mask__seed17",
+          "preparation_state": "CLOSED_NO_LATER_SEEDS_RETAIN_HISTORICAL_REJECT"
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M05",
+          "name": "margin +5%",
+          "definition": "expand each bounding-box side by 5% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "preparation_state": "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE",
+          "deferral_date": "2026-08-16",
+          "deferral_decided_by": "Miguel",
+          "deferral_reason": "Owner priority. The margin dimension was already swept exhaustively in the historical small-CNN work (0, +5, +10, +15, +20, +25, +35, +50 percent, refined with +12.5 and +17.5; 294 classifier runs) with no stable winner, and the YOLO repetition at +10 percent is NEEDS FULL DATA - INCONCLUSIVE. Historical decision REJECT is preserved unchanged."
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M10",
+          "name": "margin +10%",
+          "definition": "expand each bounding-box side by 10% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "canonical_run_id": "Y8-UAV-M10",
+          "preparation_state": "CLOSED_BY_EXACT_REUSE_OF_Y8-UAV-M10_NEEDS_FULL_DATA_INCONCLUSIVE",
+          "reuse_decision_date": "2026-08-16",
+          "reuse_equivalence_audit": "outputs/local_context/yolov8_uav_phase11_p04_m10/equivalence_audit.json",
+          "reused_seeds": [
+            17,
+            29,
+            43
+          ]
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M125",
+          "name": "margin +12.5%",
+          "definition": "expand each bounding-box side by 12.5% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "preparation_state": "DEFERRED_TO_COMBINED_MARGIN_RESOLUTION_EXPERIMENT_ONLY",
+          "deferral_date": "2026-08-16",
+          "deferral_decided_by": "Miguel",
+          "deferral_reason": "Miguel decided on this date that +12.5 percent will be tested only in combination with a higher input resolution, never as a standalone 96px repetition. Its control is the resolution-only cell at the same input size, not Y8-UAV-B00 at 96px.",
+          "linked_proposal": "Y8-UAV-COMBO-MARGIN-RES-v2"
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M15",
+          "name": "margin +15%",
+          "definition": "expand each bounding-box side by 15% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "preparation_state": "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE",
+          "deferral_date": "2026-08-16",
+          "deferral_decided_by": "Miguel",
+          "deferral_reason": "Owner priority. The margin dimension was already swept exhaustively in the historical small-CNN work (0, +5, +10, +15, +20, +25, +35, +50 percent, refined with +12.5 and +17.5; 294 classifier runs) with no stable winner, and the YOLO repetition at +10 percent is NEEDS FULL DATA - INCONCLUSIVE. Historical decision REJECT is preserved unchanged."
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M175",
+          "name": "margin +17.5%",
+          "definition": "expand each bounding-box side by 17.5% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "preparation_state": "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE",
+          "deferral_date": "2026-08-16",
+          "deferral_decided_by": "Miguel",
+          "deferral_reason": "Owner priority. The margin dimension was already swept exhaustively in the historical small-CNN work (0, +5, +10, +15, +20, +25, +35, +50 percent, refined with +12.5 and +17.5; 294 classifier runs) with no stable winner, and the YOLO repetition at +10 percent is NEEDS FULL DATA - INCONCLUSIVE. Historical decision REJECT is preserved unchanged."
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M20",
+          "name": "margin +20%",
+          "definition": "expand each bounding-box side by 20% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "preparation_state": "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE",
+          "deferral_date": "2026-08-16",
+          "deferral_decided_by": "Miguel",
+          "deferral_reason": "Owner priority. The margin dimension was already swept exhaustively in the historical small-CNN work (0, +5, +10, +15, +20, +25, +35, +50 percent, refined with +12.5 and +17.5; 294 classifier runs) with no stable winner, and the YOLO repetition at +10 percent is NEEDS FULL DATA - INCONCLUSIVE. Historical decision REJECT is preserved unchanged."
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M25",
+          "name": "margin +25%",
+          "definition": "expand each bounding-box side by 25% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "preparation_state": "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE",
+          "deferral_date": "2026-08-16",
+          "deferral_decided_by": "Miguel",
+          "deferral_reason": "Owner priority. The margin dimension was already swept exhaustively in the historical small-CNN work (0, +5, +10, +15, +20, +25, +35, +50 percent, refined with +12.5 and +17.5; 294 classifier runs) with no stable winner, and the YOLO repetition at +10 percent is NEEDS FULL DATA - INCONCLUSIVE. Historical decision REJECT is preserved unchanged."
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M35",
+          "name": "margin +35%",
+          "definition": "expand each bounding-box side by 35% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "preparation_state": "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE",
+          "deferral_date": "2026-08-16",
+          "deferral_decided_by": "Miguel",
+          "deferral_reason": "Owner priority. The margin dimension was already swept exhaustively in the historical small-CNN work (0, +5, +10, +15, +20, +25, +35, +50 percent, refined with +12.5 and +17.5; 294 classifier runs) with no stable winner, and the YOLO repetition at +10 percent is NEEDS FULL DATA - INCONCLUSIVE. Historical decision REJECT is preserved unchanged."
+        },
+        {
+          "logical_id": "Y8-UAV-P04-M50",
+          "name": "margin +50%",
+          "definition": "expand each bounding-box side by 50% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "preparation_state": "DEFERRED_BY_OWNER_PRIORITY_NOT_IN_ACTIVE_PHASE11_QUEUE",
+          "deferral_date": "2026-08-16",
+          "deferral_decided_by": "Miguel",
+          "deferral_reason": "Owner priority. The margin dimension was already swept exhaustively in the historical small-CNN work (0, +5, +10, +15, +20, +25, +35, +50 percent, refined with +12.5 and +17.5; 294 classifier runs) with no stable winner, and the YOLO repetition at +10 percent is NEEDS FULL DATA - INCONCLUSIVE. Historical decision REJECT is preserved unchanged."
+        }
+      ],
+      "family_status": "CONCLUDED_BY_OWNER_DECISION",
+      "family_status_date": "2026-08-16",
+      "family_status_basis": "Y8-UAV-P04-MASK closed 2026-08-15 with pipeline decision REJECT. Y8-UAV-P04-M10 closed 2026-08-16 by exact reuse of Y8-UAV-M10 with NEEDS FULL DATA - INCONCLUSIVE. Y8-UAV-P04-M125 deferred to the combined margin x resolution experiment only. The remaining seven margin rows deferred by owner priority. No row of this family is in the active phase-11 queue.",
+      "family_status_limitation": "Seven margin rows were deferred rather than tested, and +12.5 percent will only ever be evaluated in combination with a higher input resolution. It therefore cannot be claimed that every historical UAV-P04 margin was repeated under YOLO. The historical small-CNN decision KEEP 0 percent bounding box is unchanged and the pipeline retains Y8-UAV-B00 at 0 percent."
+    },
+    "UAV-P05": {
+      "historical_decision": "REJECT added buffer and manual correction",
+      "control": "matched-subset original polygon for Oracle; Y8-UAV-B00 for buffer",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P05-ORACLE",
+          "name": "manual corrected polygon Oracle",
+          "definition": "nearest official manual alignment vector; only where a verified local correction file exists",
+          "mode": "partial_diagnostic",
+          "canonical_dataset_id": "Y8-UAV-DATASET-O01-v1",
+          "preparation_state": "BLOCKED_UNIFORM_FIVE_SOURCE_COVERAGE"
+        },
+        {
+          "logical_id": "Y8-UAV-P05-B10",
+          "name": "original polygon buffer +10%",
+          "definition": "expand each bounding-box side by 10% of its corresponding width or height",
+          "mode": "deterministic_geometry",
+          "canonical_run_id": "Y8-UAV-M10",
+          "preparation_state": "CLOSED_BY_EXACT_REUSE_OF_Y8-UAV-M10_NEEDS_FULL_DATA_INCONCLUSIVE",
+          "reuse_decision_date": "2026-08-16",
+          "reuse_equivalence_audit": "outputs/local_context/yolov8_uav_phase11_p04_m10/equivalence_audit.json",
+          "reused_seeds": [
+            17,
+            29,
+            43
+          ]
+        }
+      ],
+      "family_status": "CONCLUDED_WITH_ONE_BLOCKED_ROW",
+      "family_status_date": "2026-08-16",
+      "family_status_basis": "Y8-UAV-P05-B10 closed on this date by exact reuse of Y8-UAV-M10 with the label NEEDS FULL DATA - INCONCLUSIVE. Y8-UAV-P05-ORACLE remains BLOCKED_UNIFORM_FIVE_SOURCE_COVERAGE: the manual alignment files cover only 1,680 of 3,242 buildings and 3 of 5 sources, so it can never be run as a uniform five-source treatment. No row of this family is left runnable.",
+      "family_status_limitation": "Because Y8-UAV-P05-ORACLE is blocked rather than tested, it cannot be claimed that every historical UAV-P05 candidate was repeated under YOLO. The historical small-CNN decision REJECT added buffer and manual correction is unchanged, and the pipeline retains the original 0 percent crop."
+    },
+    "UAV-P06": {
+      "historical_decision": "KEEP 96 padded-bilinear; REJECT larger inputs",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P06-R256",
+          "name": "256 padded bilinear",
+          "definition": "256x256 aspect-preserving symmetric-black padding; bilinear RGB and nearest validity",
+          "mode": "deterministic_resolution",
+          "canonical_dataset_id": "Y8-UAV-DATASET-R256-v1",
+          "preparation_state": "READY_FOR_VISUAL_AND_TIME_APPROVAL"
+        },
+        {
+          "logical_id": "Y8-UAV-P06-R384",
+          "name": "384 padded bilinear",
+          "definition": "384x384 aspect-preserving symmetric-black padding; bilinear RGB and nearest validity",
+          "mode": "deterministic_resolution",
+          "preparation_state": "BLOCKED_PROJECTED_OVER_FOUR_HOURS"
+        },
+        {
+          "logical_id": "Y8-UAV-P06-R512",
+          "name": "512 padded bilinear",
+          "definition": "512x512 aspect-preserving symmetric-black padding; bilinear RGB and nearest validity",
+          "mode": "deterministic_resolution",
+          "preparation_state": "BLOCKED_PROJECTED_OVER_FOUR_HOURS"
+        },
+        {
+          "logical_id": "Y8-UAV-P06-R768",
+          "name": "768 padded bilinear",
+          "definition": "768x768 aspect-preserving symmetric-black padding; bilinear RGB and nearest validity",
+          "mode": "deterministic_resolution",
+          "preparation_state": "BLOCKED_PROJECTED_OVER_FOUR_HOURS"
+        },
+        {
+          "logical_id": "Y8-UAV-P06-R1024-AUDIT",
+          "name": "1024 content and cost audit",
+          "definition": "1024x1024 audit only; no model training unless a later approved protocol reopens it",
+          "mode": "audit_only",
+          "preparation_state": "READY_FOR_CONTENT_AUDIT_ONLY"
+        },
+        {
+          "logical_id": "Y8-UAV-P06-RSAFE-AREA",
+          "name": "area interpolation follow-up",
+          "definition": "replace bilinear downsampling with area interpolation at the single safe larger resolution promoted by the size screen",
+          "mode": "conditional_followup",
+          "preparation_state": "BLOCKED_UNTIL_SAFE_RESOLUTION_EXISTS"
+        },
+        {
+          "logical_id": "Y8-UAV-P06-RSAFE-STRETCH",
+          "name": "square-stretch follow-up",
+          "definition": "stretch to a square at the single safe larger resolution promoted by the size screen",
+          "mode": "conditional_followup",
+          "preparation_state": "BLOCKED_UNTIL_SAFE_RESOLUTION_EXISTS"
+        },
+        {
+          "logical_id": "Y8-UAV-R160",
+          "name": "existing 160 padded-bilinear candidate",
+          "definition": "existing phase-10 YOLO candidate; carried forward but does not replace the registered 256/384/512/768 repetition",
+          "mode": "existing_result",
+          "canonical_run_id": "Y8-UAV-R160",
+          "preparation_state": "REUSE_EXISTING_THREE_SEED_RESULT"
+        }
+      ]
+    },
+    "UAV-P07": {
+      "historical_decision": "PENDING",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P07-DIRECT",
+          "name": "direct resize",
+          "definition": "current direct crop-to-model resize",
+          "mode": "control",
+          "canonical_run_id": "Y8-UAV-B00",
+          "preparation_state": "CLOSED_BY_EXACT_CONTROL_REUSE",
+          "review_closure_date": "2026-08-17",
+          "result_decision": "CONTROL_REUSE_NO_NEW_TREATMENT_EFFECT",
+          "equivalence_audit": "outputs/local_context/yolov8_uav_phase11_p07_direct/equivalence_audit.json"
+        },
+        {
+          "logical_id": "Y8-UAV-P07-GSD03",
+          "name": "3 cm per pixel",
+          "definition": "resample every source crop to 0.03 metre per pixel before the fixed 96x96 model renderer",
+          "mode": "deterministic_gsd",
+          "preparation_state": "READY_FOR_VISUAL_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-P07-GSD02",
+          "name": "2 cm per pixel",
+          "definition": "resample every source crop to 0.02 metre per pixel before the fixed 96x96 model renderer",
+          "mode": "deterministic_gsd",
+          "preparation_state": "READY_FOR_VISUAL_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-P07-GSDAUG02-06",
+          "name": "train-only 2-6 cm per pixel augmentation",
+          "definition": "sample a training GSD uniformly within the registered 0.02-0.06 metre per pixel range; validation remains direct and clean",
+          "mode": "train_only_augmentation",
+          "preparation_state": "APPROVED_HISTORICAL_RANGE_READY_FOR_VISUAL_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-P07-MULTISCALE",
+          "name": "multi-scale 384/512/768",
+          "definition": "train-only selection among 384, 512, and 768 model canvases",
+          "mode": "train_only_multiscale",
+          "preparation_state": "BLOCKED_PROJECTED_OVER_FOUR_HOURS"
+        }
+      ]
+    },
+    "UAV-P08": {
+      "historical_decision": "PENDING",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P08-RGB255",
+          "name": "RGB divided by 255",
+          "definition": "current Ultralytics input scaling",
+          "mode": "control",
+          "canonical_run_id": "Y8-UAV-B00",
+          "preparation_state": "CLOSED_BY_EXACT_CONTROL_REUSE",
+          "review_closure_date": "2026-08-17",
+          "result_decision": "CONTROL_REUSE_NO_NEW_TREATMENT_EFFECT",
+          "equivalence_audit": "outputs/local_context/yolov8_uav_phase11_p08_rgb255/equivalence_audit.json"
+        },
+        {
+          "logical_id": "Y8-UAV-P08-IMAGENET",
+          "name": "ImageNet mean and standard deviation",
+          "definition": "after RGB/255, subtract [0.485,0.456,0.406] and divide by [0.229,0.224,0.225]",
+          "mode": "deterministic_normalization",
+          "preparation_state": "READY_FOR_IMPLEMENTATION_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-P08-UAVSTATS",
+          "name": "TRAIN UAV mean and standard deviation",
+          "definition": "after RGB/255, standardize with alpha-valid, non-padding channel statistics computed from TRAIN only",
+          "mode": "deterministic_normalization",
+          "preparation_state": "READY_AFTER_TRAIN_STATISTICS_AUDIT"
+        },
+        {
+          "logical_id": "Y8-UAV-P08-YOLOPROCESSOR",
+          "name": "exact YOLOv8 processor",
+          "definition": "Ultralytics YOLOv8 training preprocessing for uint8 RGB is division by 255 without ImageNet mean/std",
+          "mode": "equivalent_control",
+          "canonical_run_id": "Y8-UAV-B00",
+          "preparation_state": "REUSE_PENDING_LOCAL_CODE_EQUIVALENCE"
+        }
+      ]
+    },
+    "UAV-P09": {
+      "historical_decision": "PENDING",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-P09-BLACK",
+          "name": "black exterior",
+          "definition": "replace valid RGB outside the released polygon with black",
+          "mode": "deterministic_preprocessing",
+          "canonical_run_id": "Y8-UAV-P04-MASK__mask__seed17",
+          "preparation_state": "CLOSED_EXACT_ALIAS_REUSES_P04_REJECT"
+        },
+        {
+          "logical_id": "Y8-UAV-P09-MEAN",
+          "name": "TRAIN-mean exterior",
+          "definition": "replace valid RGB outside the released polygon with the alpha-valid, non-padding TRAIN RGB channel mean",
+          "mode": "deterministic_preprocessing",
+          "preparation_state": "READY_AFTER_TRAIN_STATISTICS_AUDIT"
+        },
+        {
+          "logical_id": "Y8-UAV-P09-BLUR",
+          "name": "blurred context",
+          "definition": "Gaussian radius 3.0 pixels applied only to alpha-valid RGB outside the released polygon; building pixels remain bit-exact and alpha-invalid pixels return to black",
+          "mode": "deterministic_preprocessing",
+          "preparation_state": "IMPLEMENTATION_AUDIT_PASS_REQUIRES_TIMING_APPROVAL"
+        },
+        {
+          "logical_id": "Y8-UAV-P09-ATTENUATED",
+          "name": "attenuated context",
+          "definition": "multiply alpha-valid RGB outside the hash-frozen released-polygon label by 0.50 with round-to-nearest uint8; building pixels remain bit-exact and alpha-invalid pixels return to black",
+          "mode": "deterministic_preprocessing",
+          "transform_protocol_version": "Y8-UAV-P09-ATTENUATED-B00-96-v2",
+          "preparation_state": "CLOSED_NO_LATER_SEEDS_RETAIN_B00_REJECT_ATTENUATION"
+        },
+        {
+          "logical_id": "Y8-UAV-P09-UNCHANGED",
+          "name": "unchanged context",
+          "definition": "current original-polygon crop with visible context unchanged",
+          "mode": "control",
+          "canonical_run_id": "Y8-UAV-B00",
+          "preparation_state": "REUSE_EXACT_CONTROL"
+        }
+      ]
+    },
+    "UAV-A01": {
+      "historical_decision": "REJECT",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-A01-HFLIP",
+          "name": "horizontal flip",
+          "definition": "train-only horizontal reflection with probability 0.5",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_GEOMETRY_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A01-HVFLIP",
+          "name": "horizontal and vertical flips",
+          "definition": "independent train-only horizontal and vertical reflections, each with probability 0.5",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_GEOMETRY_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A01-D8",
+          "name": "eight exact symmetries",
+          "definition": "uniform train-only choice among the eight square symmetries generated by flips and 90-degree rotations",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_GEOMETRY_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A01-ROT15",
+          "name": "continuous rotation +/-15 degrees",
+          "definition": "train-only in-place continuous rotation sampled uniformly from -15 to +15 degrees",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_TO_REPEAT_GEOMETRY_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A01-ROT40",
+          "name": "continuous rotation +/-40 degrees",
+          "definition": "train-only in-place continuous rotation sampled uniformly from -40 to +40 degrees",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_TO_REPEAT_GEOMETRY_GATE"
+        }
+      ]
+    },
+    "UAV-A02": {
+      "historical_decision": "REJECT",
+      "control": "Y8-UAV-B00",
+      "shared_draws_across_nested_variants": true,
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-A02-B10",
+          "name": "brightness +/-10%",
+          "definition": "train-only valid-pixel multiplicative brightness factor 0.90-1.10",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A02-BC10",
+          "name": "brightness plus contrast +/-10%",
+          "definition": "cumulative brightness then valid-pixel contrast, each with factor 0.90-1.10",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A02-BCG10",
+          "name": "brightness, contrast, gamma",
+          "definition": "previous cumulative transforms plus gamma 0.90-1.10",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A02-BCGS10",
+          "name": "brightness, contrast, gamma, saturation",
+          "definition": "previous cumulative transforms plus saturation 0.90-1.10",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_AND_COST_GATE"
+        }
+      ]
+    },
+    "UAV-A03": {
+      "historical_decision": "REJECT",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-A03-T02",
+          "name": "source-window translation +/-2%",
+          "definition": "move the source crop window independently by up to 2% of its width and height, then render to 96",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_GEOMETRY_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A03-T05",
+          "name": "source-window translation +/-5%",
+          "definition": "move the source crop window independently by up to 5% of its width and height, then render to 96",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_GEOMETRY_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A03-T10",
+          "name": "source-window translation +/-10%",
+          "definition": "move the source crop window independently by up to 10% of its width and height, then render to 96",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_TO_REPEAT_GEOMETRY_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A03-CROP90",
+          "name": "position crop retaining at least 90% ROI",
+          "definition": "train-only uniform choice among eight integer source-window directions; sample an integer step uniformly from zero through the direction-specific maximum that stays inside the raster, retains at least 90% of B00-visible released-polygon area, and belongs to the largest zero-starting prefix whose every step produces one valid non-self-intersecting polygon; same-size source window, fixed 96 renderer, clean validation",
+          "mode": "train_only_augmentation",
+          "preparation_state": "IMPLEMENTATION_AUDIT_PASS_REQUIRES_TIMING_APPROVAL"
+        },
+        {
+          "logical_id": "Y8-UAV-A03-CROP80",
+          "name": "position crop retaining at least 80% ROI",
+          "definition": "train-only uniform choice among eight integer source-window directions; sample an integer step uniformly from zero through the direction-specific maximum that stays inside the raster, retains at least 80% of B00-visible released-polygon area, and belongs to the largest zero-starting prefix whose every step produces one valid non-self-intersecting polygon; same-size source window, fixed 96 renderer, clean validation",
+          "mode": "train_only_augmentation",
+          "preparation_state": "IMPLEMENTATION_AUDIT_PASS_REQUIRES_TIMING_APPROVAL"
+        }
+      ]
+    },
+    "UAV-A04": {
+      "historical_decision": "REJECT",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-A04-Z05",
+          "name": "centered zoom 0.95-1.05",
+          "definition": "train-only centered source-window zoom sampled from 0.95 to 1.05",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_GEOMETRY_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A04-Z10",
+          "name": "centered zoom 0.90-1.10",
+          "definition": "train-only centered source-window zoom sampled from 0.90 to 1.10",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_TO_REPEAT_GEOMETRY_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A04-Z20",
+          "name": "centered zoom 0.80-1.20",
+          "definition": "train-only centered source-window zoom sampled from 0.80 to 1.20",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_TO_REPEAT_GEOMETRY_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A04-RD75",
+          "name": "realistic degradation 0.75-1.00",
+          "definition": "train-only downsample rendered content to factor 0.75-1.00 and restore with bilinear RGB and nearest validity",
+          "mode": "train_only_augmentation",
+          "preparation_state": "READY_FOR_VISUAL_AND_COST_GATE"
+        },
+        {
+          "logical_id": "Y8-UAV-A04-ZBEST-RD",
+          "name": "best zoom plus degradation",
+          "definition": "combine the single best safe zoom with RD75 only if both individual components pass",
+          "mode": "conditional_followup",
+          "preparation_state": "BLOCKED_UNTIL_BOTH_COMPONENTS_PASS"
+        }
+      ]
+    },
+    "UAV-A05": {
+      "historical_decision": "PENDING",
+      "control": "Y8-UAV-B00",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-A05-SHADOW10-25",
+          "name": "soft shadow over 10-25%",
+          "definition": "train-only probability 0.5; one linear half-plane with direction uniform in [0,180), alpha-valid building coverage uniform 0.10-0.25, RGB transmission uniform 0.70-0.85, Gaussian edge radius uniform 2-4 pixels, coherent application over all alpha-valid pixels, clean validation",
+          "mode": "train_only_augmentation",
+          "preparation_state": "IMPLEMENTATION_AUDIT_PASS_REQUIRES_TIMING_APPROVAL"
+        },
+        {
+          "logical_id": "Y8-UAV-A05-SHADOW25-50",
+          "name": "soft/moderate shadow over 25-50%",
+          "definition": "train-only probability 0.5; one linear half-plane with direction uniform in [0,180), alpha-valid building coverage uniform 0.25-0.50, RGB transmission uniform 0.55-0.75, Gaussian edge radius uniform 3-6 pixels, coherent application over all alpha-valid pixels, clean validation",
+          "mode": "train_only_augmentation",
+          "preparation_state": "IMPLEMENTATION_AUDIT_PASS_REQUIRES_TIMING_APPROVAL"
+        },
+        {
+          "logical_id": "Y8-UAV-A05-SHADOW-OBSERVED",
+          "name": "observed-condition shadow",
+          "definition": "must be frozen from a TRAIN-only shadow audit before any candidate result",
+          "mode": "train_only_augmentation",
+          "preparation_state": "BLOCKED_TRAIN_SHADOW_AUDIT"
+        }
+      ]
+    },
+    "UAV-M01": {
+      "historical_decision": "PENDING",
+      "control": "matched-subset RGB baseline",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-M01-RGB",
+          "name": "RGB matched-subset control",
+          "definition": "RGB-only baseline restricted to buildings with an exactly paired DSM",
+          "mode": "matched_subset_control",
+          "preparation_state": "BLOCKED_NO_LOCAL_MATCHED_DSM"
+        },
+        {
+          "logical_id": "Y8-UAV-M01-H",
+          "name": "RGB plus height",
+          "definition": "RGB with normalized DSM height on the matched subset",
+          "mode": "additional_modality",
+          "preparation_state": "BLOCKED_NO_LOCAL_MATCHED_DSM"
+        },
+        {
+          "logical_id": "Y8-UAV-M01-S",
+          "name": "RGB plus slope",
+          "definition": "RGB with slope derived from DSM on the matched subset",
+          "mode": "additional_modality",
+          "preparation_state": "BLOCKED_NO_LOCAL_MATCHED_DSM"
+        },
+        {
+          "logical_id": "Y8-UAV-M01-HS",
+          "name": "RGB plus height and slope",
+          "definition": "RGB with both normalized height and DSM-derived slope",
+          "mode": "additional_modality",
+          "preparation_state": "BLOCKED_NO_LOCAL_MATCHED_DSM"
+        },
+        {
+          "logical_id": "Y8-UAV-M01-DUAL",
+          "name": "dual RGB and DSM encoders",
+          "definition": "separate RGB and DSM encoders with feature fusion",
+          "mode": "additional_modality_architecture",
+          "preparation_state": "BLOCKED_NO_LOCAL_MATCHED_DSM"
+        }
+      ]
+    },
+    "UAV-XE-CONFIRMATIONS": {
+      "historical_decision": "NEEDS FULL DATA",
+      "control": "clean no-augmentation model within each available leave-one-development-event-out fold",
+      "variants": [
+        {
+          "logical_id": "Y8-UAV-A02-XE-BC10",
+          "name": "cross-event brightness plus contrast",
+          "definition": "reuse exact UAV-A02-BC10 transform in the available development-event folds",
+          "mode": "cross_event_confirmation",
+          "preparation_state": "READY_AS_LIMITED_DIAGNOSTIC_IDALIA_DESTROYED_LT20"
+        },
+        {
+          "logical_id": "Y8-UAV-A03-XE-T05",
+          "name": "cross-event source-window translation +/-5%",
+          "definition": "reuse exact UAV-A03-T05 transform in the available development-event folds",
+          "mode": "cross_event_confirmation",
+          "preparation_state": "READY_AS_LIMITED_DIAGNOSTIC_IDALIA_DESTROYED_LT20"
+        },
+        {
+          "logical_id": "Y8-UAV-A04-XE-Z05",
+          "name": "cross-event centered zoom 0.95-1.05",
+          "definition": "reuse exact UAV-A04-Z05 transform in the available development-event folds",
+          "mode": "cross_event_confirmation",
+          "preparation_state": "READY_AS_LIMITED_DIAGNOSTIC_IDALIA_DESTROYED_LT20"
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "sanitized_report_root": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1",
+    "local_output_root": "outputs/local_context/yolov8_uav_phase11_registry",
+    "preparation_report": "docs/preprocessing/yolov8_uav_phase11_registry_preparation.md",
+    "parameter_proposal_report": "docs/preprocessing/yolov8_uav_phase11_parameter_proposals.md",
+    "parameter_proposal_json": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/parameter_proposals.json",
+    "frozen_implementation_config": "configs/yolov8_uav_phase11_frozen_implementation.json",
+    "frozen_implementation_report": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_implementation_audit.json",
+    "frozen_loader_integration_report": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_loader_integration_audit.json"
+  },
+  "final_event_seal": "configs/yolov8_uav_final_event_seal.json"
+}

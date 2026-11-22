@@ -1,0 +1,6 @@
+source_file,event,effective_buildings,rgb_present,rgb_size_bytes,crs,crs_projected,gsd_x_cm_per_pixel,gsd_y_cm_per_pixel,square_pixels,bands,alpha_band,alignment_file_present
+1001-San-Carlos-Island.geo.tif,Hurricane Ian,577,True,1778565976,EPSG:32617,True,4.0924354692194225,4.0924354692194225,True,4,4,True
+1002-Ft-Myers-Beach-TFD.geo.tif,Hurricane Ian,761,True,3536113635,EPSG:32617,True,3.0846632893574957,3.0846632893574957,True,4,4,True
+20210902-LA-DIV-01.geo.tif,Hurricane Ida,342,True,3640165000,EPSG:32615,True,3.148085977743307,3.148085977743307,True,4,4,True
+20230830-SteinhatcheeRiver.geo.tif,Hurricane Idalia,574,True,552849062,EPSG:32617,True,12.7,12.7,True,4,4,False
+1001-Kennedy-Green-Mobile-Homes.geo.tif,Hurricane Ian,988,True,2240216777,EPSG:32617,True,3.4585737256856284,3.4585737256856284,True,4,4,False

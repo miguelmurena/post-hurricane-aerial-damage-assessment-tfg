@@ -1,0 +1,20 @@
+{
+  "configuration_checks": {
+    "batch_size_16": true,
+    "cpu_device": true,
+    "dropout_0p20": true,
+    "epochs_25": true,
+    "final_epoch_checkpoint": true,
+    "input_size_96": true,
+    "learning_rate_0p001": true,
+    "no_augmentation": true,
+    "no_scheduler": true,
+    "weight_decay_0p0001": true
+  },
+  "historical_experiment": "UAV-P04-CLASSIFIER-TIEBREAK",
+  "historical_rendered_input_sha256": "53d2c65e70e281d7361f0bf7d9d4ce00c3fcc63884841eddaac19382021e672d",
+  "rendered_inputs_are_byte_identical": true,
+  "reuse_conclusion": "Five historical no-augmentation runs are eligible for paired reuse.",
+  "status": "pass",
+  "uav_a01_rendered_input_sha256": "53d2c65e70e281d7361f0bf7d9d4ce00c3fcc63884841eddaac19382021e672d"
+}

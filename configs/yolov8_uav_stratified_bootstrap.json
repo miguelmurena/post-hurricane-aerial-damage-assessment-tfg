@@ -1,0 +1,184 @@
+{
+  "reference_config": "configs/yolov8_uav_orthomosaic_resampling_seed17.json",
+  "reference_config_sha256": "d26265014d996ec63e7af4479fcd0f0491733b793d537c570e525a1c1caa320f",
+  "reference_preparation": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/preparation_summary.json",
+  "reference_preparation_sha256": "efc07483e20e8f0f3d99227357ba051d0ed4223c7d591f06c7db34f8d3d73a7b",
+  "training": {
+    "epochs": 30,
+    "imgsz": 160,
+    "batch": 16,
+    "workers": 0,
+    "seed": 17,
+    "deterministic": true,
+    "patience": 0,
+    "save": true,
+    "save_period": 1,
+    "cache": false,
+    "rect": false,
+    "optimizer": "auto",
+    "pretrained": true,
+    "amp": false,
+    "overlap_mask": true,
+    "mask_ratio": 4,
+    "plots": false,
+    "augmentation": {
+      "hsv_h": 0.0,
+      "hsv_s": 0.0,
+      "hsv_v": 0.0,
+      "degrees": 0.0,
+      "translate": 0.0,
+      "scale": 0.0,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.0,
+      "bgr": 0.0,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "cutmix": 0.0,
+      "copy_paste": 0.0,
+      "erasing": 0.0,
+      "multi_scale": 0.0
+    }
+  },
+  "evaluation": {
+    "checkpoint_epoch": 30,
+    "confidence_threshold": 0.5,
+    "prediction_confidence_floor": 0.001,
+    "instance_match_mask_iou": 0.5,
+    "ap_iou_thresholds": [
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "nms_iou": 0.7,
+    "max_detections": 300,
+    "retina_masks": true,
+    "target_rasterizer_python": "python3",
+    "required_pillow_version": "9.0.1"
+  },
+  "environment": {
+    "python": "3.13.2",
+    "ultralytics": "8.4.104",
+    "torch": "2.13.0",
+    "torchvision": "0.28.0",
+    "platform": "macOS arm64",
+    "device": "cpu",
+    "virtual_environment": ".venv",
+    "lock_file": "requirements-yolov8-lock.txt",
+    "lock_file_sha256": "a9982e9ffcf5e0989356bbc17d69ff3882693159a90a6a1dc52b406decb3ba71"
+  },
+  "weights": {
+    "name": "yolov8n-seg.pt",
+    "local_path": "outputs/local_context/yolov8_uav_phase8_smoke/weights/yolov8n-seg.pt",
+    "size_bytes": 7071756,
+    "sha256": "a7cd8f929e1903d78a12a48efecab430209f18dc46cb96c3599a5980c63c423c"
+  },
+  "decision_rule": {
+    "status": "PENDING_OWNER_METRIC_CLARIFICATION",
+    "primary_metric": null,
+    "macro_f1_aggregation": null,
+    "recommended_primary": "pooled_binary_severe_safety_recall",
+    "recommended_macro_f1_aggregation": "equal_orthomosaic_mean",
+    "primary_must_improve": true,
+    "macro_f1_floor_delta": -0.01,
+    "dangerous_false_negatives_must_not_increase": true,
+    "supported_cell_minimum_n": 20,
+    "supported_exact_class_recall_drop_guardrail": -0.05,
+    "single_seed_result_provisional": true
+  },
+  "authorization": {
+    "preparation_authorized": true,
+    "scientific_training_authorized": false,
+    "new_inference_authorized": false,
+    "timing_authorized": false,
+    "later_seeds_authorized": false,
+    "repeat_authorized": false,
+    "external_access_authorized": false,
+    "final_event_access_authorized": false
+  },
+  "experiment_id": "Y8-UAV-STRATIFIED-BOOTSTRAP",
+  "protocol_id": "Y8-UAV-STRATIFIED-BOOTSTRAP-v1",
+  "date": "2026-09-11",
+  "status": "PREPARATION_ONLY",
+  "scientific_decision": "PENDING",
+  "local_output_root": "outputs/local_context/yolov8_uav_stratified_bootstrap",
+  "sampling": {
+    "protocol_version": "Y8-UAV-STRATIFIED-BOOTSTRAP-v1",
+    "unit": "one unique protected building group per TRAIN row; refuse multiple views per group",
+    "strata": [
+      "source_file",
+      "label"
+    ],
+    "members": [
+      17,
+      29,
+      43
+    ],
+    "members_status": "proposed index-only preparation bank, not training authorization",
+    "replacement": true,
+    "draws_per_stratum": "original_TRAIN_stratum_count",
+    "multiplicity": "fixed_once_per_member_for_all_epochs",
+    "order": "new deterministic permutation of the fixed bag each epoch",
+    "membership_rng": "Python random.Random(member_seed), choices per lexically sorted source/label stratum, sample IDs sorted",
+    "epoch_order_rng": "separate Random initialized from SHA256(protocol_version|order|member_seed)",
+    "rebalancing": false,
+    "out_of_bag_use": "descriptive membership coverage only; never replace source-held-out evaluation"
+  },
+  "comparison": {
+    "selected_scope": null,
+    "new_runs_authorized": 0,
+    "proposed_scopes": {
+      "five_run_pilot": {
+        "bootstrap_runs": 5,
+        "new_ordinary_runs": 0,
+        "members_per_fold": 1,
+        "ensemble": false
+      },
+      "fifteen_bootstrap_runs": {
+        "bootstrap_runs": 15,
+        "new_ordinary_runs": 0,
+        "members_per_fold": 3,
+        "ensemble": true
+      },
+      "matched_ensembles": {
+        "bootstrap_runs": 15,
+        "new_ordinary_runs": 10,
+        "members_per_fold": 3,
+        "ensemble": true
+      }
+    },
+    "existing_controls": "five seed17 ordinary controls; reuse only after hash/argument equivalence",
+    "additional_control_seeds": [
+      29,
+      43
+    ],
+    "additional_control_status": "proposed, not authorized",
+    "new_control_initialization": "fresh original pretrained checkpoint; only training seed changes from seed17 reference",
+    "ensemble_rule_status": "PENDING_DESIGN_AND_SYNTHETIC_PARITY_TESTS_IF_ENSEMBLE_SELECTED",
+    "ensemble_constraints": [
+      "combine members from the same fold only",
+      "never use held-out target masks or labels to combine detections",
+      "freeze combination rule before any new scientific results",
+      "compare with a matched ordinary ensemble to attribute an effect to bootstrap",
+      "existing compact prediction records lack masks and full class scores, so do not use them for score/mask averaging"
+    ],
+    "checkpoint": "epoch30, never best.pt",
+    "confidence_threshold": 0.5,
+    "final_event": "sealed",
+    "claim_boundary": "development comparison on reused orthomosaic folds; not unseen-event confirmation"
+  },
+  "required_before_execution": [
+    "Miguel selects five-run pilot, fifteen bootstrap runs, or matched ensembles with twenty-five new runs.",
+    "Resolve primary recall definition and macro-F1 aggregation explicitly; preparation does not resolve either.",
+    "If an ensemble is selected, implement and test its target-independent combination rule and register the exact inference scope, including any fresh inference of existing controls.",
+    "Complete guarded execution orchestration, preflight and runtime trace registration for the selected scope, then authorize that concrete run list."
+  ]
+}

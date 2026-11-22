@@ -1,0 +1,145 @@
+{
+  "experiment_id": "Y8-UAV-PHASE8-SMOKE-v1",
+  "phase": 8,
+  "status": "COMPLETE_CPU_BACKEND_APPROVED",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "dataset_id": "Y8-UAV-DATASET-v1",
+  "dataset_summary": "outputs/local_context/yolov8_uav_phase7_dataset/summary.json",
+  "materialized_manifest": "outputs/local_context/yolov8_uav_phase7_dataset/materialized_manifest.csv",
+  "dataset_root": "outputs/local_context/yolov8_uav_phase7_dataset/dataset",
+  "expected_dataset_sha256": "31b00c4a7842abb4673d212c54f540d1fd1579b4fb4083ce347de6392a219716",
+  "expected_effective_assignment_sha256": "4cfd281a29b63c79a8ba36254f20557c78e51580c4084f9337b21b2c689080ed",
+  "environment": {
+    "python": "3.13.2",
+    "ultralytics": "8.4.104",
+    "torch": "2.13.0",
+    "torchvision": "0.28.0",
+    "platform": "macOS arm64",
+    "device": "mps",
+    "virtual_environment": ".venv",
+    "lock_file": "requirements-yolov8-lock.txt"
+  },
+  "weights": {
+    "name": "yolov8n-seg.pt",
+    "origin": "https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n-seg.pt",
+    "local_path": "outputs/local_context/yolov8_uav_phase8_smoke/weights/yolov8n-seg.pt",
+    "size_bytes": 7071756,
+    "sha256": "a7cd8f929e1903d78a12a48efecab430209f18dc46cb96c3599a5980c63c423c"
+  },
+  "subset": {
+    "selection_salt": "Y8-UAV-PHASE8-SMOKE-v1|seed=17",
+    "train_per_nonempty_source_class_cell": 4,
+    "validation_per_source_class_cell": 2,
+    "expected_train_cells": 19,
+    "expected_validation_cells": 20,
+    "expected_train_samples": 76,
+    "expected_validation_samples": 39,
+    "validation_singleton_exception": {
+      "source_file": "20230830-SteinhatcheeRiver.geo.tif",
+      "label": "destroyed",
+      "available_samples": 1,
+      "action": "use the single available validation sample without duplication"
+    },
+    "technical_only": true
+  },
+  "training": {
+    "epochs": 1,
+    "imgsz": 96,
+    "batch": 16,
+    "workers": 0,
+    "seed": 17,
+    "deterministic": true,
+    "patience": 0,
+    "save": true,
+    "save_period": 1,
+    "cache": false,
+    "rect": false,
+    "optimizer": "auto",
+    "pretrained": true,
+    "amp": true,
+    "overlap_mask": true,
+    "mask_ratio": 4,
+    "plots": false,
+    "run_name": "phase8_one_epoch_verified",
+    "augmentation": {
+      "hsv_h": 0.0,
+      "hsv_s": 0.0,
+      "hsv_v": 0.0,
+      "degrees": 0.0,
+      "translate": 0.0,
+      "scale": 0.0,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.0,
+      "bgr": 0.0,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "cutmix": 0.0,
+      "copy_paste": 0.0,
+      "erasing": 0.0,
+      "multi_scale": 0.0
+    },
+    "version_specific_notes": {
+      "crop_fraction": "Not a supported Ultralytics 8.4.104 segmentation argument; no crop transform is present in the segmentation pipeline.",
+      "auto_augment": "Classification-only in Ultralytics 8.4.104 and therefore not applied to this segmentation task.",
+      "copy_paste_mode": "Inert because copy_paste is exactly 0.0.",
+      "early_stopping": "patience=0 maps to infinity in Ultralytics 8.4.104 and disables early stopping."
+      ,
+      "mps_determinism": "PyTorch 2.13.0 warns that index_put_with_accumulate_mps and scatter_reduce_mps lack deterministic implementations; deterministic=True is therefore best-effort on MPS."
+    }
+  },
+  "alpha_validity": {
+    "sidecar_suffix": ".valid.png",
+    "valid_when": "sidecar > 0, originally alpha > 0",
+    "invalid_segmentation_loss_weight": 0.0,
+    "box_and_class_losses_remain_active": true,
+    "dark_rgb_is_not_consulted": true
+  },
+  "full_dataset_counts": {
+    "train": 2270,
+    "validation": 972
+  },
+  "runtime_guardrails_minutes": {
+    "target": 60,
+    "approval_required_above": 60,
+    "stop_above": 240
+  },
+  "cpu_determinism_audit": {
+    "authorized_by_miguel": "2026-08-09",
+    "repetitions": 2,
+    "device": "cpu",
+    "amp": false,
+    "output_root": "outputs/local_context/yolov8_uav_phase8_cpu_audit",
+    "compare": [
+      "subset_manifest_sha256",
+      "all_recorded_metrics",
+      "best_checkpoint_model_tensors",
+      "last_checkpoint_model_tensors"
+    ]
+  },
+  "backend_decision": {
+    "status": "APPROVED",
+    "backend": "cpu",
+    "amp": false,
+    "approved_by": "Miguel",
+    "approved_on": "2026-08-10",
+    "evidence": "outputs/local_context/yolov8_uav_phase8_cpu_audit/summary.json",
+    "phase_8_closed": true,
+    "phase_9_start_authorized": false
+  },
+  "reporting": {
+    "training_loss_comparison_y_scale": "linear",
+    "one_epoch_uses_points_not_curves": true,
+    "binary_log_loss_function_figure": {
+      "x_axis": "predicted_probability",
+      "y_axis": "binary_log_loss",
+      "true_labels": [
+        0,
+        1
+      ],
+      "illustrative_not_experimental": true
+    }
+  },
+  "output_root": "outputs/local_context/yolov8_uav_phase8_smoke"
+}

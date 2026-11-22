@@ -1,0 +1,87 @@
+{
+  "deferred_crop_variants": {
+    "roi_80": "deferred to UAV-A04 because crop-and-resize changes scale",
+    "roi_90": "deferred to UAV-A04 because crop-and-resize changes scale"
+  },
+  "directions_per_candidate": 8,
+  "eligible_training_variants": [
+    "translation_2",
+    "translation_5"
+  ],
+  "experiment_id": "UAV-A03-TRANSLATION-AUGMENTATION",
+  "fixed_counts": {
+    "evaluation": 331,
+    "final_event_reads": 0,
+    "internal_test_rows_read": 0,
+    "official_test_sources_read": 0,
+    "train": 207
+  },
+  "gate_thresholds": {
+    "minimum_retention_floor": 0.8,
+    "population_pass_rate": 0.95,
+    "retention_threshold": 0.9,
+    "severe_class_pass_rate": 0.9
+  },
+  "gates": {
+    "translation_10": {
+      "checks": {
+        "destroyed_pass_rate_at_least_0p90": false,
+        "invalid_and_padding_pixels_black": true,
+        "major_damage_pass_rate_at_least_0p90": false,
+        "minimum_retention_at_least_0p80": false,
+        "population_pass_rate_at_least_0p95": false
+      },
+      "decision": "REJECT_BEFORE_TRAINING",
+      "destroyed_pass_rate": 0.55,
+      "eligible_for_training": false,
+      "major_damage_pass_rate": 0.7368421052631579,
+      "minimum_retention": 0.7908325616979242,
+      "pass_count": 151,
+      "pass_rate": 0.7294685990338164,
+      "sample_count": 207,
+      "variant": "translation_10"
+    },
+    "translation_2": {
+      "checks": {
+        "destroyed_pass_rate_at_least_0p90": true,
+        "invalid_and_padding_pixels_black": true,
+        "major_damage_pass_rate_at_least_0p90": true,
+        "minimum_retention_at_least_0p80": true,
+        "population_pass_rate_at_least_0p95": true
+      },
+      "decision": "PASS",
+      "destroyed_pass_rate": 1.0,
+      "eligible_for_training": true,
+      "major_damage_pass_rate": 1.0,
+      "minimum_retention": 0.9610265256301033,
+      "pass_count": 207,
+      "pass_rate": 1.0,
+      "sample_count": 207,
+      "variant": "translation_2"
+    },
+    "translation_5": {
+      "checks": {
+        "destroyed_pass_rate_at_least_0p90": true,
+        "invalid_and_padding_pixels_black": true,
+        "major_damage_pass_rate_at_least_0p90": true,
+        "minimum_retention_at_least_0p80": true,
+        "population_pass_rate_at_least_0p95": true
+      },
+      "decision": "PASS",
+      "destroyed_pass_rate": 1.0,
+      "eligible_for_training": true,
+      "major_damage_pass_rate": 0.9736842105263158,
+      "minimum_retention": 0.894266965621128,
+      "pass_count": 206,
+      "pass_rate": 0.9951690821256038,
+      "sample_count": 207,
+      "variant": "translation_5"
+    }
+  },
+  "local_visual_path": "outputs/local_context/uav_a03_translation_augmentation/UAV-A03_visual-comparison.png",
+  "manifest_sha256": "439266cad5b4c22754e4654371ea82ae23bde261f4cf5ca979c7a183d3ab99b5",
+  "selection_statistics_scope": "fixed TRAIN-30% only",
+  "source_imagery_version_controlled": false,
+  "status": "pass",
+  "train_samples_audited": 207
+}

@@ -1,0 +1,44 @@
+{
+  "experiment_id": "UAV-HYBRID-FIVE-ORTHO-R160-S17",
+  "date": "2026-10-11",
+  "historical_config": "configs/uav_hybrid_finetune_seed17.json",
+  "historical_config_sha256": "03d180b730f4a0106cfa469de97a7a0ca05ec726cdc06eb3f02855415fa80070",
+  "kennedy_config": "configs/uav_hybrid_fixed_kennedy_seed17.json",
+  "kennedy_config_sha256": "205dfcbb24c86ea9759ac97234c10ad91fee42d28343afb04d518bd7120a0583",
+  "local_output_root": "outputs/local_context/uav_hybrid_five_orthomosaics_seed17",
+  "protocol": {
+    "source_folds": 5,
+    "training_sources_per_fold": 4,
+    "evaluation_sources_per_fold": 1,
+    "evaluation_buildings": 3242,
+    "each_building_evaluated_once": true,
+    "inner_sources": 0,
+    "epochs": 30,
+    "checkpoint_epoch": 30,
+    "early_stopping": false,
+    "seed": 17,
+    "device": "cpu",
+    "threads": 4,
+    "new_yolo_trainings": 0,
+    "new_yolo_inference": 0,
+    "new_mobilenet_trainings": 0,
+    "new_dino_trainings": 4,
+    "new_classifier_epochs": 120
+  },
+  "authorization": {
+    "evidence": [
+      "pues quiero que los experimentos sean para el conjunto entero de ortomosaicos",
+      "vale, preparalo para hacerlo con antes, entrenar con cuatro y evaluar con el quinto",
+      "pero el resultado de macro f1 es sobre el conjunto entero de ortomosaicos? lo que te dije antes"
+    ],
+    "preparation": true,
+    "manual_terminal_only": true,
+    "assistant_scientific_execution": false,
+    "final_event": false,
+    "downloads": false,
+    "installations": false,
+    "external_services": false,
+    "partial_retry_resume": false
+  },
+  "claim_boundary": "Five development orthomosaic holdouts, each building evaluated once by a model trained on the other four sources; fixed epoch30/seed17. Reuse verified YOLO and all MobileNet results plus completed Kennedy DINO; prepare only the four missing DINO fits in a new output root. Pooled3242-building macro F1 and equal-source mean are distinct, both reported. No early stopping/independent overfitting control, independent-seed robustness or unseen-event/final-test claim. Laura sealed. Historical cancelled directories and consumed authorizations stay unchanged."
+}

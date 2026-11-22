@@ -1,0 +1,53 @@
+{
+  "repository": "CRASAR/CRASAR-U-DROIDs",
+  "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+  "downloaded_date": "2026-08-01",
+  "combined_size_bytes": 28479,
+  "authorized_limit_bytes": 52428800,
+  "files": [
+    {
+      "orthomosaic": "1001-San-Carlos-Island.geo.tif",
+      "event": "Hurricane Ian",
+      "relative_path": "train/annotations/UAS/building_alignment_adjustments/1001-San-Carlos-Island.geo.tif.json",
+      "source_url": "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/c3f5421e1167bb7e88a765e3afa38bebd9898479/train/annotations/UAS/building_alignment_adjustments/1001-San-Carlos-Island.geo.tif.json",
+      "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+      "size_bytes": 4806,
+      "sha256": "92ced72cb42077582064a83dc0eff30bbec96463d2078c413e43cd29806b8c60",
+      "adjustment_count": 92,
+      "schema_valid": true
+    },
+    {
+      "orthomosaic": "1002-Ft-Myers-Beach-TFD.geo.tif",
+      "event": "Hurricane Ian",
+      "relative_path": "train/annotations/UAS/building_alignment_adjustments/1002-Ft-Myers-Beach-TFD.geo.tif.json",
+      "source_url": "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/c3f5421e1167bb7e88a765e3afa38bebd9898479/train/annotations/UAS/building_alignment_adjustments/1002-Ft-Myers-Beach-TFD.geo.tif.json",
+      "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+      "size_bytes": 12878,
+      "sha256": "e16573b84261a71009fc924f7bdf1e9b86b7c39633832fc21545c463ffb2d6bf",
+      "adjustment_count": 242,
+      "schema_valid": true
+    },
+    {
+      "orthomosaic": "20210901-Cocodrie-1.geo.tif",
+      "event": "Hurricane Ida",
+      "relative_path": "train/annotations/UAS/building_alignment_adjustments/20210901-Cocodrie-1.geo.tif.json",
+      "source_url": "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/c3f5421e1167bb7e88a765e3afa38bebd9898479/train/annotations/UAS/building_alignment_adjustments/20210901-Cocodrie-1.geo.tif.json",
+      "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+      "size_bytes": 3959,
+      "sha256": "c9138a7d368ce3f6901e0c22298b9d0f75cbc1e509deab1628475881324e2402",
+      "adjustment_count": 71,
+      "schema_valid": true
+    },
+    {
+      "orthomosaic": "20210902-LA-DIV-01.geo.tif",
+      "event": "Hurricane Ida",
+      "relative_path": "train/annotations/UAS/building_alignment_adjustments/20210902-LA-DIV-01.geo.tif.json",
+      "source_url": "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/c3f5421e1167bb7e88a765e3afa38bebd9898479/train/annotations/UAS/building_alignment_adjustments/20210902-LA-DIV-01.geo.tif.json",
+      "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+      "size_bytes": 6836,
+      "sha256": "666e58499da1d2b830f17f4972a3927aa4598fa4e8feb52a759d7e8048ec3849",
+      "adjustment_count": 130,
+      "schema_valid": true
+    }
+  ]
+}

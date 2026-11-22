@@ -1,0 +1,73 @@
+{
+  "audit_date": "2026-08-21",
+  "audit_id": "Y8-UAV-ADVISOR-AUGMENTATIONS-PREPARATION-v1",
+  "checks": {
+    "alpha_invalid_rgb_black": true,
+    "candidate_metrics_computed": 0,
+    "exactly_three_profiles_loaded": true,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "geometric_targets_aligned": true,
+    "no_epoch_started": true,
+    "no_model_loaded": true,
+    "noise_targets_bit_exact": true,
+    "train_rgb_changed_for_each_applied_candidate": true,
+    "validation_bit_exact_to_r160": true
+  },
+  "status": "PASS",
+  "train_profiles": {
+    "Y8-UAV-A01-FLIPS-HV-R160": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        160,
+        160
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "target_check": "PASS_RGB_VALIDITY_AND_TARGETS_ALIGNED",
+      "validity_shape": [
+        160,
+        160
+      ]
+    },
+    "Y8-UAV-A01-ROT3-R160": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        160,
+        160
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "target_check": "PASS_RGB_VALIDITY_AND_TARGETS_ALIGNED",
+      "validity_shape": [
+        160,
+        160
+      ]
+    },
+    "Y8-UAV-A07-GAUSSIAN-R160": {
+      "box_count": 1,
+      "image_shape": [
+        3,
+        160,
+        160
+      ],
+      "invalid_rgb_nonblack_values": 0,
+      "mask_count": 1,
+      "status": "PASS",
+      "target_check": "PASS_TARGETS_BIT_EXACT_RGB_CHANGED",
+      "validity_shape": [
+        160,
+        160
+      ]
+    }
+  },
+  "validation_identity": {
+    "Y8-UAV-A01-FLIPS-HV-R160": "PASS_BIT_EXACT_TO_R160_CONTROL",
+    "Y8-UAV-A01-ROT3-R160": "PASS_BIT_EXACT_TO_R160_CONTROL",
+    "Y8-UAV-A07-GAUSSIAN-R160": "PASS_BIT_EXACT_TO_R160_CONTROL"
+  }
+}

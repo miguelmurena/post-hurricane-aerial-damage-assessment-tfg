@@ -1,0 +1,56 @@
+{
+  "audit_date": "2026-08-17",
+  "audit_id": "Y8-UAV-P09-ATTENUATED-NO-TRAINING-AUDIT-v2",
+  "candidate_id": "Y8-UAV-P09-ATTENUATED",
+  "checks": {
+    "alpha_invalid_rgb_black": "PASS",
+    "building_rgb_bit_exact": "PASS",
+    "candidate_metrics_computed": 0,
+    "candidate_profile_exact": "PASS",
+    "exact_frozen_label_geometry": "PASS",
+    "laura_references": 0,
+    "laura_source_reads": 0,
+    "legacy_boundary_issue_reproduced_and_removed": "PASS",
+    "no_epoch_started": "PASS",
+    "no_model_loaded": "PASS",
+    "parallel_m10_r160_job_touched": false,
+    "real_loader_train_and_validation": "PASS",
+    "static_audit_passed": "PASS",
+    "targets_bit_exact_to_b00": "PASS"
+  },
+  "execution": {
+    "datasets_rebuilt": 0,
+    "downloads": 0,
+    "epochs_run": 0,
+    "external_services": 0,
+    "models_loaded": 0
+  },
+  "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_ONE_P09_ATTENUATED_TIMING_EPOCH",
+  "roles": {
+    "TRAIN": {
+      "building_rgb_maximum_absolute_difference": 0,
+      "candidate_rgb_bit_exact_to_direct_exact_label_transform": true,
+      "changed_samples": 20,
+      "invalid_rgb_nonblack_pixels": 0,
+      "legacy_float32_resampled_geometry_mismatch_pixels": 2537,
+      "legacy_float32_resampled_geometry_mismatch_samples": 20,
+      "samples": 20,
+      "status": "PASS",
+      "targets_bit_exact_to_b00": true
+    },
+    "VALIDATION": {
+      "building_rgb_maximum_absolute_difference": 0,
+      "candidate_rgb_bit_exact_to_direct_exact_label_transform": true,
+      "changed_samples": 20,
+      "invalid_rgb_nonblack_pixels": 0,
+      "legacy_float32_resampled_geometry_mismatch_pixels": 2395,
+      "legacy_float32_resampled_geometry_mismatch_samples": 19,
+      "samples": 20,
+      "status": "PASS",
+      "targets_bit_exact_to_b00": true
+    }
+  },
+  "static_report_sha256": "ee1ddf3f194d002179af2e7904debe6bd9658dc435744783abea39cb1a8d9edd",
+  "status": "PASS",
+  "transform_protocol_version": "Y8-UAV-P09-ATTENUATED-B00-96-v2"
+}

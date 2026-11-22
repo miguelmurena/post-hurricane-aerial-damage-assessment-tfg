@@ -1,0 +1,197 @@
+{
+  "experiment_id": "UAV-RTMDET-FIVE-ORTHO-R160-S17",
+  "date": "2026-10-17",
+  "status": "PREPARATION_ONLY_DEPENDENCY_FEASIBILITY_PENDING",
+  "scientific_decision": "PENDING",
+  "model": "RTMDet-Ins-Tiny",
+  "upstream_tag": "mmdetection/v3.3.0",
+  "local_output_root": "outputs/local_context/uav_rtmdet_five_orthomosaics_seed17",
+  "protocol": {
+    "source_folds": 5,
+    "training_sources_per_fold": 4,
+    "evaluation_sources_per_fold": 1,
+    "evaluation_buildings": 3242,
+    "each_building_evaluated_once": true,
+    "epochs": 30,
+    "checkpoint_epoch": 30,
+    "seed": 17,
+    "early_stopping": false,
+    "device": "cpu",
+    "threads": 4,
+    "batch": 16,
+    "precision": "fp32",
+    "augmentation": "none",
+    "planned_candidate_trainings": 5,
+    "planned_candidate_epochs": 150,
+    "new_yolo_trainings": 0,
+    "new_yolo_inference": 0,
+    "scientific_execution_prepared": false
+  },
+  "input": {
+    "size": 160,
+    "context_margin_fraction": 0.0,
+    "alpha_valid": "alpha > 0",
+    "invalid_rgb_fill": [
+      0,
+      0,
+      0
+    ],
+    "ignore_id": 255,
+    "reject_if_polygon_invalid_fraction_gt": 0.5,
+    "target_masks": "exact historical Pillow9 masks; no re-rasterization",
+    "normalization": "native RTMDet affine adapter must be audited before execution; preserve R160 geometry"
+  },
+  "comparison": {
+    "primary_metric": "pooled_macro_f1",
+    "reference_macro_f1": 0.42357982120034654,
+    "reference_severe_recall": 0.6406869220607662,
+    "reference_severe_false_negatives": 272,
+    "reference_severe_false_alerts": 597,
+    "confidence_threshold": 0.5,
+    "instance_match_mask_iou": 0.5,
+    "macro_f1_must_strictly_improve": true,
+    "severe_recall_must_strictly_improve": true,
+    "severe_fn_must_not_increase": true,
+    "equal_source_macro_f1_floor_delta": -0.01,
+    "supported_cell_minimum": 20,
+    "major_destroyed_recall_floor_delta": -0.05,
+    "single_seed_decision": "PENDING",
+    "time_budget_ratio": 1.5,
+    "historical_reference_training_seconds": 16051.505376293007,
+    "historical_time_excludes_final_inference": true,
+    "timing_budget_is_feasibility_gate_not_midrun_stopping": true
+  },
+  "allowed_events": [
+    "Hurricane Ian",
+    "Hurricane Ida",
+    "Hurricane Idalia"
+  ],
+  "development_manifest_root": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/folds",
+  "folds": [
+    {
+      "fold_id": "fold_01_kennedy_green",
+      "held_out_source": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+      "train_rows": 2254,
+      "validation_rows": 988,
+      "manifest": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/folds/fold_01_kennedy_green/materialized_manifest.csv",
+      "manifest_sha256": "38c531ee43d916229169c4d0266ce7c4958755fc6fd38d04cfcfac05b88e2399",
+      "validation_class_counts": {
+        "0": 365,
+        "3": 24,
+        "1": 403,
+        "2": 196
+      }
+    },
+    {
+      "fold_id": "fold_02_san_carlos",
+      "held_out_source": "1001-San-Carlos-Island.geo.tif",
+      "train_rows": 2665,
+      "validation_rows": 577,
+      "manifest": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/folds/fold_02_san_carlos/materialized_manifest.csv",
+      "manifest_sha256": "18e16e0f844b19d37ab2e712861ce69b89afee03ee2215a01944a5a955b91dc9",
+      "validation_class_counts": {
+        "0": 228,
+        "1": 221,
+        "2": 73,
+        "3": 55
+      }
+    },
+    {
+      "fold_id": "fold_03_ft_myers",
+      "held_out_source": "1002-Ft-Myers-Beach-TFD.geo.tif",
+      "train_rows": 2481,
+      "validation_rows": 761,
+      "manifest": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/folds/fold_03_ft_myers/materialized_manifest.csv",
+      "manifest_sha256": "1bf11766da69abf76bcad991e3a56a776672881e5d843cdd1ae7342f74d91238",
+      "validation_class_counts": {
+        "0": 359,
+        "3": 148,
+        "1": 203,
+        "2": 51
+      }
+    },
+    {
+      "fold_id": "fold_04_ida",
+      "held_out_source": "20210902-LA-DIV-01.geo.tif",
+      "train_rows": 2900,
+      "validation_rows": 342,
+      "manifest": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/folds/fold_04_ida/materialized_manifest.csv",
+      "manifest_sha256": "dfbad9938a63964b614a82ae490c71fb536f9b2e2fa0fb7df283be23caf23911",
+      "validation_class_counts": {
+        "2": 116,
+        "1": 100,
+        "3": 69,
+        "0": 57
+      }
+    },
+    {
+      "fold_id": "fold_05_idalia",
+      "held_out_source": "20230830-SteinhatcheeRiver.geo.tif",
+      "train_rows": 2668,
+      "validation_rows": 574,
+      "manifest": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/folds/fold_05_idalia/materialized_manifest.csv",
+      "manifest_sha256": "06158382f43666b305d027202b5a15adc087346b4209ff820b7552c4aeef254c",
+      "validation_class_counts": {
+        "0": 511,
+        "1": 38,
+        "2": 24,
+        "3": 1
+      }
+    }
+  ],
+  "reference_metrics": "outputs/local_context/uav_native_instance_screen_seed17/reference_metrics.json",
+  "reference_registration": "outputs/local_context/uav_native_instance_screen_seed17/registration.json",
+  "split_audit": "outputs/local_context/yolov8_uav_orthomosaic_looo/split_audit.json",
+  "pinned_artifacts": {
+    "configs/uav_native_instance_screen_seed17.json": "eb1dbb6156a1a4fde60fb94105c94bcbe305503c5546f5209bf6e0cea5d80f7f",
+    "configs/yolov8_uav_orthomosaic_looo.json": "667bca84f9d31961563890b162c4bce5047850bad2c6181be74b463f975ad1b4",
+    "configs/yolov8_uav_orthomosaic_resampling_seed17.json": "d26265014d996ec63e7af4479fcd0f0491733b793d537c570e525a1c1caa320f",
+    "configs/yolov8_uav_final_event_seal.json": "c7a81da8f497abc9ec6df40abcf1bae0492ecb336114b401d7a6b96dc9fefbf6",
+    "outputs/local_context/uav_native_instance_screen_seed17/reference_metrics.json": "cfec788838d31bc15c661cf5bff11a46fa4e9f6e694fce95562a554a735f4a5a",
+    "outputs/local_context/uav_native_instance_screen_seed17/registration.json": "e0a9794c570f9d5b5477443b45bacbfdb3ca89f71af9bb34d75ef4abd4bda17f",
+    "outputs/local_context/yolov8_uav_orthomosaic_looo/split_audit.json": "ede93e0b4aefae036e13bda4f29148da777a4589d1213d730673a875afab29c8",
+    "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/preparation_summary.json": "efc07483e20e8f0f3d99227357ba051d0ed4223c7d591f06c7db34f8d3d73a7b",
+    "requirements-yolov8-lock.txt": "a9982e9ffcf5e0989356bbc17d69ff3882693159a90a6a1dc52b406decb3ba71"
+  },
+  "isolated_environment_proposal": {
+    "root": "outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/environment",
+    "architecture": "arm64",
+    "python": "3.11",
+    "direct_constraints": {
+      "torch": "2.1.2",
+      "torchvision": "0.16.2",
+      "numpy": "1.26.4",
+      "mmcv": "2.1.0",
+      "mmengine": "0.10.7",
+      "mmdet": "3.3.0"
+    },
+    "status": "PROPOSED_NOT_INSTALLED_NOT_FULL_TRANSITIVE_LOCK",
+    "compile_mmcv_cpu_operators": true,
+    "mmcv_source_sha256": "d387bcab66b467479b6660310e23746cfc79c6e57acf04094680adb499a5cd3f",
+    "preserve_existing_venv": true,
+    "mps_support_or_speed_claimed": false,
+    "synthetic_checks_before_any_uav_model_execution": true
+  },
+  "weight": {
+    "url": "https://download.openmmlab.com/mmdetection/v3.0/rtmdet/rtmdet-ins_tiny_8xb32-300e_coco/rtmdet-ins_tiny_8xb32-300e_coco_20221130_151727-ec670f7e.pth",
+    "sha256": null,
+    "status": "NOT_ACQUIRED_HASH_AND_TERMS_PENDING_SEPARATE_AUTHORIZATION"
+  },
+  "authorization": {
+    "preparation": true,
+    "evidence": "vale, adelante. lo unico que la referencia comparable no se el macrof1 de 0.2961, sino el macrof1 total (en el que yolonano8 tiene aprox un 0.41 o algo asi)",
+    "installation": false,
+    "download": false,
+    "synthetic_model_check": false,
+    "timing": false,
+    "training": false,
+    "new_inference": false,
+    "assistant_scientific_execution": false,
+    "final_event": false,
+    "retry_resume": false,
+    "later_seeds": false,
+    "backend_change": false
+  },
+  "next_action_requiring_consent": "Download/install an isolated arm64 Python3.11 environment and the specified RTMDet dependencies plus required build/runtime dependencies; compile and verify CPU operators with artificial inputs only. No pretrained weights, UAV model execution, timing or training in that scope.",
+  "claim_boundary": "Five reused development source holdouts; annotation-centered crops, one seed, known events, unresolved flight/perceptual/pretraining links. No untouched-event or full-image-discovery claim. Laura sealed."
+}

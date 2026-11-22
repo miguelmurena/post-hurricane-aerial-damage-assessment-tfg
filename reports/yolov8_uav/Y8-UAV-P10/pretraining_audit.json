@@ -1,0 +1,190 @@
+{
+  "phase": 10,
+  "experiment_family_id": "Y8-UAV-P10",
+  "status": "PHASE10_COMPLETE",
+  "baseline_experiment_id": "Y8-UAV-B00",
+  "population": {
+    "total": 3242,
+    "train": 2270,
+    "validation": 972,
+    "sources": 5
+  },
+  "checks": {
+    "same_effective_population": true,
+    "same_split_groups": true,
+    "zero_augmentation": true,
+    "uav_p01_preserved": true,
+    "rejected_processing_absent": true,
+    "zero_final_event_references": true,
+    "zero_final_event_source_reads": true,
+    "same_twenty_visual_cases": true,
+    "visual_anomalies_found": 0
+  },
+  "resolution_candidates": [
+    {
+      "input_size": 128,
+      "train_downsampled_count": 2064,
+      "train_upsampled_count": 206,
+      "projected_30_epoch_minutes": 43.267022395499225,
+      "time_band": "WITHIN_TARGET",
+      "decision": "NEEDS FULL DATA"
+    },
+    {
+      "input_size": 160,
+      "train_downsampled_count": 1959,
+      "train_upsampled_count": 307,
+      "projected_30_epoch_minutes": 56.779076103997795,
+      "time_band": "WITHIN_TARGET",
+      "decision": "NEEDS FULL DATA",
+      "recommended_full_run_candidate": true
+    },
+    {
+      "input_size": 192,
+      "train_downsampled_count": 1915,
+      "train_upsampled_count": 354,
+      "projected_30_epoch_minutes": 67.52115404150027,
+      "time_band": "REQUIRES_MIGUEL_APPROVAL_BEFORE_FULL_RUN",
+      "decision": "BLOCKED"
+    },
+    {
+      "input_size": 256,
+      "train_downsampled_count": 1862,
+      "train_upsampled_count": 407,
+      "projected_30_epoch_minutes": 110.46357572899797,
+      "time_band": "REQUIRES_MIGUEL_APPROVAL_BEFORE_FULL_RUN",
+      "decision": "BLOCKED"
+    }
+  ],
+  "cost_metrics_used_for_selection": false,
+  "margin_10": {
+    "mean_train_polygon_canvas_fraction": 0.37167442720624533,
+    "baseline_mean_train_polygon_canvas_fraction": 0.5369886809445827,
+    "relative_polygon_canvas_area_change": -0.3078542613738964,
+    "decision": "NEEDS FULL DATA"
+  },
+  "oracle_partial": {
+    "covered_cases": 1680,
+    "uncovered_cases": 1562,
+    "coverage_fraction": 0.5181986428130784,
+    "covered_sources": 3,
+    "uncovered_sources": 2,
+    "uniform_five_source_decision": "BLOCKED",
+    "production_keep_prohibited": true
+  },
+  "full_candidate_training_started": true,
+  "completed_initial_runs": [
+    "baseline seeds 17, 29, 43",
+    "resolution_160 seeds 17, 29, 43",
+    "margin_10 seeds 17, 29, 43"
+  ],
+  "approved_initial_runs": [
+    "resolution_160 seed 17",
+    "margin_10 seed 17"
+  ],
+  "initial_result_label": "NEEDS FULL DATA",
+  "full_run_timing_rechecks": {
+    "variant": "resolution_160",
+    "complete_epochs_measured": 2,
+    "measurements": [
+      {
+        "label": "initial_full_condition_timing",
+        "seconds_per_epoch_including_validation_and_checkpoint": 251.469,
+        "projected_30_epoch_minutes": 125.7345
+      },
+      {
+        "label": "repeat_01_machine_free",
+        "seconds_per_epoch_including_validation_and_checkpoint": 213.961,
+        "projected_30_epoch_minutes": 106.9805
+      }
+    ],
+    "projected_30_epoch_minutes_range": [
+      106.9805,
+      125.7345
+    ],
+    "conservative_approval_minutes": 125.7345,
+    "scientific_model_metrics_used": false,
+    "approved_by_miguel_on": "2026-08-10",
+    "approval_scope": "Y8-UAV-R160 seed 17 only",
+    "decision": "APPROVED"
+  },
+  "margin_10_timing_recheck": {
+    "seconds_per_epoch_including_validation_and_checkpoint": 142.285,
+    "projected_30_epoch_minutes": 71.1425,
+    "scientific_model_metrics_used": false,
+    "approved_by_miguel_on": "2026-08-10",
+    "decision": "APPROVED"
+  },
+  "resolution_160_seed17_result": {
+    "status": "COMPLETE",
+    "decision": "NEEDS FULL DATA",
+    "selected_epoch": 30,
+    "selected_confidence_threshold": 0.65,
+    "registered_monitor_minutes": 105.90414745068325,
+    "observed_training_stage_minutes": 120.16666666666667,
+    "within_approved_training_budget": true,
+    "baseline": {
+      "pooled_macro_f1": 0.6263463263034201,
+      "equal_source_macro_f1": 0.5040771902157655,
+      "combined_major_destroyed_recall": 0.6622807017543859,
+      "major_recall": 0.4855072463768116,
+      "destroyed_recall": 0.7666666666666667,
+      "dangerous_false_negative_count": 77,
+      "ignore_aware_mask_map50_95": 0.3805124938241847
+    },
+    "candidate": {
+      "pooled_macro_f1": 0.6424989796838997,
+      "equal_source_macro_f1": 0.555335524575493,
+      "combined_major_destroyed_recall": 0.6140350877192983,
+      "major_recall": 0.41304347826086957,
+      "destroyed_recall": 0.8111111111111111,
+      "dangerous_false_negative_count": 88,
+      "ignore_aware_mask_map50_95": 0.4313698688812725
+    },
+    "minority_class_interpretation": "Destroyed improves, but major recall and dangerous false negatives worsen, with the largest safety regression at Kennedy Green.",
+    "additional_seeds_authorized": true,
+    "additional_seeds_completed": true,
+    "phase11_authorized": false,
+    "report": "docs/preprocessing/yolov8_uav_phase10_r160_screen.md"
+  },
+  "three_seed_screen": {
+    "status": "COMPLETE",
+    "seeds": [17, 29, 43],
+    "result_artifact": "reports/yolov8_uav/Y8-UAV-P10/phase10_three_seed_screen.json",
+    "resolution_160": {
+      "decision": "NEEDS FULL DATA",
+      "paired_seed_wins": 3,
+      "mean_equal_source_macro_f1_delta": 0.04659275273563255,
+      "mean_major_recall_delta": -0.019323671497584516,
+      "mean_destroyed_recall_delta": 0.04814814814814813,
+      "mean_dangerous_false_negative_delta": -1.0,
+      "advances_to_five_seed_confirmation": true
+    },
+    "margin_10": {
+      "decision": "NEEDS FULL DATA",
+      "paired_seed_wins": 2,
+      "mean_equal_source_macro_f1_delta": 0.01219396996520781,
+      "mean_major_recall_delta": -0.00724637681159418,
+      "mean_destroyed_recall_delta": 0.011111111111111072,
+      "mean_dangerous_false_negative_delta": 2.6666666666666665,
+      "advances_to_five_seed_confirmation": true
+    },
+    "keep_allowed": false,
+    "five_seed_confirmation_pending": true
+  },
+  "phase11_provisional_base": {
+    "experiment_id": "Y8-UAV-R160",
+    "variant": "resolution_160",
+    "input_size": 160,
+    "context_margin_fraction": 0.0,
+    "reason": "It passed all screen checks and won the primary paired metric in all three seeds with the largest mean gain.",
+    "provisional_until_phase12_confirmation": true,
+    "phase11_started": false
+  },
+  "final_event": {
+    "name": "Hurricane Laura",
+    "status": "SEALED",
+    "references_across_nine_runs": 0,
+    "source_reads_across_nine_runs": 0
+  },
+  "next_decision": "Phase 10 is complete. Phase 11 may start only after a new explicit request from Miguel; use R160 as its provisional no-augmentation reference and do not combine it with margin_10."
+}

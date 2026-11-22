@@ -1,0 +1,129 @@
+{
+  "eligible_training_variants": [
+    "zoom_5",
+    "resolution_75_100"
+  ],
+  "experiment_id": "UAV-A04-ZOOM-RESOLUTION-AUGMENTATION",
+  "fixed_counts": {
+    "evaluation": 331,
+    "final_event_reads": 0,
+    "internal_test_rows_read": 0,
+    "official_test_sources_read": 0,
+    "train": 207
+  },
+  "gate_thresholds": {
+    "minimum_retention_floor": 0.8,
+    "population_pass_rate": 0.95,
+    "retention_threshold": 0.9,
+    "severe_class_pass_rate": 0.9
+  },
+  "geometry_gates": {
+    "zoom_10": {
+      "checks": {
+        "destroyed_pass_rate_at_least_0p90": true,
+        "invalid_and_padding_pixels_black": true,
+        "major_damage_pass_rate_at_least_0p90": false,
+        "minimum_retention_at_least_0p80": true,
+        "population_pass_rate_at_least_0p95": false
+      },
+      "decision": "REJECT_BEFORE_TRAINING",
+      "destroyed_pass_rate": 0.95,
+      "eligible_for_training": false,
+      "major_damage_pass_rate": 0.868421052631579,
+      "minimum_retention": 0.837416957399313,
+      "pass_count": 178,
+      "pass_rate": 0.8599033816425121,
+      "sample_count": 207,
+      "variant": "zoom_10"
+    },
+    "zoom_20": {
+      "checks": {
+        "destroyed_pass_rate_at_least_0p90": false,
+        "invalid_and_padding_pixels_black": true,
+        "major_damage_pass_rate_at_least_0p90": false,
+        "minimum_retention_at_least_0p80": false,
+        "population_pass_rate_at_least_0p95": false
+      },
+      "decision": "REJECT_BEFORE_TRAINING",
+      "destroyed_pass_rate": 0.4,
+      "eligible_for_training": false,
+      "major_damage_pass_rate": 0.5263157894736842,
+      "minimum_retention": 0.7036398390611006,
+      "pass_count": 121,
+      "pass_rate": 0.5845410628019324,
+      "sample_count": 207,
+      "variant": "zoom_20"
+    },
+    "zoom_5": {
+      "checks": {
+        "destroyed_pass_rate_at_least_0p90": true,
+        "invalid_and_padding_pixels_black": true,
+        "major_damage_pass_rate_at_least_0p90": true,
+        "minimum_retention_at_least_0p80": true,
+        "population_pass_rate_at_least_0p95": true
+      },
+      "decision": "PASS",
+      "destroyed_pass_rate": 1.0,
+      "eligible_for_training": true,
+      "major_damage_pass_rate": 1.0,
+      "minimum_retention": 0.9196508534841134,
+      "pass_count": 207,
+      "pass_rate": 1.0,
+      "sample_count": 207,
+      "variant": "zoom_5"
+    }
+  },
+  "local_visual_path": "outputs/local_context/uav_a04_zoom_resolution_augmentation/UAV-A04_visual-comparison.png",
+  "manifest_sha256": "439266cad5b4c22754e4654371ea82ae23bde261f4cf5ca979c7a183d3ab99b5",
+  "resolution_audit": {
+    "gate": {
+      "best_to_worst_ratio": 0.7496322881780916,
+      "checks": {
+        "at_least_two_train_sources": true,
+        "frozen_factor_matches_train_ratio_within_0p01": true,
+        "observed_variation_at_least_10_percent": true,
+        "projected_metric_crs": true,
+        "square_pixels": true
+      },
+      "decision": "PASS",
+      "eligible_for_training": true,
+      "frozen_resolution_min_factor": 0.75,
+      "maximum_gsd_m": 0.04092435469219422,
+      "minimum_bottleneck_long_side": 72,
+      "minimum_gsd_m": 0.030678217650121374,
+      "source_count": 2
+    },
+    "range_defined_from_train_only": true,
+    "rows": [
+      {
+        "crs": "EPSG:32617",
+        "event": "Hurricane Ian",
+        "linear_units": "metre",
+        "orthomosaic": "1001-San-Carlos-Island.geo.tif",
+        "projected": true,
+        "x_resolution_m": 0.04092435469219422,
+        "y_resolution_m": 0.04092435469219422
+      },
+      {
+        "crs": "EPSG:32615",
+        "event": "Hurricane Ida",
+        "linear_units": "metre",
+        "orthomosaic": "20210901-Cocodrie-1.geo.tif",
+        "projected": true,
+        "x_resolution_m": 0.030678217650121374,
+        "y_resolution_m": 0.030678217650121374
+      }
+    ]
+  },
+  "selection_statistics_scope": "fixed TRAIN-30% only",
+  "small_building_definition": {
+    "maximum_area_for_small_bin": 103643.5,
+    "metric": "native polygon bounding-box area in source pixels",
+    "selection_role": "diagnostic guardrail, not augmentation-range selection",
+    "train_quantile": 0.25
+  },
+  "source_imagery_version_controlled": false,
+  "status": "pass",
+  "train_samples_audited": 207,
+  "zoom_extremes_per_candidate": 2
+}

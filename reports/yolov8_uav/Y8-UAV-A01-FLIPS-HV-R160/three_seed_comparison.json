@@ -1,0 +1,286 @@
+{
+  "all_scientific_checks_pass": true,
+  "candidate_id": "Y8-UAV-A01-FLIPS-HV-R160",
+  "checkpoint_threshold_pairs_evaluated": 1710,
+  "claim_boundary": "within-known-source paired comparison only; not unseen-source, unseen-region, or unseen-event generalization",
+  "control": "Y8-UAV-R160",
+  "decision_date": "2026-08-23",
+  "final_event": {
+    "name": "Hurricane Laura",
+    "references": 0,
+    "source_reads": 0,
+    "status": "SEALED"
+  },
+  "five_seed_confirmation_completed": false,
+  "five_seed_keep_requirements": {
+    "mean_primary_improvement_at_least_0p01": "DESCRIPTIVE_PASS_AT_THREE_SEEDS_NOT_A_KEEP_DECISION",
+    "no_mean_source_loss_below_minus_0p02": "DESCRIPTIVE_PASS_AT_THREE_SEEDS_NOT_A_KEEP_DECISION",
+    "no_severe_mean_recall_drop_beyond_0p05": "DESCRIPTIVE_PASS_AT_THREE_SEEDS_NOT_A_KEEP_DECISION",
+    "not_driven_by_one_source_or_seed": "NOT_ESTABLISHED_GAIN_IS_CONCENTRATED_IN_IDALIA",
+    "paired_95_percent_interval_entirely_above_zero": "NOT_EVALUATED_FIVE_SEEDS_INCOMPLETE"
+  },
+  "gaussian_candidate_authorized": false,
+  "historical_uav_a01_decision_preserved": "REJECT",
+  "keep_allowed": false,
+  "limitations": [
+    "Three seeds cannot produce KEEP; the frozen protocol requires five paired seeds and a paired uncertainty interval.",
+    "The retained split supports only paired comparison within five known sources, not unseen-source, unseen-region, or unseen-event generalization.",
+    "Idalia contributes most of the net mean source gain; robustness without that source is only mildly positive.",
+    "Mean mask mAP50-95 improves, but coverage, missed-building rate, Dice and foreground mean IoU deteriorate, with the largest coverage loss in seed 43.",
+    "Destroyed recall improves while destroyed precision decreases slightly on the three-seed mean."
+  ],
+  "mean_candidate_minus_control": {
+    "calibration": {
+      "brier_score": {
+        "candidate": 0.23196350823067893,
+        "control": 0.2703201472911577,
+        "delta": -0.03835663906047879
+      },
+      "expected_calibration_error": {
+        "candidate": 0.1828119961981749,
+        "control": 0.2553158833167964,
+        "delta": -0.07250388711862149
+      },
+      "status": "DIAGNOSTIC_ONLY"
+    },
+    "class_metrics": {
+      "destroyed": {
+        "f1": {
+          "candidate": 0.7817752835399894,
+          "control": 0.780659173299564,
+          "delta": 0.0011161102404253498
+        },
+        "precision": {
+          "candidate": 0.7470600220039932,
+          "control": 0.7590708722651484,
+          "delta": -0.012010850261155115
+        },
+        "recall": {
+          "candidate": 0.8222222222222223,
+          "control": 0.8037037037037037,
+          "delta": 0.0185185185185186
+        }
+      },
+      "major damage": {
+        "f1": {
+          "candidate": 0.562394057820887,
+          "control": 0.5163127269193587,
+          "delta": 0.04608133090152833
+        },
+        "precision": {
+          "candidate": 0.6174547218460932,
+          "control": 0.588114680898186,
+          "delta": 0.02934004094790721
+        },
+        "recall": {
+          "candidate": 0.5169082125603864,
+          "control": 0.4613526570048309,
+          "delta": 0.055555555555555525
+        }
+      },
+      "minor damage": {
+        "f1": {
+          "candidate": 0.5447809169479179,
+          "control": 0.5343138353922382,
+          "delta": 0.010467081555679658
+        },
+        "precision": {
+          "candidate": 0.5331481423342825,
+          "control": 0.5241975024722305,
+          "delta": 0.008950639862052023
+        },
+        "recall": {
+          "candidate": 0.5570934256055363,
+          "control": 0.5467128027681661,
+          "delta": 0.01038062283737018
+        }
+      },
+      "no damage": {
+        "f1": {
+          "candidate": 0.7672329835696418,
+          "control": 0.7635347504678024,
+          "delta": 0.0036982331018393655
+        },
+        "precision": {
+          "candidate": 0.7782722113048813,
+          "control": 0.7452635636230408,
+          "delta": 0.03300864768184053
+        },
+        "recall": {
+          "candidate": 0.7604395604395604,
+          "control": 0.7831501831501831,
+          "delta": -0.02271062271062274
+        }
+      }
+    },
+    "classification": {
+      "equal_source_macro_f1": {
+        "candidate": 0.5748737409133787,
+        "control": 0.5520907784524033,
+        "delta": 0.022782962460975442
+      },
+      "pooled_balanced_accuracy": {
+        "candidate": 0.6641658552069264,
+        "control": 0.648729836656721,
+        "delta": 0.015436018550205377
+      },
+      "pooled_macro_f1": {
+        "candidate": 0.664045810469609,
+        "control": 0.6487051215197409,
+        "delta": 0.015340688949868064
+      },
+      "pooled_weighted_f1": {
+        "candidate": 0.6733568395267663,
+        "control": 0.6618677899208222,
+        "delta": 0.011489049605944102
+      }
+    },
+    "dangerous_false_negative_count": {
+      "candidate": 69.33333333333333,
+      "control": 79.33333333333333,
+      "delta": -10.0
+    },
+    "segmentation": {
+      "building_coverage": {
+        "candidate": 0.9495884773662552,
+        "control": 0.9708504801097394,
+        "delta": -0.02126200274348422
+      },
+      "ignore_aware_dice": {
+        "candidate": 0.8844399618391448,
+        "control": 0.9046414134994878,
+        "delta": -0.02020145166034304
+      },
+      "ignore_aware_foreground_mean_iou": {
+        "candidate": 0.8315734257215257,
+        "control": 0.8509142425579438,
+        "delta": -0.019340816836418084
+      },
+      "ignore_aware_mask_map50_95": {
+        "candidate": 0.4668500247865548,
+        "control": 0.44407059260192655,
+        "delta": 0.022779432184628245
+      },
+      "ignore_aware_mean_iou": {
+        "candidate": 0.7156464223992663,
+        "control": 0.7335758866868373,
+        "delta": -0.017929464287570918
+      },
+      "missed_building_rate": {
+        "candidate": 0.050411522633744855,
+        "control": 0.02914951989026063,
+        "delta": 0.021262002743484224
+      }
+    },
+    "source_macro_f1": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "candidate": 0.48705304863411136,
+        "control": 0.4792117355760786,
+        "delta": 0.007841313058032762
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "candidate": 0.6170145997579763,
+        "control": 0.6009132215115294,
+        "delta": 0.016101378246446973
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "candidate": 0.68622317484559,
+        "control": 0.6959606359650515,
+        "delta": -0.009737461119461499
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "candidate": 0.6438400201625312,
+        "control": 0.6399651977242119,
+        "delta": 0.0038748224383192698
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "candidate": 0.4402378611666846,
+        "control": 0.3444031014851448,
+        "delta": 0.09583475968153982
+      }
+    }
+  },
+  "next_gate": "MIGUEL_REVIEWS_FLIPS_HV_THREE_SEED_SCREEN_BEFORE_ANY_FIVE_SEED_CONFIRMATION_OR_OTHER_CANDIDATE",
+  "other_candidate_authorized": false,
+  "paired_seed_losses": 0,
+  "paired_seed_results": [
+    {
+      "comparison_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/comparison_to_r160_seed17.json",
+      "comparison_report_sha256": "04aa4001c4529003ac27874a64224b06c7069a23d02f241df42a5ab56cf9c9cb",
+      "dangerous_false_negative_delta": -15,
+      "destroyed_recall_delta": 0.011111111111111072,
+      "equal_source_macro_f1_delta": 0.0034859409029731614,
+      "isolated_scientific_decision": "NEEDS FULL DATA — INCONCLUSIVE",
+      "major_recall_delta": 0.10869565217391303,
+      "seed": 17,
+      "selected_confidence_threshold": 0.6,
+      "selected_epoch": 28,
+      "summary_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/summary.json",
+      "summary_report_sha256": "abf0c24e13514960075ff3c267cf6faf5af86218e265d5be28ec2815c511d588"
+    },
+    {
+      "comparison_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed29/comparison_to_r160_seed29.json",
+      "comparison_report_sha256": "a08a6fb726c155aa8cf8f2131b96b69f1edb599153e4284d52c7c1961fd3321c",
+      "dangerous_false_negative_delta": -10,
+      "destroyed_recall_delta": 0.022222222222222254,
+      "equal_source_macro_f1_delta": 0.04242667409948442,
+      "isolated_scientific_decision": "NEEDS FULL DATA — STRONG IMPROVEMENT",
+      "major_recall_delta": 0.050724637681159424,
+      "seed": 29,
+      "selected_confidence_threshold": 0.45,
+      "selected_epoch": 24,
+      "summary_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed29/summary.json",
+      "summary_report_sha256": "4e2dc6e18dc1eb2d335c18a3cce1b10f97b322bcf0b29b76f5ab4d0c3d8cf23e"
+    },
+    {
+      "comparison_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed43/comparison_to_r160_seed43.json",
+      "comparison_report_sha256": "e1a52cf85b13616df36dd46806aa667d0b69b0ed730fc31019418d4f37a77f0d",
+      "dangerous_false_negative_delta": -5,
+      "destroyed_recall_delta": 0.022222222222222254,
+      "equal_source_macro_f1_delta": 0.022436272380468747,
+      "isolated_scientific_decision": "NEEDS FULL DATA — STRONG IMPROVEMENT",
+      "major_recall_delta": 0.00724637681159418,
+      "seed": 43,
+      "selected_confidence_threshold": 0.65,
+      "selected_epoch": 27,
+      "summary_report": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed43/summary.json",
+      "summary_report_sha256": "815f3a80383f0acb89b4a583f0f01edabd07fcf8a58b2bf8d91ac259e2b48831"
+    }
+  ],
+  "paired_seed_ties": 0,
+  "paired_seed_wins": 3,
+  "pipeline_decision": "NONE_PENDING_MIGUEL_REVIEW_RETAIN_R160_WITHOUT_FLIPS",
+  "registered_strong_boundary": 0.01942753750200593,
+  "repeat_authorized": false,
+  "rotation_candidate_authorized": false,
+  "scientific_decision": "NEEDS FULL DATA — STRONG IMPROVEMENT ELIGIBLE FOR FIVE-SEED CONFIRMATION",
+  "screen_advancement_status": "PASS_ELIGIBLE_FOR_FIVE_SEED_CONFIRMATION",
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "seeds_59_and_71_authorized": false,
+  "source_heterogeneity": {
+    "largest_positive_mean_source": "20230830-SteinhatcheeRiver.geo.tif",
+    "largest_positive_mean_source_delta": 0.09583475968153982,
+    "largest_source_share_of_net_source_delta": 0.841284445301558,
+    "mean_delta_excluding_largest_positive_source": 0.0045200131558343765,
+    "mean_nonnegative_source_count": 4,
+    "only_negative_mean_source": "1002-Ft-Myers-Beach-TFD.geo.tif",
+    "only_negative_mean_source_delta": -0.009737461119461499
+  },
+  "status": "PASS",
+  "strong_improvement_checks": {
+    "all_scientific_checks_pass": true,
+    "at_least_three_nonnegative_mean_sources": true,
+    "mean_destroyed_recall_drop_within_0p05": true,
+    "mean_equal_source_delta_above_boundary": true,
+    "mean_major_recall_drop_within_0p05": true,
+    "wins_at_least_two_of_three_paired_seeds": true
+  },
+  "three_seed_screen_complete": true,
+  "total_epoch_checkpoints": 90,
+  "total_scientific_epochs": 90,
+  "transform_protocol_version": "Y8-UAV-ADVISOR-AUGMENTATIONS-R160-v1"
+}

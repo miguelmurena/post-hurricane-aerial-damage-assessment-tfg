@@ -1,0 +1,229 @@
+{
+  "audit_date": "2026-08-21",
+  "audit_id": "Y8-UAV-ADVISOR-AUGMENTATIONS-PREPARATION-v1",
+  "candidates": [
+    "Y8-UAV-A01-FLIPS-HV-R160",
+    "Y8-UAV-A01-ROT3-R160",
+    "Y8-UAV-A07-GAUSSIAN-R160"
+  ],
+  "checks": {
+    "candidate_metrics_computed_zero": true,
+    "exactly_three_logical_candidates": true,
+    "external_access_zero": true,
+    "final_event_references_zero": true,
+    "geometry_and_alpha_gate": true,
+    "no_epoch_started": true,
+    "no_model_loaded": true,
+    "noise_level_selected_from_train_only": true,
+    "validation_augmentation_none": true,
+    "visual_uses_same_20_train_samples": true
+  },
+  "control": "Y8-UAV-R160",
+  "geometry_and_alpha": {
+    "by_class": {
+      "destroyed": {
+        "rotation_clipped": 0,
+        "samples": 207
+      },
+      "major damage": {
+        "rotation_clipped": 0,
+        "samples": 322
+      },
+      "minor damage": {
+        "rotation_clipped": 0,
+        "samples": 676
+      },
+      "no damage": {
+        "rotation_clipped": 0,
+        "samples": 1065
+      }
+    },
+    "checks": {
+      "all_2270_train_samples_audited": true,
+      "alpha_invalid_rgb_remains_black": true,
+      "flip_polygon_clipping_zero": true,
+      "rotation_linear_scale_at_least_95pct": true,
+      "rotation_polygon_clipping_zero_at_both_extremes": true,
+      "validation_not_loaded_for_geometry_or_alpha": true
+    },
+    "flip_clipped_polygon_count": 0,
+    "flip_states_audited_per_sample": 2,
+    "invalid_rgb_nonblack_values": 0,
+    "minimum_rotation_linear_scale": 0.9515060280912325,
+    "minimum_rotation_polygon_area_ratio": 0.9053634875647448,
+    "noise_epoch0_effect": {
+      "applied_fraction": 0.47180616740088105,
+      "applied_samples": 1071,
+      "by_class": {
+        "destroyed": {
+          "applied_samples": 102,
+          "changed_samples": 102,
+          "samples": 207
+        },
+        "major damage": {
+          "applied_samples": 164,
+          "changed_samples": 164,
+          "samples": 322
+        },
+        "minor damage": {
+          "applied_samples": 293,
+          "changed_samples": 293,
+          "samples": 676
+        },
+        "no damage": {
+          "applied_samples": 512,
+          "changed_samples": 512,
+          "samples": 1065
+        }
+      },
+      "changed_samples": 1071,
+      "changed_valid_pixel_fraction": 0.9909190173912996,
+      "changed_valid_pixels": 21740244,
+      "rgb_rmse_uint8_over_applied_valid_values": 2.0153697335256484,
+      "valid_pixels_in_applied_samples": 21939476
+    },
+    "rotation_clipped_polygon_count": 0,
+    "rotation_extreme_angles_audited_degrees": [
+      -3.0,
+      3.0
+    ],
+    "status": "PASS",
+    "train_samples": 2270
+  },
+  "next_gate": "MIGUEL_SEPARATELY_AUTHORIZES_EACH_EXACT_TIMING_OR_SCIENTIFIC_RUN",
+  "noise_train_only_selection": {
+    "by_class": {
+      "destroyed": {
+        "median_sigma_uint8": 1.3260777533764752,
+        "q25_sigma_uint8": 0.6630388766882376,
+        "q75_sigma_uint8": 1.7404770513066237,
+        "samples": 207
+      },
+      "major damage": {
+        "median_sigma_uint8": 0.9945583150323564,
+        "q25_sigma_uint8": 0.6630388766882376,
+        "q75_sigma_uint8": 1.3260777533764752,
+        "samples": 322
+      },
+      "minor damage": {
+        "median_sigma_uint8": 0.6630388766882376,
+        "q25_sigma_uint8": 0.6630388766882376,
+        "q75_sigma_uint8": 0.9945583150323564,
+        "samples": 676
+      },
+      "no damage": {
+        "median_sigma_uint8": 0.6630388766882376,
+        "q25_sigma_uint8": 0.3315194383441188,
+        "q75_sigma_uint8": 0.9945583150323564,
+        "samples": 1065
+      }
+    },
+    "by_source": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "median_sigma_uint8": 0.9945583150323564,
+        "q25_sigma_uint8": 0.6630388766882376,
+        "q75_sigma_uint8": 1.3260777533764752,
+        "samples": 692
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "median_sigma_uint8": 0.6630388766882376,
+        "q25_sigma_uint8": 0.3315194383441188,
+        "q75_sigma_uint8": 1.3260777533764752,
+        "samples": 404
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "median_sigma_uint8": 0.9945583150323564,
+        "q25_sigma_uint8": 0.6630388766882376,
+        "q75_sigma_uint8": 1.3260777533764752,
+        "samples": 533
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "median_sigma_uint8": 0.6630388766882376,
+        "q25_sigma_uint8": 0.3315194383441188,
+        "q75_sigma_uint8": 0.9945583150323564,
+        "samples": 239
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "median_sigma_uint8": 0.9945583150323564,
+        "q25_sigma_uint8": 0.3315194383441188,
+        "q75_sigma_uint8": 1.3260777533764752,
+        "samples": 402
+      }
+    },
+    "distribution_sigma_uint8": {
+      "maximum": 7.293427643570613,
+      "median": 0.6630388766882376,
+      "minimum": 0.0,
+      "q25": 0.6630388766882376,
+      "q75": 1.3260777533764752
+    },
+    "estimator": "MAD-corrected four-neighbor residual on the smoothest 25% of 3x3-interior alpha-valid building pixels in each R160 TRAIN image",
+    "final_event_images_read_for_selection": 0,
+    "selected_sigma_uint8": 2,
+    "selection_role": "TRAIN_ONLY",
+    "selection_rule": "ceiling of TRAIN q75 robust smooth-region sigma, clipped to [1,8] uint8",
+    "train_images_with_estimate": 2270,
+    "train_rows_considered": 2270,
+    "validation_images_read_for_selection": 0
+  },
+  "parameter_distribution": {
+    "draws_per_candidate": 6810,
+    "epochs": [
+      0,
+      1,
+      7
+    ],
+    "flips": {
+      "horizontal_fraction": 0.513215859030837,
+      "identity_fraction": 0.24273127753303964,
+      "vertical_fraction": 0.5011747430249633
+    },
+    "noise": {
+      "applied_fraction": 0.49045521292217326,
+      "sigma_values": [
+        2
+      ]
+    },
+    "rotation": {
+      "applied_fraction": 0.505726872246696,
+      "maximum_applied_angle_degrees": 2.999090241293665,
+      "minimum_applied_angle_degrees": -2.9989148069113574,
+      "minimum_scale": 0.9515196319654426
+    }
+  },
+  "scope": {
+    "candidate_metrics_computed": 0,
+    "classes": 4,
+    "external_searches": 0,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "models_loaded": 0,
+    "scientific_epochs_run": 0,
+    "sources": 5,
+    "timing_epochs_run": 0,
+    "train": 2270,
+    "validation": 972
+  },
+  "split_protocol_decision": {
+    "conflict_id": "Y8-UAV-P11-FROZEN-WITHIN-SOURCE-SPLIT-VS-STRICT-ORTHOMOSAIC-ISOLATION",
+    "control_effect": "the existing exact Y8-UAV-R160 evidence remains the paired control; this decision authorizes no timing or scientific training",
+    "decided_by": "Miguel",
+    "decision": "retain the exact frozen 2270 TRAIN / 972 VALIDATION split; do not rebuild or remap roles",
+    "decision_date": "2026-08-22",
+    "scientific_scope": "paired comparison within five known sources only; not evidence of transfer to an unseen orthomosaic, region, or disaster event",
+    "status": "RESOLVED_BY_MIGUEL_RETAIN_FROZEN_WITHIN_SOURCE_SPLIT"
+  },
+  "status": "PASS_VISUAL_APPROVED_NO_TRAINING",
+  "visual": {
+    "local_only_artifact": "outputs/local_context/yolov8_uav_advisor_augmentations/advisor_augmentation_visual.png",
+    "owner_visual_review": {
+      "approval_date": "2026-08-21",
+      "approved_by": "Miguel",
+      "effect": "closes the visual gate only; does not authorize timing, training, external search, another candidate, or final-event access",
+      "status": "APPROVED"
+    },
+    "role": "TRAIN_ONLY",
+    "same_samples_for_all_candidates": true,
+    "samples": 20
+  }
+}

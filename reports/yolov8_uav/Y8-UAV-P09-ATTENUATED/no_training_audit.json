@@ -1,0 +1,340 @@
+{
+  "artifacts": {
+    "local_sample_audit": "local ignored artifact; path intentionally omitted",
+    "local_visual": "local ignored artifact; path intentionally omitted"
+  },
+  "audit_date": "2026-08-17",
+  "audit_id": "Y8-UAV-P09-ATTENUATED-NO-TRAINING-AUDIT-v2",
+  "candidate_id": "Y8-UAV-P09-ATTENUATED",
+  "checks": {
+    "all_four_classes_and_five_sources": "PASS",
+    "alpha_invalid_rgb_black": "PASS",
+    "building_rgb_bit_exact": "PASS",
+    "cross_role_group_overlap": 0,
+    "deterministic_repeat": "PASS",
+    "exact_frozen_label_geometry": "PASS",
+    "frozen_population_and_roles": "PASS",
+    "laura_sealed": "PASS",
+    "manifest_and_file_hashes": "PASS",
+    "same_transform_definition_train_validation": "PASS"
+  },
+  "definition": {
+    "alpha_invalid_restoration": "black after attenuation",
+    "application_scope": "TRAIN and VALIDATION identically",
+    "augmentation": false,
+    "building_pixels": "bit-exact unchanged",
+    "building_support": "released polygon from the hash-frozen YOLO label",
+    "exterior_treatment": "multiply alpha-valid exterior RGB by 0.50 with round-to-nearest uint8",
+    "hypothesis": "Reducing valid exterior RGB to half strength may focus learning on the released building while preserving debris, flooding, vegetation and neighboring-damage context.",
+    "known_risk": "Exterior debris or flood evidence may become too weak, and the polygon boundary may itself become a shortcut.",
+    "pixel_application_stage": "frozen B00 96x96 uint8 image before RGB/255 normalization",
+    "problem": "Incidental exterior context may create source-specific shortcuts, while complete masking removes useful severe-damage evidence."
+  },
+  "effect": {
+    "building_rgb_maximum_absolute_difference": 0,
+    "by_class": {
+      "destroyed": {
+        "changed_samples": 293,
+        "mean_absolute_rgb_difference": {
+          "maximum": 92.8734335839599,
+          "mean": 60.08790229038705,
+          "median": 61.80651660414061,
+          "minimum": 0.0,
+          "q25": 54.04632057332634,
+          "q75": 68.4186966905493
+        },
+        "samples": 297,
+        "valid_exterior_fraction": {
+          "maximum": 0.6536458333333334,
+          "mean": 0.38595664398615787,
+          "median": 0.470703125,
+          "minimum": 0.0,
+          "q25": 0.2741970486111111,
+          "q75": 0.5044487847222222
+        }
+      },
+      "major damage": {
+        "changed_samples": 448,
+        "mean_absolute_rgb_difference": {
+          "maximum": 109.47624002774887,
+          "mean": 55.497381217239464,
+          "median": 55.17587620368925,
+          "minimum": 0.0,
+          "q25": 46.89036004437366,
+          "q75": 64.16296707066793
+        },
+        "samples": 460,
+        "valid_exterior_fraction": {
+          "maximum": 0.7124565972222222,
+          "mean": 0.2921799516908212,
+          "median": 0.3143446180555556,
+          "minimum": 0.0,
+          "q25": 0.09434678819444445,
+          "q75": 0.4958767361111111
+        }
+      },
+      "minor damage": {
+        "changed_samples": 944,
+        "mean_absolute_rgb_difference": {
+          "maximum": 115.3183609141056,
+          "mean": 53.339096561432875,
+          "median": 54.06889231956774,
+          "minimum": 0.0,
+          "q25": 43.516963973417276,
+          "q75": 62.58909370199693
+        },
+        "samples": 965,
+        "valid_exterior_fraction": {
+          "maximum": 0.6705729166666666,
+          "mean": 0.26664417818077146,
+          "median": 0.2677951388888889,
+          "minimum": 0.0,
+          "q25": 0.08268229166666667,
+          "q75": 0.4501953125
+        }
+      },
+      "no damage": {
+        "changed_samples": 1488,
+        "mean_absolute_rgb_difference": {
+          "maximum": 111.34551246018363,
+          "mean": 54.087945483428925,
+          "median": 54.305696816563255,
+          "minimum": 0.0,
+          "q25": 44.28624400570013,
+          "q75": 64.35182402533084
+        },
+        "samples": 1520,
+        "valid_exterior_fraction": {
+          "maximum": 0.6945529513888888,
+          "mean": 0.2257576211851243,
+          "median": 0.15152994791666666,
+          "minimum": 0.0,
+          "q25": 0.041666666666666664,
+          "q75": 0.4173719618055555
+        }
+      }
+    },
+    "by_role": {
+      "TRAIN": {
+        "changed_samples": 2221,
+        "mean_absolute_rgb_difference": {
+          "maximum": 115.3183609141056,
+          "mean": 54.53938680316008,
+          "median": 55.046812183473875,
+          "minimum": 0.0,
+          "q25": 45.21411763326985,
+          "q75": 64.28819984401957
+        },
+        "samples": 2270,
+        "valid_exterior_fraction": {
+          "maximum": 0.6945529513888888,
+          "mean": 0.25979645626835535,
+          "median": 0.2401801215277778,
+          "minimum": 0.0,
+          "q25": 0.063720703125,
+          "q75": 0.4546983506944445
+        }
+      },
+      "VALIDATION": {
+        "changed_samples": 952,
+        "mean_absolute_rgb_difference": {
+          "maximum": 114.56829948227798,
+          "mean": 54.790534581889325,
+          "median": 55.26543810868733,
+          "minimum": 0.0,
+          "q25": 45.111851641270384,
+          "q75": 64.61790314666862
+        },
+        "samples": 972,
+        "valid_exterior_fraction": {
+          "maximum": 0.7124565972222222,
+          "mean": 0.26723987804355287,
+          "median": 0.2760959201388889,
+          "minimum": 0.0,
+          "q25": 0.0625,
+          "q75": 0.4618326822916667
+        }
+      }
+    },
+    "by_source": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "changed_samples": 940,
+        "mean_absolute_rgb_difference": {
+          "maximum": 115.3183609141056,
+          "mean": 51.289036353785086,
+          "median": 51.09129495435856,
+          "minimum": 0.0,
+          "q25": 37.94681469676085,
+          "q75": 63.16035965111584
+        },
+        "samples": 988,
+        "valid_exterior_fraction": {
+          "maximum": 0.6705729166666666,
+          "mean": 0.16124505348909132,
+          "median": 0.10210503472222221,
+          "minimum": 0.0,
+          "q25": 0.0498046875,
+          "q75": 0.2724609375
+        }
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "changed_samples": 570,
+        "mean_absolute_rgb_difference": {
+          "maximum": 104.59722222222223,
+          "mean": 51.02735956100952,
+          "median": 51.32547229618359,
+          "minimum": 0.0,
+          "q25": 41.93610194352769,
+          "q75": 60.32458669742407
+        },
+        "samples": 577,
+        "valid_exterior_fraction": {
+          "maximum": 0.5881076388888888,
+          "mean": 0.2737276667509147,
+          "median": 0.3001302083333333,
+          "minimum": 0.0,
+          "q25": 0.17513020833333334,
+          "q75": 0.3935546875
+        }
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "changed_samples": 752,
+        "mean_absolute_rgb_difference": {
+          "maximum": 98.70243601603454,
+          "mean": 59.15228596658429,
+          "median": 59.026538835625956,
+          "minimum": 0.0,
+          "q25": 52.14134656883902,
+          "q75": 66.51544062264625
+        },
+        "samples": 761,
+        "valid_exterior_fraction": {
+          "maximum": 0.6449652777777778,
+          "mean": 0.39039486832019266,
+          "median": 0.4624565972222222,
+          "minimum": 0.0,
+          "q25": 0.3620876736111111,
+          "q75": 0.5006510416666666
+        }
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "changed_samples": 342,
+        "mean_absolute_rgb_difference": {
+          "maximum": 84.79303758471966,
+          "mean": 58.63059570783798,
+          "median": 57.731406848758965,
+          "minimum": 34.36736529017085,
+          "q25": 53.45105635484265,
+          "q75": 64.37818444581484
+        },
+        "samples": 342,
+        "valid_exterior_fraction": {
+          "maximum": 0.7124565972222222,
+          "mean": 0.5125043148960364,
+          "median": 0.5097113715277778,
+          "minimum": 0.1850043402777778,
+          "q25": 0.49609375,
+          "q75": 0.5349663628472222
+        }
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "changed_samples": 569,
+        "mean_absolute_rgb_difference": {
+          "maximum": 111.34551246018363,
+          "mean": 55.53641101023767,
+          "median": 54.68109700707592,
+          "minimum": 0.0,
+          "q25": 44.446500867553496,
+          "q75": 65.78328132223764
+        },
+        "samples": 574,
+        "valid_exterior_fraction": {
+          "maximum": 0.6540798611111112,
+          "mean": 0.10431562741966706,
+          "median": 0.04264322916666667,
+          "minimum": 0.0,
+          "q25": 0.030056423611111112,
+          "q75": 0.12605794270833334
+        }
+      }
+    },
+    "changed_exterior_pixels": {
+      "maximum": 6566.0,
+      "mean": 2414.851017890191,
+      "median": 2321.5,
+      "minimum": 0.0,
+      "q25": 586.25,
+      "q75": 4222.25
+    },
+    "changed_samples": 3173,
+    "changed_severe_samples": 741,
+    "exterior_luminance_ratio": {
+      "maximum": 1.0,
+      "mean": 0.5106532523487234,
+      "median": 0.5000048048153714,
+      "minimum": 0.4985501096258576,
+      "q25": 0.4999691574181825,
+      "q75": 0.5000475642313806
+    },
+    "invalid_rgb_nonblack_pixels": 0,
+    "mean_absolute_rgb_difference": {
+      "maximum": 115.3183609141056,
+      "mean": 54.6146846566224,
+      "median": 55.1270817741855,
+      "minimum": 0.0,
+      "q25": 45.15922992669981,
+      "q75": 64.40815942276623
+    },
+    "severe_samples": 757,
+    "unchanged_samples": 69,
+    "valid_exterior_fraction": {
+      "maximum": 0.7124565972222222,
+      "mean": 0.2620281052398211,
+      "median": 0.2518988715277778,
+      "minimum": 0.0,
+      "q25": 0.06361219618055555,
+      "q75": 0.4581434461805556
+    }
+  },
+  "execution": {
+    "candidate_metrics_computed": 0,
+    "datasets_rebuilt": 0,
+    "downloads": 0,
+    "external_services": 0,
+    "models_loaded": 0,
+    "parallel_m10_r160_job_touched": false,
+    "scientific_epochs_run": 0,
+    "timing_epochs_run": 0
+  },
+  "legacy_loader_boundary_diagnostic": {
+    "cause": "Ultralytics resampled the polygon to 1000 float32 points before the legacy P09 transform; v2 must use the hash-frozen YOLO label directly.",
+    "status": "FAILED_EXACT_LABEL_EQUIVALENCE_REQUIRES_V2",
+    "train_mismatch_pixels_total": 2537,
+    "train_mismatch_samples": 20,
+    "train_samples_checked": 20,
+    "validation_mismatch_pixels_total": 2395,
+    "validation_mismatch_samples": 19,
+    "validation_samples_checked": 20
+  },
+  "next_gate": "real YOLO loader audit, then separate authorization before one timing epoch",
+  "scope": {
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "samples": 3242,
+    "sources": 5,
+    "train": 2270,
+    "validation": 972,
+    "validation_source_class_cells": 20
+  },
+  "shared_evidence_sha256": {
+    "final_event_seal": "c7a81da8f497abc9ec6df40abcf1bae0492ecb336114b401d7a6b96dc9fefbf6",
+    "legacy_frozen_config": "eaaf6a4f7ca686c92a1673481569692fabf96d34645fe81a4d74b72729a74cc5",
+    "legacy_loader_audit": "d513780f0670805b9042202742a58a85492bbc8c42445eaeb95019c8b31b1f60",
+    "legacy_static_audit": "6d7b6aba84b6cc9e8a1205d63d82f511d3d6600dd104a2d5bfb4b66e3395c92f",
+    "parameter_proposals": "393d23f92c69322e70258b94319bf1c705c34cccbcf7f50c2c5eba22e820c71e",
+    "visual_manifest": "ac2bfd36fcf61bddd321533615acd5899fd95c0eb239d6abe4cfe6fafb996ea4"
+  },
+  "status": "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION",
+  "transform_protocol_version": "Y8-UAV-P09-ATTENUATED-B00-96-v2",
+  "wall_seconds": 12.559004750015447
+}

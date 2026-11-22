@@ -1,0 +1,92 @@
+{
+  "audit_id": "Y8-UAV-PENDING-PREPROCESSING-AUDIT-v1",
+  "audit_date": "2026-09-01",
+  "status": "PASS_NO_TRAINING_RECOMMENDATIONS_WAITING_MIGUEL_REVIEW",
+  "authorization_text": "Autorizo auditar, sin entrenar, los candidatos de preprocessing pendientes y proponer cuales merecen una prueba.",
+  "scope": "Review the frozen 67-row phase-11 matrix and later completed evidence without loading a model, starting an epoch, reading Hurricane Laura, or changing a scientific decision.",
+  "frozen_matrix": {
+    "families": 16,
+    "logical_rows": 67,
+    "config": "configs/yolov8_uav_phase11_registry_repeat.json",
+    "config_sha256": "2abcebb0eee58d4ab05f3528ea29984be70ab13b46facdcb06aa4af4c2d0bc8e",
+    "candidate_matrix": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/candidate_matrix.csv",
+    "candidate_matrix_sha256": "88a34da394790fc87f3224c910f7f49451e2173cd777738f1bc823931d68b64c"
+  },
+  "execution_audit": {
+    "models_loaded": 0,
+    "epochs_started": 0,
+    "candidate_metrics_computed": 0,
+    "new_dataset_materializations": 0,
+    "external_accesses": 0,
+    "laura_references": 0,
+    "laura_source_reads": 0
+  },
+  "existing_selected_pipeline": {
+    "alpha_validity": "KEEP_UAV_P01",
+    "input_resolution": "KEEP_R160",
+    "context_margin": "KEEP_ZERO_PERCENT",
+    "flips": "REJECT_FIVE_SEED",
+    "gaussian_noise": "REJECT_OPERATIONAL",
+    "pipeline_frozen": false
+  },
+  "primary_recommendation": {
+    "family": "UAV-P07",
+    "registered_row": "Y8-UAV-P07-GSD03",
+    "proposed_current_pipeline_id": "Y8-UAV-P07-GSD03-R160",
+    "action": "PREPARE_NO_TRAINING_FEASIBILITY_AND_EQUIVALENCE_AUDIT",
+    "scientific_training_authorized": false,
+    "reason": "The five known sources span 3.0847 to 12.7000 cm/pixel, so physical-scale variation is the strongest remaining dataset-specific image hypothesis. The registered two-stage 3 cm renderer is not implemented and was frozen against B00-96; before any run it must be shown to produce a real controlled GSD treatment rather than redundant interpolation when applied to the selected R160 pipeline.",
+    "required_checks_before_any_timing": [
+      "define the exact R160 control and candidate renderer without changing the final-event boundary",
+      "quantify changed pixels and physical scale by source and class",
+      "show the same representative TRAIN-only samples",
+      "verify alpha, masks, boxes, padding, leakage and deterministic behavior",
+      "show whether the 12.70 cm/pixel Steinhatchee source is upsampled without new information",
+      "stop as equivalent or methodologically invalid if the operation only adds a second resize"
+    ],
+    "next_gate_if_audit_passes": "MIGUEL_SEPARATELY_REVIEWS_THE_GSD03_R160_AUDIT_BEFORE_ANY_TIMING_EPOCH"
+  },
+  "optional_secondary_recommendation": {
+    "candidate": "Y8-UAV-A05-SHADOW10-25-R160",
+    "action": "OPTIONAL_SEEDS_29_AND_43_ONLY_AFTER_SEPARATE_MIGUEL_REVIEW",
+    "scientific_training_authorized": false,
+    "priority": "SECONDARY_SAFETY_FOCUSED_NOT_PRIMARY_PERFORMANCE_CANDIDATE",
+    "seed17_evidence": {
+      "equal_source_macro_f1_delta": -0.011293326204305343,
+      "major_recall_delta": 0.050724637681159424,
+      "destroyed_recall_delta": 0.033333333333333326,
+      "dangerous_false_negative_delta": -10,
+      "building_coverage_delta": -0.03703703703703698,
+      "ignore_aware_dice_delta": -0.03354111307778973,
+      "foreground_mean_iou_delta": -0.030769109837027964,
+      "ft_myers_source_macro_f1_delta": -0.08545187740871818
+    },
+    "reason": "Seed 17 improves both severe recalls and reduces dangerous false negatives, but the primary metric and most segmentation metrics decline. More seeds could resolve stability only if Miguel prioritizes the safety tradeoff; this is not the strongest route to higher overall efficacy."
+  },
+  "family_recommendations": [
+    {"family": "UAV-P00", "recommendation": "DO_NOT_ADVANCE", "reason": "owner-deferred low priority and historical rejection of RGB darkness as a validity signal"},
+    {"family": "UAV-P02", "recommendation": "CLOSED", "reason": "YOLO seed-17 inconclusive and owner closure retains historical rejection"},
+    {"family": "UAV-P03", "recommendation": "CLOSED", "reason": "median filtering is operationally rejected and harms major recall"},
+    {"family": "UAV-P04", "recommendation": "DO_NOT_ADVANCE_REMAINING_MARGIN_GRID", "reason": "zero-percent context is selected; masking, 10 percent and 12.5 percent interactions did not establish stable benefit; testing every nearby margin would be a validation-driven parameter sweep"},
+    {"family": "UAV-P05", "recommendation": "DO_NOT_ADVANCE", "reason": "buffer aliases the closed 10-percent margin and the Oracle lacks uniform five-source coverage"},
+    {"family": "UAV-P06", "recommendation": "CLOSED_KEEP_R160", "reason": "R160 passed five-seed confirmation; R256 was not selected and larger sizes are blocked by cost or upsampling"},
+    {"family": "UAV-P07", "recommendation": "PRIMARY_NO_TRAINING_PREPARATION_CANDIDATE_GSD03_AT_R160", "reason": "real 3.08 to 12.70 cm/pixel source variation remains untested under the selected pipeline"},
+    {"family": "UAV-P08", "recommendation": "DO_NOT_ADVANCE", "reason": "the exact pretrained YOLO processor is already RGB divided by 255; ImageNet or UAV standardization would mismatch the frozen pretrained input distribution rather than match it"},
+    {"family": "UAV-P09", "recommendation": "DO_NOT_ADVANCE", "reason": "unchanged context is selected; black masking and attenuation did not improve classification safely, leaving mean and blur without a strong observed failure mechanism"},
+    {"family": "UAV-A01", "recommendation": "CLOSED_NO_MORE_ORIENTATION_AUGMENTATION", "reason": "five-seed H/V flips are rejected, ROT3 is closed inconclusive and larger continuous rotations fail geometry"},
+    {"family": "UAV-A02", "recommendation": "DO_NOT_ADVANCE", "reason": "five-seed historical photometric evidence crosses zero and violates the destroyed-recall guardrail"},
+    {"family": "UAV-A03", "recommendation": "DO_NOT_ADVANCE", "reason": "translation and crop treatments are unstable or unsafe; R160 crop90 fails the destroyed safeguard"},
+    {"family": "UAV-A04", "recommendation": "DO_NOT_ADVANCE", "reason": "zoom and resolution degradation are rejected; degrading detail conflicts with the strongest R160 finding"},
+    {"family": "UAV-A05", "recommendation": "OPTIONAL_SHADOW10_25_SEEDS_29_43", "reason": "only remaining treatment with a favorable severe-class seed-17 signal, but primary and segmentation evidence are negative"},
+    {"family": "UAV-A07", "recommendation": "CLOSED_OPERATIONAL_REJECT", "reason": "Gaussian seed 17 has large primary deterioration and owner closure forbids later seeds"},
+    {"family": "UAV-M01", "recommendation": "BLOCKED", "reason": "no local DSM is matched to the five RGB sources and no download is authorized"},
+    {"family": "UAV-XE-CONFIRMATIONS", "recommendation": "DO_NOT_TREAT_AS_PREPROCESSING_CANDIDATES", "reason": "these are evaluation diagnostics with insufficient Idalia destroyed support, not new image treatments"}
+  ],
+  "scope_consequence": {
+    "original_phase11_scope": "repeat every non-approved registered treatment",
+    "audit_proposal": "prioritize one no-training GSD03-R160 feasibility audit, keep one optional shadow follow-up, and stop or block the rest",
+    "owner_scope_change_required": true,
+    "scope_changed_by_this_audit": false
+  },
+  "next_gate": "MIGUEL_REVIEWS_PENDING_PREPROCESSING_AUDIT_AND_CHOOSES_GSD03_R160_PREPARATION_A05_FOLLOWUP_OR_PIPELINE_FREEZE"
+}

@@ -1,0 +1,9 @@
+{
+  "candidate_id": "Y8-UAV-A01-ROT3-R160",
+  "error_message": "'delta'",
+  "error_type": "KeyError",
+  "next_gate": "RETURN_FAILURE_TO_MIGUEL_DO_NOT_RERUN",
+  "rerun_authorized": false,
+  "seed": 43,
+  "status": "FAILED_AUTHORIZATION_CONSUMED"
+}

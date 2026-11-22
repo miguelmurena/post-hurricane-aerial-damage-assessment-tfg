@@ -1,0 +1,123 @@
+{
+  "experiment_id": "UAV-P05-POLYGON-ALIGNMENT-BUFFER",
+  "created_date": "2026-08-01",
+  "config": {
+    "input_size": 96,
+    "epochs": 25,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "dropout": 0.2,
+    "initial_seeds": [
+      17,
+      29,
+      43
+    ],
+    "final_seeds": [
+      17,
+      29,
+      43,
+      59,
+      71
+    ],
+    "normalization": "uint8 / 127.5 - 1.0",
+    "augmentation": "none",
+    "loss": "cross_entropy",
+    "class_weighting": "n / (4 * class_count), computed from each fixed TRAIN subset",
+    "optimizer": "AdamW",
+    "scheduler": "none",
+    "checkpoint_policy": "final epoch; no early stopping",
+    "phash_threshold": 6,
+    "relevant_recall_drop": 0.05,
+    "torch_version": "2.2.2",
+    "device": "cpu"
+  },
+  "architecture": {
+    "name": "SmallDamageCNN",
+    "reference": "identical to UAV-P04",
+    "input_size": "96x96 RGB",
+    "pretrained_weights": false,
+    "all_weights_trainable": true
+  },
+  "phases": {
+    "train_10pct": {
+      "train_count": 69,
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "variants": [
+        "original_0pct",
+        "corrected_reference_0pct",
+        "original_buffer_10pct"
+      ]
+    },
+    "train_30pct_confirmation_if_eligible": {
+      "train_count": 207,
+      "seeds": [
+        17,
+        29,
+        43,
+        59,
+        71
+      ],
+      "variants": [
+        "original_0pct",
+        "original_buffer_10pct"
+      ]
+    },
+    "train_20pct_removed_before_results": true
+  },
+  "variants": [
+    {
+      "variant_id": "original_0pct",
+      "display_name": "Original 0%",
+      "margin_fraction": 0.0,
+      "masked": false
+    },
+    {
+      "variant_id": "corrected_reference_0pct",
+      "display_name": "Corrected 0% (oracle)",
+      "margin_fraction": 0.0,
+      "masked": false
+    },
+    {
+      "variant_id": "original_buffer_10pct",
+      "display_name": "Original +10%",
+      "margin_fraction": 0.1,
+      "masked": false
+    }
+  ],
+  "correction": {
+    "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+    "rule": "translate with the official adjustment whose start is nearest to the polygon",
+    "availability": "oracle/reference only; unavailable by default for a new orthomosaic"
+  },
+  "roi_rendering": {
+    "baseline": "original polygon 0% axis-aligned bounding box",
+    "corrected_reference": "corrected polygon 0% axis-aligned bounding box",
+    "practical_buffer": "original polygon bounding box expanded by 10% per corresponding side",
+    "resize": "bilinear RGB; nearest alpha",
+    "aspect_ratio": "preserved with symmetric black square padding",
+    "invalid_pixels": "alpha == 0 RGB black-filled",
+    "global_autocontrast": false,
+    "median_filter": false,
+    "fully_masked_building": false,
+    "random_translation": false
+  },
+  "primary_metric": "equal_event_macro_f1",
+  "selection_rule": "Positive paired 95% CI, wins both events and every paired seed, and no mean major/destroyed recall drop above 0.05. The corrected oracle is not deployable and cannot receive KEEP.",
+  "source_paths": {
+    "fixed_tiebreak_manifest": "reports/preprocessing/uav_p04_tiebreak/uav_p04_tiebreak_manifest.csv",
+    "nested_subset_manifest": "reports/preprocessing/uav_p04_classifier/uav_p04_looo_manifest.csv",
+    "geometry_summary": "reports/preprocessing/uav_p05_polygon_alignment/summary.json"
+  },
+  "test_access": {
+    "legacy_internal_test_manifest_rows_read": 0,
+    "legacy_internal_test_annotation_objects_decoded": 0,
+    "legacy_internal_test_pixel_reads": 0,
+    "official_test_files_read": 0,
+    "final_event_reads": 0
+  }
+}

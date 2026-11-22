@@ -1,0 +1,79 @@
+{
+  "all_scientific_checks_pass": true,
+  "candidate_id": "Y8-UAV-A01-FLIPS-HV-R160",
+  "control_id": "Y8-UAV-R160",
+  "laura_references": 0,
+  "laura_source_reads": 0,
+  "metrics": {
+    "balanced_accuracy": {
+      "candidate": 0.687815833264908,
+      "control": 0.6444875753436006,
+      "delta": 0.043328257921307456
+    },
+    "building_coverage": {
+      "candidate": 0.9722222222222222,
+      "control": 0.9248971193415638,
+      "delta": 0.04732510288065839
+    },
+    "dangerous_false_negative_count": {
+      "candidate": 61,
+      "control": 84,
+      "delta": -23.0
+    },
+    "destroyed_recall": {
+      "candidate": 0.8222222222222222,
+      "control": 0.8222222222222222,
+      "delta": 0.0
+    },
+    "equal_source_macro_f1": {
+      "candidate": 0.5617672481056829,
+      "control": 0.5454022003819196,
+      "delta": 0.01636504772376335
+    },
+    "ignore_aware_dice": {
+      "candidate": 0.9056030384272469,
+      "control": 0.8629181675117139,
+      "delta": 0.04268487091553297
+    },
+    "ignore_aware_foreground_mean_iou": {
+      "candidate": 0.851644854854434,
+      "control": 0.8123448100875145,
+      "delta": 0.039300044766919506
+    },
+    "ignore_aware_mask_map50_95": {
+      "candidate": 0.48062500020834825,
+      "control": 0.4579047770225005,
+      "delta": 0.022720223185847765
+    },
+    "major_recall": {
+      "candidate": 0.5652173913043478,
+      "control": 0.4492753623188406,
+      "delta": 0.1159420289855072
+    },
+    "pooled_macro_f1": {
+      "candidate": 0.6825322853228977,
+      "control": 0.6629944818727658,
+      "delta": 0.019537803450131896
+    },
+    "pooled_weighted_f1": {
+      "candidate": 0.6872036055639293,
+      "control": 0.6789391704730664,
+      "delta": 0.008264435090862943
+    }
+  },
+  "seed": 71,
+  "selected_checkpoint": {
+    "candidate_confidence": 0.5,
+    "candidate_epoch": 25,
+    "control_confidence": 0.75,
+    "control_epoch": 28
+  },
+  "source_macro_f1_delta": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": -0.06632193951742321,
+    "1001-San-Carlos-Island.geo.tif": 0.030246022484885393,
+    "1002-Ft-Myers-Beach-TFD.geo.tif": 0.005432826092085397,
+    "20210902-LA-DIV-01.geo.tif": 0.059981857019864804,
+    "20230830-SteinhatcheeRiver.geo.tif": 0.05248647253940408
+  },
+  "status": "PASS"
+}

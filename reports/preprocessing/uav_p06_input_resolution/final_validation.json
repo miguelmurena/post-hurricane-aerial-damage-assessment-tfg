@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "aggregate_table_reproduced": true,
+    "all_group_overlap_counts_zero": true,
+    "complete_expected_grid": true,
+    "confusion_matrices_recomputed": true,
+    "event_confusion_matrices_recomputed": true,
+    "event_metrics_recomputed": true,
+    "event_table_reproduced": true,
+    "fixed_payload_shape": true,
+    "handoff_artifact_validation_passed": true,
+    "leakage_audit_passed": true,
+    "metadata_matches_frozen_protocol": true,
+    "metrics_within_numeric_tolerance": true,
+    "no_internal_test_or_final_event_reads": true,
+    "overall_metrics_recomputed": true,
+    "paired_table_reproduced": true,
+    "predicted_class_matches_probability_argmax": true,
+    "probabilities_are_finite_and_normalized": true,
+    "same_evaluation_rows_and_truth_across_runs": true,
+    "same_initialization_within_each_paired_seed": true,
+    "selection_rule_reproduced": true,
+    "unique_run_ids": true
+  },
+  "counts": {
+    "metric_values_recomputed": 1035,
+    "predictions": 4965,
+    "raw_runs": 15
+  },
+  "manifest_sha256": "439266cad5b4c22754e4654371ea82ae23bde261f4cf5ca979c7a183d3ab99b5",
+  "maximum_absolute_metric_difference": 3.754552399537481e-08,
+  "numeric_tolerance": 1e-07,
+  "status": "pass",
+  "validated_date": "2026-08-02"
+}

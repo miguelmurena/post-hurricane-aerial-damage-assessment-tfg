@@ -1,0 +1,124 @@
+{
+  "proposal_id": "Y8-UAV-P11-PARAMETER-PROPOSALS-v1",
+  "parent_experiment_family_id": "Y8-UAV-REGISTRY-REPEAT-v1",
+  "created_date": "2026-08-11",
+  "status": "APPROVED_FROZEN",
+  "scientific_training_authorized": false,
+  "timing_epoch_authorized": false,
+  "candidate_results_may_be_viewed": false,
+  "scope": "TRAIN-only parameter audit for UAV-P09, UAV-A03 crop90/crop80, and UAV-A05",
+  "approval": {
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-11",
+    "approved_variants": [
+      "Y8-UAV-P09-BLUR",
+      "Y8-UAV-P09-ATTENUATED",
+      "Y8-UAV-A03-CROP90",
+      "Y8-UAV-A03-CROP80",
+      "Y8-UAV-A05-SHADOW10-25",
+      "Y8-UAV-A05-SHADOW25-50"
+    ],
+    "excluded_from_approval": ["Y8-UAV-A05-SHADOW-OBSERVED"],
+    "scope": "freeze exact numerical definitions and permit no-training implementation/static/visual audits; timing epochs and scientific training remain unauthorized",
+    "approved_methodology_amendment": {
+      "amendment_id": "Y8-UAV-A03-SINGLE-POLYGON-SAFETY-v1",
+      "approval_date": "2026-08-11",
+      "rule": "reduce the raster-and-retention maximum to the largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon",
+      "unchanged_retention_targets": [0.9, 0.8]
+    }
+  },
+  "dataset": {
+    "materialized_manifest": "outputs/local_context/yolov8_uav_phase7_dataset/materialized_manifest.csv",
+    "master_manifest": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+    "expected_materialized_manifest_sha256": "293cacabf9978e5904e2541628346149037f6209e6658ce3135d3f994d6c2014",
+    "expected_train_rows": 2270,
+    "render_size": 96,
+    "allowed_role": "TRAIN",
+    "final_event": "Hurricane Laura"
+  },
+  "common_visual_sample_manifest": "outputs/local_context/yolov8_uav_phase11_registry/common_visual_samples.csv",
+  "UAV-P09": {
+    "hypothesis": "Building evidence may be easier to learn when valid exterior context is weakened without modifying the released building polygon.",
+    "blur": {
+      "candidate_gaussian_radius_px": [1.5, 3.0, 5.0],
+      "approved_gaussian_radius_px": 3.0,
+      "review_status": "APPROVED_FROZEN",
+      "application_region": "alpha-valid pixels outside the released building polygon",
+      "building_pixels": "bit-exact unchanged",
+      "alpha_invalid_pixels": "restore RGB black",
+      "selection_rule": "choose the smallest radius with at least 50% median exterior gradient-energy reduction overall and at least 45% median reduction in every TRAIN source",
+      "metric": "mean absolute horizontal and vertical luminance difference over adjacent exterior-pixel pairs",
+      "validation_use": "deterministic preprocessing with no parameter fitting on VALIDATION"
+    },
+    "attenuation": {
+      "candidate_multipliers": [0.75, 0.5, 0.25],
+      "approved_exterior_multiplier": 0.5,
+      "review_status": "APPROVED_FROZEN",
+      "application_region": "alpha-valid pixels outside the released building polygon",
+      "building_pixels": "bit-exact unchanged",
+      "alpha_invalid_pixels": "restore RGB black",
+      "selection_rule": "choose the multiplier whose median exterior luminance ratio is closest to 0.50",
+      "validation_use": "deterministic preprocessing with no parameter fitting on VALIDATION"
+    }
+  },
+  "UAV-A03": {
+    "hypothesis": "Adaptive position jitter can vary building position while guaranteeing a predeclared minimum amount of released building evidence.",
+    "targets": [0.9, 0.8],
+    "review_status": "APPROVED_FROZEN",
+    "proposal": {
+      "directions": [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+      "direction_distribution": "uniform over the eight registered integer source-window directions",
+      "retention_denominator": "released-polygon area visible inside the original B00 source window; this avoids demanding evidence that is already outside a source raster",
+      "maximum_step": "largest integer source-pixel displacement that stays within the source raster and retains at least the target fraction of B00-visible polygon area",
+      "single_polygon_safety": "after the raster-and-retention maximum, use only the largest integer prefix starting at zero for which every selectable step produces one valid non-self-intersecting polygon",
+      "step_distribution": "discrete uniform from zero through the direction-specific maximum, inclusive",
+      "rendering": "same-size source window rendered to 96 with the fixed B00 renderer; no scaling",
+      "application_probability": 1.0,
+      "validation_augmentation": "none"
+    }
+  },
+  "UAV-A05": {
+    "hypothesis": "Synthetic cast shadows may improve robustness to partial roof darkening without treating dark RGB as missing data.",
+    "train_only_proxy": {
+      "luminance": "0.299R + 0.587G + 0.114B on alpha-valid released-polygon pixels",
+      "relative_dark_threshold": "luminance below 0.65 times the within-building median",
+      "transmission_proxy": "within-building luminance Q25 divided by Q75",
+      "warning": "dark roofs, damage, debris, and materials confound this proxy; it cannot identify real shadows"
+    },
+    "shared_shape": {
+      "type": "single linear half-plane cast shadow",
+      "direction_degrees": "uniform from 0 inclusive to 180 exclusive",
+      "target_coverage_reference": "fraction of alpha-valid released-building pixels on the shadowed side",
+      "soft_edge": "Gaussian blur of the half-plane mask",
+      "application_region": "all alpha-valid image pixels so the cast shadow remains spatially coherent",
+      "alpha_invalid_pixels": "restore RGB black",
+      "validation_augmentation": "none"
+    },
+    "variants": {
+      "Y8-UAV-A05-SHADOW10-25": {
+        "application_probability": 0.5,
+        "building_coverage_uniform": [0.1, 0.25],
+        "transmission_uniform": [0.7, 0.85],
+        "gaussian_radius_px_uniform": [2.0, 4.0],
+        "review_status": "APPROVED_FROZEN"
+      },
+      "Y8-UAV-A05-SHADOW25-50": {
+        "application_probability": 0.5,
+        "building_coverage_uniform": [0.25, 0.5],
+        "transmission_uniform": [0.55, 0.75],
+        "gaussian_radius_px_uniform": [3.0, 6.0],
+        "review_status": "APPROVED_FROZEN"
+      },
+      "Y8-UAV-A05-SHADOW-OBSERVED": {
+        "review_status": "BLOCKED_PROXY_CANNOT_IDENTIFY_REAL_SHADOWS",
+        "unblock_requirement": "manual TRAIN-only shadow annotation or another validated shadow detector, followed by a new approval before candidate results"
+      }
+    }
+  },
+  "artifacts": {
+    "sanitized_json": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/parameter_proposals.json",
+    "sanitized_group_csv": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/parameter_proposal_group_summary.csv",
+    "local_sample_csv": "outputs/local_context/yolov8_uav_phase11_registry/parameter_proposal_sample_audit.csv",
+    "local_visual_root": "outputs/local_context/yolov8_uav_phase11_registry/parameter_proposal_visuals"
+  }
+}

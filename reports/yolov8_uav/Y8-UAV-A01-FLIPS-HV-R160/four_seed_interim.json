@@ -1,0 +1,79 @@
+{
+  "all_scientific_checks_pass": true,
+  "candidate_id": "Y8-UAV-A01-FLIPS-HV-R160",
+  "claim_boundary": "within-known-source paired comparison only; not unseen-source, unseen-region, or unseen-event generalization",
+  "control_id": "Y8-UAV-R160",
+  "dangerous_false_negative_delta_by_seed": {
+    "17": -15,
+    "29": -10,
+    "43": -5,
+    "59": 18
+  },
+  "decision": "PENDING_SEED71_NO_FOUR_SEED_KEEP_OR_REJECT",
+  "final_confirmation_rule_evaluated": false,
+  "input_comparisons": {
+    "17": {
+      "path": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/comparison_to_r160_seed17.json",
+      "sha256": "04aa4001c4529003ac27874a64224b06c7069a23d02f241df42a5ab56cf9c9cb"
+    },
+    "29": {
+      "path": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed29/comparison_to_r160_seed29.json",
+      "sha256": "a08a6fb726c155aa8cf8f2131b96b69f1edb599153e4284d52c7c1961fd3321c"
+    },
+    "43": {
+      "path": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed43/comparison_to_r160_seed43.json",
+      "sha256": "e1a52cf85b13616df36dd46806aa667d0b69b0ed730fc31019418d4f37a77f0d"
+    },
+    "59": {
+      "path": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/seed59/comparison_to_r160_seed59.json",
+      "sha256": "1439703cab73e4e2670be619b1f86a5491335952f9771f7b0b183c5b881fc058"
+    }
+  },
+  "interim_observations": [
+    "The primary delta is positive in all four completed seeds.",
+    "The four-seed mean primary delta exceeds 0.01, but the registered confirmation requires exactly five seeds and is not evaluated here.",
+    "Seed 59 contains a severe-class counter-signal: major-damage recall delta -0.09420 and dangerous false negatives +18.",
+    "Four-seed mean severe recall deltas remain positive and dangerous false negatives average -3, but the seed-level direction is unstable.",
+    "Four-seed mean source deltas are positive for three sources and mildly negative for two; the largest gain remains concentrated in Steinhatchee/Idalia.",
+    "Segmentation improves at seed 59 but its four-seed mean coverage, Dice and foreground mean IoU deltas remain slightly negative."
+  ],
+  "laura_references": 0,
+  "laura_source_reads": 0,
+  "mean_deltas_vs_r160": {
+    "balanced_accuracy": 0.011002272408734026,
+    "building_coverage": -0.006687242798353893,
+    "dangerous_false_negative_count": -3.0,
+    "destroyed_recall": 0.013888888888888895,
+    "equal_source_macro_f1": 0.01894021127262127,
+    "ignore_aware_dice": -0.006463647169143549,
+    "ignore_aware_foreground_mean_iou": -0.006259775531451045,
+    "ignore_aware_mask_map50_95": 0.02234093004503672,
+    "major_recall": 0.018115942028985504,
+    "pooled_macro_f1": 0.013044002975136332,
+    "pooled_weighted_f1": 0.008184679424037139
+  },
+  "mean_source_macro_f1_delta_vs_r160": {
+    "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.00878040292814937,
+    "1001-San-Carlos-Island.geo.tif": 0.0015364517858672821,
+    "1002-Ft-Myers-Beach-TFD.geo.tif": -0.003146238430248277,
+    "20210902-LA-DIV-01.geo.tif": -0.005490314587220324,
+    "20230830-SteinhatcheeRiver.geo.tif": 0.09302075466655839
+  },
+  "next_gate": "MIGUEL_REVIEWS_FLIPS_SEED59_BEFORE_SEPARATELY_AUTHORIZING_B00_SEED71",
+  "primary_delta_by_seed": {
+    "17": 0.0034859409029731614,
+    "29": 0.04242667409948442,
+    "43": 0.022436272380468747,
+    "59": 0.007411957707558758
+  },
+  "primary_metric": "equal_source_macro_f1",
+  "primary_wins": 4,
+  "seeds": [
+    17,
+    29,
+    43,
+    59
+  ],
+  "status": "PASS_INTERIM_ONLY",
+  "total_seeds_required": 5
+}

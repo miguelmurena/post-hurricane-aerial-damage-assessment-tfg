@@ -1,0 +1,54 @@
+{
+  "experiment_id": "UAV-RTMDET-FIVE-ORTHO-R160-S17",
+  "execution_id": "RTMDET-SPLIT-20261020",
+  "base_config": "configs/uav_rtmdet_execution_seed17.json",
+  "base_config_sha256": "f84f4c8b49c75b6a3e1ea120d6ea0399d3953810ddb3879f574a923453de24a0",
+  "base_registration": "outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/execution_20261018/registration.json",
+  "base_registration_sha256": "81e6cbb95ce4bfffed82e6410eeda5ca7083220d435f68edb0195a604fb47b88",
+  "timing_receipt": "outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/execution_20261018/timing/receipt.json",
+  "timing_receipt_sha256": "9ae163ba26e9e12ccc0db1734a201377dde33372d0986bbee640bb6c0ba7c346",
+  "local_output_root": "outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/split_execution_20261020",
+  "parts": {
+    "parte1": [
+      "fold_01_kennedy_green",
+      "fold_02_san_carlos",
+      "fold_03_ft_myers"
+    ],
+    "parte2": [
+      "fold_04_ida",
+      "fold_05_idalia"
+    ]
+  },
+  "pause_at": "after full training, fixed evaluation and verification of fold3",
+  "scientific_recipe_changed": false,
+  "epochs_per_fold": 30,
+  "seed": 17,
+  "comparison_macro_f1": 0.42357982120034654,
+  "evaluation_buildings": 3242,
+  "independent_model_per_fold": true,
+  "reuse_technical_checkpoint": false,
+  "within_fold_resume": false,
+  "partial_retry": false,
+  "automatic_part2": false,
+  "time_policy": {
+    "prior_1_5x_gate_preserved_as_historical": true,
+    "owner_requested_same_experiment_in_two_manual_sessions": true,
+    "projected_total_hours": 9.438598595422288,
+    "projected_part_training_hours": {
+      "parte1": 5.490026764722719,
+      "parte2": 3.948571830699568
+    },
+    "includes_final_inference": false,
+    "new_timing_epoch": false,
+    "new_midrun_time_stop": false
+  },
+  "authorization": {
+    "manual_terminal_only": true,
+    "assistant_scientific_execution": false,
+    "final_event": false,
+    "downloads": false,
+    "installation": false,
+    "other_models_or_seeds": false,
+    "evidence": "y poder hacer el experimento de RTMDet en dos veces? tipo como si fuera el experimento todo de una vez pero en vez de todo de seguido dividido en dos, primero con un comando en mi terminal y luego con otro (sin que salga diferente que si lo hubieramos hecho todo en una sola ejecucion inninterumpida)"
+  }
+}

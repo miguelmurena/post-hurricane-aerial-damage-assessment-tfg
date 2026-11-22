@@ -1,0 +1,55 @@
+{
+  "seal_id": "Y8-UAV-FINAL-EVENT-SEAL-v1",
+  "status": "DECLARED_AND_SEALED",
+  "declaration_date": "2026-08-05",
+  "canonical_event_name": "Hurricane Laura",
+  "event_aliases": [
+    "Hurricane Laura"
+  ],
+  "project_role": "final_test_only",
+  "sealed_until_phase": 13,
+  "catalog": {
+    "repository": "CRASAR/CRASAR-U-DROIDs",
+    "revision": "16c84a44376d03b7f4e851c2389c321ef9d9c5f2",
+    "publisher_partition": "Train",
+    "imagery_modality": "sUAS",
+    "availability_check_scope": "catalogue paths and non-distribution metadata only",
+    "paired_building_damage_annotations_confirmed": true
+  },
+  "sealed_source_identifiers": [
+    "0827-A-01.geo.tif",
+    "0827-B-02.geo.tif"
+  ],
+  "pre_phase_13_access": {
+    "imagery_reads": 0,
+    "annotation_reads": 0,
+    "source_example_file_reads": 0,
+    "class_distribution_reads": 0,
+    "metric_reads": 0,
+    "catalogue_documentation_example_exposures": 1,
+    "aggregate_event_summary_exposures": 1,
+    "permitted_uses": []
+  },
+  "prohibited_uses": [
+    "development_manifest_inclusion",
+    "data_selection",
+    "preprocessing_selection",
+    "augmentation_selection",
+    "architecture_selection",
+    "hyperparameter_selection",
+    "checkpoint_selection",
+    "threshold_selection",
+    "early_stopping",
+    "normalization_statistics",
+    "failure_analysis"
+  ],
+  "claim_boundary": "Custom project-level unseen-event holdout; not the publisher's official untouched Test partition",
+  "declared_exposure_limitation": "The official dataset card automatically exposed an aggregate event summary and one annotation-schema example after Laura had already been selected provisionally. No Laura source file, image pixel, complete annotation, class distribution, or metric was read.",
+  "guard_policy": {
+    "normalization": "Unicode NFKC, case-folding, trim, and whitespace collapse",
+    "reject_event_alias_substring": true,
+    "reject_source_identifier_substring": true,
+    "scan_all_manifest_columns": true,
+    "fail_closed_on_invalid_seal": true
+  }
+}

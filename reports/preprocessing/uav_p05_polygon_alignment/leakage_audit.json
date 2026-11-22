@@ -1,0 +1,22 @@
+{
+  "status": "pass",
+  "train_count": 207,
+  "evaluation_count": 331,
+  "overlap_counts": {
+    "orthomosaic_group": 0,
+    "flight_group": 0,
+    "sequence_group": 0,
+    "exact_duplicate_group": 0,
+    "perceptual_duplicate_group": 0
+  },
+  "overlap_values": {
+    "orthomosaic_group": [],
+    "flight_group": [],
+    "sequence_group": [],
+    "exact_duplicate_group": [],
+    "perceptual_duplicate_group": []
+  },
+  "internal_test_rows": 0,
+  "official_test_rows": 0,
+  "final_event_rows": 0
+}

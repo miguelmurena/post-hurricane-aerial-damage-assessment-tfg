@@ -1,0 +1,293 @@
+{
+  "approval": {
+    "approval_date": "2026-08-11",
+    "approved_by": "Miguel",
+    "approved_methodology_amendment": {
+      "amendment_id": "Y8-UAV-A03-SINGLE-POLYGON-SAFETY-v1",
+      "approval_date": "2026-08-11",
+      "rule": "reduce the raster-and-retention maximum to the largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon",
+      "unchanged_retention_targets": [
+        0.9,
+        0.8
+      ]
+    },
+    "approved_variants": [
+      "Y8-UAV-P09-BLUR",
+      "Y8-UAV-P09-ATTENUATED",
+      "Y8-UAV-A03-CROP90",
+      "Y8-UAV-A03-CROP80",
+      "Y8-UAV-A05-SHADOW10-25",
+      "Y8-UAV-A05-SHADOW25-50"
+    ],
+    "excluded_from_approval": [
+      "Y8-UAV-A05-SHADOW-OBSERVED"
+    ],
+    "scope": "freeze exact numerical definitions and permit no-training implementation/static/visual audits; timing epochs and scientific training remain unauthorized"
+  },
+  "candidate_results_viewed": false,
+  "external_actions": {
+    "dependency_installs": 0,
+    "downloads": 0,
+    "external_services_accessed": 0
+  },
+  "implementation_audit": {
+    "loader_integration_report": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_loader_integration_audit.json",
+    "sanitized_report": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_implementation_audit.json",
+    "scientific_training_authorized": false,
+    "status": "PASS_READY_FOR_VISUAL_REVIEW_AND_TIMING_APPROVAL",
+    "timing_epoch_authorized": false,
+    "transform_protocol": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2"
+  },
+  "next_gate": "Review the passing implementation evidence and request separate approval before any timing epoch or scientific run",
+  "proposal_id": "Y8-UAV-P11-PARAMETER-PROPOSALS-v1",
+  "proposals": {
+    "UAV-A03": {
+      "audit": {
+        "crop80": {
+          "buildings_with_all_eight_directions_nonzero": 2265,
+          "buildings_with_all_eight_directions_nonzero_fraction": 0.9977973568281938,
+          "median_of_sample_median_direction_max_step_fraction": 0.21873143593764852,
+          "median_of_sample_median_direction_max_step_px": 80.75,
+          "minimum_observed_retention_at_direction_specific_maximum": 0.7999999999994188,
+          "population_median_zero_direction_fraction": 0.0,
+          "target_minimum_polygon_retention": 0.8
+        },
+        "crop90": {
+          "buildings_with_all_eight_directions_nonzero": 2265,
+          "buildings_with_all_eight_directions_nonzero_fraction": 0.9977973568281938,
+          "median_of_sample_median_direction_max_step_fraction": 0.1434627567851252,
+          "median_of_sample_median_direction_max_step_px": 50.0,
+          "minimum_observed_retention_at_direction_specific_maximum": 0.8999999999991408,
+          "population_median_zero_direction_fraction": 0.0,
+          "target_minimum_polygon_retention": 0.9
+        }
+      },
+      "hypothesis": "Adaptive position jitter can vary building position while guaranteeing a predeclared minimum amount of released building evidence.",
+      "proposal": {
+        "application_probability": 1.0,
+        "direction_distribution": "uniform over the eight registered integer source-window directions",
+        "directions": [
+          [
+            1,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ],
+        "maximum_step": "largest integer source-pixel displacement that stays within the source raster and retains at least the target fraction of B00-visible polygon area",
+        "rendering": "same-size source window rendered to 96 with the fixed B00 renderer; no scaling",
+        "retention_denominator": "released-polygon area visible inside the original B00 source window; this avoids demanding evidence that is already outside a source raster",
+        "single_polygon_safety": "after the raster-and-retention maximum, use only the largest integer prefix starting at zero for which every selectable step produces one valid non-self-intersecting polygon",
+        "step_distribution": "discrete uniform from zero through the direction-specific maximum, inclusive",
+        "validation_augmentation": "none"
+      },
+      "review_status": "APPROVED_FROZEN",
+      "targets": [
+        0.9,
+        0.8
+      ]
+    },
+    "UAV-A05": {
+      "audit": {
+        "interpretation": "descriptive dark-region proxy only; not a shadow label",
+        "observed_condition_status": "BLOCKED_PROXY_CANNOT_IDENTIFY_REAL_SHADOWS",
+        "proxy_dark_fraction": {
+          "maximum": 0.46016757547546217,
+          "mean": 0.19972564459382217,
+          "median": 0.19516197496321452,
+          "minimum": 0.0,
+          "q25": 0.11386662783925453,
+          "q75": 0.2828261448535
+        },
+        "proxy_transmission_q25_q75": {
+          "maximum": 0.991878431372549,
+          "mean": 0.6038745073205812,
+          "median": 0.6105514747804094,
+          "minimum": 0.1161842269596211,
+          "q25": 0.44681806777272903,
+          "q75": 0.7593163203874055
+        }
+      },
+      "hypothesis": "Synthetic cast shadows may improve robustness to partial roof darkening without treating dark RGB as missing data.",
+      "shared_shape": {
+        "alpha_invalid_pixels": "restore RGB black",
+        "application_region": "all alpha-valid image pixels so the cast shadow remains spatially coherent",
+        "direction_degrees": "uniform from 0 inclusive to 180 exclusive",
+        "soft_edge": "Gaussian blur of the half-plane mask",
+        "target_coverage_reference": "fraction of alpha-valid released-building pixels on the shadowed side",
+        "type": "single linear half-plane cast shadow",
+        "validation_augmentation": "none"
+      },
+      "train_only_proxy": {
+        "luminance": "0.299R + 0.587G + 0.114B on alpha-valid released-polygon pixels",
+        "relative_dark_threshold": "luminance below 0.65 times the within-building median",
+        "transmission_proxy": "within-building luminance Q25 divided by Q75",
+        "warning": "dark roofs, damage, debris, and materials confound this proxy; it cannot identify real shadows"
+      },
+      "variants": {
+        "Y8-UAV-A05-SHADOW-OBSERVED": {
+          "review_status": "BLOCKED_PROXY_CANNOT_IDENTIFY_REAL_SHADOWS",
+          "unblock_requirement": "manual TRAIN-only shadow annotation or another validated shadow detector, followed by a new approval before candidate results"
+        },
+        "Y8-UAV-A05-SHADOW10-25": {
+          "application_probability": 0.5,
+          "building_coverage_uniform": [
+            0.1,
+            0.25
+          ],
+          "gaussian_radius_px_uniform": [
+            2.0,
+            4.0
+          ],
+          "review_status": "APPROVED_FROZEN",
+          "transmission_uniform": [
+            0.7,
+            0.85
+          ]
+        },
+        "Y8-UAV-A05-SHADOW25-50": {
+          "application_probability": 0.5,
+          "building_coverage_uniform": [
+            0.25,
+            0.5
+          ],
+          "gaussian_radius_px_uniform": [
+            3.0,
+            6.0
+          ],
+          "review_status": "APPROVED_FROZEN",
+          "transmission_uniform": [
+            0.55,
+            0.75
+          ]
+        }
+      }
+    },
+    "UAV-P09": {
+      "attenuation": {
+        "building_pixel_maximum_absolute_difference": 0,
+        "candidates": {
+          "0.25": {
+            "distance_from_target_0_50": 0.2499990617410075,
+            "overall_median_exterior_luminance_ratio": 0.2500009382589925,
+            "selected_by_rule": false
+          },
+          "0.5": {
+            "distance_from_target_0_50": 3.8350543596354925e-06,
+            "overall_median_exterior_luminance_ratio": 0.5000038350543596,
+            "selected_by_rule": true
+          },
+          "0.75": {
+            "distance_from_target_0_50": 0.2499990617410075,
+            "overall_median_exterior_luminance_ratio": 0.7499990617410075,
+            "selected_by_rule": false
+          }
+        },
+        "metric_eligible_samples": 2268,
+        "recommendation_status": "APPROVED_FROZEN",
+        "recommended_exterior_multiplier": 0.5,
+        "zero_exterior_luminance_samples": 2
+      },
+      "blur": {
+        "building_pixel_maximum_absolute_difference": 0,
+        "candidates": {
+          "1.5": {
+            "overall_median_gradient_reduction": 0.46683396337344973,
+            "passes_predeclared_rule": false,
+            "source_median_gradient_reduction": {
+              "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.46252475914431695,
+              "1001-San-Carlos-Island.geo.tif": 0.4539284658711901,
+              "1002-Ft-Myers-Beach-TFD.geo.tif": 0.49618362371982117,
+              "20210902-LA-DIV-01.geo.tif": 0.4083343529429977,
+              "20230830-SteinhatcheeRiver.geo.tif": 0.47423143857459027
+            }
+          },
+          "3.0": {
+            "overall_median_gradient_reduction": 0.642240188583511,
+            "passes_predeclared_rule": true,
+            "source_median_gradient_reduction": {
+              "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.63689082622624,
+              "1001-San-Carlos-Island.geo.tif": 0.6349691754007813,
+              "1002-Ft-Myers-Beach-TFD.geo.tif": 0.6739905371768968,
+              "20210902-LA-DIV-01.geo.tif": 0.5857386272811721,
+              "20230830-SteinhatcheeRiver.geo.tif": 0.6464888232825783
+            }
+          },
+          "5.0": {
+            "overall_median_gradient_reduction": 0.7404021074872148,
+            "passes_predeclared_rule": true,
+            "source_median_gradient_reduction": {
+              "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.7245990967136,
+              "1001-San-Carlos-Island.geo.tif": 0.7345255022399639,
+              "1002-Ft-Myers-Beach-TFD.geo.tif": 0.7745043818581283,
+              "20210902-LA-DIV-01.geo.tif": 0.692365749357623,
+              "20230830-SteinhatcheeRiver.geo.tif": 0.7400830782210726
+            }
+          }
+        },
+        "metric_eligible_samples": 2268,
+        "no_measurable_exterior_samples": 2,
+        "recommendation_status": "APPROVED_FROZEN",
+        "recommended_gaussian_radius_px": 3.0
+      },
+      "hypothesis": "Building evidence may be easier to learn when valid exterior context is weakened without modifying the released building polygon."
+    }
+  },
+  "scientific_training_authorized": false,
+  "scope": {
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "labels": [
+      "no damage",
+      "minor damage",
+      "major damage",
+      "destroyed"
+    ],
+    "role": "TRAIN only",
+    "samples": 2270,
+    "sources": 5,
+    "validation_samples_read": 0
+  },
+  "status": "APPROVED_FROZEN_IMPLEMENTATION_AUDIT_PASS_REQUIRES_TIMING_APPROVAL",
+  "timing_epoch_authorized": false,
+  "training": {
+    "scientific_runs_started": 0,
+    "timing_epochs_run": 0
+  },
+  "visual_evidence": {
+    "A03_limitation": "geometry-only because the proposal audit uses the frozen materialized dataset and master geometry, not source GeoTIFF pixels",
+    "A05_limitation": "the red overlay is a dark-region proxy and must not be interpreted as ground-truth shadow",
+    "artifacts": [
+      "outputs/local_context/yolov8_uav_phase11_registry/parameter_proposal_visuals/P09_parameter_grid.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/parameter_proposal_visuals/A03_crop_geometry_proposals.png",
+      "outputs/local_context/yolov8_uav_phase11_registry/parameter_proposal_visuals/A05_shadow_proposals.png"
+    ],
+    "selection": "same 20 deterministic TRAIN buildings used by the registry preparation"
+  }
+}

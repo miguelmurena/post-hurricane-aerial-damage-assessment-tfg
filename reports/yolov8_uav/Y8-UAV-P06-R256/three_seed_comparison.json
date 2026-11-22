@@ -1,0 +1,177 @@
+{
+  "candidate_id": "Y8-UAV-P06-R256",
+  "comparison_to_b00": {
+    "all_scientific_checks_pass": true,
+    "control": "Y8-UAV-B00",
+    "mean_candidate_minus_control": {
+      "balanced_accuracy": 0.04191510866702678,
+      "building_coverage": 0.014060356652949246,
+      "class_f1": {
+        "destroyed": 0.04445356455222301,
+        "major damage": 0.06250512949251229,
+        "minor damage": 0.02028835576215271,
+        "no damage": 0.027337539089853074
+      },
+      "class_recall": {
+        "destroyed": 0.09259259259259256,
+        "major damage": -0.0024154589371980415,
+        "minor damage": 0.019607843137254905,
+        "no damage": 0.057875457875457816
+      },
+      "combined_major_destroyed_recall": 0.024853801169590684,
+      "dangerous_false_negative_count": -5.666666666666667,
+      "destroyed_recall": 0.09259259259259256,
+      "equal_source_macro_f1": 0.052596981119372076,
+      "ignore_aware_dice": 0.016574311261793356,
+      "ignore_aware_foreground_mean_iou": 0.01852214445287792,
+      "ignore_aware_mask_map50_95": 0.04798591173432439,
+      "major_recall": -0.0024154589371980415,
+      "missed_building_rate": -0.014060356652949246,
+      "pooled_macro_f1": 0.03864614722418528,
+      "pooled_weighted_f1": 0.03181938660577369,
+      "source_macro_f1": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.07502268597271877,
+        "1001-San-Carlos-Island.geo.tif": 0.09566396822015259,
+        "1002-Ft-Myers-Beach-TFD.geo.tif": 0.013310450886132696,
+        "20210902-LA-DIV-01.geo.tif": 0.03831101559696929,
+        "20230830-SteinhatcheeRiver.geo.tif": 0.04067678492088702
+      }
+    },
+    "mean_nonnegative_source_count": 5,
+    "paired_seed_losses": 0,
+    "paired_seed_results": [
+      {
+        "dangerous_false_negative_delta": -9,
+        "destroyed_recall_delta": 0.07777777777777772,
+        "equal_source_macro_f1_delta": 0.03809846261543837,
+        "major_recall_delta": 0.02173913043478265,
+        "seed": 17
+      },
+      {
+        "dangerous_false_negative_delta": -12,
+        "destroyed_recall_delta": 0.07777777777777772,
+        "equal_source_macro_f1_delta": 0.0673507914146701,
+        "major_recall_delta": 0.03623188405797101,
+        "seed": 29
+      },
+      {
+        "dangerous_false_negative_delta": 4,
+        "destroyed_recall_delta": 0.12222222222222223,
+        "equal_source_macro_f1_delta": 0.05234168932800776,
+        "major_recall_delta": -0.06521739130434778,
+        "seed": 43
+      }
+    ],
+    "paired_seed_ties": 0,
+    "paired_seed_wins": 3,
+    "seeds": [
+      17,
+      29,
+      43
+    ]
+  },
+  "comparison_to_r160": {
+    "all_scientific_checks_pass": true,
+    "control": "Y8-UAV-R160",
+    "mean_candidate_minus_control": {
+      "balanced_accuracy": 0.014878704449187374,
+      "building_coverage": -0.007201646090534974,
+      "class_f1": {
+        "destroyed": 0.015807185031157373,
+        "major damage": 0.02601955845457556,
+        "minor damage": -0.008623072188406392,
+        "no damage": 0.024265374338757677
+      },
+      "class_recall": {
+        "destroyed": 0.04444444444444443,
+        "major damage": 0.016908212560386476,
+        "minor damage": -0.031141868512110742,
+        "no damage": 0.029304029304029273
+      },
+      "combined_major_destroyed_recall": 0.020467836257309968,
+      "dangerous_false_negative_count": -4.666666666666667,
+      "destroyed_recall": 0.04444444444444443,
+      "equal_source_macro_f1": 0.006004228383739522,
+      "ignore_aware_dice": -0.007894530717041234,
+      "ignore_aware_foreground_mean_iou": -0.008381005738758366,
+      "ignore_aware_mask_map50_95": 0.0005850809741444288,
+      "major_recall": 0.016908212560386476,
+      "missed_building_rate": 0.007201646090534979,
+      "pooled_macro_f1": 0.014367261409021004,
+      "pooled_weighted_f1": 0.013952698746112083,
+      "source_macro_f1": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": 0.03913165199578097,
+        "1001-San-Carlos-Island.geo.tif": 0.02914361394449379,
+        "1002-Ft-Myers-Beach-TFD.geo.tif": -0.02836957451856607,
+        "20210902-LA-DIV-01.geo.tif": 0.01821169700574295,
+        "20230830-SteinhatcheeRiver.geo.tif": -0.028096246508754013
+      }
+    },
+    "mean_nonnegative_source_count": 3,
+    "paired_seed_losses": 1,
+    "paired_seed_results": [
+      {
+        "dangerous_false_negative_delta": -20,
+        "destroyed_recall_delta": 0.033333333333333326,
+        "equal_source_macro_f1_delta": -0.013159871744289231,
+        "major_recall_delta": 0.09420289855072467,
+        "seed": 17
+      },
+      {
+        "dangerous_false_negative_delta": 4,
+        "destroyed_recall_delta": 0.09999999999999998,
+        "equal_source_macro_f1_delta": 0.019454864246114645,
+        "major_recall_delta": -0.050724637681159424,
+        "seed": 29
+      },
+      {
+        "dangerous_false_negative_delta": 2,
+        "destroyed_recall_delta": 0.0,
+        "equal_source_macro_f1_delta": 0.011717692649393152,
+        "major_recall_delta": 0.00724637681159418,
+        "seed": 43
+      }
+    ],
+    "paired_seed_ties": 0,
+    "paired_seed_wins": 2,
+    "seeds": [
+      17,
+      29,
+      43
+    ]
+  },
+  "decision_against_registered_b00_control": "NEEDS FULL DATA \u2014 STRONG IMPROVEMENT ELIGIBLE FOR FIVE-SEED CONFIRMATION",
+  "final_event": {
+    "name": "Hurricane Laura",
+    "references": 0,
+    "source_reads": 0,
+    "status": "SEALED"
+  },
+  "five_seed_confirmation_completed": false,
+  "keep_allowed": false,
+  "large_deterioration_reject_checks": {
+    "all_scientific_checks_pass": true,
+    "loses_at_least_two_of_three_paired_seeds": false,
+    "mean_dangerous_false_negatives_do_not_decrease": false,
+    "mean_destroyed_recall_does_not_improve_by_0p05": false,
+    "mean_equal_source_delta_below_negative_boundary": false,
+    "mean_major_recall_does_not_improve_by_0p05": true
+  },
+  "next_gate": "MIGUEL_REVIEWS_THREE_SEED_R256_BEFORE_ANY_FIVE_SEED_CONFIRMATION_OR_OTHER_CANDIDATE",
+  "parallel_m10_r160_job_touched": false,
+  "r160_incremental_reading": "R256_PRIMARY_ADVANTAGE",
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "status": "PASS",
+  "strong_improvement_checks": {
+    "all_scientific_checks_pass": true,
+    "at_least_three_nonnegative_mean_sources": true,
+    "mean_destroyed_recall_drop_within_0p05": true,
+    "mean_equal_source_delta_above_boundary": true,
+    "mean_major_recall_drop_within_0p05": true,
+    "wins_at_least_two_of_three_paired_seeds": true
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "input": {
+    "size": 160,
+    "augmentation": "none",
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "roi": "box of predicted YOLO mask; RGB exterior preserved, zero context margin; fit-inside bilinear with black padding; nearest validity, reset invalid RGB to black",
+    "alpha_validity": "alpha>0; IGNORE255; original building rejected only if polygon invalid fraction>0.50",
+    "gt_mask_at_inference": false,
+    "gt_box_at_inference": false
+  },
+  "training": {
+    "architecture": "model-specific full four-class classifier",
+    "seed": 17,
+    "epochs": 30,
+    "batch_size": 16,
+    "device": "cpu",
+    "threads": 4,
+    "workers": 0,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "epsilon": 1e-08,
+    "scheduler": "CosineAnnealingLR",
+    "eta_min": 3e-06,
+    "loss": "cross_entropy",
+    "label_smoothing": 0.0,
+    "class_weights": null,
+    "full_fine_tuning": true,
+    "dropout": 0.2,
+    "drop_last": false,
+    "amp": false,
+    "sampling": "torch.randperm without replacement; independent generator seed=17+zero_based_epoch",
+    "frozen_encoders": false,
+    "head": "MobileNet historical native four-class classifier with dropout0.2; DINO mean-patch encoder plus Linear384,4",
+    "validation": "INNER source only; detected-target cross entropy; OUTER never evaluated during fitting",
+    "checkpoint_selection": "strict minimum INNER loss; earliest exact tie; patience5; maximum30 epochs"
+  },
+  "models": {
+    "mobilenet": {
+      "display_name": "MobileNetV3 Small",
+      "architecture": "torchvision.mobilenet_v3_small",
+      "pooling": "features -> avgpool -> flatten (576)",
+      "num_features": 576,
+      "local_weight": "outputs/local_context/uav_mobilenet_v3_small_seed17/weights/mobilenet_v3_small-047dcff4.pth",
+      "size_bytes": 10306551,
+      "sha256": "047dcff4addef86ea5bc2eff13c9614dc11f47ab1160d0a71a25e7db994f4e1f",
+      "pretraining": "ImageNet1K V1",
+      "license": "Existing Torchvision weight terms",
+      "source": "https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html",
+      "hypothesis": "A small supervised texture encoder may classify roof damage more effectively after explicit localization than the existing joint YOLO damage head.",
+      "full_classifier_head": "Historical native FC576->1024->4 with Hardswish/dropout0.2; all layers trainable"
+    },
+    "dinov3": {
+      "display_name": "DINOv3 ViT-S/16",
+      "timm_name": "vit_small_patch16_dinov3.lvd1689m",
+      "original_num_classes": 0,
+      "num_features": 384,
+      "nominal_pretraining_input": 256,
+      "repo": "timm/vit_small_patch16_dinov3.lvd1689m",
+      "revision": "3bf4720a82ec2066db88137180ff1f83a675cef0",
+      "filename": "model.safetensors",
+      "size_bytes": 86362376,
+      "sha256": "2a1ec16ae28ffa07bc0ead0241ee7df9fc26451fe6f9f839b7b3afa0a906b040",
+      "license": "DINOv3 custom license",
+      "license_url": "https://ai.meta.com/resources/models-and-libraries/dinov3-license/",
+      "source": "https://github.com/facebookresearch/dinov3",
+      "hypothesis": "Self-supervised patch features may improve severe-damage recall on YOLO-localized roofs versus the same frozen-head MobileNet system.",
+      "local_weight": "outputs/local_context/uav_pretrained_segmentation_seed17/weights/dinov3.safetensors",
+      "pooling": "mean final spatial patch tokens; CLS/register prefix excluded by timm global_pool=avg",
+      "full_classifier_head": "Trainable mean-patch ViT-S/16 plus new Linear384->4"
+    }
+  },
+  "environment": {
+    "python": "3.13.2",
+    "packages": {
+      "ultralytics": "8.4.104",
+      "torch": "2.13.0",
+      "torchvision": "0.28.0",
+      "numpy": "2.5.2",
+      "pillow": "12.3.0",
+      "timm": "1.0.30",
+      "safetensors": "0.6.2"
+    }
+  },
+  "evaluation": {
+    "confidence_threshold": 0.5,
+    "instance_match_mask_iou": 0.5,
+    "ap_iou_thresholds": [
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "diagnostic_thresholds": [],
+    "primary_metric": "pooled OOF combined major/destroyed recall including missed buildings",
+    "secondary_metrics": [
+      "macro_f1",
+      "weighted_f1",
+      "balanced_accuracy",
+      "equal_source_macro_f1",
+      "per_class_precision_recall_f1",
+      "severe_FN_FP",
+      "building_coverage",
+      "missed_building_rate",
+      "mean_IoU",
+      "foreground_mean_IoU",
+      "per_class_IoU",
+      "Dice",
+      "mask_AP50_95",
+      "detection_calibration"
+    ],
+    "decision_rule": {
+      "severe_recall_must_improve_yolo_control": true,
+      "severe_fn_must_not_increase": true,
+      "equal_source_macro_f1_floor_delta": -0.01,
+      "supported_cell_minimum": 20,
+      "major_destroyed_recall_floor_delta": -0.05
+    },
+    "single_seed_decision": "PENDING",
+    "ground_truth_in_prediction": false,
+    "confidence_semantics": "YOLO localization score, not classifier probability; same proposal eligibility/geometry for both classifiers",
+    "classification": "argmax four-class softmax; no abstention or softmax threshold",
+    "conditional_calibration": "softmax ECE15, Brier and NLL on matched detected targets; explicit missing/excluded denominator",
+    "checkpoint_selection": "selected by INNER loss before any OUTER model evaluation"
+  },
+  "vendor_root": "outputs/local_context/uav_pretrained_segmentation_seed17/vendor",
+  "experiment_id": "UAV-HYBRID-NESTED-ORTHO-R160-S17",
+  "date": "2026-10-10",
+  "local_output_root": "outputs/local_context/uav_hybrid_nested_orthomosaics_seed17",
+  "parent_config": "configs/uav_pretrained_segmentation_seed17.json",
+  "parent_config_sha256": "d847d1a71e6f30776ca79338f88b0b2c26416b670f026ab79598d89c09c59f32",
+  "reference_config": "configs/yolov8_uav_orthomosaic_resampling_seed17.json",
+  "reference_config_sha256": "d26265014d996ec63e7af4479fcd0f0491733b793d537c570e525a1c1caa320f",
+  "reference_preparation": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17/preparation_summary.json",
+  "reference_preparation_sha256": "efc07483e20e8f0f3d99227357ba051d0ed4223c7d591f06c7db34f8d3d73a7b",
+  "classes": [
+    "no damage",
+    "minor damage",
+    "major damage",
+    "destroyed"
+  ],
+  "yolo_reference": {
+    "condition": "control",
+    "root": "outputs/local_context/yolov8_uav_orthomosaic_resampling_seed17",
+    "summary": "reports/yolov8_uav/Y8-UAV-ORTHO-RESAMPLE-S17/summary.json",
+    "validation": "reports/yolov8_uav/Y8-UAV-ORTHO-RESAMPLE-S17/validation.json",
+    "require_completed_folds": 5,
+    "new_yolo_inference": false,
+    "maximum_new_yolo_runs": 0
+  },
+  "segmenter": {
+    "proposal_floor": 0.001,
+    "confidence_threshold": 0.5,
+    "nms_iou": 0.7,
+    "max_det": 300,
+    "retina_masks": true,
+    "end2end": false,
+    "batch": 16,
+    "training_association": "first confidence-ranked TRAIN proposal with confidence>=0.50 and ignore-aware mask IoU>=0.50; no fallback; one per TRAIN building",
+    "train_proposals": "in-sample within TRAIN, not cross-fitted; attrition by event/source/class required",
+    "damage_labels": "original YOLO labels discarded by classifier; original confidence retained as localization score",
+    "display_name": "Fresh core-TRAIN YOLOv8n-seg, selected on INNER loss",
+    "frozen_after_inner_selection": true,
+    "new_trainings": 5
+  },
+  "detector": {
+    "weights": {
+      "name": "yolov8n-seg.pt",
+      "local_path": "outputs/local_context/yolov8_uav_phase8_smoke/weights/yolov8n-seg.pt",
+      "size_bytes": 7071756,
+      "sha256": "a7cd8f929e1903d78a12a48efecab430209f18dc46cb96c3599a5980c63c423c"
+    },
+    "training": {
+      "epochs": 30,
+      "imgsz": 160,
+      "batch": 16,
+      "workers": 0,
+      "seed": 17,
+      "deterministic": true,
+      "patience": 0,
+      "save": true,
+      "save_period": -1,
+      "cache": false,
+      "rect": false,
+      "optimizer": "auto",
+      "pretrained": true,
+      "amp": false,
+      "overlap_mask": true,
+      "mask_ratio": 4,
+      "plots": false,
+      "augmentation": {
+        "hsv_h": 0.0,
+        "hsv_s": 0.0,
+        "hsv_v": 0.0,
+        "degrees": 0.0,
+        "translate": 0.0,
+        "scale": 0.0,
+        "shear": 0.0,
+        "perspective": 0.0,
+        "flipud": 0.0,
+        "fliplr": 0.0,
+        "bgr": 0.0,
+        "mosaic": 0.0,
+        "mixup": 0.0,
+        "cutmix": 0.0,
+        "copy_paste": 0.0,
+        "erasing": 0.0,
+        "multi_scale": 0.0
+      }
+    },
+    "environment": {
+      "python": "3.13.2",
+      "ultralytics": "8.4.104",
+      "torch": "2.13.0",
+      "torchvision": "0.28.0",
+      "platform": "macOS arm64",
+      "device": "cpu",
+      "virtual_environment": ".venv",
+      "lock_file": "requirements-yolov8-lock.txt",
+      "lock_file_sha256": "a9982e9ffcf5e0989356bbc17d69ff3882693159a90a6a1dc52b406decb3ba71"
+    },
+    "loss_components": [
+      "box_loss",
+      "seg_loss",
+      "cls_loss",
+      "dfl_loss"
+    ],
+    "selection": "strict minimum sum of four INNER losses; earliest exact tie; EMA fp32 checkpoint"
+  },
+  "split": {
+    "outer": "each of the five original development source holdouts exactly once",
+    "inner": "one complete source from outer TRAIN; maximize minimum four-class support; lexicographic source name breaks ties",
+    "inner_uses_outer_labels_or_metrics": false,
+    "core_train_sources": 3,
+    "inner_sources": 1,
+    "outer_sources": 1,
+    "total_buildings": 3242,
+    "isolation_fields": [
+      "source_file",
+      "building_id",
+      "building_group_id",
+      "split_group_id",
+      "image_raw_sha256",
+      "image_file_sha256"
+    ],
+    "selection_patience": 5,
+    "minimum_delta": 0.0,
+    "refit_on_core_plus_inner": false
+  },
+  "folds": [
+    {
+      "fold_id": "fold_01_kennedy_green",
+      "held_out_source": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+      "train_crops": 2254,
+      "validation_crops": 988
+    },
+    {
+      "fold_id": "fold_02_san_carlos",
+      "held_out_source": "1001-San-Carlos-Island.geo.tif",
+      "train_crops": 2665,
+      "validation_crops": 577
+    },
+    {
+      "fold_id": "fold_03_ft_myers",
+      "held_out_source": "1002-Ft-Myers-Beach-TFD.geo.tif",
+      "train_crops": 2481,
+      "validation_crops": 761
+    },
+    {
+      "fold_id": "fold_04_ida",
+      "held_out_source": "20210902-LA-DIV-01.geo.tif",
+      "train_crops": 2900,
+      "validation_crops": 342
+    },
+    {
+      "fold_id": "fold_05_idalia",
+      "held_out_source": "20230830-SteinhatcheeRiver.geo.tif",
+      "train_crops": 2668,
+      "validation_crops": 574
+    }
+  ],
+  "authorization": {
+    "evidence": "pues quiero que los experimentos sean para el conjunto entero de ortomosaicos; Preparar una nueva comparaci\u00f3n con control de sobreajuste",
+    "preparation": true,
+    "manual_terminal_only": true,
+    "assistant_scientific_execution": false,
+    "launch_mode": "MANUAL_COMMAND_NO_CONFIRMATION",
+    "downloads": false,
+    "installations": false,
+    "external_service": false,
+    "final_event": false,
+    "partial_retry_resume": false,
+    "extra_seeds": false,
+    "automatic_winner_or_keep": false,
+    "scope": "Prepare exactly five fresh YOLO and ten full-classifier fits, seed17, max30 epochs; Miguel launches manually. No reactivation of cancelled historical DINO runs."
+  },
+  "planned_budget": {
+    "outer_folds": 5,
+    "fresh_detector_trainings": 5,
+    "classifier_trainings": 10,
+    "maximum_total_trainings": 15,
+    "maximum_epochs_per_training": 30,
+    "maximum_total_epochs": 450,
+    "shared_detector_inference_cases": 16210,
+    "wall_seconds_estimate": null
+  },
+  "storage": {
+    "reserve_bytes": 536870912,
+    "checkpoint_retention": "one selected complete checkpoint per model/fold, strict INNER improvement replaces it atomically; no resume; all loss traces retained",
+    "input_materialization": "symlinks only; no source image copies",
+    "feature_cache": false
+  },
+  "scientific_decision": "PENDING",
+  "claim_boundary": "Development-only, one seed, source-held-out internally selected comparison on all3242 buildings. Three core sources per fold, no core+inner refit. Historical four-source/fixed30 results are contextual, not a paired early-stopping ablation. Annotation-centered crops, in-sample TRAIN proposals and detected-only classifier selection remain limitations. No unseen-event or whole-raster inference claim, final-event use, threshold tuning or automatic KEEP."
+}

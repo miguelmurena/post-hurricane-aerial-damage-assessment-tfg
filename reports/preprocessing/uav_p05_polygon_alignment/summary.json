@@ -1,0 +1,300 @@
+{
+  "experiment_id": "UAV-P05-POLYGON-ALIGNMENT-BUFFER",
+  "created_date": "2026-08-01",
+  "phase": "geometry_audit",
+  "status": "complete",
+  "decision": "PENDING",
+  "audit_conclusion": "MATERIAL ALIGNMENT LOSS EXISTS; CLASSIFIER GATE PASSED",
+  "classifier_permitted": true,
+  "scope": {
+    "manifest": "UAV-P04 fixed tie-break manifest",
+    "audit_role": "train",
+    "audit_count": 207,
+    "train_10pct_count_reserved_for_classifier": 69,
+    "train_20pct_removed_before_results": true,
+    "train_30pct_count": 207,
+    "fixed_evaluation_count_reserved_for_classifier": 331,
+    "official_partition": "Train only",
+    "events": [
+      "Hurricane Ian",
+      "Hurricane Ida"
+    ],
+    "orthomosaics": [
+      "1001-San-Carlos-Island.geo.tif",
+      "20210901-Cocodrie-1.geo.tif"
+    ]
+  },
+  "method": {
+    "released_polygon_state": "unadjusted coordinates in building_damage_assessment pixels",
+    "correction_rule": "translate each polygon by the adjustment whose start is nearest to the polygon",
+    "adjustment_direction": "first point (unadjusted) to second point (aligned)",
+    "direct_adjustment_tolerance_pixels": 2.0,
+    "polygon_iou": "deterministic 4x supersampled raster approximation",
+    "containment": "continuous polygon clipped to the inclusive UAV-P04 pixel-window rectangle",
+    "inference_availability": "reference/oracle only; adjustment vectors are not assumed for a new orthomosaic",
+    "chart_contract": {
+      "question": "How much corrected building area is lost and recovered?",
+      "surface": "local static PNG under outputs/local_context",
+      "families": [
+        "distribution",
+        "comparison",
+        "recovery benchmark"
+      ],
+      "data_grain": "one fixed TRAIN-30% building; n=207",
+      "palette_policy": "hard two-root cap plus neutrals",
+      "non_color_distinction": "direct labels, ordering, and line styles",
+      "qa": "inspect exported PNG at original resolution"
+    }
+  },
+  "source_metadata": {
+    "repository": "CRASAR/CRASAR-U-DROIDs",
+    "revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+    "downloaded_date": "2026-08-01",
+    "combined_size_bytes": 28479,
+    "authorized_limit_bytes": 52428800,
+    "files": [
+      {
+        "orthomosaic": "1001-San-Carlos-Island.geo.tif",
+        "event": "Hurricane Ian",
+        "relative_path": "train/annotations/UAS/building_alignment_adjustments/1001-San-Carlos-Island.geo.tif.json",
+        "source_url": "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/c3f5421e1167bb7e88a765e3afa38bebd9898479/train/annotations/UAS/building_alignment_adjustments/1001-San-Carlos-Island.geo.tif.json",
+        "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+        "size_bytes": 4806,
+        "sha256": "92ced72cb42077582064a83dc0eff30bbec96463d2078c413e43cd29806b8c60",
+        "adjustment_count": 92,
+        "schema_valid": true
+      },
+      {
+        "orthomosaic": "1002-Ft-Myers-Beach-TFD.geo.tif",
+        "event": "Hurricane Ian",
+        "relative_path": "train/annotations/UAS/building_alignment_adjustments/1002-Ft-Myers-Beach-TFD.geo.tif.json",
+        "source_url": "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/c3f5421e1167bb7e88a765e3afa38bebd9898479/train/annotations/UAS/building_alignment_adjustments/1002-Ft-Myers-Beach-TFD.geo.tif.json",
+        "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+        "size_bytes": 12878,
+        "sha256": "e16573b84261a71009fc924f7bdf1e9b86b7c39633832fc21545c463ffb2d6bf",
+        "adjustment_count": 242,
+        "schema_valid": true
+      },
+      {
+        "orthomosaic": "20210901-Cocodrie-1.geo.tif",
+        "event": "Hurricane Ida",
+        "relative_path": "train/annotations/UAS/building_alignment_adjustments/20210901-Cocodrie-1.geo.tif.json",
+        "source_url": "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/c3f5421e1167bb7e88a765e3afa38bebd9898479/train/annotations/UAS/building_alignment_adjustments/20210901-Cocodrie-1.geo.tif.json",
+        "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+        "size_bytes": 3959,
+        "sha256": "c9138a7d368ce3f6901e0c22298b9d0f75cbc1e509deab1628475881324e2402",
+        "adjustment_count": 71,
+        "schema_valid": true
+      },
+      {
+        "orthomosaic": "20210902-LA-DIV-01.geo.tif",
+        "event": "Hurricane Ida",
+        "relative_path": "train/annotations/UAS/building_alignment_adjustments/20210902-LA-DIV-01.geo.tif.json",
+        "source_url": "https://huggingface.co/datasets/CRASAR/CRASAR-U-DROIDs/resolve/c3f5421e1167bb7e88a765e3afa38bebd9898479/train/annotations/UAS/building_alignment_adjustments/20210902-LA-DIV-01.geo.tif.json",
+        "source_revision": "c3f5421e1167bb7e88a765e3afa38bebd9898479",
+        "size_bytes": 6836,
+        "sha256": "666e58499da1d2b830f17f4972a3927aa4598fa4e8feb52a759d7e8048ec3849",
+        "adjustment_count": 130,
+        "schema_valid": true
+      }
+    ]
+  },
+  "material_problem_gate": {
+    "material_problem": true,
+    "conditions": {
+      "at_least_10pct_lose_gt_1pct": true,
+      "at_least_5pct_lose_gt_10pct": true,
+      "major_at_least_10pct_lose_gt_1pct": true,
+      "destroyed_at_least_10pct_lose_gt_1pct": true
+    },
+    "overall_affected_gt_1pct_fraction": 0.7584541062801933,
+    "overall_severe_gt_10pct_fraction": 0.09178743961352658,
+    "minority_classes": {
+      "major damage": {
+        "count": 38,
+        "affected_gt_1pct_count": 30,
+        "affected_gt_1pct_fraction": 0.7894736842105263
+      },
+      "destroyed": {
+        "count": 20,
+        "affected_gt_1pct_count": 19,
+        "affected_gt_1pct_fraction": 0.95
+      }
+    }
+  },
+  "buffer_selection": {
+    "selected_buffer_fraction": 0.1,
+    "selected_variant": "original_buffer_10pct",
+    "reason": "Neither reaches 95%, but 10% has at least a 10-point recovery advantage.",
+    "affected_count": 157,
+    "recovery_5pct_fraction": 0.7006369426751592,
+    "recovery_10pct_fraction": 0.9363057324840764,
+    "recovery_target_per_building": 0.99,
+    "population_target": 0.95,
+    "clear_advantage_threshold": 0.1
+  },
+  "overall_geometry": {
+    "group_type": "overall",
+    "group_value": "all",
+    "sample_count": 207,
+    "affected_gt_1pct_count": 157,
+    "affected_gt_1pct_fraction": 0.7584541062801933,
+    "severe_gt_10pct_count": 19,
+    "severe_gt_10pct_fraction": 0.09178743961352658,
+    "direct_adjustment_count": 41,
+    "direct_adjustment_fraction": 0.19806763285024154,
+    "correction_available_count": 207,
+    "correction_available_fraction": 1.0,
+    "affected_recovered_5pct_count": 110,
+    "affected_recovered_10pct_count": 147,
+    "affected_recovered_5pct_fraction": 0.7006369426751592,
+    "affected_recovered_10pct_fraction": 0.9363057324840764,
+    "polygon_iou_mean": 0.7751632118223547,
+    "polygon_iou_median": 0.7776688117409348,
+    "polygon_iou_p05": 0.6234157904678432,
+    "polygon_iou_p95": 0.9221493509247609,
+    "polygon_iou_min": 0.277878168510246,
+    "polygon_iou_max": 0.9966477079111292,
+    "centroid_displacement_pixels_mean": 32.78496146067515,
+    "centroid_displacement_pixels_median": 30.264081220449857,
+    "centroid_displacement_pixels_p05": 12.401111079250848,
+    "centroid_displacement_pixels_p95": 63.74427603226292,
+    "centroid_displacement_pixels_min": 0.7603453162872773,
+    "centroid_displacement_pixels_max": 114.9804331179875,
+    "centroid_displacement_bbox_diagonal_fraction_mean": 0.05750054193535381,
+    "centroid_displacement_bbox_diagonal_fraction_median": 0.0586652200762852,
+    "centroid_displacement_bbox_diagonal_fraction_p05": 0.017803487492984934,
+    "centroid_displacement_bbox_diagonal_fraction_p95": 0.10597992204087832,
+    "centroid_displacement_bbox_diagonal_fraction_min": 0.0012337660717934265,
+    "centroid_displacement_bbox_diagonal_fraction_max": 0.15524245515308657,
+    "area_change_fraction_mean": 1.2794165667343774e-14,
+    "area_change_fraction_median": 0.0,
+    "area_change_fraction_p05": -4.719365688719581e-14,
+    "area_change_fraction_p95": 1.1362766398584823e-13,
+    "area_change_fraction_min": -1.3329601211063295e-12,
+    "area_change_fraction_max": 1.6560065783733122e-12,
+    "edge_displacement_mean_pixels_mean": 18.7982086077211,
+    "edge_displacement_mean_pixels_median": 17.10550614190035,
+    "edge_displacement_mean_pixels_p05": 6.8410337513501505,
+    "edge_displacement_mean_pixels_p95": 38.4376077939222,
+    "edge_displacement_mean_pixels_min": 0.7603453162872776,
+    "edge_displacement_mean_pixels_max": 78.8504319825833,
+    "edge_displacement_max_pixels_mean": 32.784961460743695,
+    "edge_displacement_max_pixels_median": 30.26408121849965,
+    "edge_displacement_max_pixels_p05": 12.40111107925405,
+    "edge_displacement_max_pixels_p95": 63.7442760326568,
+    "edge_displacement_max_pixels_min": 0.7603453162872774,
+    "edge_displacement_max_pixels_max": 114.98043311798752,
+    "corrected_containment_0pct_mean": 0.9618856224371772,
+    "corrected_containment_0pct_median": 0.9766812606046062,
+    "corrected_containment_0pct_p05": 0.8759282030149688,
+    "corrected_containment_0pct_p95": 0.998297651291153,
+    "corrected_containment_0pct_min": 0.7934099276780837,
+    "corrected_containment_0pct_max": 1.0,
+    "corrected_outside_0pct_fraction_mean": 0.03811437756282267,
+    "corrected_outside_0pct_fraction_median": 0.02331873939539375,
+    "corrected_outside_0pct_fraction_p05": 0.0017023487088469458,
+    "corrected_outside_0pct_fraction_p95": 0.12407179698503126,
+    "corrected_outside_0pct_fraction_min": 0.0,
+    "corrected_outside_0pct_fraction_max": 0.20659007232191628,
+    "corrected_containment_5pct_mean": 0.9909828063966598,
+    "corrected_containment_5pct_median": 0.9989772479052069,
+    "corrected_containment_5pct_p05": 0.947590894257439,
+    "corrected_containment_5pct_p95": 1.0,
+    "corrected_containment_5pct_min": 0.8914635879266504,
+    "corrected_containment_5pct_max": 1.0,
+    "corrected_recovered_5pct_fraction_mean": 0.029097183959482544,
+    "corrected_recovered_5pct_fraction_median": 0.021620589852453298,
+    "corrected_recovered_5pct_fraction_p05": 0.0017023487088469458,
+    "corrected_recovered_5pct_fraction_p95": 0.0821012744930098,
+    "corrected_recovered_5pct_fraction_min": 0.0,
+    "corrected_recovered_5pct_fraction_max": 0.10910712280085699,
+    "corrected_containment_10pct_mean": 0.9986250736900418,
+    "corrected_containment_10pct_median": 1.0,
+    "corrected_containment_10pct_p05": 0.9909805363986102,
+    "corrected_containment_10pct_p95": 1.0,
+    "corrected_containment_10pct_min": 0.9539679016333922,
+    "corrected_containment_10pct_max": 1.0,
+    "corrected_recovered_10pct_fraction_mean": 0.03673945125286444,
+    "corrected_recovered_10pct_fraction_median": 0.02331873939539375,
+    "corrected_recovered_10pct_fraction_p05": 0.0017023487088469458,
+    "corrected_recovered_10pct_fraction_p95": 0.12225196531620791,
+    "corrected_recovered_10pct_fraction_min": 0.0,
+    "corrected_recovered_10pct_fraction_max": 0.19632403238346308,
+    "nearest_adjustment_distance_pixels_mean": 631.1256422891157,
+    "nearest_adjustment_distance_pixels_median": 498.04133640112497,
+    "nearest_adjustment_distance_pixels_p05": 0.0,
+    "nearest_adjustment_distance_pixels_p95": 1741.4697779003245,
+    "nearest_adjustment_distance_pixels_min": 0.0,
+    "nearest_adjustment_distance_pixels_max": 4896.462300245454
+  },
+  "leakage_audit": {
+    "status": "pass",
+    "train_count": 207,
+    "evaluation_count": 331,
+    "overlap_counts": {
+      "orthomosaic_group": 0,
+      "flight_group": 0,
+      "sequence_group": 0,
+      "exact_duplicate_group": 0,
+      "perceptual_duplicate_group": 0
+    },
+    "overlap_values": {
+      "orthomosaic_group": [],
+      "flight_group": [],
+      "sequence_group": [],
+      "exact_duplicate_group": [],
+      "perceptual_duplicate_group": []
+    },
+    "internal_test_rows": 0,
+    "official_test_rows": 0,
+    "final_event_rows": 0
+  },
+  "artifact_validation": {
+    "status": "pass",
+    "checks": {
+      "exact_207_geometry_rows": true,
+      "unique_sample_ids": true,
+      "only_train_role": true,
+      "two_training_orthomosaics": true,
+      "both_development_events": true,
+      "all_four_damage_classes": true,
+      "all_corrections_available": true,
+      "geometry_values_finite": true,
+      "geometry_fractions_bounded": true,
+      "one_overall_summary": true,
+      "four_verified_adjustment_files": true,
+      "downloads_under_50mb": true,
+      "deterministic_visual_ids_unique": true
+    },
+    "counts": {
+      "geometry_rows": 207,
+      "summary_rows": 13,
+      "visual_rows": 8,
+      "alignment_files": 4
+    }
+  },
+  "visual_evidence": {
+    "local_only": true,
+    "visual_comparison_filename": "UAV-P05_geometry_visual-comparison.png",
+    "metric_figure_filename": "UAV-P05_geometry_metric-summary.png"
+  },
+  "test_access": {
+    "legacy_internal_test_manifest_rows_read": 0,
+    "legacy_internal_test_annotation_objects_decoded": 0,
+    "legacy_internal_test_pixel_reads": 0,
+    "official_test_files_read": 0,
+    "final_event_reads": 0
+  },
+  "execution": {
+    "duration_seconds": 27.822413792000003,
+    "device": "cpu"
+  },
+  "limitations": [
+    "The main audit contains 207 buildings from two orthomosaics and two events.",
+    "Adjustment JSON files contain spatial vectors but no building IDs; direct availability is determined by a two-pixel polygon-distance tolerance.",
+    "Polygon IoU is a deterministic 4x supersampled approximation; containment and area use continuous polygon geometry.",
+    "The manually curated correction vectors are development references and are not automatically available for a new disaster orthomosaic.",
+    "Classifier evidence is intentionally absent until the material-problem gate is reviewed."
+  ]
+}

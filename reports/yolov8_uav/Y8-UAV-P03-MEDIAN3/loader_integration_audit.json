@@ -1,0 +1,42 @@
+{
+  "audit_date": "2026-08-14",
+  "audit_id": "Y8-UAV-P03-MEDIAN3-NO-TRAINING-AUDIT-v1",
+  "candidate_id": "Y8-UAV-P03-MEDIAN3",
+  "checks": {
+    "alpha_invalid_rgb_black": true,
+    "candidate_metrics_computed": false,
+    "candidate_rgb_matches_direct_opencv_median3": true,
+    "epoch_started": false,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "model_loaded": false,
+    "next_candidate_prepared": false,
+    "real_yolo_loader_used": true,
+    "targets_bit_exact_to_b00": true,
+    "train_and_validation_preprocessed": true
+  },
+  "environment": {
+    "opencv": "5.0.0",
+    "ultralytics": "8.4.104"
+  },
+  "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_EXACTLY_ONE_TIMING_EPOCH",
+  "roles": {
+    "TRAIN": {
+      "candidate_rgb_bit_exact_to_direct_opencv_median3": true,
+      "changed_samples": 20,
+      "invalid_rgb_nonblack_pixels": 0,
+      "samples": 20,
+      "status": "PASS",
+      "targets_bit_exact_to_b00": true
+    },
+    "VALIDATION": {
+      "candidate_rgb_bit_exact_to_direct_opencv_median3": true,
+      "changed_samples": 20,
+      "invalid_rgb_nonblack_pixels": 0,
+      "samples": 20,
+      "status": "PASS",
+      "targets_bit_exact_to_b00": true
+    }
+  },
+  "status": "PASS"
+}

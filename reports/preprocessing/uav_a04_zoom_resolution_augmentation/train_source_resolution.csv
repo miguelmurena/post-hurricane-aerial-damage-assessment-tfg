@@ -1,0 +1,3 @@
+orthomosaic,event,x_resolution_m,y_resolution_m,projected,linear_units,crs
+1001-San-Carlos-Island.geo.tif,Hurricane Ian,0.04092435469219422,0.04092435469219422,True,metre,EPSG:32617
+20210901-Cocodrie-1.geo.tif,Hurricane Ida,0.030678217650121374,0.030678217650121374,True,metre,EPSG:32615

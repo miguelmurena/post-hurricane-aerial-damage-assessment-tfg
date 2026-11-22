@@ -1,0 +1,85 @@
+{
+  "application_probability": 1.0,
+  "approved_protocol": "TRAIN-30% only",
+  "batch_size": 16,
+  "checkpoint_policy": "final epoch; no early stopping",
+  "epochs": 25,
+  "experiment_id": "UAV-A02-PHOTOMETRIC-AUGMENTATION",
+  "extension_seeds": [
+    59,
+    71
+  ],
+  "loss": "class-weighted cross-entropy",
+  "model": "SmallDamageCNN",
+  "normalization": "uint8 / 127.5 - 1.0 after augmentation",
+  "optimizer": "AdamW",
+  "parameter_order": [
+    "brightness",
+    "contrast",
+    "gamma",
+    "saturation"
+  ],
+  "parameter_ranges": {
+    "brightness": [
+      0.9,
+      1.1
+    ],
+    "contrast": [
+      0.9,
+      1.1
+    ],
+    "gamma": [
+      0.9,
+      1.1
+    ],
+    "saturation": [
+      0.9,
+      1.1
+    ]
+  },
+  "scheduler": "none",
+  "screen_seeds": [
+    17,
+    29,
+    43
+  ],
+  "shared_nested_parameter_draws": true,
+  "validity_handling": "alpha-invalid and square-padding pixels are excluded from contrast statistics and restored to black after augmentation",
+  "variants": [
+    {
+      "use_brightness": false,
+      "use_contrast": false,
+      "use_gamma": false,
+      "use_saturation": false,
+      "variant_id": "none"
+    },
+    {
+      "use_brightness": true,
+      "use_contrast": false,
+      "use_gamma": false,
+      "use_saturation": false,
+      "variant_id": "brightness"
+    },
+    {
+      "use_brightness": true,
+      "use_contrast": true,
+      "use_gamma": false,
+      "use_saturation": false,
+      "variant_id": "brightness_contrast"
+    },
+    {
+      "use_brightness": true,
+      "use_contrast": true,
+      "use_gamma": true,
+      "use_saturation": false,
+      "variant_id": "brightness_contrast_gamma"
+    },
+    {
+      "use_brightness": true,
+      "use_contrast": true,
+      "use_gamma": true,
+      "use_saturation": true,
+      "variant_id": "brightness_contrast_gamma_saturation"
+    }
+  ]
+}

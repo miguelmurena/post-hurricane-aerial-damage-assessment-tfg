@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "batch_size_16": true,
+    "dropout_0p20": true,
+    "epochs_25": true,
+    "historical_equivalence_passed": true,
+    "input_size_96": true,
+    "learning_rate_0p001": true,
+    "pad_bilinear": true,
+    "rendered_inputs_are_byte_identical": true,
+    "weight_decay_0p0001": true
+  },
+  "historical_rendered_input_sha256": "53d2c65e70e281d7361f0bf7d9d4ce00c3fcc63884841eddaac19382021e672d",
+  "manifest_sha256": "439266cad5b4c22754e4654371ea82ae23bde261f4cf5ca979c7a183d3ab99b5",
+  "reuse_conclusion": "Historical no-augmentation runs are eligible for clean paired reuse.",
+  "status": "pass",
+  "uav_a03_rendered_input_sha256": "53d2c65e70e281d7361f0bf7d9d4ce00c3fcc63884841eddaac19382021e672d"
+}

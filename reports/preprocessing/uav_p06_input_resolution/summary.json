@@ -1,0 +1,175 @@
+{
+  "confidence_assessment": {
+    "rating": "ready_for_internal_scientific_use",
+    "reason": "Raw predictions, metrics, confusion matrices, paired seeds, data boundary, and the preregistered decision were independently reproduced. Scope limitations remain explicit."
+  },
+  "data_boundary": {
+    "evaluation_count": 331,
+    "final_event_reads": 0,
+    "internal_test_rows_read": 0,
+    "official_test_sources_read": 0,
+    "train_count": 207,
+    "train_subset": "TRAIN-30% only"
+  },
+  "decision": {
+    "additional_training_required": false,
+    "decision": "KEEP",
+    "not_trained": {
+      "area_and_stretch_controls": "Not run because the preregistered finalist gate did not promote any larger size.",
+      "size_1024_pad_bilinear": "Excluded before training because it would upscale 203/207 TRAIN-30% buildings; this is not evidence of worse accuracy."
+    },
+    "reason": "No larger padded-bilinear input had a positive three-seed mean paired equal-event macro-F1 difference, and every larger input reduced mean major-damage recall by more than 0.05.",
+    "rejected_as_replacements": [
+      "size_256_pad_bilinear",
+      "size_384_pad_bilinear",
+      "size_512_pad_bilinear",
+      "size_768_pad_bilinear"
+    ],
+    "selected_configuration": {
+      "alpha_and_categorical_mask_interpolation": "nearest-neighbor",
+      "geometry": "preserve aspect ratio with symmetric black square padding",
+      "input_size": 96,
+      "rgb_interpolation": "bilinear"
+    },
+    "selected_variant": "size_96_pad_bilinear"
+  },
+  "event_winners": {
+    "Hurricane Ian": "size_96_pad_bilinear",
+    "Hurricane Ida": "size_768_pad_bilinear"
+  },
+  "experiment_id": "UAV-P06-INPUT-RESOLUTION",
+  "finalized_date": "2026-08-02",
+  "limitations": [
+    "The approved protocol uses TRAIN-30% only, so no 10%/20% learning-curve evidence exists for UAV-P06.",
+    "The screen uses three paired seeds because no candidate reached the finalist gate.",
+    "The fixed evaluation set contains four orthomosaics from two events and is not the untouched final event.",
+    "The SmallDamageCNN reference is a controlled preprocessing probe, not the final architecture.",
+    "The result selects among 96, 256, 384, 512, and 768 padded-bilinear inputs; it does not prove that every untested size or interpolation is inferior."
+  ],
+  "manifest_sha256": "439266cad5b4c22754e4654371ea82ae23bde261f4cf5ca979c7a183d3ab99b5",
+  "screen_results": [
+    {
+      "equal_event_balanced_accuracy_mean": 0.4614634321742164,
+      "equal_event_macro_f1_mean": 0.400388112095938,
+      "equal_event_macro_f1_std": 0.03251697060811161,
+      "equal_event_ordinal_mae_mean": 0.6783625730994153,
+      "equal_event_recall_destroyed_mean": 0.3268398268398268,
+      "equal_event_recall_major_damage_mean": 0.5380952380952381,
+      "input_size": 96,
+      "paired_destroyed_recall_difference": null,
+      "paired_macro_f1_ci95": null,
+      "paired_macro_f1_difference": null,
+      "paired_major_recall_difference": null,
+      "seed_count": 3,
+      "variant": "size_96_pad_bilinear"
+    },
+    {
+      "equal_event_balanced_accuracy_mean": 0.4346211160679981,
+      "equal_event_macro_f1_mean": 0.37462731608105715,
+      "equal_event_macro_f1_std": 0.03159011392017706,
+      "equal_event_ordinal_mae_mean": 0.6958993357179356,
+      "equal_event_recall_destroyed_mean": 0.21446608946608947,
+      "equal_event_recall_major_damage_mean": 0.44285714285714284,
+      "input_size": 256,
+      "paired_destroyed_recall_difference": -0.11237373737373735,
+      "paired_macro_f1_ci95": [
+        -0.18004722838563172,
+        0.12852563635587014
+      ],
+      "paired_macro_f1_difference": -0.025760796014880794,
+      "paired_major_recall_difference": -0.09523809523809525,
+      "seed_count": 3,
+      "variant": "size_256_pad_bilinear"
+    },
+    {
+      "equal_event_balanced_accuracy_mean": 0.4161992006053401,
+      "equal_event_macro_f1_mean": 0.3710255789682417,
+      "equal_event_macro_f1_std": 0.04216184970770402,
+      "equal_event_ordinal_mae_mean": 0.7627817521149151,
+      "equal_event_recall_destroyed_mean": 0.2886002886002886,
+      "equal_event_recall_major_damage_mean": 0.37936507936507935,
+      "input_size": 384,
+      "paired_destroyed_recall_difference": -0.038239538239538205,
+      "paired_macro_f1_ci95": [
+        -0.17895333451180287,
+        0.1202282682564103
+      ],
+      "paired_macro_f1_difference": -0.029362533127696284,
+      "paired_major_recall_difference": -0.15873015873015872,
+      "seed_count": 3,
+      "variant": "size_384_pad_bilinear"
+    },
+    {
+      "equal_event_balanced_accuracy_mean": 0.41019684395809436,
+      "equal_event_macro_f1_mean": 0.3558505371261982,
+      "equal_event_macro_f1_std": 0.03752575809522857,
+      "equal_event_ordinal_mae_mean": 0.7921776528700392,
+      "equal_event_recall_destroyed_mean": 0.24657287157287155,
+      "equal_event_recall_major_damage_mean": 0.4047619047619048,
+      "input_size": 512,
+      "paired_destroyed_recall_difference": -0.08026695526695526,
+      "paired_macro_f1_ci95": [
+        -0.20405318509441345,
+        0.11497803515493388
+      ],
+      "paired_macro_f1_difference": -0.04453757496973978,
+      "paired_major_recall_difference": -0.13333333333333333,
+      "seed_count": 3,
+      "variant": "size_512_pad_bilinear"
+    },
+    {
+      "equal_event_balanced_accuracy_mean": 0.4235021999085001,
+      "equal_event_macro_f1_mean": 0.37706033209488776,
+      "equal_event_macro_f1_std": 0.01131807531291235,
+      "equal_event_ordinal_mae_mean": 0.768388406290808,
+      "equal_event_recall_destroyed_mean": 0.3948412698412698,
+      "equal_event_recall_major_damage_mean": 0.41111111111111115,
+      "input_size": 768,
+      "paired_destroyed_recall_difference": 0.06800144300144302,
+      "paired_macro_f1_ci95": [
+        -0.11833274286884628,
+        0.071677182866746
+      ],
+      "paired_macro_f1_difference": -0.023327780001050142,
+      "paired_major_recall_difference": -0.126984126984127,
+      "seed_count": 3,
+      "variant": "size_768_pad_bilinear"
+    }
+  ],
+  "status": "complete",
+  "validation": {
+    "checks": {
+      "aggregate_table_reproduced": true,
+      "all_group_overlap_counts_zero": true,
+      "complete_expected_grid": true,
+      "confusion_matrices_recomputed": true,
+      "event_confusion_matrices_recomputed": true,
+      "event_metrics_recomputed": true,
+      "event_table_reproduced": true,
+      "fixed_payload_shape": true,
+      "handoff_artifact_validation_passed": true,
+      "leakage_audit_passed": true,
+      "metadata_matches_frozen_protocol": true,
+      "metrics_within_numeric_tolerance": true,
+      "no_internal_test_or_final_event_reads": true,
+      "overall_metrics_recomputed": true,
+      "paired_table_reproduced": true,
+      "predicted_class_matches_probability_argmax": true,
+      "probabilities_are_finite_and_normalized": true,
+      "same_evaluation_rows_and_truth_across_runs": true,
+      "same_initialization_within_each_paired_seed": true,
+      "selection_rule_reproduced": true,
+      "unique_run_ids": true
+    },
+    "counts": {
+      "metric_values_recomputed": 1035,
+      "predictions": 4965,
+      "raw_runs": 15
+    },
+    "manifest_sha256": "439266cad5b4c22754e4654371ea82ae23bde261f4cf5ca979c7a183d3ab99b5",
+    "maximum_absolute_metric_difference": 3.754552399537481e-08,
+    "numeric_tolerance": 1e-07,
+    "status": "pass",
+    "validated_date": "2026-08-02"
+  }
+}

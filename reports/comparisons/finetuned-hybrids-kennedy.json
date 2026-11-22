@@ -1,0 +1,4467 @@
+{
+  "models": {
+    "yolov8n": {
+      "pooled": {
+        "confidence_threshold": 0.5,
+        "target_count": 988,
+        "matched_targets": 968,
+        "missed_targets": 20,
+        "unmatched_predictions": 131,
+        "building_coverage": 0.979757085020243,
+        "missed_building_rate": 0.020242914979757085,
+        "macro_f1": 0.2960805420455893,
+        "weighted_f1": 0.34120243543295664,
+        "balanced_accuracy": 0.4662144564818007,
+        "combined_major_destroyed_recall": 0.6818181818181818,
+        "minimum_major_destroyed_recall": 0.35714285714285715,
+        "ignore_aware_mean_iou": 0.5755330883425029,
+        "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+        "ignore_aware_dice": 0.8840737858714206,
+        "class_metrics": {
+          "no damage": {
+            "class_id": 0,
+            "support": 365,
+            "true_positive": 278,
+            "false_positive": 281,
+            "false_negative": 87,
+            "precision": 0.49731663685152055,
+            "recall": 0.7616438356164383,
+            "f1": 0.6017316017316017,
+            "ignore_aware_foreground_iou": 0.8197703337244479
+          },
+          "minor damage": {
+            "class_id": 1,
+            "support": 403,
+            "true_positive": 32,
+            "false_positive": 48,
+            "false_negative": 371,
+            "precision": 0.4,
+            "recall": 0.0794044665012407,
+            "f1": 0.13250517598343686,
+            "ignore_aware_foreground_iou": 0.8126594159935924
+          },
+          "major damage": {
+            "class_id": 2,
+            "support": 196,
+            "true_positive": 70,
+            "false_positive": 186,
+            "false_negative": 126,
+            "precision": 0.2734375,
+            "recall": 0.35714285714285715,
+            "f1": 0.30973451327433627,
+            "ignore_aware_foreground_iou": 0.8010034578569781
+          },
+          "destroyed": {
+            "class_id": 3,
+            "support": 24,
+            "true_positive": 16,
+            "false_positive": 188,
+            "false_negative": 8,
+            "precision": 0.0784313725490196,
+            "recall": 0.6666666666666666,
+            "f1": 0.14035087719298245,
+            "ignore_aware_foreground_iou": 0.7344164534947487
+          }
+        },
+        "confusion_matrix": [
+          [
+            278,
+            17,
+            44,
+            21,
+            5
+          ],
+          [
+            188,
+            32,
+            99,
+            74,
+            10
+          ],
+          [
+            48,
+            15,
+            70,
+            58,
+            5
+          ],
+          [
+            1,
+            1,
+            6,
+            16,
+            0
+          ]
+        ],
+        "confusion_matrix_columns": [
+          "no damage",
+          "minor damage",
+          "major damage",
+          "destroyed",
+          "missed"
+        ],
+        "dangerous_false_negative_count": 70,
+        "severe_true_positives": 150,
+        "severe_false_negatives": 70,
+        "severe_false_positive_matched_safe_buildings": 238,
+        "severe_unmatched_alerts": 72,
+        "severe_false_positive_alerts_total": 310,
+        "mask_ap": {
+          "iou_field": "mask_iou_ignore",
+          "iou_thresholds": [
+            0.5,
+            0.55,
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95
+          ],
+          "map50": 0.3448312200335476,
+          "map50_95": 0.2036323483555223,
+          "per_class": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "ap_by_iou": {
+                "0.50": 0.6225059303786525,
+                "0.55": 0.6063405873900543,
+                "0.60": 0.5920463946633551,
+                "0.65": 0.5522866457539781,
+                "0.70": 0.48645601267809513,
+                "0.75": 0.3857488421136197,
+                "0.80": 0.2853010157267866,
+                "0.85": 0.17411061234561093,
+                "0.90": 0.08306711046449516,
+                "0.95": 0.01707297526229109
+              },
+              "map50": 0.6225059303786525,
+              "map50_95": 0.3804936126776939
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "ap_by_iou": {
+                "0.50": 0.2730410177255198,
+                "0.55": 0.27169254145511096,
+                "0.60": 0.26626714015842434,
+                "0.65": 0.25153287934998947,
+                "0.70": 0.23523765461082408,
+                "0.75": 0.21329876378172838,
+                "0.80": 0.16071288659506738,
+                "0.85": 0.10457492782738866,
+                "0.90": 0.04603586451319475,
+                "0.95": 0.01690216186795232
+              },
+              "map50": 0.2730410177255198,
+              "map50_95": 0.18392958378852003
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "ap_by_iou": {
+                "0.50": 0.2879063154184407,
+                "0.55": 0.2800622554094997,
+                "0.60": 0.27748481982942896,
+                "0.65": 0.2506209143700181,
+                "0.70": 0.21404831620775797,
+                "0.75": 0.16377717133825404,
+                "0.80": 0.08564166129292808,
+                "0.85": 0.05039926989582464,
+                "0.90": 0.028686090052753622,
+                "0.95": 0.010482551353385366
+              },
+              "map50": 0.2879063154184407,
+              "map50_95": 0.16491093651682914
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "ap_by_iou": {
+                "0.50": 0.1958716166115772,
+                "0.55": 0.1926066564943958,
+                "0.60": 0.1926066564943958,
+                "0.65": 0.15215792642302325,
+                "0.70": 0.06096612945596726,
+                "0.75": 0.03419511136848713,
+                "0.80": 0.011941030941424504,
+                "0.85": 0.005006816535184833,
+                "0.90": 0.004125412541254125,
+                "0.95": 0.0024752475247524753
+              },
+              "map50": 0.1958716166115772,
+              "map50_95": 0.08519526043904624
+            }
+          }
+        },
+        "calibration": {
+          "status": "DIAGNOSTIC_ONLY",
+          "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+          "detection_count": 1099,
+          "brier_score": 0.46126572157098356,
+          "expected_calibration_error": 0.478814959688768,
+          "bins": [
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 88,
+              "mean_confidence": 0.5471001280979677,
+              "empirical_precision": 0.26136363636363635
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 91,
+              "mean_confidence": 0.6507734263336266,
+              "empirical_precision": 0.23076923076923078
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 95,
+              "mean_confidence": 0.7523425553974352,
+              "empirical_precision": 0.29473684210526313
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 165,
+              "mean_confidence": 0.8554899273496686,
+              "empirical_precision": 0.2909090909090909
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 660,
+              "mean_confidence": 0.9654910103841261,
+              "empirical_precision": 0.4712121212121212
+            }
+          ]
+        }
+      },
+      "source_file": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.2960805420455893,
+          "weighted_f1": 0.34120243543295664,
+          "balanced_accuracy": 0.4662144564818007,
+          "combined_major_destroyed_recall": 0.6818181818181818,
+          "minimum_major_destroyed_recall": 0.35714285714285715,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 278,
+              "false_positive": 281,
+              "false_negative": 87,
+              "precision": 0.49731663685152055,
+              "recall": 0.7616438356164383,
+              "f1": 0.6017316017316017,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 32,
+              "false_positive": 48,
+              "false_negative": 371,
+              "precision": 0.4,
+              "recall": 0.0794044665012407,
+              "f1": 0.13250517598343686,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 70,
+              "false_positive": 186,
+              "false_negative": 126,
+              "precision": 0.2734375,
+              "recall": 0.35714285714285715,
+              "f1": 0.30973451327433627,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 16,
+              "false_positive": 188,
+              "false_negative": 8,
+              "precision": 0.0784313725490196,
+              "recall": 0.6666666666666666,
+              "f1": 0.14035087719298245,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              278,
+              17,
+              44,
+              21,
+              5
+            ],
+            [
+              188,
+              32,
+              99,
+              74,
+              10
+            ],
+            [
+              48,
+              15,
+              70,
+              58,
+              5
+            ],
+            [
+              1,
+              1,
+              6,
+              16,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 70,
+          "severe_true_positives": 150,
+          "severe_false_negatives": 70,
+          "severe_false_positive_matched_safe_buildings": 238,
+          "severe_unmatched_alerts": 72,
+          "severe_false_positive_alerts_total": 310,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.3448312200335476,
+            "map50_95": 0.2036323483555223,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.6225059303786525,
+                  "0.55": 0.6063405873900543,
+                  "0.60": 0.5920463946633551,
+                  "0.65": 0.5522866457539781,
+                  "0.70": 0.48645601267809513,
+                  "0.75": 0.3857488421136197,
+                  "0.80": 0.2853010157267866,
+                  "0.85": 0.17411061234561093,
+                  "0.90": 0.08306711046449516,
+                  "0.95": 0.01707297526229109
+                },
+                "map50": 0.6225059303786525,
+                "map50_95": 0.3804936126776939
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.2730410177255198,
+                  "0.55": 0.27169254145511096,
+                  "0.60": 0.26626714015842434,
+                  "0.65": 0.25153287934998947,
+                  "0.70": 0.23523765461082408,
+                  "0.75": 0.21329876378172838,
+                  "0.80": 0.16071288659506738,
+                  "0.85": 0.10457492782738866,
+                  "0.90": 0.04603586451319475,
+                  "0.95": 0.01690216186795232
+                },
+                "map50": 0.2730410177255198,
+                "map50_95": 0.18392958378852003
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.2879063154184407,
+                  "0.55": 0.2800622554094997,
+                  "0.60": 0.27748481982942896,
+                  "0.65": 0.2506209143700181,
+                  "0.70": 0.21404831620775797,
+                  "0.75": 0.16377717133825404,
+                  "0.80": 0.08564166129292808,
+                  "0.85": 0.05039926989582464,
+                  "0.90": 0.028686090052753622,
+                  "0.95": 0.010482551353385366
+                },
+                "map50": 0.2879063154184407,
+                "map50_95": 0.16491093651682914
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.1958716166115772,
+                  "0.55": 0.1926066564943958,
+                  "0.60": 0.1926066564943958,
+                  "0.65": 0.15215792642302325,
+                  "0.70": 0.06096612945596726,
+                  "0.75": 0.03419511136848713,
+                  "0.80": 0.011941030941424504,
+                  "0.85": 0.005006816535184833,
+                  "0.90": 0.004125412541254125,
+                  "0.95": 0.0024752475247524753
+                },
+                "map50": 0.1958716166115772,
+                "map50_95": 0.08519526043904624
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.46126572157098356,
+            "expected_calibration_error": 0.478814959688768,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.26136363636363635
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.23076923076923078
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.29473684210526313
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.2909090909090909
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.4712121212121212
+              }
+            ]
+          }
+        }
+      },
+      "event": {
+        "Hurricane Ian": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.2960805420455893,
+          "weighted_f1": 0.34120243543295664,
+          "balanced_accuracy": 0.4662144564818007,
+          "combined_major_destroyed_recall": 0.6818181818181818,
+          "minimum_major_destroyed_recall": 0.35714285714285715,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 278,
+              "false_positive": 281,
+              "false_negative": 87,
+              "precision": 0.49731663685152055,
+              "recall": 0.7616438356164383,
+              "f1": 0.6017316017316017,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 32,
+              "false_positive": 48,
+              "false_negative": 371,
+              "precision": 0.4,
+              "recall": 0.0794044665012407,
+              "f1": 0.13250517598343686,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 70,
+              "false_positive": 186,
+              "false_negative": 126,
+              "precision": 0.2734375,
+              "recall": 0.35714285714285715,
+              "f1": 0.30973451327433627,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 16,
+              "false_positive": 188,
+              "false_negative": 8,
+              "precision": 0.0784313725490196,
+              "recall": 0.6666666666666666,
+              "f1": 0.14035087719298245,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              278,
+              17,
+              44,
+              21,
+              5
+            ],
+            [
+              188,
+              32,
+              99,
+              74,
+              10
+            ],
+            [
+              48,
+              15,
+              70,
+              58,
+              5
+            ],
+            [
+              1,
+              1,
+              6,
+              16,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 70,
+          "severe_true_positives": 150,
+          "severe_false_negatives": 70,
+          "severe_false_positive_matched_safe_buildings": 238,
+          "severe_unmatched_alerts": 72,
+          "severe_false_positive_alerts_total": 310,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.3448312200335476,
+            "map50_95": 0.2036323483555223,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.6225059303786525,
+                  "0.55": 0.6063405873900543,
+                  "0.60": 0.5920463946633551,
+                  "0.65": 0.5522866457539781,
+                  "0.70": 0.48645601267809513,
+                  "0.75": 0.3857488421136197,
+                  "0.80": 0.2853010157267866,
+                  "0.85": 0.17411061234561093,
+                  "0.90": 0.08306711046449516,
+                  "0.95": 0.01707297526229109
+                },
+                "map50": 0.6225059303786525,
+                "map50_95": 0.3804936126776939
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.2730410177255198,
+                  "0.55": 0.27169254145511096,
+                  "0.60": 0.26626714015842434,
+                  "0.65": 0.25153287934998947,
+                  "0.70": 0.23523765461082408,
+                  "0.75": 0.21329876378172838,
+                  "0.80": 0.16071288659506738,
+                  "0.85": 0.10457492782738866,
+                  "0.90": 0.04603586451319475,
+                  "0.95": 0.01690216186795232
+                },
+                "map50": 0.2730410177255198,
+                "map50_95": 0.18392958378852003
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.2879063154184407,
+                  "0.55": 0.2800622554094997,
+                  "0.60": 0.27748481982942896,
+                  "0.65": 0.2506209143700181,
+                  "0.70": 0.21404831620775797,
+                  "0.75": 0.16377717133825404,
+                  "0.80": 0.08564166129292808,
+                  "0.85": 0.05039926989582464,
+                  "0.90": 0.028686090052753622,
+                  "0.95": 0.010482551353385366
+                },
+                "map50": 0.2879063154184407,
+                "map50_95": 0.16491093651682914
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.1958716166115772,
+                  "0.55": 0.1926066564943958,
+                  "0.60": 0.1926066564943958,
+                  "0.65": 0.15215792642302325,
+                  "0.70": 0.06096612945596726,
+                  "0.75": 0.03419511136848713,
+                  "0.80": 0.011941030941424504,
+                  "0.85": 0.005006816535184833,
+                  "0.90": 0.004125412541254125,
+                  "0.95": 0.0024752475247524753
+                },
+                "map50": 0.1958716166115772,
+                "map50_95": 0.08519526043904624
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.46126572157098356,
+            "expected_calibration_error": 0.478814959688768,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.26136363636363635
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.23076923076923078
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.29473684210526313
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.2909090909090909
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.4712121212121212
+              }
+            ]
+          }
+        }
+      },
+      "imagery_modality": {
+        "UAS": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.2960805420455893,
+          "weighted_f1": 0.34120243543295664,
+          "balanced_accuracy": 0.4662144564818007,
+          "combined_major_destroyed_recall": 0.6818181818181818,
+          "minimum_major_destroyed_recall": 0.35714285714285715,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 278,
+              "false_positive": 281,
+              "false_negative": 87,
+              "precision": 0.49731663685152055,
+              "recall": 0.7616438356164383,
+              "f1": 0.6017316017316017,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 32,
+              "false_positive": 48,
+              "false_negative": 371,
+              "precision": 0.4,
+              "recall": 0.0794044665012407,
+              "f1": 0.13250517598343686,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 70,
+              "false_positive": 186,
+              "false_negative": 126,
+              "precision": 0.2734375,
+              "recall": 0.35714285714285715,
+              "f1": 0.30973451327433627,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 16,
+              "false_positive": 188,
+              "false_negative": 8,
+              "precision": 0.0784313725490196,
+              "recall": 0.6666666666666666,
+              "f1": 0.14035087719298245,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              278,
+              17,
+              44,
+              21,
+              5
+            ],
+            [
+              188,
+              32,
+              99,
+              74,
+              10
+            ],
+            [
+              48,
+              15,
+              70,
+              58,
+              5
+            ],
+            [
+              1,
+              1,
+              6,
+              16,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 70,
+          "severe_true_positives": 150,
+          "severe_false_negatives": 70,
+          "severe_false_positive_matched_safe_buildings": 238,
+          "severe_unmatched_alerts": 72,
+          "severe_false_positive_alerts_total": 310,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.3448312200335476,
+            "map50_95": 0.2036323483555223,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.6225059303786525,
+                  "0.55": 0.6063405873900543,
+                  "0.60": 0.5920463946633551,
+                  "0.65": 0.5522866457539781,
+                  "0.70": 0.48645601267809513,
+                  "0.75": 0.3857488421136197,
+                  "0.80": 0.2853010157267866,
+                  "0.85": 0.17411061234561093,
+                  "0.90": 0.08306711046449516,
+                  "0.95": 0.01707297526229109
+                },
+                "map50": 0.6225059303786525,
+                "map50_95": 0.3804936126776939
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.2730410177255198,
+                  "0.55": 0.27169254145511096,
+                  "0.60": 0.26626714015842434,
+                  "0.65": 0.25153287934998947,
+                  "0.70": 0.23523765461082408,
+                  "0.75": 0.21329876378172838,
+                  "0.80": 0.16071288659506738,
+                  "0.85": 0.10457492782738866,
+                  "0.90": 0.04603586451319475,
+                  "0.95": 0.01690216186795232
+                },
+                "map50": 0.2730410177255198,
+                "map50_95": 0.18392958378852003
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.2879063154184407,
+                  "0.55": 0.2800622554094997,
+                  "0.60": 0.27748481982942896,
+                  "0.65": 0.2506209143700181,
+                  "0.70": 0.21404831620775797,
+                  "0.75": 0.16377717133825404,
+                  "0.80": 0.08564166129292808,
+                  "0.85": 0.05039926989582464,
+                  "0.90": 0.028686090052753622,
+                  "0.95": 0.010482551353385366
+                },
+                "map50": 0.2879063154184407,
+                "map50_95": 0.16491093651682914
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.1958716166115772,
+                  "0.55": 0.1926066564943958,
+                  "0.60": 0.1926066564943958,
+                  "0.65": 0.15215792642302325,
+                  "0.70": 0.06096612945596726,
+                  "0.75": 0.03419511136848713,
+                  "0.80": 0.011941030941424504,
+                  "0.85": 0.005006816535184833,
+                  "0.90": 0.004125412541254125,
+                  "0.95": 0.0024752475247524753
+                },
+                "map50": 0.1958716166115772,
+                "map50_95": 0.08519526043904624
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.46126572157098356,
+            "expected_calibration_error": 0.478814959688768,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.26136363636363635
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.23076923076923078
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.29473684210526313
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.2909090909090909
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.4712121212121212
+              }
+            ]
+          }
+        }
+      },
+      "equal_source_macro_f1": 0.2960805420455893,
+      "diagnostic_thresholds": {}
+    },
+    "mobilenet": {
+      "pooled": {
+        "confidence_threshold": 0.5,
+        "target_count": 988,
+        "matched_targets": 968,
+        "missed_targets": 20,
+        "unmatched_predictions": 131,
+        "building_coverage": 0.979757085020243,
+        "missed_building_rate": 0.020242914979757085,
+        "macro_f1": 0.4182759057759058,
+        "weighted_f1": 0.48029290726659146,
+        "balanced_accuracy": 0.5176646637614222,
+        "combined_major_destroyed_recall": 0.6318181818181818,
+        "minimum_major_destroyed_recall": 0.4744897959183674,
+        "ignore_aware_mean_iou": 0.5755330883425029,
+        "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+        "ignore_aware_dice": 0.8840737858714206,
+        "class_metrics": {
+          "no damage": {
+            "class_id": 0,
+            "support": 365,
+            "true_positive": 259,
+            "false_positive": 216,
+            "false_negative": 106,
+            "precision": 0.5452631578947369,
+            "recall": 0.7095890410958904,
+            "f1": 0.6166666666666668,
+            "ignore_aware_foreground_iou": 0.8197703337244479
+          },
+          "minor damage": {
+            "class_id": 1,
+            "support": 403,
+            "true_positive": 139,
+            "false_positive": 151,
+            "false_negative": 264,
+            "precision": 0.4793103448275862,
+            "recall": 0.34491315136476425,
+            "f1": 0.4011544011544011,
+            "ignore_aware_foreground_iou": 0.8126594159935924
+          },
+          "major damage": {
+            "class_id": 2,
+            "support": 196,
+            "true_positive": 93,
+            "false_positive": 155,
+            "false_negative": 103,
+            "precision": 0.375,
+            "recall": 0.4744897959183674,
+            "f1": 0.4189189189189189,
+            "ignore_aware_foreground_iou": 0.8010034578569781
+          },
+          "destroyed": {
+            "class_id": 3,
+            "support": 24,
+            "true_positive": 13,
+            "false_positive": 73,
+            "false_negative": 11,
+            "precision": 0.1511627906976744,
+            "recall": 0.5416666666666666,
+            "f1": 0.2363636363636364,
+            "ignore_aware_foreground_iou": 0.7344164534947487
+          }
+        },
+        "confusion_matrix": [
+          [
+            259,
+            72,
+            26,
+            3,
+            5
+          ],
+          [
+            140,
+            139,
+            82,
+            32,
+            10
+          ],
+          [
+            30,
+            40,
+            93,
+            28,
+            5
+          ],
+          [
+            1,
+            5,
+            5,
+            13,
+            0
+          ]
+        ],
+        "confusion_matrix_columns": [
+          "no damage",
+          "minor damage",
+          "major damage",
+          "destroyed",
+          "missed"
+        ],
+        "dangerous_false_negative_count": 81,
+        "severe_true_positives": 139,
+        "severe_false_negatives": 81,
+        "severe_false_positive_matched_safe_buildings": 143,
+        "severe_unmatched_alerts": 52,
+        "severe_false_positive_alerts_total": 195,
+        "mask_ap": {
+          "iou_field": "mask_iou_ignore",
+          "iou_thresholds": [
+            0.5,
+            0.55,
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95
+          ],
+          "map50": 0.3179441182425111,
+          "map50_95": 0.18114930871781704,
+          "per_class": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "ap_by_iou": {
+                "0.50": 0.5236525626375726,
+                "0.55": 0.5104194317820355,
+                "0.60": 0.49703404301552445,
+                "0.65": 0.471249126415686,
+                "0.70": 0.41821801502629474,
+                "0.75": 0.3341370254947654,
+                "0.80": 0.24983313195288878,
+                "0.85": 0.15513478894844884,
+                "0.90": 0.07861105324860311,
+                "0.95": 0.018672252222635792
+              },
+              "map50": 0.5236525626375726,
+              "map50_95": 0.32569614307444555
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "ap_by_iou": {
+                "0.50": 0.2203596328538828,
+                "0.55": 0.21707486183387864,
+                "0.60": 0.21707486183387864,
+                "0.65": 0.20030515655560735,
+                "0.70": 0.18392152691901856,
+                "0.75": 0.15616693956320135,
+                "0.80": 0.10830874443632457,
+                "0.85": 0.06988337610026066,
+                "0.90": 0.01611146267989234,
+                "0.95": 0.005864729595602457
+              },
+              "map50": 0.2203596328538828,
+              "map50_95": 0.13950712923715475
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "ap_by_iou": {
+                "0.50": 0.2628886218045345,
+                "0.55": 0.2613325138544022,
+                "0.60": 0.256203208969642,
+                "0.65": 0.22318931338544343,
+                "0.70": 0.18594590354817528,
+                "0.75": 0.13703186036771492,
+                "0.80": 0.06608740726025611,
+                "0.85": 0.03766171648712002,
+                "0.90": 0.01600825448808629,
+                "0.95": 0.003140867365281728
+              },
+              "map50": 0.2628886218045345,
+              "map50_95": 0.14494896675306562
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "ap_by_iou": {
+                "0.50": 0.26487565567405463,
+                "0.55": 0.26487565567405463,
+                "0.60": 0.26487565567405463,
+                "0.65": 0.20237551399127135,
+                "0.70": 0.061736580897908795,
+                "0.75": 0.04669734932984787,
+                "0.80": 0.013651006988223063,
+                "0.85": 0.0107379049593271,
+                "0.90": 0.00866886688668867,
+                "0.95": 0.005955767990592162
+              },
+              "map50": 0.26487565567405463,
+              "map50_95": 0.1144449958066023
+            }
+          }
+        },
+        "calibration": {
+          "status": "DIAGNOSTIC_ONLY",
+          "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+          "detection_count": 1099,
+          "brier_score": 0.4002834957641338,
+          "expected_calibration_error": 0.40693142920651143,
+          "bins": [
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 88,
+              "mean_confidence": 0.5471001280979677,
+              "empirical_precision": 0.2159090909090909
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 91,
+              "mean_confidence": 0.6507734263336266,
+              "empirical_precision": 0.26373626373626374
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 95,
+              "mean_confidence": 0.7523425553974352,
+              "empirical_precision": 0.35789473684210527
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 165,
+              "mean_confidence": 0.8554899273496686,
+              "empirical_precision": 0.46060606060606063
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 660,
+              "mean_confidence": 0.9654910103841261,
+              "empirical_precision": 0.5409090909090909
+            }
+          ]
+        }
+      },
+      "source_file": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.4182759057759058,
+          "weighted_f1": 0.48029290726659146,
+          "balanced_accuracy": 0.5176646637614222,
+          "combined_major_destroyed_recall": 0.6318181818181818,
+          "minimum_major_destroyed_recall": 0.4744897959183674,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 259,
+              "false_positive": 216,
+              "false_negative": 106,
+              "precision": 0.5452631578947369,
+              "recall": 0.7095890410958904,
+              "f1": 0.6166666666666668,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 139,
+              "false_positive": 151,
+              "false_negative": 264,
+              "precision": 0.4793103448275862,
+              "recall": 0.34491315136476425,
+              "f1": 0.4011544011544011,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 93,
+              "false_positive": 155,
+              "false_negative": 103,
+              "precision": 0.375,
+              "recall": 0.4744897959183674,
+              "f1": 0.4189189189189189,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 13,
+              "false_positive": 73,
+              "false_negative": 11,
+              "precision": 0.1511627906976744,
+              "recall": 0.5416666666666666,
+              "f1": 0.2363636363636364,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              259,
+              72,
+              26,
+              3,
+              5
+            ],
+            [
+              140,
+              139,
+              82,
+              32,
+              10
+            ],
+            [
+              30,
+              40,
+              93,
+              28,
+              5
+            ],
+            [
+              1,
+              5,
+              5,
+              13,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 81,
+          "severe_true_positives": 139,
+          "severe_false_negatives": 81,
+          "severe_false_positive_matched_safe_buildings": 143,
+          "severe_unmatched_alerts": 52,
+          "severe_false_positive_alerts_total": 195,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.3179441182425111,
+            "map50_95": 0.18114930871781704,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.5236525626375726,
+                  "0.55": 0.5104194317820355,
+                  "0.60": 0.49703404301552445,
+                  "0.65": 0.471249126415686,
+                  "0.70": 0.41821801502629474,
+                  "0.75": 0.3341370254947654,
+                  "0.80": 0.24983313195288878,
+                  "0.85": 0.15513478894844884,
+                  "0.90": 0.07861105324860311,
+                  "0.95": 0.018672252222635792
+                },
+                "map50": 0.5236525626375726,
+                "map50_95": 0.32569614307444555
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.2203596328538828,
+                  "0.55": 0.21707486183387864,
+                  "0.60": 0.21707486183387864,
+                  "0.65": 0.20030515655560735,
+                  "0.70": 0.18392152691901856,
+                  "0.75": 0.15616693956320135,
+                  "0.80": 0.10830874443632457,
+                  "0.85": 0.06988337610026066,
+                  "0.90": 0.01611146267989234,
+                  "0.95": 0.005864729595602457
+                },
+                "map50": 0.2203596328538828,
+                "map50_95": 0.13950712923715475
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.2628886218045345,
+                  "0.55": 0.2613325138544022,
+                  "0.60": 0.256203208969642,
+                  "0.65": 0.22318931338544343,
+                  "0.70": 0.18594590354817528,
+                  "0.75": 0.13703186036771492,
+                  "0.80": 0.06608740726025611,
+                  "0.85": 0.03766171648712002,
+                  "0.90": 0.01600825448808629,
+                  "0.95": 0.003140867365281728
+                },
+                "map50": 0.2628886218045345,
+                "map50_95": 0.14494896675306562
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.26487565567405463,
+                  "0.55": 0.26487565567405463,
+                  "0.60": 0.26487565567405463,
+                  "0.65": 0.20237551399127135,
+                  "0.70": 0.061736580897908795,
+                  "0.75": 0.04669734932984787,
+                  "0.80": 0.013651006988223063,
+                  "0.85": 0.0107379049593271,
+                  "0.90": 0.00866886688668867,
+                  "0.95": 0.005955767990592162
+                },
+                "map50": 0.26487565567405463,
+                "map50_95": 0.1144449958066023
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.4002834957641338,
+            "expected_calibration_error": 0.40693142920651143,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.2159090909090909
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.26373626373626374
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.35789473684210527
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.46060606060606063
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.5409090909090909
+              }
+            ]
+          }
+        }
+      },
+      "event": {
+        "Hurricane Ian": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.4182759057759058,
+          "weighted_f1": 0.48029290726659146,
+          "balanced_accuracy": 0.5176646637614222,
+          "combined_major_destroyed_recall": 0.6318181818181818,
+          "minimum_major_destroyed_recall": 0.4744897959183674,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 259,
+              "false_positive": 216,
+              "false_negative": 106,
+              "precision": 0.5452631578947369,
+              "recall": 0.7095890410958904,
+              "f1": 0.6166666666666668,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 139,
+              "false_positive": 151,
+              "false_negative": 264,
+              "precision": 0.4793103448275862,
+              "recall": 0.34491315136476425,
+              "f1": 0.4011544011544011,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 93,
+              "false_positive": 155,
+              "false_negative": 103,
+              "precision": 0.375,
+              "recall": 0.4744897959183674,
+              "f1": 0.4189189189189189,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 13,
+              "false_positive": 73,
+              "false_negative": 11,
+              "precision": 0.1511627906976744,
+              "recall": 0.5416666666666666,
+              "f1": 0.2363636363636364,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              259,
+              72,
+              26,
+              3,
+              5
+            ],
+            [
+              140,
+              139,
+              82,
+              32,
+              10
+            ],
+            [
+              30,
+              40,
+              93,
+              28,
+              5
+            ],
+            [
+              1,
+              5,
+              5,
+              13,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 81,
+          "severe_true_positives": 139,
+          "severe_false_negatives": 81,
+          "severe_false_positive_matched_safe_buildings": 143,
+          "severe_unmatched_alerts": 52,
+          "severe_false_positive_alerts_total": 195,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.3179441182425111,
+            "map50_95": 0.18114930871781704,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.5236525626375726,
+                  "0.55": 0.5104194317820355,
+                  "0.60": 0.49703404301552445,
+                  "0.65": 0.471249126415686,
+                  "0.70": 0.41821801502629474,
+                  "0.75": 0.3341370254947654,
+                  "0.80": 0.24983313195288878,
+                  "0.85": 0.15513478894844884,
+                  "0.90": 0.07861105324860311,
+                  "0.95": 0.018672252222635792
+                },
+                "map50": 0.5236525626375726,
+                "map50_95": 0.32569614307444555
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.2203596328538828,
+                  "0.55": 0.21707486183387864,
+                  "0.60": 0.21707486183387864,
+                  "0.65": 0.20030515655560735,
+                  "0.70": 0.18392152691901856,
+                  "0.75": 0.15616693956320135,
+                  "0.80": 0.10830874443632457,
+                  "0.85": 0.06988337610026066,
+                  "0.90": 0.01611146267989234,
+                  "0.95": 0.005864729595602457
+                },
+                "map50": 0.2203596328538828,
+                "map50_95": 0.13950712923715475
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.2628886218045345,
+                  "0.55": 0.2613325138544022,
+                  "0.60": 0.256203208969642,
+                  "0.65": 0.22318931338544343,
+                  "0.70": 0.18594590354817528,
+                  "0.75": 0.13703186036771492,
+                  "0.80": 0.06608740726025611,
+                  "0.85": 0.03766171648712002,
+                  "0.90": 0.01600825448808629,
+                  "0.95": 0.003140867365281728
+                },
+                "map50": 0.2628886218045345,
+                "map50_95": 0.14494896675306562
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.26487565567405463,
+                  "0.55": 0.26487565567405463,
+                  "0.60": 0.26487565567405463,
+                  "0.65": 0.20237551399127135,
+                  "0.70": 0.061736580897908795,
+                  "0.75": 0.04669734932984787,
+                  "0.80": 0.013651006988223063,
+                  "0.85": 0.0107379049593271,
+                  "0.90": 0.00866886688668867,
+                  "0.95": 0.005955767990592162
+                },
+                "map50": 0.26487565567405463,
+                "map50_95": 0.1144449958066023
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.4002834957641338,
+            "expected_calibration_error": 0.40693142920651143,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.2159090909090909
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.26373626373626374
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.35789473684210527
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.46060606060606063
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.5409090909090909
+              }
+            ]
+          }
+        }
+      },
+      "imagery_modality": {
+        "UAS": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.4182759057759058,
+          "weighted_f1": 0.48029290726659146,
+          "balanced_accuracy": 0.5176646637614222,
+          "combined_major_destroyed_recall": 0.6318181818181818,
+          "minimum_major_destroyed_recall": 0.4744897959183674,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 259,
+              "false_positive": 216,
+              "false_negative": 106,
+              "precision": 0.5452631578947369,
+              "recall": 0.7095890410958904,
+              "f1": 0.6166666666666668,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 139,
+              "false_positive": 151,
+              "false_negative": 264,
+              "precision": 0.4793103448275862,
+              "recall": 0.34491315136476425,
+              "f1": 0.4011544011544011,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 93,
+              "false_positive": 155,
+              "false_negative": 103,
+              "precision": 0.375,
+              "recall": 0.4744897959183674,
+              "f1": 0.4189189189189189,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 13,
+              "false_positive": 73,
+              "false_negative": 11,
+              "precision": 0.1511627906976744,
+              "recall": 0.5416666666666666,
+              "f1": 0.2363636363636364,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              259,
+              72,
+              26,
+              3,
+              5
+            ],
+            [
+              140,
+              139,
+              82,
+              32,
+              10
+            ],
+            [
+              30,
+              40,
+              93,
+              28,
+              5
+            ],
+            [
+              1,
+              5,
+              5,
+              13,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 81,
+          "severe_true_positives": 139,
+          "severe_false_negatives": 81,
+          "severe_false_positive_matched_safe_buildings": 143,
+          "severe_unmatched_alerts": 52,
+          "severe_false_positive_alerts_total": 195,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.3179441182425111,
+            "map50_95": 0.18114930871781704,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.5236525626375726,
+                  "0.55": 0.5104194317820355,
+                  "0.60": 0.49703404301552445,
+                  "0.65": 0.471249126415686,
+                  "0.70": 0.41821801502629474,
+                  "0.75": 0.3341370254947654,
+                  "0.80": 0.24983313195288878,
+                  "0.85": 0.15513478894844884,
+                  "0.90": 0.07861105324860311,
+                  "0.95": 0.018672252222635792
+                },
+                "map50": 0.5236525626375726,
+                "map50_95": 0.32569614307444555
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.2203596328538828,
+                  "0.55": 0.21707486183387864,
+                  "0.60": 0.21707486183387864,
+                  "0.65": 0.20030515655560735,
+                  "0.70": 0.18392152691901856,
+                  "0.75": 0.15616693956320135,
+                  "0.80": 0.10830874443632457,
+                  "0.85": 0.06988337610026066,
+                  "0.90": 0.01611146267989234,
+                  "0.95": 0.005864729595602457
+                },
+                "map50": 0.2203596328538828,
+                "map50_95": 0.13950712923715475
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.2628886218045345,
+                  "0.55": 0.2613325138544022,
+                  "0.60": 0.256203208969642,
+                  "0.65": 0.22318931338544343,
+                  "0.70": 0.18594590354817528,
+                  "0.75": 0.13703186036771492,
+                  "0.80": 0.06608740726025611,
+                  "0.85": 0.03766171648712002,
+                  "0.90": 0.01600825448808629,
+                  "0.95": 0.003140867365281728
+                },
+                "map50": 0.2628886218045345,
+                "map50_95": 0.14494896675306562
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.26487565567405463,
+                  "0.55": 0.26487565567405463,
+                  "0.60": 0.26487565567405463,
+                  "0.65": 0.20237551399127135,
+                  "0.70": 0.061736580897908795,
+                  "0.75": 0.04669734932984787,
+                  "0.80": 0.013651006988223063,
+                  "0.85": 0.0107379049593271,
+                  "0.90": 0.00866886688668867,
+                  "0.95": 0.005955767990592162
+                },
+                "map50": 0.26487565567405463,
+                "map50_95": 0.1144449958066023
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.4002834957641338,
+            "expected_calibration_error": 0.40693142920651143,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.2159090909090909
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.26373626373626374
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.35789473684210527
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.46060606060606063
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.5409090909090909
+              }
+            ]
+          }
+        }
+      },
+      "equal_source_macro_f1": 0.4182759057759058,
+      "diagnostic_thresholds": {},
+      "conditional_classifier": {
+        "pooled": {
+          "n": 968,
+          "macro_f1": 0.4531403415357924,
+          "weighted_f1": 0.5166516980599757,
+          "balanced_accuracy": 0.5254279183263836,
+          "accuracy": 0.5206611570247934,
+          "confusion_matrix": [
+            [
+              259,
+              72,
+              26,
+              3
+            ],
+            [
+              140,
+              139,
+              82,
+              32
+            ],
+            [
+              30,
+              40,
+              93,
+              28
+            ],
+            [
+              1,
+              5,
+              5,
+              13
+            ]
+          ],
+          "per_class": [
+            {
+              "class_id": 0,
+              "class_name": "no damage",
+              "support": 360,
+              "precision": 0.6023255813953489,
+              "recall": 0.7194444444444444,
+              "f1": 0.6556962025316456
+            },
+            {
+              "class_id": 1,
+              "class_name": "minor damage",
+              "support": 393,
+              "precision": 0.54296875,
+              "recall": 0.35368956743002544,
+              "f1": 0.4283513097072419
+            },
+            {
+              "class_id": 2,
+              "class_name": "major damage",
+              "support": 191,
+              "precision": 0.45145631067961167,
+              "recall": 0.4869109947643979,
+              "f1": 0.4685138539042822
+            },
+            {
+              "class_id": 3,
+              "class_name": "destroyed",
+              "support": 24,
+              "precision": 0.17105263157894737,
+              "recall": 0.5416666666666666,
+              "f1": 0.26
+            }
+          ],
+          "severe_recall": 0.6465116279069767,
+          "severe_precision": 0.4929078014184397,
+          "severe_false_negatives": 76,
+          "severe_false_positives": 143,
+          "calibration": {
+            "ece_15": 0.34759431649461264,
+            "bins": [
+              {
+                "lower": 0.0,
+                "upper": 0.06666666666666667,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.06666666666666667,
+                "upper": 0.13333333333333333,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.13333333333333333,
+                "upper": 0.2,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.26666666666666666,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.26666666666666666,
+                "upper": 0.3333333333333333,
+                "n": 1,
+                "accuracy": 1.0,
+                "confidence": 0.311299204826355
+              },
+              {
+                "lower": 0.3333333333333333,
+                "upper": 0.4,
+                "n": 7,
+                "accuracy": 0.2857142857142857,
+                "confidence": 0.382988052708762
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.4666666666666667,
+                "n": 11,
+                "accuracy": 0.45454545454545453,
+                "confidence": 0.4427600475874814
+              },
+              {
+                "lower": 0.4666666666666667,
+                "upper": 0.5333333333333333,
+                "n": 33,
+                "accuracy": 0.3939393939393939,
+                "confidence": 0.5035163109952753
+              },
+              {
+                "lower": 0.5333333333333333,
+                "upper": 0.6,
+                "n": 44,
+                "accuracy": 0.29545454545454547,
+                "confidence": 0.5663810887119987
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.6666666666666666,
+                "n": 56,
+                "accuracy": 0.35714285714285715,
+                "confidence": 0.6363430353147643
+              },
+              {
+                "lower": 0.6666666666666666,
+                "upper": 0.7333333333333333,
+                "n": 58,
+                "accuracy": 0.41379310344827586,
+                "confidence": 0.7020438580677427
+              },
+              {
+                "lower": 0.7333333333333333,
+                "upper": 0.8,
+                "n": 56,
+                "accuracy": 0.3392857142857143,
+                "confidence": 0.7618111989327839
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.8666666666666667,
+                "n": 76,
+                "accuracy": 0.4342105263157895,
+                "confidence": 0.8368937028081793
+              },
+              {
+                "lower": 0.8666666666666667,
+                "upper": 0.9333333333333333,
+                "n": 126,
+                "accuracy": 0.4444444444444444,
+                "confidence": 0.9023954792628213
+              },
+              {
+                "lower": 0.9333333333333333,
+                "upper": 1.0,
+                "n": 500,
+                "accuracy": 0.636,
+                "confidence": 0.9862286057472229
+              }
+            ],
+            "brier_multiclass_sum": 0.7855650491840271,
+            "nll": 2.1776360267684076
+          }
+        },
+        "source_file": {
+          "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+            "n": 968,
+            "macro_f1": 0.4531403415357924,
+            "weighted_f1": 0.5166516980599757,
+            "balanced_accuracy": 0.5254279183263836,
+            "accuracy": 0.5206611570247934,
+            "confusion_matrix": [
+              [
+                259,
+                72,
+                26,
+                3
+              ],
+              [
+                140,
+                139,
+                82,
+                32
+              ],
+              [
+                30,
+                40,
+                93,
+                28
+              ],
+              [
+                1,
+                5,
+                5,
+                13
+              ]
+            ],
+            "per_class": [
+              {
+                "class_id": 0,
+                "class_name": "no damage",
+                "support": 360,
+                "precision": 0.6023255813953489,
+                "recall": 0.7194444444444444,
+                "f1": 0.6556962025316456
+              },
+              {
+                "class_id": 1,
+                "class_name": "minor damage",
+                "support": 393,
+                "precision": 0.54296875,
+                "recall": 0.35368956743002544,
+                "f1": 0.4283513097072419
+              },
+              {
+                "class_id": 2,
+                "class_name": "major damage",
+                "support": 191,
+                "precision": 0.45145631067961167,
+                "recall": 0.4869109947643979,
+                "f1": 0.4685138539042822
+              },
+              {
+                "class_id": 3,
+                "class_name": "destroyed",
+                "support": 24,
+                "precision": 0.17105263157894737,
+                "recall": 0.5416666666666666,
+                "f1": 0.26
+              }
+            ],
+            "severe_recall": 0.6465116279069767,
+            "severe_precision": 0.4929078014184397,
+            "severe_false_negatives": 76,
+            "severe_false_positives": 143,
+            "calibration": {
+              "ece_15": 0.34759431649461264,
+              "bins": [
+                {
+                  "lower": 0.0,
+                  "upper": 0.06666666666666667,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.06666666666666667,
+                  "upper": 0.13333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.13333333333333333,
+                  "upper": 0.2,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.2,
+                  "upper": 0.26666666666666666,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.26666666666666666,
+                  "upper": 0.3333333333333333,
+                  "n": 1,
+                  "accuracy": 1.0,
+                  "confidence": 0.311299204826355
+                },
+                {
+                  "lower": 0.3333333333333333,
+                  "upper": 0.4,
+                  "n": 7,
+                  "accuracy": 0.2857142857142857,
+                  "confidence": 0.382988052708762
+                },
+                {
+                  "lower": 0.4,
+                  "upper": 0.4666666666666667,
+                  "n": 11,
+                  "accuracy": 0.45454545454545453,
+                  "confidence": 0.4427600475874814
+                },
+                {
+                  "lower": 0.4666666666666667,
+                  "upper": 0.5333333333333333,
+                  "n": 33,
+                  "accuracy": 0.3939393939393939,
+                  "confidence": 0.5035163109952753
+                },
+                {
+                  "lower": 0.5333333333333333,
+                  "upper": 0.6,
+                  "n": 44,
+                  "accuracy": 0.29545454545454547,
+                  "confidence": 0.5663810887119987
+                },
+                {
+                  "lower": 0.6,
+                  "upper": 0.6666666666666666,
+                  "n": 56,
+                  "accuracy": 0.35714285714285715,
+                  "confidence": 0.6363430353147643
+                },
+                {
+                  "lower": 0.6666666666666666,
+                  "upper": 0.7333333333333333,
+                  "n": 58,
+                  "accuracy": 0.41379310344827586,
+                  "confidence": 0.7020438580677427
+                },
+                {
+                  "lower": 0.7333333333333333,
+                  "upper": 0.8,
+                  "n": 56,
+                  "accuracy": 0.3392857142857143,
+                  "confidence": 0.7618111989327839
+                },
+                {
+                  "lower": 0.8,
+                  "upper": 0.8666666666666667,
+                  "n": 76,
+                  "accuracy": 0.4342105263157895,
+                  "confidence": 0.8368937028081793
+                },
+                {
+                  "lower": 0.8666666666666667,
+                  "upper": 0.9333333333333333,
+                  "n": 126,
+                  "accuracy": 0.4444444444444444,
+                  "confidence": 0.9023954792628213
+                },
+                {
+                  "lower": 0.9333333333333333,
+                  "upper": 1.0,
+                  "n": 500,
+                  "accuracy": 0.636,
+                  "confidence": 0.9862286057472229
+                }
+              ],
+              "brier_multiclass_sum": 0.7855650491840271,
+              "nll": 2.1776360267684076
+            }
+          }
+        },
+        "event": {
+          "Hurricane Ian": {
+            "n": 968,
+            "macro_f1": 0.4531403415357924,
+            "weighted_f1": 0.5166516980599757,
+            "balanced_accuracy": 0.5254279183263836,
+            "accuracy": 0.5206611570247934,
+            "confusion_matrix": [
+              [
+                259,
+                72,
+                26,
+                3
+              ],
+              [
+                140,
+                139,
+                82,
+                32
+              ],
+              [
+                30,
+                40,
+                93,
+                28
+              ],
+              [
+                1,
+                5,
+                5,
+                13
+              ]
+            ],
+            "per_class": [
+              {
+                "class_id": 0,
+                "class_name": "no damage",
+                "support": 360,
+                "precision": 0.6023255813953489,
+                "recall": 0.7194444444444444,
+                "f1": 0.6556962025316456
+              },
+              {
+                "class_id": 1,
+                "class_name": "minor damage",
+                "support": 393,
+                "precision": 0.54296875,
+                "recall": 0.35368956743002544,
+                "f1": 0.4283513097072419
+              },
+              {
+                "class_id": 2,
+                "class_name": "major damage",
+                "support": 191,
+                "precision": 0.45145631067961167,
+                "recall": 0.4869109947643979,
+                "f1": 0.4685138539042822
+              },
+              {
+                "class_id": 3,
+                "class_name": "destroyed",
+                "support": 24,
+                "precision": 0.17105263157894737,
+                "recall": 0.5416666666666666,
+                "f1": 0.26
+              }
+            ],
+            "severe_recall": 0.6465116279069767,
+            "severe_precision": 0.4929078014184397,
+            "severe_false_negatives": 76,
+            "severe_false_positives": 143,
+            "calibration": {
+              "ece_15": 0.34759431649461264,
+              "bins": [
+                {
+                  "lower": 0.0,
+                  "upper": 0.06666666666666667,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.06666666666666667,
+                  "upper": 0.13333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.13333333333333333,
+                  "upper": 0.2,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.2,
+                  "upper": 0.26666666666666666,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.26666666666666666,
+                  "upper": 0.3333333333333333,
+                  "n": 1,
+                  "accuracy": 1.0,
+                  "confidence": 0.311299204826355
+                },
+                {
+                  "lower": 0.3333333333333333,
+                  "upper": 0.4,
+                  "n": 7,
+                  "accuracy": 0.2857142857142857,
+                  "confidence": 0.382988052708762
+                },
+                {
+                  "lower": 0.4,
+                  "upper": 0.4666666666666667,
+                  "n": 11,
+                  "accuracy": 0.45454545454545453,
+                  "confidence": 0.4427600475874814
+                },
+                {
+                  "lower": 0.4666666666666667,
+                  "upper": 0.5333333333333333,
+                  "n": 33,
+                  "accuracy": 0.3939393939393939,
+                  "confidence": 0.5035163109952753
+                },
+                {
+                  "lower": 0.5333333333333333,
+                  "upper": 0.6,
+                  "n": 44,
+                  "accuracy": 0.29545454545454547,
+                  "confidence": 0.5663810887119987
+                },
+                {
+                  "lower": 0.6,
+                  "upper": 0.6666666666666666,
+                  "n": 56,
+                  "accuracy": 0.35714285714285715,
+                  "confidence": 0.6363430353147643
+                },
+                {
+                  "lower": 0.6666666666666666,
+                  "upper": 0.7333333333333333,
+                  "n": 58,
+                  "accuracy": 0.41379310344827586,
+                  "confidence": 0.7020438580677427
+                },
+                {
+                  "lower": 0.7333333333333333,
+                  "upper": 0.8,
+                  "n": 56,
+                  "accuracy": 0.3392857142857143,
+                  "confidence": 0.7618111989327839
+                },
+                {
+                  "lower": 0.8,
+                  "upper": 0.8666666666666667,
+                  "n": 76,
+                  "accuracy": 0.4342105263157895,
+                  "confidence": 0.8368937028081793
+                },
+                {
+                  "lower": 0.8666666666666667,
+                  "upper": 0.9333333333333333,
+                  "n": 126,
+                  "accuracy": 0.4444444444444444,
+                  "confidence": 0.9023954792628213
+                },
+                {
+                  "lower": 0.9333333333333333,
+                  "upper": 1.0,
+                  "n": 500,
+                  "accuracy": 0.636,
+                  "confidence": 0.9862286057472229
+                }
+              ],
+              "brier_multiclass_sum": 0.7855650491840271,
+              "nll": 2.1776360267684076
+            }
+          }
+        },
+        "modality": {
+          "UAS": {
+            "n": 968,
+            "macro_f1": 0.4531403415357924,
+            "weighted_f1": 0.5166516980599757,
+            "balanced_accuracy": 0.5254279183263836,
+            "accuracy": 0.5206611570247934,
+            "confusion_matrix": [
+              [
+                259,
+                72,
+                26,
+                3
+              ],
+              [
+                140,
+                139,
+                82,
+                32
+              ],
+              [
+                30,
+                40,
+                93,
+                28
+              ],
+              [
+                1,
+                5,
+                5,
+                13
+              ]
+            ],
+            "per_class": [
+              {
+                "class_id": 0,
+                "class_name": "no damage",
+                "support": 360,
+                "precision": 0.6023255813953489,
+                "recall": 0.7194444444444444,
+                "f1": 0.6556962025316456
+              },
+              {
+                "class_id": 1,
+                "class_name": "minor damage",
+                "support": 393,
+                "precision": 0.54296875,
+                "recall": 0.35368956743002544,
+                "f1": 0.4283513097072419
+              },
+              {
+                "class_id": 2,
+                "class_name": "major damage",
+                "support": 191,
+                "precision": 0.45145631067961167,
+                "recall": 0.4869109947643979,
+                "f1": 0.4685138539042822
+              },
+              {
+                "class_id": 3,
+                "class_name": "destroyed",
+                "support": 24,
+                "precision": 0.17105263157894737,
+                "recall": 0.5416666666666666,
+                "f1": 0.26
+              }
+            ],
+            "severe_recall": 0.6465116279069767,
+            "severe_precision": 0.4929078014184397,
+            "severe_false_negatives": 76,
+            "severe_false_positives": 143,
+            "calibration": {
+              "ece_15": 0.34759431649461264,
+              "bins": [
+                {
+                  "lower": 0.0,
+                  "upper": 0.06666666666666667,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.06666666666666667,
+                  "upper": 0.13333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.13333333333333333,
+                  "upper": 0.2,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.2,
+                  "upper": 0.26666666666666666,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.26666666666666666,
+                  "upper": 0.3333333333333333,
+                  "n": 1,
+                  "accuracy": 1.0,
+                  "confidence": 0.311299204826355
+                },
+                {
+                  "lower": 0.3333333333333333,
+                  "upper": 0.4,
+                  "n": 7,
+                  "accuracy": 0.2857142857142857,
+                  "confidence": 0.382988052708762
+                },
+                {
+                  "lower": 0.4,
+                  "upper": 0.4666666666666667,
+                  "n": 11,
+                  "accuracy": 0.45454545454545453,
+                  "confidence": 0.4427600475874814
+                },
+                {
+                  "lower": 0.4666666666666667,
+                  "upper": 0.5333333333333333,
+                  "n": 33,
+                  "accuracy": 0.3939393939393939,
+                  "confidence": 0.5035163109952753
+                },
+                {
+                  "lower": 0.5333333333333333,
+                  "upper": 0.6,
+                  "n": 44,
+                  "accuracy": 0.29545454545454547,
+                  "confidence": 0.5663810887119987
+                },
+                {
+                  "lower": 0.6,
+                  "upper": 0.6666666666666666,
+                  "n": 56,
+                  "accuracy": 0.35714285714285715,
+                  "confidence": 0.6363430353147643
+                },
+                {
+                  "lower": 0.6666666666666666,
+                  "upper": 0.7333333333333333,
+                  "n": 58,
+                  "accuracy": 0.41379310344827586,
+                  "confidence": 0.7020438580677427
+                },
+                {
+                  "lower": 0.7333333333333333,
+                  "upper": 0.8,
+                  "n": 56,
+                  "accuracy": 0.3392857142857143,
+                  "confidence": 0.7618111989327839
+                },
+                {
+                  "lower": 0.8,
+                  "upper": 0.8666666666666667,
+                  "n": 76,
+                  "accuracy": 0.4342105263157895,
+                  "confidence": 0.8368937028081793
+                },
+                {
+                  "lower": 0.8666666666666667,
+                  "upper": 0.9333333333333333,
+                  "n": 126,
+                  "accuracy": 0.4444444444444444,
+                  "confidence": 0.9023954792628213
+                },
+                {
+                  "lower": 0.9333333333333333,
+                  "upper": 1.0,
+                  "n": 500,
+                  "accuracy": 0.636,
+                  "confidence": 0.9862286057472229
+                }
+              ],
+              "brier_multiclass_sum": 0.7855650491840271,
+              "nll": 2.1776360267684076
+            }
+          }
+        },
+        "equal_source_macro_f1": 0.4531403415357924
+      },
+      "conditional_classifier_denominator": 968,
+      "conditional_classifier_excluded_misses": 20
+    },
+    "dinov3": {
+      "pooled": {
+        "confidence_threshold": 0.5,
+        "target_count": 988,
+        "matched_targets": 968,
+        "missed_targets": 20,
+        "unmatched_predictions": 131,
+        "building_coverage": 0.979757085020243,
+        "missed_building_rate": 0.020242914979757085,
+        "macro_f1": 0.3147072004044217,
+        "weighted_f1": 0.37837187499264285,
+        "balanced_accuracy": 0.3690617504352433,
+        "combined_major_destroyed_recall": 0.3409090909090909,
+        "minimum_major_destroyed_recall": 0.16666666666666666,
+        "ignore_aware_mean_iou": 0.5755330883425029,
+        "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+        "ignore_aware_dice": 0.8840737858714206,
+        "class_metrics": {
+          "no damage": {
+            "class_id": 0,
+            "support": 365,
+            "true_positive": 316,
+            "false_positive": 438,
+            "false_negative": 49,
+            "precision": 0.41909814323607425,
+            "recall": 0.8657534246575342,
+            "f1": 0.5647899910634495,
+            "ignore_aware_foreground_iou": 0.8197703337244479
+          },
+          "minor damage": {
+            "class_id": 1,
+            "support": 403,
+            "true_positive": 74,
+            "false_positive": 103,
+            "false_negative": 329,
+            "precision": 0.4180790960451977,
+            "recall": 0.18362282878411912,
+            "f1": 0.25517241379310346,
+            "ignore_aware_foreground_iou": 0.8126594159935924
+          },
+          "major damage": {
+            "class_id": 2,
+            "support": 196,
+            "true_positive": 51,
+            "false_positive": 76,
+            "false_negative": 145,
+            "precision": 0.4015748031496063,
+            "recall": 0.2602040816326531,
+            "f1": 0.3157894736842105,
+            "ignore_aware_foreground_iou": 0.8010034578569781
+          },
+          "destroyed": {
+            "class_id": 3,
+            "support": 24,
+            "true_positive": 4,
+            "false_positive": 37,
+            "false_negative": 20,
+            "precision": 0.0975609756097561,
+            "recall": 0.16666666666666666,
+            "f1": 0.12307692307692307,
+            "ignore_aware_foreground_iou": 0.7344164534947487
+          }
+        },
+        "confusion_matrix": [
+          [
+            316,
+            35,
+            5,
+            4,
+            5
+          ],
+          [
+            267,
+            74,
+            43,
+            9,
+            10
+          ],
+          [
+            86,
+            40,
+            51,
+            14,
+            5
+          ],
+          [
+            6,
+            8,
+            6,
+            4,
+            0
+          ]
+        ],
+        "confusion_matrix_columns": [
+          "no damage",
+          "minor damage",
+          "major damage",
+          "destroyed",
+          "missed"
+        ],
+        "dangerous_false_negative_count": 145,
+        "severe_true_positives": 75,
+        "severe_false_negatives": 145,
+        "severe_false_positive_matched_safe_buildings": 61,
+        "severe_unmatched_alerts": 32,
+        "severe_false_positive_alerts_total": 93,
+        "mask_ap": {
+          "iou_field": "mask_iou_ignore",
+          "iou_thresholds": [
+            0.5,
+            0.55,
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95
+          ],
+          "map50": 0.24660080321060052,
+          "map50_95": 0.14066335703732877,
+          "per_class": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "ap_by_iou": {
+                "0.50": 0.5241773992494101,
+                "0.55": 0.5103195687681007,
+                "0.60": 0.49733408617630986,
+                "0.65": 0.4602154328101433,
+                "0.70": 0.3997368385915808,
+                "0.75": 0.31671693927604866,
+                "0.80": 0.2339919167320105,
+                "0.85": 0.13806809090579972,
+                "0.90": 0.06550015609926263,
+                "0.95": 0.016630130973305384
+              },
+              "map50": 0.5241773992494101,
+              "map50_95": 0.31626905595819715
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "ap_by_iou": {
+                "0.50": 0.1116356580536987,
+                "0.55": 0.10792711342404025,
+                "0.60": 0.10792711342404025,
+                "0.65": 0.10382995403122534,
+                "0.70": 0.09108223943336488,
+                "0.75": 0.08101942551087583,
+                "0.80": 0.05100396002423852,
+                "0.85": 0.03420167863953676,
+                "0.90": 0.013990590487261183,
+                "0.95": 0.0043870556600401015
+              },
+              "map50": 0.1116356580536987,
+              "map50_95": 0.07070047886883217
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "ap_by_iou": {
+                "0.50": 0.179379188288722,
+                "0.55": 0.179379188288722,
+                "0.60": 0.179379188288722,
+                "0.65": 0.175706341541555,
+                "0.70": 0.13967229889696914,
+                "0.75": 0.08840631335632294,
+                "0.80": 0.03214077879755254,
+                "0.85": 0.022213709923565268,
+                "0.90": 0.010856307989253817,
+                "0.95": 0.0027197162185513967
+              },
+              "map50": 0.179379188288722,
+              "map50_95": 0.10098530315899364
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "ap_by_iou": {
+                "0.50": 0.17121096725057122,
+                "0.55": 0.17121096725057122,
+                "0.60": 0.17121096725057122,
+                "0.65": 0.105014325608385,
+                "0.70": 0.07207485583723208,
+                "0.75": 0.052424073868060965,
+                "0.80": 0.0020024474357548112,
+                "0.85": 0.0018372971317750333,
+                "0.90": 0.0,
+                "0.95": 0.0
+              },
+              "map50": 0.17121096725057122,
+              "map50_95": 0.07469859016329215
+            }
+          }
+        },
+        "calibration": {
+          "status": "DIAGNOSTIC_ONLY",
+          "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+          "detection_count": 1099,
+          "brier_score": 0.4366265573301612,
+          "expected_calibration_error": 0.4606165975413613,
+          "bins": [
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 88,
+              "mean_confidence": 0.5471001280979677,
+              "empirical_precision": 0.14772727272727273
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 91,
+              "mean_confidence": 0.6507734263336266,
+              "empirical_precision": 0.15384615384615385
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 95,
+              "mean_confidence": 0.7523425553974352,
+              "empirical_precision": 0.3157894736842105
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 165,
+              "mean_confidence": 0.8554899273496686,
+              "empirical_precision": 0.3696969696969697
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 660,
+              "mean_confidence": 0.9654910103841261,
+              "empirical_precision": 0.5045454545454545
+            }
+          ]
+        }
+      },
+      "source_file": {
+        "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.3147072004044217,
+          "weighted_f1": 0.37837187499264285,
+          "balanced_accuracy": 0.3690617504352433,
+          "combined_major_destroyed_recall": 0.3409090909090909,
+          "minimum_major_destroyed_recall": 0.16666666666666666,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 316,
+              "false_positive": 438,
+              "false_negative": 49,
+              "precision": 0.41909814323607425,
+              "recall": 0.8657534246575342,
+              "f1": 0.5647899910634495,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 74,
+              "false_positive": 103,
+              "false_negative": 329,
+              "precision": 0.4180790960451977,
+              "recall": 0.18362282878411912,
+              "f1": 0.25517241379310346,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 51,
+              "false_positive": 76,
+              "false_negative": 145,
+              "precision": 0.4015748031496063,
+              "recall": 0.2602040816326531,
+              "f1": 0.3157894736842105,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 4,
+              "false_positive": 37,
+              "false_negative": 20,
+              "precision": 0.0975609756097561,
+              "recall": 0.16666666666666666,
+              "f1": 0.12307692307692307,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              316,
+              35,
+              5,
+              4,
+              5
+            ],
+            [
+              267,
+              74,
+              43,
+              9,
+              10
+            ],
+            [
+              86,
+              40,
+              51,
+              14,
+              5
+            ],
+            [
+              6,
+              8,
+              6,
+              4,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 145,
+          "severe_true_positives": 75,
+          "severe_false_negatives": 145,
+          "severe_false_positive_matched_safe_buildings": 61,
+          "severe_unmatched_alerts": 32,
+          "severe_false_positive_alerts_total": 93,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.24660080321060052,
+            "map50_95": 0.14066335703732877,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.5241773992494101,
+                  "0.55": 0.5103195687681007,
+                  "0.60": 0.49733408617630986,
+                  "0.65": 0.4602154328101433,
+                  "0.70": 0.3997368385915808,
+                  "0.75": 0.31671693927604866,
+                  "0.80": 0.2339919167320105,
+                  "0.85": 0.13806809090579972,
+                  "0.90": 0.06550015609926263,
+                  "0.95": 0.016630130973305384
+                },
+                "map50": 0.5241773992494101,
+                "map50_95": 0.31626905595819715
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.1116356580536987,
+                  "0.55": 0.10792711342404025,
+                  "0.60": 0.10792711342404025,
+                  "0.65": 0.10382995403122534,
+                  "0.70": 0.09108223943336488,
+                  "0.75": 0.08101942551087583,
+                  "0.80": 0.05100396002423852,
+                  "0.85": 0.03420167863953676,
+                  "0.90": 0.013990590487261183,
+                  "0.95": 0.0043870556600401015
+                },
+                "map50": 0.1116356580536987,
+                "map50_95": 0.07070047886883217
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.179379188288722,
+                  "0.55": 0.179379188288722,
+                  "0.60": 0.179379188288722,
+                  "0.65": 0.175706341541555,
+                  "0.70": 0.13967229889696914,
+                  "0.75": 0.08840631335632294,
+                  "0.80": 0.03214077879755254,
+                  "0.85": 0.022213709923565268,
+                  "0.90": 0.010856307989253817,
+                  "0.95": 0.0027197162185513967
+                },
+                "map50": 0.179379188288722,
+                "map50_95": 0.10098530315899364
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.17121096725057122,
+                  "0.55": 0.17121096725057122,
+                  "0.60": 0.17121096725057122,
+                  "0.65": 0.105014325608385,
+                  "0.70": 0.07207485583723208,
+                  "0.75": 0.052424073868060965,
+                  "0.80": 0.0020024474357548112,
+                  "0.85": 0.0018372971317750333,
+                  "0.90": 0.0,
+                  "0.95": 0.0
+                },
+                "map50": 0.17121096725057122,
+                "map50_95": 0.07469859016329215
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.4366265573301612,
+            "expected_calibration_error": 0.4606165975413613,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.14772727272727273
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.15384615384615385
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.3157894736842105
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.3696969696969697
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.5045454545454545
+              }
+            ]
+          }
+        }
+      },
+      "event": {
+        "Hurricane Ian": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.3147072004044217,
+          "weighted_f1": 0.37837187499264285,
+          "balanced_accuracy": 0.3690617504352433,
+          "combined_major_destroyed_recall": 0.3409090909090909,
+          "minimum_major_destroyed_recall": 0.16666666666666666,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 316,
+              "false_positive": 438,
+              "false_negative": 49,
+              "precision": 0.41909814323607425,
+              "recall": 0.8657534246575342,
+              "f1": 0.5647899910634495,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 74,
+              "false_positive": 103,
+              "false_negative": 329,
+              "precision": 0.4180790960451977,
+              "recall": 0.18362282878411912,
+              "f1": 0.25517241379310346,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 51,
+              "false_positive": 76,
+              "false_negative": 145,
+              "precision": 0.4015748031496063,
+              "recall": 0.2602040816326531,
+              "f1": 0.3157894736842105,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 4,
+              "false_positive": 37,
+              "false_negative": 20,
+              "precision": 0.0975609756097561,
+              "recall": 0.16666666666666666,
+              "f1": 0.12307692307692307,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              316,
+              35,
+              5,
+              4,
+              5
+            ],
+            [
+              267,
+              74,
+              43,
+              9,
+              10
+            ],
+            [
+              86,
+              40,
+              51,
+              14,
+              5
+            ],
+            [
+              6,
+              8,
+              6,
+              4,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 145,
+          "severe_true_positives": 75,
+          "severe_false_negatives": 145,
+          "severe_false_positive_matched_safe_buildings": 61,
+          "severe_unmatched_alerts": 32,
+          "severe_false_positive_alerts_total": 93,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.24660080321060052,
+            "map50_95": 0.14066335703732877,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.5241773992494101,
+                  "0.55": 0.5103195687681007,
+                  "0.60": 0.49733408617630986,
+                  "0.65": 0.4602154328101433,
+                  "0.70": 0.3997368385915808,
+                  "0.75": 0.31671693927604866,
+                  "0.80": 0.2339919167320105,
+                  "0.85": 0.13806809090579972,
+                  "0.90": 0.06550015609926263,
+                  "0.95": 0.016630130973305384
+                },
+                "map50": 0.5241773992494101,
+                "map50_95": 0.31626905595819715
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.1116356580536987,
+                  "0.55": 0.10792711342404025,
+                  "0.60": 0.10792711342404025,
+                  "0.65": 0.10382995403122534,
+                  "0.70": 0.09108223943336488,
+                  "0.75": 0.08101942551087583,
+                  "0.80": 0.05100396002423852,
+                  "0.85": 0.03420167863953676,
+                  "0.90": 0.013990590487261183,
+                  "0.95": 0.0043870556600401015
+                },
+                "map50": 0.1116356580536987,
+                "map50_95": 0.07070047886883217
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.179379188288722,
+                  "0.55": 0.179379188288722,
+                  "0.60": 0.179379188288722,
+                  "0.65": 0.175706341541555,
+                  "0.70": 0.13967229889696914,
+                  "0.75": 0.08840631335632294,
+                  "0.80": 0.03214077879755254,
+                  "0.85": 0.022213709923565268,
+                  "0.90": 0.010856307989253817,
+                  "0.95": 0.0027197162185513967
+                },
+                "map50": 0.179379188288722,
+                "map50_95": 0.10098530315899364
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.17121096725057122,
+                  "0.55": 0.17121096725057122,
+                  "0.60": 0.17121096725057122,
+                  "0.65": 0.105014325608385,
+                  "0.70": 0.07207485583723208,
+                  "0.75": 0.052424073868060965,
+                  "0.80": 0.0020024474357548112,
+                  "0.85": 0.0018372971317750333,
+                  "0.90": 0.0,
+                  "0.95": 0.0
+                },
+                "map50": 0.17121096725057122,
+                "map50_95": 0.07469859016329215
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.4366265573301612,
+            "expected_calibration_error": 0.4606165975413613,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.14772727272727273
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.15384615384615385
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.3157894736842105
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.3696969696969697
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.5045454545454545
+              }
+            ]
+          }
+        }
+      },
+      "imagery_modality": {
+        "UAS": {
+          "confidence_threshold": 0.5,
+          "target_count": 988,
+          "matched_targets": 968,
+          "missed_targets": 20,
+          "unmatched_predictions": 131,
+          "building_coverage": 0.979757085020243,
+          "missed_building_rate": 0.020242914979757085,
+          "macro_f1": 0.3147072004044217,
+          "weighted_f1": 0.37837187499264285,
+          "balanced_accuracy": 0.3690617504352433,
+          "combined_major_destroyed_recall": 0.3409090909090909,
+          "minimum_major_destroyed_recall": 0.16666666666666666,
+          "ignore_aware_mean_iou": 0.5755330883425029,
+          "ignore_aware_foreground_mean_iou": 0.8110734707274119,
+          "ignore_aware_dice": 0.8840737858714206,
+          "class_metrics": {
+            "no damage": {
+              "class_id": 0,
+              "support": 365,
+              "true_positive": 316,
+              "false_positive": 438,
+              "false_negative": 49,
+              "precision": 0.41909814323607425,
+              "recall": 0.8657534246575342,
+              "f1": 0.5647899910634495,
+              "ignore_aware_foreground_iou": 0.8197703337244479
+            },
+            "minor damage": {
+              "class_id": 1,
+              "support": 403,
+              "true_positive": 74,
+              "false_positive": 103,
+              "false_negative": 329,
+              "precision": 0.4180790960451977,
+              "recall": 0.18362282878411912,
+              "f1": 0.25517241379310346,
+              "ignore_aware_foreground_iou": 0.8126594159935924
+            },
+            "major damage": {
+              "class_id": 2,
+              "support": 196,
+              "true_positive": 51,
+              "false_positive": 76,
+              "false_negative": 145,
+              "precision": 0.4015748031496063,
+              "recall": 0.2602040816326531,
+              "f1": 0.3157894736842105,
+              "ignore_aware_foreground_iou": 0.8010034578569781
+            },
+            "destroyed": {
+              "class_id": 3,
+              "support": 24,
+              "true_positive": 4,
+              "false_positive": 37,
+              "false_negative": 20,
+              "precision": 0.0975609756097561,
+              "recall": 0.16666666666666666,
+              "f1": 0.12307692307692307,
+              "ignore_aware_foreground_iou": 0.7344164534947487
+            }
+          },
+          "confusion_matrix": [
+            [
+              316,
+              35,
+              5,
+              4,
+              5
+            ],
+            [
+              267,
+              74,
+              43,
+              9,
+              10
+            ],
+            [
+              86,
+              40,
+              51,
+              14,
+              5
+            ],
+            [
+              6,
+              8,
+              6,
+              4,
+              0
+            ]
+          ],
+          "confusion_matrix_columns": [
+            "no damage",
+            "minor damage",
+            "major damage",
+            "destroyed",
+            "missed"
+          ],
+          "dangerous_false_negative_count": 145,
+          "severe_true_positives": 75,
+          "severe_false_negatives": 145,
+          "severe_false_positive_matched_safe_buildings": 61,
+          "severe_unmatched_alerts": 32,
+          "severe_false_positive_alerts_total": 93,
+          "mask_ap": {
+            "iou_field": "mask_iou_ignore",
+            "iou_thresholds": [
+              0.5,
+              0.55,
+              0.6,
+              0.65,
+              0.7,
+              0.75,
+              0.8,
+              0.85,
+              0.9,
+              0.95
+            ],
+            "map50": 0.24660080321060052,
+            "map50_95": 0.14066335703732877,
+            "per_class": {
+              "no damage": {
+                "class_id": 0,
+                "support": 365,
+                "ap_by_iou": {
+                  "0.50": 0.5241773992494101,
+                  "0.55": 0.5103195687681007,
+                  "0.60": 0.49733408617630986,
+                  "0.65": 0.4602154328101433,
+                  "0.70": 0.3997368385915808,
+                  "0.75": 0.31671693927604866,
+                  "0.80": 0.2339919167320105,
+                  "0.85": 0.13806809090579972,
+                  "0.90": 0.06550015609926263,
+                  "0.95": 0.016630130973305384
+                },
+                "map50": 0.5241773992494101,
+                "map50_95": 0.31626905595819715
+              },
+              "minor damage": {
+                "class_id": 1,
+                "support": 403,
+                "ap_by_iou": {
+                  "0.50": 0.1116356580536987,
+                  "0.55": 0.10792711342404025,
+                  "0.60": 0.10792711342404025,
+                  "0.65": 0.10382995403122534,
+                  "0.70": 0.09108223943336488,
+                  "0.75": 0.08101942551087583,
+                  "0.80": 0.05100396002423852,
+                  "0.85": 0.03420167863953676,
+                  "0.90": 0.013990590487261183,
+                  "0.95": 0.0043870556600401015
+                },
+                "map50": 0.1116356580536987,
+                "map50_95": 0.07070047886883217
+              },
+              "major damage": {
+                "class_id": 2,
+                "support": 196,
+                "ap_by_iou": {
+                  "0.50": 0.179379188288722,
+                  "0.55": 0.179379188288722,
+                  "0.60": 0.179379188288722,
+                  "0.65": 0.175706341541555,
+                  "0.70": 0.13967229889696914,
+                  "0.75": 0.08840631335632294,
+                  "0.80": 0.03214077879755254,
+                  "0.85": 0.022213709923565268,
+                  "0.90": 0.010856307989253817,
+                  "0.95": 0.0027197162185513967
+                },
+                "map50": 0.179379188288722,
+                "map50_95": 0.10098530315899364
+              },
+              "destroyed": {
+                "class_id": 3,
+                "support": 24,
+                "ap_by_iou": {
+                  "0.50": 0.17121096725057122,
+                  "0.55": 0.17121096725057122,
+                  "0.60": 0.17121096725057122,
+                  "0.65": 0.105014325608385,
+                  "0.70": 0.07207485583723208,
+                  "0.75": 0.052424073868060965,
+                  "0.80": 0.0020024474357548112,
+                  "0.85": 0.0018372971317750333,
+                  "0.90": 0.0,
+                  "0.95": 0.0
+                },
+                "map50": 0.17121096725057122,
+                "map50_95": 0.07469859016329215
+              }
+            }
+          },
+          "calibration": {
+            "status": "DIAGNOSTIC_ONLY",
+            "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+            "detection_count": 1099,
+            "brier_score": 0.4366265573301612,
+            "expected_calibration_error": 0.4606165975413613,
+            "bins": [
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "count": 88,
+                "mean_confidence": 0.5471001280979677,
+                "empirical_precision": 0.14772727272727273
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "count": 91,
+                "mean_confidence": 0.6507734263336266,
+                "empirical_precision": 0.15384615384615385
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.8,
+                "count": 95,
+                "mean_confidence": 0.7523425553974352,
+                "empirical_precision": 0.3157894736842105
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "count": 165,
+                "mean_confidence": 0.8554899273496686,
+                "empirical_precision": 0.3696969696969697
+              },
+              {
+                "lower": 0.9,
+                "upper": 1.0,
+                "count": 660,
+                "mean_confidence": 0.9654910103841261,
+                "empirical_precision": 0.5045454545454545
+              }
+            ]
+          }
+        }
+      },
+      "equal_source_macro_f1": 0.3147072004044217,
+      "diagnostic_thresholds": {},
+      "conditional_classifier": {
+        "pooled": {
+          "n": 968,
+          "macro_f1": 0.34244201711593014,
+          "weighted_f1": 0.40794141620632823,
+          "balanced_accuracy": 0.37493882916128235,
+          "accuracy": 0.4597107438016529,
+          "confusion_matrix": [
+            [
+              316,
+              35,
+              5,
+              4
+            ],
+            [
+              267,
+              74,
+              43,
+              9
+            ],
+            [
+              86,
+              40,
+              51,
+              14
+            ],
+            [
+              6,
+              8,
+              6,
+              4
+            ]
+          ],
+          "per_class": [
+            {
+              "class_id": 0,
+              "class_name": "no damage",
+              "support": 360,
+              "precision": 0.46814814814814815,
+              "recall": 0.8777777777777778,
+              "f1": 0.6106280193236715
+            },
+            {
+              "class_id": 1,
+              "class_name": "minor damage",
+              "support": 393,
+              "precision": 0.4713375796178344,
+              "recall": 0.18829516539440203,
+              "f1": 0.2690909090909091
+            },
+            {
+              "class_id": 2,
+              "class_name": "major damage",
+              "support": 191,
+              "precision": 0.4857142857142857,
+              "recall": 0.2670157068062827,
+              "f1": 0.3445945945945946
+            },
+            {
+              "class_id": 3,
+              "class_name": "destroyed",
+              "support": 24,
+              "precision": 0.12903225806451613,
+              "recall": 0.16666666666666666,
+              "f1": 0.14545454545454548
+            }
+          ],
+          "severe_recall": 0.3488372093023256,
+          "severe_precision": 0.5514705882352942,
+          "severe_false_negatives": 140,
+          "severe_false_positives": 61,
+          "calibration": {
+            "ece_15": 0.4899266768585551,
+            "bins": [
+              {
+                "lower": 0.0,
+                "upper": 0.06666666666666667,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.06666666666666667,
+                "upper": 0.13333333333333333,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.13333333333333333,
+                "upper": 0.2,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.2,
+                "upper": 0.26666666666666666,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.26666666666666666,
+                "upper": 0.3333333333333333,
+                "n": 0,
+                "accuracy": null,
+                "confidence": null
+              },
+              {
+                "lower": 0.3333333333333333,
+                "upper": 0.4,
+                "n": 2,
+                "accuracy": 0.0,
+                "confidence": 0.37822672724723816
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.4666666666666667,
+                "n": 6,
+                "accuracy": 0.16666666666666666,
+                "confidence": 0.44767362872759503
+              },
+              {
+                "lower": 0.4666666666666667,
+                "upper": 0.5333333333333333,
+                "n": 6,
+                "accuracy": 0.6666666666666666,
+                "confidence": 0.5044272343317667
+              },
+              {
+                "lower": 0.5333333333333333,
+                "upper": 0.6,
+                "n": 22,
+                "accuracy": 0.2727272727272727,
+                "confidence": 0.5653941035270691
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.6666666666666666,
+                "n": 25,
+                "accuracy": 0.52,
+                "confidence": 0.6366627812385559
+              },
+              {
+                "lower": 0.6666666666666666,
+                "upper": 0.7333333333333333,
+                "n": 15,
+                "accuracy": 0.4666666666666667,
+                "confidence": 0.6997290651003519
+              },
+              {
+                "lower": 0.7333333333333333,
+                "upper": 0.8,
+                "n": 21,
+                "accuracy": 0.38095238095238093,
+                "confidence": 0.7631045551527114
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.8666666666666667,
+                "n": 32,
+                "accuracy": 0.25,
+                "confidence": 0.8382305819541216
+              },
+              {
+                "lower": 0.8666666666666667,
+                "upper": 0.9333333333333333,
+                "n": 51,
+                "accuracy": 0.3333333333333333,
+                "confidence": 0.9038696639678058
+              },
+              {
+                "lower": 0.9333333333333333,
+                "upper": 1.0,
+                "n": 788,
+                "accuracy": 0.48350253807106597,
+                "confidence": 0.9937004929569166
+              }
+            ],
+            "brier_multiclass_sum": 1.009289551248944,
+            "nll": 3.6445494257303293
+          }
+        },
+        "source_file": {
+          "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+            "n": 968,
+            "macro_f1": 0.34244201711593014,
+            "weighted_f1": 0.40794141620632823,
+            "balanced_accuracy": 0.37493882916128235,
+            "accuracy": 0.4597107438016529,
+            "confusion_matrix": [
+              [
+                316,
+                35,
+                5,
+                4
+              ],
+              [
+                267,
+                74,
+                43,
+                9
+              ],
+              [
+                86,
+                40,
+                51,
+                14
+              ],
+              [
+                6,
+                8,
+                6,
+                4
+              ]
+            ],
+            "per_class": [
+              {
+                "class_id": 0,
+                "class_name": "no damage",
+                "support": 360,
+                "precision": 0.46814814814814815,
+                "recall": 0.8777777777777778,
+                "f1": 0.6106280193236715
+              },
+              {
+                "class_id": 1,
+                "class_name": "minor damage",
+                "support": 393,
+                "precision": 0.4713375796178344,
+                "recall": 0.18829516539440203,
+                "f1": 0.2690909090909091
+              },
+              {
+                "class_id": 2,
+                "class_name": "major damage",
+                "support": 191,
+                "precision": 0.4857142857142857,
+                "recall": 0.2670157068062827,
+                "f1": 0.3445945945945946
+              },
+              {
+                "class_id": 3,
+                "class_name": "destroyed",
+                "support": 24,
+                "precision": 0.12903225806451613,
+                "recall": 0.16666666666666666,
+                "f1": 0.14545454545454548
+              }
+            ],
+            "severe_recall": 0.3488372093023256,
+            "severe_precision": 0.5514705882352942,
+            "severe_false_negatives": 140,
+            "severe_false_positives": 61,
+            "calibration": {
+              "ece_15": 0.4899266768585551,
+              "bins": [
+                {
+                  "lower": 0.0,
+                  "upper": 0.06666666666666667,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.06666666666666667,
+                  "upper": 0.13333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.13333333333333333,
+                  "upper": 0.2,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.2,
+                  "upper": 0.26666666666666666,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.26666666666666666,
+                  "upper": 0.3333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.3333333333333333,
+                  "upper": 0.4,
+                  "n": 2,
+                  "accuracy": 0.0,
+                  "confidence": 0.37822672724723816
+                },
+                {
+                  "lower": 0.4,
+                  "upper": 0.4666666666666667,
+                  "n": 6,
+                  "accuracy": 0.16666666666666666,
+                  "confidence": 0.44767362872759503
+                },
+                {
+                  "lower": 0.4666666666666667,
+                  "upper": 0.5333333333333333,
+                  "n": 6,
+                  "accuracy": 0.6666666666666666,
+                  "confidence": 0.5044272343317667
+                },
+                {
+                  "lower": 0.5333333333333333,
+                  "upper": 0.6,
+                  "n": 22,
+                  "accuracy": 0.2727272727272727,
+                  "confidence": 0.5653941035270691
+                },
+                {
+                  "lower": 0.6,
+                  "upper": 0.6666666666666666,
+                  "n": 25,
+                  "accuracy": 0.52,
+                  "confidence": 0.6366627812385559
+                },
+                {
+                  "lower": 0.6666666666666666,
+                  "upper": 0.7333333333333333,
+                  "n": 15,
+                  "accuracy": 0.4666666666666667,
+                  "confidence": 0.6997290651003519
+                },
+                {
+                  "lower": 0.7333333333333333,
+                  "upper": 0.8,
+                  "n": 21,
+                  "accuracy": 0.38095238095238093,
+                  "confidence": 0.7631045551527114
+                },
+                {
+                  "lower": 0.8,
+                  "upper": 0.8666666666666667,
+                  "n": 32,
+                  "accuracy": 0.25,
+                  "confidence": 0.8382305819541216
+                },
+                {
+                  "lower": 0.8666666666666667,
+                  "upper": 0.9333333333333333,
+                  "n": 51,
+                  "accuracy": 0.3333333333333333,
+                  "confidence": 0.9038696639678058
+                },
+                {
+                  "lower": 0.9333333333333333,
+                  "upper": 1.0,
+                  "n": 788,
+                  "accuracy": 0.48350253807106597,
+                  "confidence": 0.9937004929569166
+                }
+              ],
+              "brier_multiclass_sum": 1.009289551248944,
+              "nll": 3.6445494257303293
+            }
+          }
+        },
+        "event": {
+          "Hurricane Ian": {
+            "n": 968,
+            "macro_f1": 0.34244201711593014,
+            "weighted_f1": 0.40794141620632823,
+            "balanced_accuracy": 0.37493882916128235,
+            "accuracy": 0.4597107438016529,
+            "confusion_matrix": [
+              [
+                316,
+                35,
+                5,
+                4
+              ],
+              [
+                267,
+                74,
+                43,
+                9
+              ],
+              [
+                86,
+                40,
+                51,
+                14
+              ],
+              [
+                6,
+                8,
+                6,
+                4
+              ]
+            ],
+            "per_class": [
+              {
+                "class_id": 0,
+                "class_name": "no damage",
+                "support": 360,
+                "precision": 0.46814814814814815,
+                "recall": 0.8777777777777778,
+                "f1": 0.6106280193236715
+              },
+              {
+                "class_id": 1,
+                "class_name": "minor damage",
+                "support": 393,
+                "precision": 0.4713375796178344,
+                "recall": 0.18829516539440203,
+                "f1": 0.2690909090909091
+              },
+              {
+                "class_id": 2,
+                "class_name": "major damage",
+                "support": 191,
+                "precision": 0.4857142857142857,
+                "recall": 0.2670157068062827,
+                "f1": 0.3445945945945946
+              },
+              {
+                "class_id": 3,
+                "class_name": "destroyed",
+                "support": 24,
+                "precision": 0.12903225806451613,
+                "recall": 0.16666666666666666,
+                "f1": 0.14545454545454548
+              }
+            ],
+            "severe_recall": 0.3488372093023256,
+            "severe_precision": 0.5514705882352942,
+            "severe_false_negatives": 140,
+            "severe_false_positives": 61,
+            "calibration": {
+              "ece_15": 0.4899266768585551,
+              "bins": [
+                {
+                  "lower": 0.0,
+                  "upper": 0.06666666666666667,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.06666666666666667,
+                  "upper": 0.13333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.13333333333333333,
+                  "upper": 0.2,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.2,
+                  "upper": 0.26666666666666666,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.26666666666666666,
+                  "upper": 0.3333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.3333333333333333,
+                  "upper": 0.4,
+                  "n": 2,
+                  "accuracy": 0.0,
+                  "confidence": 0.37822672724723816
+                },
+                {
+                  "lower": 0.4,
+                  "upper": 0.4666666666666667,
+                  "n": 6,
+                  "accuracy": 0.16666666666666666,
+                  "confidence": 0.44767362872759503
+                },
+                {
+                  "lower": 0.4666666666666667,
+                  "upper": 0.5333333333333333,
+                  "n": 6,
+                  "accuracy": 0.6666666666666666,
+                  "confidence": 0.5044272343317667
+                },
+                {
+                  "lower": 0.5333333333333333,
+                  "upper": 0.6,
+                  "n": 22,
+                  "accuracy": 0.2727272727272727,
+                  "confidence": 0.5653941035270691
+                },
+                {
+                  "lower": 0.6,
+                  "upper": 0.6666666666666666,
+                  "n": 25,
+                  "accuracy": 0.52,
+                  "confidence": 0.6366627812385559
+                },
+                {
+                  "lower": 0.6666666666666666,
+                  "upper": 0.7333333333333333,
+                  "n": 15,
+                  "accuracy": 0.4666666666666667,
+                  "confidence": 0.6997290651003519
+                },
+                {
+                  "lower": 0.7333333333333333,
+                  "upper": 0.8,
+                  "n": 21,
+                  "accuracy": 0.38095238095238093,
+                  "confidence": 0.7631045551527114
+                },
+                {
+                  "lower": 0.8,
+                  "upper": 0.8666666666666667,
+                  "n": 32,
+                  "accuracy": 0.25,
+                  "confidence": 0.8382305819541216
+                },
+                {
+                  "lower": 0.8666666666666667,
+                  "upper": 0.9333333333333333,
+                  "n": 51,
+                  "accuracy": 0.3333333333333333,
+                  "confidence": 0.9038696639678058
+                },
+                {
+                  "lower": 0.9333333333333333,
+                  "upper": 1.0,
+                  "n": 788,
+                  "accuracy": 0.48350253807106597,
+                  "confidence": 0.9937004929569166
+                }
+              ],
+              "brier_multiclass_sum": 1.009289551248944,
+              "nll": 3.6445494257303293
+            }
+          }
+        },
+        "modality": {
+          "UAS": {
+            "n": 968,
+            "macro_f1": 0.34244201711593014,
+            "weighted_f1": 0.40794141620632823,
+            "balanced_accuracy": 0.37493882916128235,
+            "accuracy": 0.4597107438016529,
+            "confusion_matrix": [
+              [
+                316,
+                35,
+                5,
+                4
+              ],
+              [
+                267,
+                74,
+                43,
+                9
+              ],
+              [
+                86,
+                40,
+                51,
+                14
+              ],
+              [
+                6,
+                8,
+                6,
+                4
+              ]
+            ],
+            "per_class": [
+              {
+                "class_id": 0,
+                "class_name": "no damage",
+                "support": 360,
+                "precision": 0.46814814814814815,
+                "recall": 0.8777777777777778,
+                "f1": 0.6106280193236715
+              },
+              {
+                "class_id": 1,
+                "class_name": "minor damage",
+                "support": 393,
+                "precision": 0.4713375796178344,
+                "recall": 0.18829516539440203,
+                "f1": 0.2690909090909091
+              },
+              {
+                "class_id": 2,
+                "class_name": "major damage",
+                "support": 191,
+                "precision": 0.4857142857142857,
+                "recall": 0.2670157068062827,
+                "f1": 0.3445945945945946
+              },
+              {
+                "class_id": 3,
+                "class_name": "destroyed",
+                "support": 24,
+                "precision": 0.12903225806451613,
+                "recall": 0.16666666666666666,
+                "f1": 0.14545454545454548
+              }
+            ],
+            "severe_recall": 0.3488372093023256,
+            "severe_precision": 0.5514705882352942,
+            "severe_false_negatives": 140,
+            "severe_false_positives": 61,
+            "calibration": {
+              "ece_15": 0.4899266768585551,
+              "bins": [
+                {
+                  "lower": 0.0,
+                  "upper": 0.06666666666666667,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.06666666666666667,
+                  "upper": 0.13333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.13333333333333333,
+                  "upper": 0.2,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.2,
+                  "upper": 0.26666666666666666,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.26666666666666666,
+                  "upper": 0.3333333333333333,
+                  "n": 0,
+                  "accuracy": null,
+                  "confidence": null
+                },
+                {
+                  "lower": 0.3333333333333333,
+                  "upper": 0.4,
+                  "n": 2,
+                  "accuracy": 0.0,
+                  "confidence": 0.37822672724723816
+                },
+                {
+                  "lower": 0.4,
+                  "upper": 0.4666666666666667,
+                  "n": 6,
+                  "accuracy": 0.16666666666666666,
+                  "confidence": 0.44767362872759503
+                },
+                {
+                  "lower": 0.4666666666666667,
+                  "upper": 0.5333333333333333,
+                  "n": 6,
+                  "accuracy": 0.6666666666666666,
+                  "confidence": 0.5044272343317667
+                },
+                {
+                  "lower": 0.5333333333333333,
+                  "upper": 0.6,
+                  "n": 22,
+                  "accuracy": 0.2727272727272727,
+                  "confidence": 0.5653941035270691
+                },
+                {
+                  "lower": 0.6,
+                  "upper": 0.6666666666666666,
+                  "n": 25,
+                  "accuracy": 0.52,
+                  "confidence": 0.6366627812385559
+                },
+                {
+                  "lower": 0.6666666666666666,
+                  "upper": 0.7333333333333333,
+                  "n": 15,
+                  "accuracy": 0.4666666666666667,
+                  "confidence": 0.6997290651003519
+                },
+                {
+                  "lower": 0.7333333333333333,
+                  "upper": 0.8,
+                  "n": 21,
+                  "accuracy": 0.38095238095238093,
+                  "confidence": 0.7631045551527114
+                },
+                {
+                  "lower": 0.8,
+                  "upper": 0.8666666666666667,
+                  "n": 32,
+                  "accuracy": 0.25,
+                  "confidence": 0.8382305819541216
+                },
+                {
+                  "lower": 0.8666666666666667,
+                  "upper": 0.9333333333333333,
+                  "n": 51,
+                  "accuracy": 0.3333333333333333,
+                  "confidence": 0.9038696639678058
+                },
+                {
+                  "lower": 0.9333333333333333,
+                  "upper": 1.0,
+                  "n": 788,
+                  "accuracy": 0.48350253807106597,
+                  "confidence": 0.9937004929569166
+                }
+              ],
+              "brier_multiclass_sum": 1.009289551248944,
+              "nll": 3.6445494257303293
+            }
+          }
+        },
+        "equal_source_macro_f1": 0.34244201711593014
+      },
+      "conditional_classifier_denominator": 968,
+      "conditional_classifier_excluded_misses": 20
+    }
+  },
+  "guardrails_vs_yolo": {
+    "mobilenet": {
+      "checks": {
+        "severe_recall_improves": false,
+        "severe_FN_not_increased": false,
+        "equal_source_macro_F1_floor": true,
+        "supported_major_destroyed_cells": false
+      },
+      "all_pass": false,
+      "cells": [
+        {
+          "source_file": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+          "class": "major damage",
+          "support": 196,
+          "delta_recall": 0.11734693877551022
+        },
+        {
+          "source_file": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+          "class": "destroyed",
+          "support": 24,
+          "delta_recall": -0.125
+        }
+      ],
+      "scientific_decision": "PENDING"
+    },
+    "dinov3": {
+      "checks": {
+        "severe_recall_improves": false,
+        "severe_FN_not_increased": false,
+        "equal_source_macro_F1_floor": true,
+        "supported_major_destroyed_cells": false
+      },
+      "all_pass": false,
+      "cells": [
+        {
+          "source_file": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+          "class": "major damage",
+          "support": 196,
+          "delta_recall": -0.09693877551020408
+        },
+        {
+          "source_file": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+          "class": "destroyed",
+          "support": 24,
+          "delta_recall": -0.5
+        }
+      ],
+      "scientific_decision": "PENDING"
+    }
+  },
+  "scientific_decision": "PENDING",
+  "effective_scope": "One paired Kennedy source fold, epoch30, seed17",
+  "validation_targets": 988,
+  "whole_source_dino_aggregate": false,
+  "selection_basis": "Keep the already-running first fold, not a performance-selected fold"
+}

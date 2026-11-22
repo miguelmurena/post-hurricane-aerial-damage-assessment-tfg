@@ -1,0 +1,664 @@
+{
+  "alpha_geometry_and_leakage": {
+    "augmentation_rows": 0,
+    "boxes_changed": 0,
+    "building_exclusions": 0,
+    "claim_boundary": "within-source development validation only",
+    "cross_role_sample_building_or_split_group_overlaps": 0,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "invalid_rgb_nonblack_pixels": 0,
+    "labels_changed": 0,
+    "masks_changed": 0,
+    "validity_sidecars_changed": 0
+  },
+  "artifacts": {
+    "local_lut_registry": "outputs/local_context/yolov8_uav_phase11_p02_autocontrast/p02_autocontrast_luts.npz",
+    "local_sample_audit": "outputs/local_context/yolov8_uav_phase11_p02_autocontrast/sample_effects.csv",
+    "local_visual": "outputs/local_context/yolov8_uav_phase11_p02_autocontrast/P02_autocontrast_visual.png",
+    "sanitized_report": "reports/yolov8_uav/Y8-UAV-P02-AUTOCONTRAST/no_training_audit.json"
+  },
+  "audit_date": "2026-08-13",
+  "audit_id": "Y8-UAV-P02-AUTOCONTRAST-NO-TRAINING-AUDIT-v1",
+  "candidate_id": "Y8-UAV-P02-AUTOCONTRAST",
+  "control": "Y8-UAV-B00",
+  "cost": {
+    "candidate_scientific_epoch_completed": false,
+    "candidate_timing_epoch_completed": false,
+    "lut_application_microseconds_per_sample": 366.0494342998026,
+    "lut_application_seconds_for_all_b00_samples": 1.18673226599996,
+    "shared_conservative_projection_minutes_30_epochs": 82.81,
+    "source_lut_and_full_static_audit_ms_per_sample": 39.82552440623072,
+    "source_lut_and_full_static_audit_seconds": 129.114350125
+  },
+  "definition": {
+    "adaptation_reason": "Derive the exact native-crop Pillow lookup tables before reduction, then apply them to the frozen B00 pixels so resampling, internal GeoTIFF overviews, padding, geometry, and labels remain exact controls.",
+    "alpha_invalid_restoration": "black after lookup-table application",
+    "application_scope": "train_and_validation",
+    "augmentation": false,
+    "channel_policy": "independent RGB histograms",
+    "cutoff": 0,
+    "histogram_scope": "entire native RGB crop including alpha-invalid black fill",
+    "histogram_stage": "native released-polygon crop after UAV-P01 alpha-invalid black fill",
+    "historical_function": "Pillow ImageOps.autocontrast",
+    "hypothesis": "Per-crop global RGB auto-contrast may reveal subtle damage evidence without changing geometry or validity.",
+    "ignore": null,
+    "loader_channel_order": "BGR with RGB lookup tables reversed",
+    "pixel_application_stage": "frozen B00 96x96 RGB before RGB/255 normalization",
+    "preserve_tone": false,
+    "problem": "Low tonal range may hide subtle roof breaks, debris, and texture differences in some UAV crops."
+  },
+  "evidence_reuse": {
+    "b00_seed_17_scientific_control": "REUSE_PLANNED_WITHOUT_RETRAINING_AFTER_TIMING_APPROVAL",
+    "b00_variability_boundary": 0.01942754,
+    "historical_cnn_reject": "CONTEXT_ONLY_NOT_A_YOLO_RESULT",
+    "old_combined_visual": "SUPERSEDED_FOR_P02_BY_APPROVED_NATIVE_HISTOGRAM_DEFINITION",
+    "shared_population_split_leakage_and_laura_gate": "REUSED_AFTER_FINGERPRINT_AND_CURRENT_STATE_VERIFICATION"
+  },
+  "exactness": {
+    "b00_image_file_hashes_verified": 3242,
+    "b00_label_hashes_verified": 3242,
+    "b00_renderer_reused_bit_exact_before_lut": true,
+    "b00_validity_hashes_verified": 3242,
+    "determinism_failures": 0,
+    "lut_registry_samples": 3242,
+    "lut_registry_sha256": "04495b02cfcc5d92f62143ab5f2d15857b60260e61bd53d1bbbd91e22d2cdd96",
+    "lut_registry_size_bytes": 227258,
+    "native_lut_pillow_parity_failures": 0
+  },
+  "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_EXACTLY_ONE_TIMING_EPOCH",
+  "pixel_effect": {
+    "by_class": {
+      "destroyed": {
+        "changed_samples": 266,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8726403514812531,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.99613196814562,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8715754747332878,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9965647163120568,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.003027065527065527,
+          "mean": -0.00011444731293943323,
+          "median": 0.0,
+          "minimum": -0.01579861111111111,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 10.865721918672794,
+          "mean": 1.305519822120116,
+          "median": 0.7647726402659814,
+          "minimum": -7.105427357601002e-15,
+          "q25": 0.21799616749312634,
+          "q75": 1.7443631998023221
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 18.060894563918758,
+          "mean": 2.812651875287999,
+          "median": 1.5509751773049645,
+          "minimum": 0.0,
+          "q25": 0.5323522927689595,
+          "q75": 3.850079571759259
+        },
+        "samples": 297
+      },
+      "major damage": {
+        "changed_samples": 409,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8736872485159423,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.997960519397638,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8717407245926606,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.997365395021645,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.005578324225865209,
+          "mean": -0.0007419064736265905,
+          "median": 0.0,
+          "minimum": -0.05740489130434783,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 12.249358230671547,
+          "mean": 1.4672736121297365,
+          "median": 0.9320595677681212,
+          "minimum": -1.4210854715202004e-14,
+          "q25": 0.23332068485103008,
+          "q75": 1.9284762551122014
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 12.5454713356974,
+          "mean": 2.2590045319991936,
+          "median": 1.5634996671002106,
+          "minimum": 0.0,
+          "q25": 0.5615576731169734,
+          "q75": 3.1220528978052124
+        },
+        "samples": 460
+      },
+      "minor damage": {
+        "changed_samples": 870,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.886673151752026,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9956850053937433,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8813828491057044,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9895833333333334,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.010678016726403823,
+          "mean": -0.0008478013243632701,
+          "median": 0.0,
+          "minimum": -0.1244281045751634,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 12.083949886877747,
+          "mean": 1.5663374723726071,
+          "median": 1.1101719146025744,
+          "minimum": -1.4210854715202004e-14,
+          "q25": 0.3904011532602212,
+          "q75": 2.2611178472045594
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 15.56423611111111,
+          "mean": 2.329760634110006,
+          "median": 1.7436465721040189,
+          "minimum": 0.0,
+          "q25": 0.7373627260981912,
+          "q75": 3.3166307471264367
+        },
+        "samples": 965
+      },
+      "no damage": {
+        "changed_samples": 1383,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8943832380381573,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9948183389243472,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8900086106478085,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9900413711583924,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.04521604938271605,
+          "mean": -0.001774984355135394,
+          "median": 0.0,
+          "minimum": -0.44013047138047134,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 27.70937380386917,
+          "mean": 2.312538468108466,
+          "median": 1.3490635595739136,
+          "minimum": -1.4210854715202004e-14,
+          "q25": 0.40987025495866725,
+          "q75": 3.092174272249732
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 53.65828804347826,
+          "mean": 3.3372235545764237,
+          "median": 1.9791574452898204,
+          "minimum": 0.0,
+          "q25": 0.7950392759562841,
+          "q75": 4.095055363656642
+        },
+        "samples": 1520
+      }
+    },
+    "by_role": {
+      "TRAIN": {
+        "changed_samples": 2037,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.882700538577051,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9958150064532362,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8789486733683015,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9931963916238584,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.016493055555555556,
+          "mean": -0.0014072746179934236,
+          "median": 0.0,
+          "minimum": -0.44013047138047134,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 27.70937380386917,
+          "mean": 1.85974912263508,
+          "median": 1.146414081420403,
+          "minimum": -1.4210854715202004e-14,
+          "q25": 0.3174029824124176,
+          "q75": 2.4799700602783066
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 53.65828804347826,
+          "mean": 2.815877909459258,
+          "median": 1.7483458977025155,
+          "minimum": 0.0,
+          "q25": 0.7143324705978322,
+          "q75": 3.564301826940498
+        },
+        "samples": 2270
+      },
+      "VALIDATION": {
+        "changed_samples": 891,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8975742895021239,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9964880741233064,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8929966032243206,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9930864674176356,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.04521604938271605,
+          "mean": -0.0007169330707639159,
+          "median": 0.0,
+          "minimum": -0.06779970760233917,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 22.446045943215353,
+          "mean": 1.921428881411684,
+          "median": 1.174556584292521,
+          "minimum": -1.4210854715202004e-14,
+          "q25": 0.3914626598782096,
+          "q75": 2.593231131759538
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 43.262851731601735,
+          "mean": 2.884007872510256,
+          "median": 1.8240600221398413,
+          "minimum": 0.0,
+          "q25": 0.7149755534064045,
+          "q75": 3.7899265347115
+        },
+        "samples": 972
+      }
+    },
+    "by_source": {
+      "1001-Kennedy-Green-Mobile-Homes.geo.tif": {
+        "changed_samples": 958,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9588590387901096,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9591109267398009,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9998671523085586,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 4.3952180028129396e-05,
+          "mean": -0.0011168282695611551,
+          "median": 0.0,
+          "minimum": -0.1244281045751634,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 14.124831788584451,
+          "mean": 1.7845006287183263,
+          "median": 1.3152438505189004,
+          "minimum": -1.4210854715202004e-14,
+          "q25": 0.6466244717631522,
+          "q75": 2.410322436483211
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 21.462704248366013,
+          "mean": 2.5414659090113623,
+          "median": 1.950893522659511,
+          "minimum": 0.0,
+          "q25": 1.0431630841586976,
+          "q75": 3.3138437957255378
+        },
+        "samples": 988
+      },
+      "1001-San-Carlos-Island.geo.tif": {
+        "changed_samples": 473,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.8009778050055563,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.9080568720379147,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.7893036947027476,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 0.8034243606415258,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.00012626262626262626,
+          "mean": -0.0002716770055348107,
+          "median": 0.0,
+          "minimum": -0.06779970760233917,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 8.010423154207615,
+          "mean": 0.9519862548311806,
+          "median": 0.49635601407830876,
+          "minimum": -1.4210854715202004e-14,
+          "q25": 0.0,
+          "q75": 1.4189835760431322
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 12.514912749287749,
+          "mean": 1.5082274529223694,
+          "median": 0.9084429824561403,
+          "minimum": 0.0,
+          "q25": 0.3333333333333333,
+          "q75": 1.9751984126984128
+        },
+        "samples": 577
+      },
+      "1002-Ft-Myers-Beach-TFD.geo.tif": {
+        "changed_samples": 594,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.7540665209283182,
+          "median": 0.998896490840874,
+          "minimum": 0.0,
+          "q25": 0.7951140815856188,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.7445101485136159,
+          "median": 0.9975694444444444,
+          "minimum": 0.0,
+          "q25": 0.715093085106383,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.0,
+          "mean": -3.1252773117347666e-05,
+          "median": 0.0,
+          "minimum": -0.011332417582417584,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 6.747206779507309,
+          "mean": 0.9261848619910324,
+          "median": 0.47322005788637256,
+          "minimum": -1.4210854715202004e-14,
+          "q25": 0.0,
+          "q75": 1.4070602361949867
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 15.706597222222221,
+          "mean": 1.7140930591283223,
+          "median": 0.7843788156288156,
+          "minimum": 0.0,
+          "q25": 0.3162808641975309,
+          "q75": 2.1824763593380614
+        },
+        "samples": 761
+      },
+      "20210902-LA-DIV-01.geo.tif": {
+        "changed_samples": 334,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9674720248673525,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9684020880557945,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.010678016726403823,
+          "mean": -0.0004260516615451739,
+          "median": 0.0,
+          "minimum": -0.035350177304964536,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 12.083949886877747,
+          "mean": 2.3433236961324235,
+          "median": 1.8665354310939968,
+          "minimum": -7.105427357601002e-15,
+          "q25": 0.7426489603084647,
+          "q75": 3.234949356315097
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 22.636293859649122,
+          "mean": 4.018647556845793,
+          "median": 3.144989710462751,
+          "minimum": 0.0,
+          "q25": 1.7047288473270799,
+          "q75": 5.527009853192007
+        },
+        "samples": 342
+      },
+      "20230830-SteinhatcheeRiver.geo.tif": {
+        "changed_samples": 569,
+        "changed_valid_building_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9789816258223886,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "changed_valid_pixel_fraction": {
+          "maximum": 1.0,
+          "mean": 0.9798094464873376,
+          "median": 1.0,
+          "minimum": 0.0,
+          "q25": 1.0,
+          "q75": 1.0
+        },
+        "channel_extreme_fraction_delta": {
+          "maximum": 0.04521604938271605,
+          "mean": -0.0042886678336530315,
+          "median": 0.0,
+          "minimum": -0.44013047138047134,
+          "q25": 0.0,
+          "q75": 0.0
+        },
+        "luminance_std_delta": {
+          "maximum": 27.70937380386917,
+          "mean": 3.9558071547909854,
+          "median": 2.8686114538445864,
+          "minimum": 0.0,
+          "q25": 1.2720453352958092,
+          "q75": 5.304437434587989
+        },
+        "mean_absolute_rgb_difference": {
+          "maximum": 53.65828804347826,
+          "mean": 5.462161438458426,
+          "median": 3.5933641975308643,
+          "minimum": 0.0,
+          "q25": 1.8275010605203619,
+          "q75": 6.867850597993828
+        },
+        "samples": 574
+      }
+    },
+    "changed_samples": 2928,
+    "changed_valid_building_pixel_fraction": {
+      "maximum": 1.0,
+      "mean": 0.8871599111554505,
+      "median": 1.0,
+      "minimum": 0.0,
+      "q25": 0.995885158811047,
+      "q75": 1.0
+    },
+    "changed_valid_pixel_fraction": {
+      "maximum": 1.0,
+      "mean": 0.8831604524614695,
+      "median": 1.0,
+      "minimum": 0.0,
+      "q25": 0.9931640625,
+      "q75": 1.0
+    },
+    "channel_extreme_fraction_delta": {
+      "maximum": 0.04521604938271605,
+      "mean": -0.0012002999159863043,
+      "median": 0.0,
+      "minimum": -0.44013047138047134,
+      "q25": 0.0,
+      "q75": 0.0
+    },
+    "identity_samples": 314,
+    "luminance_std_delta": {
+      "maximum": 27.70937380386917,
+      "mean": 1.8782416351368874,
+      "median": 1.1561285333994569,
+      "minimum": -1.4210854715202004e-14,
+      "q25": 0.3381743095429819,
+      "q75": 2.52647559142706
+    },
+    "mean_absolute_rgb_difference": {
+      "maximum": 53.65828804347826,
+      "mean": 2.83630428949799,
+      "median": 1.7652885553513489,
+      "minimum": 0.0,
+      "q25": 0.7143324705978322,
+      "q75": 3.6243544384820425
+    },
+    "severe_classes": {
+      "changed_valid_building_pixel_fraction": {
+        "maximum": 1.0,
+        "mean": 0.8732765108418304,
+        "median": 1.0,
+        "minimum": 0.0,
+        "q25": 0.9975615162935048,
+        "q75": 1.0
+      },
+      "changed_valid_pixel_fraction": {
+        "maximum": 1.0,
+        "mean": 0.8716758907640824,
+        "median": 1.0,
+        "minimum": 0.0,
+        "q25": 0.9965909090909091,
+        "q75": 1.0
+      },
+      "channel_extreme_fraction_delta": {
+        "maximum": 0.005578324225865209,
+        "mean": -0.0004957302903715235,
+        "median": 0.0,
+        "minimum": -0.05740489130434783,
+        "q25": 0.0,
+        "q75": 0.0
+      },
+      "luminance_std_delta": {
+        "maximum": 12.249358230671547,
+        "mean": 1.403811425032171,
+        "median": 0.8728956733526516,
+        "minimum": -1.4210854715202004e-14,
+        "q25": 0.2320199124106992,
+        "q75": 1.8861590509973851
+      },
+      "mean_absolute_rgb_difference": {
+        "maximum": 18.060894563918758,
+        "mean": 2.476221521374062,
+        "median": 1.5526060334528076,
+        "minimum": 0.0,
+        "q25": 0.5560796645702306,
+        "q75": 3.24817054958184
+      },
+      "samples": 757
+    }
+  },
+  "prohibited_actions_confirmed": {
+    "candidate_metrics_computed": false,
+    "download_or_install": false,
+    "epoch_started": false,
+    "external_service_access": false,
+    "model_loaded": false,
+    "next_candidate_prepared": false
+  },
+  "scope": {
+    "classes": 4,
+    "samples": 3242,
+    "sources": 5,
+    "train": 2270,
+    "validation": 972,
+    "visual_train_samples": 20
+  },
+  "status": "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION"
+}

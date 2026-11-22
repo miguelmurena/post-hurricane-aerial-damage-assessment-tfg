@@ -1,0 +1,44 @@
+{
+  "candidate_id": "Y8-UAV-COMBO-M10-R160",
+  "checks": {
+    "canvas_is_160": true,
+    "differs_from_control_so_the_change_is_real": true,
+    "evaluation_targets_frozen": true,
+    "margin_actually_enlarged_the_source_crop": true,
+    "margin_actually_shrank_the_building_in_canvas": true,
+    "margin_is_10_on_every_row": true,
+    "rejected_processing_absent": true,
+    "same_3242_identities_as_control": true,
+    "same_class_labels_as_control": true,
+    "same_train_validation_roles_as_control": true,
+    "zero_augmentation": true,
+    "zero_final_event_references": true,
+    "zero_group_leakage": true
+  },
+  "context_margin_fraction": 0.1,
+  "control": "Y8-UAV-R160",
+  "counts": {
+    "TRAIN": 2270,
+    "VALIDATION": 972
+  },
+  "dataset_fingerprint_sha256": "7f26f389d3d0720bf9b1fa46d479bb28494a775ba738fcba32073b6cad7cd9c9",
+  "epochs_started": 0,
+  "evaluation_targets": {
+    "combined_mask_sha256": "9c183e175370a2e8169f91261c37e934be9cb38a15469c3fda3c9ad4e2bc9c39",
+    "exact_manifest_pixel_counts": true,
+    "mask_count": 972,
+    "pillow": "9.0.1",
+    "status": "PASS"
+  },
+  "final_event_seal_id": "Y8-UAV-FINAL-EVENT-SEAL-v1",
+  "input_size": 160,
+  "laura_references": 0,
+  "materialized_manifest_sha256": "d804e0617d3198d228f8347b44cb4da2dada7a998f162659c0e48eb15cc60599",
+  "model_weights_loaded": false,
+  "next_gate": "RUN_THE_LOADER_STAGE",
+  "rows_with_larger_source_crop_than_control": 3242,
+  "rows_with_smaller_polygon_canvas_fraction_than_control": 3242,
+  "stage": "static",
+  "status": "PASS_NO_TRAINING_GATES_NEEDS_LOADER",
+  "total_rows": 3242
+}

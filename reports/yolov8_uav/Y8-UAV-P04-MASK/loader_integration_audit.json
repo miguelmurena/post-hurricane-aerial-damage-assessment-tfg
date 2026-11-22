@@ -1,0 +1,52 @@
+{
+  "audit_date": "2026-08-14",
+  "audit_id": "Y8-UAV-P04-MASK-NO-TRAINING-AUDIT-v2",
+  "candidate_id": "Y8-UAV-P04-MASK",
+  "canonical_alias": "Y8-UAV-P09-BLACK",
+  "checks": {
+    "alpha_invalid_rgb_black": true,
+    "building_rgb_bit_exact_to_b00": true,
+    "candidate_metrics_computed": false,
+    "candidate_rgb_matches_direct_mask": true,
+    "epoch_started": false,
+    "exterior_black": true,
+    "final_event_references": 0,
+    "final_event_source_reads": 0,
+    "later_candidate_prepared": false,
+    "model_loaded": false,
+    "real_yolo_loader_used": true,
+    "targets_bit_exact_to_b00": true,
+    "train_and_validation_preprocessed": true
+  },
+  "environment": {
+    "pillow": "12.3.0",
+    "ultralytics": "8.4.104"
+  },
+  "next_gate": "REQUEST_SEPARATE_AUTHORIZATION_FOR_EXACTLY_ONE_TIMING_EPOCH",
+  "roles": {
+    "TRAIN": {
+      "building_rgb_maximum_absolute_difference": 0,
+      "candidate_rgb_bit_exact_to_direct_mask": true,
+      "changed_samples": 20,
+      "exterior_nonblack_pixels_after": 0,
+      "invalid_rgb_nonblack_pixels": 0,
+      "samples": 20,
+      "status": "PASS",
+      "targets_bit_exact_to_b00": true
+    },
+    "VALIDATION": {
+      "building_rgb_maximum_absolute_difference": 0,
+      "candidate_rgb_bit_exact_to_direct_mask": true,
+      "changed_samples": 20,
+      "exterior_nonblack_pixels_after": 0,
+      "invalid_rgb_nonblack_pixels": 0,
+      "samples": 20,
+      "status": "PASS",
+      "targets_bit_exact_to_b00": true
+    }
+  },
+  "scientific_decision": "PENDING",
+  "static_audit_sha256": "97a307df78cedb2438729b140d4052928d178c42c1dc7193905b3272822f2135",
+  "status": "PASS",
+  "transform_protocol_version": "Y8-UAV-P04-MASK-B00-96-v2"
+}

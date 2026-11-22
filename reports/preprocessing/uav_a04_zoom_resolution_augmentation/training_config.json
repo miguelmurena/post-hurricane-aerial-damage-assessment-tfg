@@ -1,0 +1,108 @@
+{
+  "approved_protocol": "TRAIN-30% only",
+  "batch_size": 16,
+  "checkpoint_policy": "final epoch; no early stopping",
+  "epochs": 25,
+  "experiment_id": "UAV-A04-ZOOM-RESOLUTION-AUGMENTATION",
+  "extension_seeds": [
+    59,
+    71
+  ],
+  "independent_translation": false,
+  "loss": "class-weighted cross-entropy",
+  "model": "SmallDamageCNN",
+  "normalization": "uint8 / 127.5 - 1.0 after augmentation rendering",
+  "optimizer": "AdamW",
+  "resolution_range_source": {
+    "gate": {
+      "best_to_worst_ratio": 0.7496322881780916,
+      "checks": {
+        "at_least_two_train_sources": true,
+        "frozen_factor_matches_train_ratio_within_0p01": true,
+        "observed_variation_at_least_10_percent": true,
+        "projected_metric_crs": true,
+        "square_pixels": true
+      },
+      "decision": "PASS",
+      "eligible_for_training": true,
+      "frozen_resolution_min_factor": 0.75,
+      "maximum_gsd_m": 0.04092435469219422,
+      "minimum_bottleneck_long_side": 72,
+      "minimum_gsd_m": 0.030678217650121374,
+      "source_count": 2
+    },
+    "range_defined_from_train_only": true,
+    "rows": [
+      {
+        "crs": "EPSG:32617",
+        "event": "Hurricane Ian",
+        "linear_units": "metre",
+        "orthomosaic": "1001-San-Carlos-Island.geo.tif",
+        "projected": true,
+        "x_resolution_m": 0.04092435469219422,
+        "y_resolution_m": 0.04092435469219422
+      },
+      {
+        "crs": "EPSG:32615",
+        "event": "Hurricane Ida",
+        "linear_units": "metre",
+        "orthomosaic": "20210901-Cocodrie-1.geo.tif",
+        "projected": true,
+        "x_resolution_m": 0.030678217650121374,
+        "y_resolution_m": 0.030678217650121374
+      }
+    ]
+  },
+  "scheduler": "none",
+  "screen_seeds": [
+    17,
+    29,
+    43
+  ],
+  "shared_random_draws": true,
+  "standalone_variants_registered": [
+    {
+      "max_zoom_deviation": 0.0,
+      "resolution_min_factor": 1.0,
+      "variant_id": "none"
+    },
+    {
+      "max_zoom_deviation": 0.05,
+      "resolution_min_factor": 1.0,
+      "variant_id": "zoom_5"
+    },
+    {
+      "max_zoom_deviation": 0.1,
+      "resolution_min_factor": 1.0,
+      "variant_id": "zoom_10"
+    },
+    {
+      "max_zoom_deviation": 0.2,
+      "resolution_min_factor": 1.0,
+      "variant_id": "zoom_20"
+    },
+    {
+      "max_zoom_deviation": 0.0,
+      "resolution_min_factor": 0.75,
+      "variant_id": "resolution_75_100"
+    }
+  ],
+  "variants_trained": [
+    {
+      "max_zoom_deviation": 0.0,
+      "resolution_min_factor": 1.0,
+      "variant_id": "none"
+    },
+    {
+      "max_zoom_deviation": 0.05,
+      "resolution_min_factor": 1.0,
+      "variant_id": "zoom_5"
+    },
+    {
+      "max_zoom_deviation": 0.0,
+      "resolution_min_factor": 0.75,
+      "variant_id": "resolution_75_100"
+    }
+  ],
+  "zoom_stage": "centered source window before frozen 96x96 renderer"
+}

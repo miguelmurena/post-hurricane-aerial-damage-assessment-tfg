@@ -1,0 +1,19 @@
+{
+  "candidate_id": "Y8-UAV-COMBO-M125-R160",
+  "control": "Y8-UAV-R160",
+  "decision_owner": "Miguel",
+  "decision_status": "PENDING_MIGUEL_REVIEW",
+  "keep_allowed": false,
+  "limitations": [
+    "Two seeds (17, 29) were authorized by Miguel on 2026-08-16 instead of the frozen paired ladder 17/29/43. The registered 'win 2 of 3 paired seeds' rule cannot be applied, and this row is not directly comparable with B00, M10 or R160.",
+    "Against Y8-UAV-B00 this row changes two variables at once (context margin and input resolution). Only the comparison against Y8-UAV-R160 is single-variable, and it measures the simple effect of a 12.5 percent margin at 160px, not the margin x resolution interaction, because +12.5 percent was never run alone at 96px.",
+    "Two changed variables against B00 (margin and resolution); only the comparison against Y8-UAV-R160 is single-variable.",
+    "+12.5 percent was never run alone at 96px, so the margin x resolution interaction cannot be estimated from this row.",
+    "Two seeds instead of the frozen paired ladder of three.",
+    "Validation remains within five known sources.",
+    "Hurricane Laura remains sealed and is not read."
+  ],
+  "seed": 17,
+  "single_variable_against_control": "context margin 0 to 12.5 percent at 160px",
+  "status": "PASS"
+}

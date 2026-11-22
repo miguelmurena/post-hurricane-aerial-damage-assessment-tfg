@@ -1,0 +1,48 @@
+{
+  "experiment_id": "UAV-HYBRID-FIXED-KENNEDY-R160-S17",
+  "date": "2026-10-11",
+  "historical_config": "configs/uav_hybrid_finetune_seed17.json",
+  "historical_config_sha256": "03d180b730f4a0106cfa469de97a7a0ca05ec726cdc06eb3f02855415fa80070",
+  "local_output_root": "outputs/local_context/uav_hybrid_fixed_kennedy_seed17",
+  "holdout": {
+    "fold_id": "fold_01_kennedy_green",
+    "source": "1001-Kennedy-Green-Mobile-Homes.geo.tif",
+    "train_buildings": 2254,
+    "evaluation_buildings": 988,
+    "train_sources": [
+      "1001-San-Carlos-Island.geo.tif",
+      "1002-Ft-Myers-Beach-TFD.geo.tif",
+      "20210902-LA-DIV-01.geo.tif",
+      "20230830-SteinhatcheeRiver.geo.tif"
+    ]
+  },
+  "protocol": {
+    "training_sources": 4,
+    "evaluation_sources": 1,
+    "inner_selection_sources": 0,
+    "epochs": 30,
+    "checkpoint_epoch": 30,
+    "early_stopping": false,
+    "validation_loss": "logging_only_no_selection",
+    "seed": 17,
+    "device": "cpu",
+    "threads": 4,
+    "new_yolo_trainings": 0,
+    "new_yolo_inference": 0,
+    "new_classifier_trainings": 2,
+    "total_classifier_epochs": 60,
+    "initialization": "original_local_pretrained_weights_not_previous_UAV_checkpoints"
+  },
+  "authorization": {
+    "evidence": "vale, preparalo para hacerlo con antes, entrenar con cuatro y evaluar con el quinto",
+    "preparation": true,
+    "manual_terminal_only": true,
+    "assistant_scientific_execution": false,
+    "final_event": false,
+    "downloads": false,
+    "installations": false,
+    "external_services": false,
+    "partial_retry_resume": false
+  },
+  "claim_boundary": "One fixed Kennedy development holdout, four training orthomosaics, seed17, fixed final epoch30. Exact historical full-classifier recipe repeated from original local pretrained weights; shared historical four-source YOLO and complete saved masks reused. No independent checkpoint selection or new overfitting control. Repeating an identical recipe is not evidence of improvement. Kennedy has already informed development; no unseen-event or final-test claim. Laura remains sealed; previous and cancelled experiments remain closed."
+}

@@ -1,0 +1,15 @@
+true_label,outcome,source_file,event,count
+destroyed,missed,1001-Kennedy-Green-Mobile-Homes.geo.tif,Hurricane Ian,2
+destroyed,missed,1002-Ft-Myers-Beach-TFD.geo.tif,Hurricane Ian,2
+destroyed,predicted_safe,1001-Kennedy-Green-Mobile-Homes.geo.tif,Hurricane Ian,3
+destroyed,predicted_safe,20210902-LA-DIV-01.geo.tif,Hurricane Ida,1
+destroyed,predicted_safe,20230830-SteinhatcheeRiver.geo.tif,Hurricane Idalia,1
+major damage,missed,1001-Kennedy-Green-Mobile-Homes.geo.tif,Hurricane Ian,3
+major damage,missed,1001-San-Carlos-Island.geo.tif,Hurricane Ian,1
+major damage,missed,20210902-LA-DIV-01.geo.tif,Hurricane Ida,4
+major damage,missed,20230830-SteinhatcheeRiver.geo.tif,Hurricane Idalia,1
+major damage,predicted_safe,1001-Kennedy-Green-Mobile-Homes.geo.tif,Hurricane Ian,21
+major damage,predicted_safe,1001-San-Carlos-Island.geo.tif,Hurricane Ian,14
+major damage,predicted_safe,1002-Ft-Myers-Beach-TFD.geo.tif,Hurricane Ian,5
+major damage,predicted_safe,20210902-LA-DIV-01.geo.tif,Hurricane Ida,5
+major damage,predicted_safe,20230830-SteinhatcheeRiver.geo.tif,Hurricane Idalia,4

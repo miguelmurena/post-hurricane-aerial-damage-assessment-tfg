@@ -1,0 +1,199 @@
+{
+  "checks": {
+    "all_variants_use_r160": true,
+    "alpha_invalid_pixels_restored_to_black": true,
+    "alpha_validity_transformed_with_geometry": true,
+    "augmentation_applied_after_split": true,
+    "augmentation_train_only": true,
+    "exact_flip_rotation_geometry_gate_passed": true,
+    "historical_cnn_decisions_not_overwritten": true,
+    "no_unregistered_augmentation": true,
+    "same_frozen_population": true,
+    "same_train_validation_roles": true,
+    "seed17_cannot_emit_keep_or_definitive_reject": true,
+    "translation_geometry_gate_passed": true,
+    "validation_unaugmented": true,
+    "zero_final_event_references": true,
+    "zero_final_event_source_reads": true
+  },
+  "scientific_scope_status": "SUPERSEDED_TECHNICAL_PILOT",
+  "scientific_training_authorized": false,
+  "supersession_reason": "The approved phase-11 scope now requires the complete exact UAV-P0X, UAV-A0X, and UAV-M0X registry repetition. This five-variant audit remains technical evidence only.",
+  "exact_flip_rotation_geometry": {
+    "checks": {
+      "all_training_buildings_audited": true,
+      "mean_raster_iou_at_least_98pct": true,
+      "minimum_area_ratio_at_least_90pct": true
+    },
+    "interpretation": "Image pixels and continuous vector geometry are transformed without interpolation. The reported difference is the one-pixel boundary effect from rasterizing transformed vectors.",
+    "status": "PASS",
+    "transforms": {
+      "horizontal": {
+        "maximum_rasterized_area_ratio": 1.0294117647058822,
+        "mean_raster_iou_against_exact_pixel_transform": 0.995082572144762,
+        "mean_rasterized_area_ratio": 1.0047918647674332,
+        "minimum_raster_iou_against_exact_pixel_transform": 0.9571963616907437,
+        "minimum_rasterized_area_ratio": 0.9983655486071632,
+        "train_buildings": 2270
+      },
+      "rotate_180": {
+        "maximum_rasterized_area_ratio": 1.0312748476013782,
+        "mean_raster_iou_against_exact_pixel_transform": 0.9901373875444092,
+        "mean_rasterized_area_ratio": 1.0097410249044594,
+        "minimum_raster_iou_against_exact_pixel_transform": 0.9569403583845948,
+        "minimum_rasterized_area_ratio": 0.9983655486071632,
+        "train_buildings": 2270
+      },
+      "rotate_270": {
+        "maximum_rasterized_area_ratio": 1.0507972665148064,
+        "mean_raster_iou_against_exact_pixel_transform": 0.9860870077579597,
+        "mean_rasterized_area_ratio": 1.0046628547233405,
+        "minimum_raster_iou_against_exact_pixel_transform": 0.9419117647058823,
+        "minimum_rasterized_area_ratio": 0.9419117647058823,
+        "train_buildings": 2270
+      },
+      "rotate_90": {
+        "maximum_rasterized_area_ratio": 1.0330296127562641,
+        "mean_raster_iou_against_exact_pixel_transform": 0.9889108805464175,
+        "mean_rasterized_area_ratio": 1.0049168240935242,
+        "minimum_raster_iou_against_exact_pixel_transform": 0.9537798140412344,
+        "minimum_rasterized_area_ratio": 0.9716911764705882,
+        "train_buildings": 2270
+      },
+      "vertical": {
+        "maximum_rasterized_area_ratio": 1.0219984097535117,
+        "mean_raster_iou_against_exact_pixel_transform": 0.9949687514437152,
+        "mean_rasterized_area_ratio": 1.0049234561681597,
+        "minimum_raster_iou_against_exact_pixel_transform": 0.9670476778910514,
+        "minimum_rasterized_area_ratio": 0.998226591001216,
+        "train_buildings": 2270
+      }
+    }
+  },
+  "expected_stochastic_sample_effect": {
+    "brightness_non_identity_probability": 1.0,
+    "contrast_non_identity_probability": 1.0,
+    "flips_hv_non_identity_probability": 0.75,
+    "note": "Continuous uniform draws have zero probability of selecting the exact identity value for the last three families.",
+    "rotations_90_non_identity_probability": 0.75,
+    "translation_non_identity_probability": 1.0
+  },
+  "hypotheses": {
+    "brightness_10": "The five UAV sources have different exposure levels, so mild multiplicative brightness jitter may improve robustness without applying rejected global auto-contrast.",
+    "contrast_10": "The five UAV sources have different local tonal ranges, so mild valid-pixel contrast jitter may reduce source-specific illumination sensitivity without global auto-contrast.",
+    "flips_hv": "Damage evidence in overhead building crops should be invariant to horizontal and vertical reflection, so exact flips may reduce orientation sensitivity without interpolation or evidence loss.",
+    "rotations_90": "Damage evidence should be invariant to cardinal orientation; exact right-angle rotations test that invariance without image interpolation while preserving continuous polygon geometry. One-pixel raster-boundary effects are audited separately.",
+    "translation_05": "Small residual crop-centering error may make YOLO position-sensitive, so a bounded model-canvas displacement may improve robustness if severe-class building evidence remains geometrically safe."
+  },
+  "limitations": [
+    "These are YOLO-specific re-evaluations and do not overwrite the historical CNN REJECT decisions.",
+    "The translation candidate shifts the 160-pixel model canvas and fills newly exposed pixels as alpha-invalid black; it does not read new neighboring source pixels.",
+    "Validation is within five known sources and is not evidence of transfer to a new source or hurricane.",
+    "Hurricane Laura remains sealed until phase 13."
+  ],
+  "phase": 11,
+  "photometric_effect": {
+    "brightness": {
+      "changed_pixels": 46274465,
+      "changed_sample_fraction_at_positive_extreme": 1.0,
+      "changed_samples": 2270,
+      "changed_valid_pixel_fraction_at_positive_extreme": 0.993792243369917,
+      "train_samples": 2270,
+      "valid_pixels": 46563520
+    },
+    "contrast": {
+      "changed_pixels": 45665623,
+      "changed_sample_fraction_at_positive_extreme": 1.0,
+      "changed_samples": 2270,
+      "changed_valid_pixel_fraction_at_positive_extreme": 0.9807167284603913,
+      "train_samples": 2270,
+      "valid_pixels": 46563520
+    }
+  },
+  "population": {
+    "sources": 5,
+    "total": 3242,
+    "train": 2270,
+    "validation": 972,
+    "validation_source_class_cells": 20
+  },
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "reference": {
+    "augmentation": "none",
+    "context_margin_fraction": 0.0,
+    "decision": "PROVISIONAL BASE",
+    "do_not_combine_with_margin_10": true,
+    "experiment_id": "Y8-UAV-R160",
+    "input_size": 160,
+    "reuse_without_retraining": true,
+    "seed": 17,
+    "summary": "reports/yolov8_uav/Y8-UAV-R160/summary.json",
+    "variant": "resolution_160"
+  },
+  "status": "PASS",
+  "translation_geometry": {
+    "by_class": {
+      "destroyed": {
+        "count": 207,
+        "fraction_retaining_at_least_90pct": 1.0,
+        "mean": 0.9844287403267624,
+        "minimum": 0.9167228266101858
+      },
+      "major damage": {
+        "count": 322,
+        "fraction_retaining_at_least_90pct": 0.9968944099378882,
+        "mean": 0.9733884760731012,
+        "minimum": 0.8936669619131975
+      },
+      "minor damage": {
+        "count": 676,
+        "fraction_retaining_at_least_90pct": 1.0,
+        "mean": 0.9718556257533456,
+        "minimum": 0.9001244002132575
+      },
+      "no damage": {
+        "count": 1065,
+        "fraction_retaining_at_least_90pct": 0.9981220657276996,
+        "mean": 0.9696463392233732,
+        "minimum": 0.8942881500426257
+      }
+    },
+    "checks": {
+      "destroyed_retention_gate": true,
+      "major_retention_gate": true,
+      "minimum_building_retention_gate": true,
+      "population_retention_gate": true
+    },
+    "directions_audited": 8,
+    "fraction_retaining_at_least_90pct": 0.9986784140969163,
+    "mean_worst_direction_retention": 0.972183080539794,
+    "minimum_worst_direction_retention": 0.8936669619131975,
+    "quantiles": {
+      "median": 0.9854132093460282,
+      "q01": 0.9146354979406579,
+      "q05": 0.9402655471012596,
+      "q10": 0.9477059333826956
+    },
+    "status": "PASS",
+    "train_buildings": 2270,
+    "translation_fraction": 0.05,
+    "translation_pixels": 8
+  },
+  "variant_order": [
+    "flips_hv",
+    "rotations_90",
+    "contrast_10",
+    "brightness_10",
+    "translation_05"
+  ],
+  "visual_audit": {
+    "additional_sample": "one deterministic destroyed TRAIN building",
+    "artifact": "outputs/local_context/yolov8_uav_phase11/pretraining_visual_comparison.png",
+    "available_train_source_class_cells": 19,
+    "missing_train_cell": "Hurricane Idalia / destroyed",
+    "same_samples_for_all_variants": true,
+    "sample_count": 20,
+    "scientific_metrics_used": false,
+    "selection_role": "TRAIN only"
+  }
+}

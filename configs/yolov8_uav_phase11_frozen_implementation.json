@@ -1,0 +1,169 @@
+{
+  "implementation_id": "Y8-UAV-P11-FROZEN-IMPLEMENTATION-v1",
+  "protocol_id": "Y8-UAV-PROTOCOL-v1",
+  "transform_protocol_version": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+  "created_date": "2026-08-11",
+  "status": "NO_TRAINING_IMPLEMENTATION_AUDIT_AUTHORIZED",
+  "approved_by": "Miguel",
+  "scientific_training_authorized": false,
+  "timing_epoch_authorized": false,
+  "candidate_results_may_be_viewed": false,
+  "methodology_amendment": {
+    "amendment_id": "Y8-UAV-A03-SINGLE-POLYGON-SAFETY-v1",
+    "approved_by": "Miguel",
+    "approval_date": "2026-08-11",
+    "reason": "A shifted source window can split a concave released polygon into multiple visible components that YOLO cannot represent as one valid instance without inventing target area.",
+    "rule": "After computing the raster-and-retention maximum, reduce it to the largest integer prefix starting at zero for which every selectable step produces one valid non-self-intersecting polygon.",
+    "unchanged": [
+      "retention thresholds 0.90 and 0.80",
+      "eight registered source-window directions",
+      "uniform direction distribution",
+      "uniform integer step distribution from zero through the final maximum",
+      "TRAIN-only application",
+      "clean validation",
+      "no building exclusions"
+    ],
+    "diagnostic_scope": {
+      "direction_cells_per_variant": 18160,
+      "crop90_affected_direction_cells": 1,
+      "crop90_unique_buildings": 1,
+      "crop90_maximum_total_reduction_source_px": 2,
+      "crop80_affected_direction_cells": 5,
+      "crop80_unique_buildings": 5,
+      "crop80_maximum_total_reduction_source_px": 245,
+      "crop80_largest_single_reduction_source_px": 98
+    }
+  },
+  "allowed_actions": [
+    "local transform implementation",
+    "static validation",
+    "determinism validation",
+    "geometry and alpha validation",
+    "TRAIN-only visual audit",
+    "validation-scope identity audit"
+  ],
+  "prohibited_actions": [
+    "timing epoch",
+    "scientific training",
+    "candidate metric evaluation",
+    "final-event access",
+    "dependency installation",
+    "download",
+    "external service access"
+  ],
+  "dataset": {
+    "materialized_manifest": "outputs/local_context/yolov8_uav_phase7_dataset/materialized_manifest.csv",
+    "master_manifest": "outputs/local_context/yolov8_uav_phase4_master_manifest/master_manifest.csv",
+    "master_manifest_config": "configs/yolov8_uav_master_manifest.json",
+    "dataset_yaml": "outputs/local_context/yolov8_uav_phase7_dataset/dataset/dataset.yaml",
+    "expected_materialized_manifest_sha256": "293cacabf9978e5904e2541628346149037f6209e6658ce3135d3f994d6c2014",
+    "expected_counts": {
+      "TRAIN": 2270,
+      "VALIDATION": 972,
+      "total": 3242,
+      "sources": 5
+    },
+    "render_size": 96,
+    "final_event": "Hurricane Laura",
+    "source_data_root_policy": "required command-line argument; never persisted in sanitized reports"
+  },
+  "profiles": {
+    "Y8-UAV-P09-BLUR": {
+      "variant_id": "Y8-UAV-P09-BLUR",
+      "protocol_version": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+      "family": "p09_exterior_blur",
+      "seed": 17,
+      "gaussian_radius_px": 3.0,
+      "application_scope": "train_and_validation",
+      "train_only": false,
+      "validation_preprocessing": "same_deterministic_transform"
+    },
+    "Y8-UAV-P09-ATTENUATED": {
+      "variant_id": "Y8-UAV-P09-ATTENUATED",
+      "protocol_version": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+      "family": "p09_exterior_attenuation",
+      "seed": 17,
+      "exterior_multiplier": 0.5,
+      "application_scope": "train_and_validation",
+      "train_only": false,
+      "validation_preprocessing": "same_deterministic_transform"
+    },
+    "Y8-UAV-A03-CROP90": {
+      "variant_id": "Y8-UAV-A03-CROP90",
+      "protocol_version": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+      "family": "a03_adaptive_source_crop",
+      "seed": 17,
+      "target_retention": 0.9,
+      "directions": [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+      "direction_distribution": "discrete uniform",
+      "step_distribution": "discrete uniform from zero through the direction-specific maximum, inclusive",
+      "application_probability": 1.0,
+      "render_size": 96,
+      "geometry_safety": "largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon",
+      "application_scope": "train_only",
+      "train_only": true,
+      "validation_augmentation": "none"
+    },
+    "Y8-UAV-A03-CROP80": {
+      "variant_id": "Y8-UAV-A03-CROP80",
+      "protocol_version": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+      "family": "a03_adaptive_source_crop",
+      "seed": 17,
+      "target_retention": 0.8,
+      "directions": [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]],
+      "direction_distribution": "discrete uniform",
+      "step_distribution": "discrete uniform from zero through the direction-specific maximum, inclusive",
+      "application_probability": 1.0,
+      "render_size": 96,
+      "geometry_safety": "largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon",
+      "application_scope": "train_only",
+      "train_only": true,
+      "validation_augmentation": "none"
+    },
+    "Y8-UAV-A05-SHADOW10-25": {
+      "variant_id": "Y8-UAV-A05-SHADOW10-25",
+      "protocol_version": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+      "family": "a05_cast_shadow",
+      "seed": 17,
+      "application_probability": 0.5,
+      "direction_degrees_uniform": [0.0, 180.0],
+      "building_coverage_uniform": [0.1, 0.25],
+      "transmission_uniform": [0.7, 0.85],
+      "gaussian_radius_px_uniform": [2.0, 4.0],
+      "application_scope": "train_only",
+      "train_only": true,
+      "validation_augmentation": "none"
+    },
+    "Y8-UAV-A05-SHADOW25-50": {
+      "variant_id": "Y8-UAV-A05-SHADOW25-50",
+      "protocol_version": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
+      "family": "a05_cast_shadow",
+      "seed": 17,
+      "application_probability": 0.5,
+      "direction_degrees_uniform": [0.0, 180.0],
+      "building_coverage_uniform": [0.25, 0.5],
+      "transmission_uniform": [0.55, 0.75],
+      "gaussian_radius_px_uniform": [3.0, 6.0],
+      "application_scope": "train_only",
+      "train_only": true,
+      "validation_augmentation": "none"
+    }
+  },
+  "blocked_variant": {
+    "variant_id": "Y8-UAV-A05-SHADOW-OBSERVED",
+    "status": "BLOCKED_PROXY_CANNOT_IDENTIFY_REAL_SHADOWS",
+    "implemented": false
+  },
+  "audit": {
+    "epochs": [0, 1, 7],
+    "determinism_repeats": 2,
+    "visual_manifest": "outputs/local_context/yolov8_uav_phase11_registry/common_visual_samples.csv",
+    "visual_samples_role": "TRAIN",
+    "local_a03_cache_root": "outputs/local_context/yolov8_uav_phase11_registry/frozen_a03_audit_cache_v2",
+    "local_a03_geometry_registry": "outputs/local_context/yolov8_uav_phase11_registry/frozen_a03_geometry_registry_v2.csv",
+    "local_sample_audit": "outputs/local_context/yolov8_uav_phase11_registry/frozen_implementation_sample_audit.csv",
+    "local_visual": "outputs/local_context/yolov8_uav_phase11_registry/frozen_implementation_visual.png",
+    "sanitized_report": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_implementation_audit.json",
+    "sanitized_loader_integration_report": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_loader_integration_audit.json"
+  }
+}
