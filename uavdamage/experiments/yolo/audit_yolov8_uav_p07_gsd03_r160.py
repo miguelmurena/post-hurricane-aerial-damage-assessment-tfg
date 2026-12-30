@@ -26,6 +26,7 @@ import rasterio
 from PIL import Image, ImageDraw, ImageFont
 from rasterio.enums import Resampling
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.data.build_yolov8_uav_dataset import output_geometry, render_validity
 from uavdamage.data.build_yolov8_uav_master_manifest import Bounds, render_crop
@@ -301,7 +302,7 @@ def grouped_summaries(rows: Sequence[Mapping[str, Any]], field: str) -> dict[str
 
 def font(size: int) -> ImageFont.ImageFont:
     candidates = (
-        "/System/Library/Fonts/Supplemental/Arial.ttf",
+        _platform.arial_font(),
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     )
     for candidate in candidates:

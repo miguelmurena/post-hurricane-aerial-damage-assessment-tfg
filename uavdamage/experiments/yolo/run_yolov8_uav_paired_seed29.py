@@ -2,14 +2,13 @@
 """One manual five-hour block: controls first, paired flips on a later invocation."""
 from __future__ import annotations
 import argparse
-import fcntl
 import json
 import os
-import signal
 import subprocess
 import sys
 import time
 from pathlib import Path
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic.run_yolov8_uav_orthomosaic_flips_seed17 import (
     Deadline, BlockWindowEnd, next_run_action, supervise, write_json,
@@ -48,7 +47,7 @@ def synchronize_local_state(state):
         evaluations_verified=evaluated,
         scientific_runs_started=sum(v != 'NOT_STARTED' for v in values),
         verified_scientific_epochs_completed=30 * trained,
-        execution_state=str(STATE.relative_to(ROOT)),
+        execution_state=STATE.relative_to(ROOT).as_posix(),
         blocks=state['blocks'],
         last_error=state.get('error'),
     )
@@ -244,8 +243,7 @@ def main():
         if not 0 < expires - time.time() <= HARD_LIMIT_SECONDS:
             raise SystemExit('The five-hour supervisor is required.')
         deadline = Deadline(expires)
-        signal.signal(
-            signal.SIGTERM,
+        _platform.on_termination(
             lambda signum, frame: (_ for _ in ()).throw(BlockWindowEnd('Supervisor time limit reached.')),
         )
         from uavdamage.experiments.yolo import yolov8_uav_paired_seed29_runtime as rt
@@ -255,7 +253,7 @@ def main():
         return execute(config, prep, audit, schedules, references, checked, deadline)
     with (OUTPUT / 'execution.lock').open('a+') as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
         except BlockingIOError:
             raise SystemExit('This experiment is already running in another terminal.')
         if not args.execute:

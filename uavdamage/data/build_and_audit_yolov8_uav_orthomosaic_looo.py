@@ -526,7 +526,7 @@ def _audit_folds(blocking_reasons, rows, config, labels, output_dir, repository_
                 path = fold_dir / filename
                 write_csv(path, file_rows)
                 record = {
-                    "path": str(path.relative_to(repository_root))
+                    "path": path.relative_to(repository_root).as_posix()
                     if path.is_relative_to(repository_root)
                     else str(path),
                     "rows": len(file_rows),

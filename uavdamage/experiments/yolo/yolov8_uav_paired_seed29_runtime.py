@@ -42,7 +42,7 @@ def validate_config(config):
     ):
         require(config[key] == original[key], f"Frozen {key} changed")
     require(config["profile"] == dict(original["profile"], seed=29), "Flip treatment changed")
-    require(config["local_output_root"] == str(OUTPUT.relative_to(ROOT)), "Unexpected output root")
+    require(config["local_output_root"] == OUTPUT.relative_to(ROOT).as_posix(), "Unexpected output root")
     require(config["manual_blocks"] == ["control", "flips_hv"], "Two paired blocks required")
     auth = config["authorization"]
     require(
@@ -98,7 +98,7 @@ def resolved_config(config, fold, condition="flips_hv"):
     resolved = legacy.run_config(config, fold, "control")
     rid = f"{fold['fold_id']}__{condition}__seed29"
     resolved.update(run_id=rid, condition=condition,
-                    output_root=str((OUTPUT / "runs" / rid).relative_to(ROOT)))
+                    output_root=(OUTPUT / "runs" / rid).relative_to(ROOT).as_posix())
     resolved["training"]["run_name"] = rid
     resolved["phase11_augmentation"] = dict(config["profile"]) if condition == "flips_hv" else None
     return resolved

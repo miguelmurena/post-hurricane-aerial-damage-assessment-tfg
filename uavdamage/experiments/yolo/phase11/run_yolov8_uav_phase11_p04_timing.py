@@ -273,7 +273,7 @@ def run_timing(candidate: dict[str, Any]) -> dict[str, Any]:
             "resolved_timing_config.json",
         }
         existing_files = {
-            str(path.relative_to(TIMING_ROOT))
+            path.relative_to(TIMING_ROOT).as_posix()
             for path in TIMING_ROOT.rglob("*")
             if path.is_file()
         }
@@ -394,7 +394,7 @@ def main() -> None:
         "next_candidate_prepared": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "report": str(SANITIZED_REPORT.relative_to(ROOT)),
+        "report": SANITIZED_REPORT.relative_to(ROOT).as_posix(),
         "report_sha256": sha256_file(SANITIZED_REPORT),
         "next_gate": result["next_gate"],
     }

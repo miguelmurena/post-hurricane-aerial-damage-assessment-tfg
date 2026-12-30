@@ -152,7 +152,7 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     current = state["current_candidate"]
     require(state["status"] == AUTHORIZED_STATE, "Operational timing state changed")
     require(current["logical_id"] == CANDIDATE_ID, "Flips is not the current candidate")
-    require(current["config"] == str(path.relative_to(ROOT)), "State timing config changed")
+    require(current["config"] == path.relative_to(ROOT).as_posix(), "State timing config changed")
     require(current["transform_protocol_version"] == PROTOCOL_VERSION, "State profile changed")
     require(current["timing_epoch_authorized"] is True, "State does not authorize timing")
     require(current["timing_authorization_consumed"] is False, "State timing was consumed")
@@ -330,7 +330,7 @@ def run_timing(config_path: Path, candidate: dict[str, Any]) -> dict[str, Any]:
     )
     timing_result = {
         "status": "PASS",
-        "report": str(SANITIZED_REPORT.relative_to(ROOT)),
+        "report": SANITIZED_REPORT.relative_to(ROOT).as_posix(),
         "complete_timing_epochs": 1,
         "measured_epoch_seconds": epoch_seconds,
         "observed_total_wall_seconds": training["timing"]["total_wall_seconds"],
@@ -472,7 +472,7 @@ def main() -> None:
                 "other_candidate_run": False,
                 "laura_references": 0,
                 "laura_source_reads": 0,
-                "report": str(SANITIZED_REPORT.relative_to(ROOT)),
+                "report": SANITIZED_REPORT.relative_to(ROOT).as_posix(),
                 "report_sha256": sha256_file(SANITIZED_REPORT),
                 "next_gate": result["next_gate"],
             },

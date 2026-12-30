@@ -11,9 +11,7 @@ import hashlib
 import importlib.metadata
 import json
 import math
-import os
 import platform
-import resource
 import shutil
 import subprocess
 import sys
@@ -33,6 +31,7 @@ import yaml
 from PIL import Image, ImageDraw
 from ultralytics import YOLO, __version__ as ultralytics_version, settings
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
 from uavdamage.reporting.yolov8_uav_phase9_metrics import (
@@ -532,7 +531,7 @@ def run_training(config: dict[str, Any], output_root: Path, input_audit: dict[st
         },
         "memory": {
             "peak_process_rss_bytes_sampled": monitor.peak_rss_bytes,
-            "peak_process_rss_bytes_resource": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
+            "peak_process_rss_bytes_resource": _platform.peak_rss_native(),
         },
         "input_audit_sha256": hashlib.sha256(
             json.dumps(input_audit, sort_keys=True).encode("utf-8")

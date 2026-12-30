@@ -427,9 +427,9 @@ def run_scientific(candidate: dict[str, Any]) -> dict[str, Any]:
         "laura_references": 0,
         "laura_source_reads": 0,
         "next_candidate_prepared": False,
-        "summary_report": str(report_summary.relative_to(ROOT)),
+        "summary_report": report_summary.relative_to(ROOT).as_posix(),
         "summary_report_sha256": sha256_file(report_summary),
-        "comparison_report": str(report_comparison.relative_to(ROOT)),
+        "comparison_report": report_comparison.relative_to(ROOT).as_posix(),
         "comparison_report_sha256": sha256_file(report_comparison),
         "next_gate": "CLOSE_P03_WITH_MIGUEL_BEFORE_ANY_LATER_SEED_OR_P04",
     }

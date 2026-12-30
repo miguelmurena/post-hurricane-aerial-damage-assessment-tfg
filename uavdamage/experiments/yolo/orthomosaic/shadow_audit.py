@@ -1,4 +1,5 @@
 """Check the frozen shadow transform and prepare the same representative sheets."""
+from uavdamage import _platform
 from collections import defaultdict
 
 
@@ -89,7 +90,7 @@ def audit_profile(rt, config, out, transform_class, parameters):
             print(f"Shadows audited: {index + 1}/{len(rows)} buildings", flush=True)
     rt.require(len(rows) == 3242 and checked == 9726 and draws == 97260 and len(tiles) == 50, "Incomplete audit")
     out.mkdir(parents=True, exist_ok=True)
-    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 13)
+    font = ImageFont.truetype(_platform.arial_font(), 13)
     sheets = []
     for page in range(5):
         sheet = Image.new("RGB", (880, 1900), "#f4f5f7")
@@ -104,7 +105,7 @@ def audit_profile(rt, config, out, transform_class, parameters):
                 sheet.paste(im, (200 + col*170, y))
         path = out / f"sheet_{page+1:02d}.png"
         sheet.save(path)
-        sheets.append({"path": str(path.relative_to(rt.ROOT)), "sha256": rt.sha256(path)})
+        sheets.append({"path": path.relative_to(rt.ROOT).as_posix(), "sha256": rt.sha256(path)})
     for stats in counts.values():
         stats["changed_valid_pixel_fraction"] = stats["changed_valid_pixels"] / stats["valid_pixels"]
         stats["mean_absolute_rgb_change_uint8"] = stats["absolute_rgb_change"] / (3*stats["valid_pixels"])

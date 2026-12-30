@@ -2,9 +2,9 @@
 """Preflight and execute exactly five authorized RFS runs, without downloads."""
 from __future__ import annotations
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 import argparse
-import fcntl
 import gc
 import gzip
 import hashlib
@@ -44,7 +44,7 @@ def validate_config(config):
     require(config["experiment_id"] == "Y8-UAV-ORTHO-RFS-S17", "Candidate changed")
     for key in ("training", "evaluation", "sampling", "environment"):
         require(config[key] == prep[key], f"Frozen {key} changed")
-    require(config["local_output_root"] == str(OUTPUT.relative_to(ROOT)), "Output root changed")
+    require(config["local_output_root"] == OUTPUT.relative_to(ROOT).as_posix(), "Output root changed")
     auth = config["authorization"]
     require(auth["scientific_training_authorized"] and auth["new_inference_authorized"], "Execution is not authorized")
     require(auth["authorized_candidate_runs"] == 5 and auth["authorized_control_runs"] == 0,
@@ -60,7 +60,7 @@ def resolved_config(config, fold):
     resolved = legacy.run_config(config, fold, "control")
     rid = f"{fold['fold_id']}__{CONDITION}__seed17"
     resolved.update(run_id=rid, condition=CONDITION,
-                    output_root=str((OUTPUT / "runs" / rid).relative_to(ROOT)))
+                    output_root=(OUTPUT / "runs" / rid).relative_to(ROOT).as_posix())
     resolved["training"]["run_name"] = rid
     return resolved
 
@@ -378,7 +378,7 @@ def synchronize_local_state(state):
     current["status"] = f"RFS_FIVE_RUNS_{status}"
     current["orthomosaic_repeat_factor_seed17"].update(
         status=status,
-        execution_state=str(STATE.relative_to(ROOT)),
+        execution_state=STATE.relative_to(ROOT).as_posix(),
         completed_candidate_runs=sum(s == "COMPLETE" for s in state["runs"].values()),
         scientific_decision="PENDING",
         actual_optimizer_updates=state.get("actual_optimizer_updates", 0),
@@ -480,7 +480,7 @@ def execute(config, prep, audit, schedules, input_audit):
         summary = aggregate(config, prep, audit)
         state.update(status="COMPLETE", completed_at=legacy.now_utc(), scientific_epochs_completed=150,
                      fixed_evaluations_completed=5, actual_optimizer_updates=summary["actual_optimizer_updates"],
-                     report=str(REPORT.relative_to(ROOT) / "summary.json"))
+                     report=(REPORT.relative_to(ROOT) / "summary.json").as_posix())
         state.pop("error", None)
         write_json(STATE, state)
         synchronize_local_state(state)
@@ -500,7 +500,7 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with (OUTPUT / "execution.lock").open("a+") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
         except BlockingIOError:
             raise SystemExit("This experiment is already running in another terminal.")
         config = read_json(CONFIG)

@@ -18,6 +18,7 @@ import rasterio
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from rasterio.enums import Resampling
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.data.build_yolov8_uav_master_manifest import (
     Bounds,
@@ -505,7 +506,7 @@ def dark_rgb_audit(
 
 
 def yolo_processor_equivalence() -> dict[str, Any]:
-    package_file = ROOT / ".venv/lib/python3.13/site-packages/ultralytics/models/yolo/detect/train.py"
+    package_file = _platform.protocol_packages(ROOT) / "ultralytics/models/yolo/detect/train.py"
     require(package_file.is_file(), "Pinned local Ultralytics trainer source is missing")
     text = package_file.read_text(encoding="utf-8")
     exact_line = 'batch["img"] = batch["img"].float() / 255'

@@ -2,14 +2,13 @@
 """One explicitly authorized five-fold shadow replication block per manual launch."""
 from __future__ import annotations
 import argparse
-import fcntl
 import json
 import os
-import signal
 import subprocess
 import sys
 import time
 from pathlib import Path
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic.run_yolov8_uav_orthomosaic_shadow_seed17 import (
     Deadline, BlockWindowEnd, next_run_action, supervise,
@@ -249,14 +248,13 @@ def main():
         if not 0 < expires - time.time() <= HARD_LIMIT_SECONDS:
             raise SystemExit("A supervisor with a five-hour window is required.")
         deadline = Deadline(expires)
-        signal.signal(
-            signal.SIGTERM, lambda *_: (_ for _ in ()).throw(BlockWindowEnd("Supervisor time limit reached."))
+        _platform.on_termination( lambda *_: (_ for _ in ()).throw(BlockWindowEnd("Supervisor time limit reached."))
         )
         prep, schedules, references, checked = rt.preflight(config, deadline.check)
         return execute(config, prep, schedules, references, checked, args.block, deadline)
     with (OUTPUT / "execution.lock").open("a+") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
         except BlockingIOError:
             raise SystemExit("This confirmation is already running in another terminal.")
         if not args.execute:

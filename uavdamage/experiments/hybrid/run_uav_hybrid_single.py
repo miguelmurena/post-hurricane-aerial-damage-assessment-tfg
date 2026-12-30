@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import signal
 import sys
 from contextlib import contextmanager
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_single as experiment
 
 
@@ -21,7 +21,7 @@ def exclusive_lock():
     experiment.OUT.mkdir(parents=True, exist_ok=True)
     with (experiment.OUT / "execution.lock").open("a+") as handle:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(handle)
         except BlockingIOError:
             raise RuntimeError("A hybrid stage is already running. Wait for it to finish.") from None
         yield

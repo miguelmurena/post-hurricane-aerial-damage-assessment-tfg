@@ -87,10 +87,10 @@ def load_config():
         fold["reuse_cache"] = (
             "outputs/local_context/uav_hybrid_single_kennedy_seed17"
             if i == 0
-            else str((HISTORICAL_OUT / "folds" / fold["fold_id"]).relative_to(ROOT))
+            else (HISTORICAL_OUT / "folds" / fold["fold_id"]).relative_to(ROOT).as_posix()
         )
         fold["reuse_cache_config"] = (
-            experiment_config["frozen_reference_config"] if i == 0 else str(HISTORICAL_CONFIG.relative_to(ROOT))
+            experiment_config["frozen_reference_config"] if i == 0 else HISTORICAL_CONFIG.relative_to(ROOT).as_posix()
         )
     experiment_config["planned_budget"] = PROTOCOL.copy()
     experiment_config["segmenter"]["planned_shared_inference_cases"] = 0
@@ -184,8 +184,8 @@ def prepare(c):
     registration["input_reference_pins"].update(historical["input_reference_pins"])
     for name in (
         *SOURCE_FILES,
-        str(HISTORICAL_CONFIG.relative_to(ROOT)),
-        str(KENNEDY_CONFIG.relative_to(ROOT)),
+        HISTORICAL_CONFIG.relative_to(ROOT).as_posix(),
+        KENNEDY_CONFIG.relative_to(ROOT).as_posix(),
         "uavdamage/experiments/hybrid/uav_hybrid_fixed_kennedy.py",
     ):
         registration["sources"][name] = sha256(ROOT / name)
@@ -198,7 +198,7 @@ def prepare(c):
             folder = result_root / "models" / model / f["info"]["fold_id"]
             for p in folder.rglob("*"):
                 if p.is_file():
-                    registration["input_reference_pins"][str(p.relative_to(ROOT))] = sha256(p)
+                    registration["input_reference_pins"][p.relative_to(ROOT).as_posix()] = sha256(p)
     audit.update(
         coverage=coverage,
         classifier_trainings=4,
@@ -211,7 +211,7 @@ def prepare(c):
         original_cancelled_directories_unchanged=True,
     )
     write_json(OUT / "preparation_audit.json", audit)
-    registration["input_reference_pins"][str((OUT / "preparation_audit.json").relative_to(ROOT))] = sha256(
+    registration["input_reference_pins"][(OUT / "preparation_audit.json").relative_to(ROOT).as_posix()] = sha256(
         OUT / "preparation_audit.json"
     )
     write_json(OUT / "registration.json", registration)
@@ -247,7 +247,7 @@ def comparison(c, folds, targets):
             conditional.extend(q)
             done.append(f["info"]["fold_id"])
             provenance[model + "/" + f["info"]["fold_id"]] = {
-                "root": str(result_root.relative_to(ROOT)),
+                "root": result_root.relative_to(ROOT).as_posix(),
                 "config_sha256": sha256(config),
                 "completion_sha256": sha256(folder / "complete.json"),
             }

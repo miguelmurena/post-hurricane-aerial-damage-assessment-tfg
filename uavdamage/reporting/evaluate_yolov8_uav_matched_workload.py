@@ -3,13 +3,13 @@
 from __future__ import annotations
 import argparse
 from collections import Counter
-import fcntl
 import json
 import math
 import os
 from pathlib import Path
 import subprocess
 import time
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 
@@ -206,7 +206,7 @@ def preflight():
                     if rec['sample_id'] in meta: require(meta[rec['sample_id']]==metadata,'Pair identity mismatch')
                     meta[rec['sample_id']]=metadata
                 all_records[key].extend(records)
-                inputs.append({'key':key,'fold':fid,'path':str(cache.relative_to(ROOT)),'sha256':digest})
+                inputs.append({'key':key,'fold':fid,'path':cache.relative_to(ROOT).as_posix(),'sha256':digest})
     require(len(meta)==3242 and sum(r['true_class_id'] in (2,3) for r in meta.values())==757,'Population changed')
     base_scores={key:{r['sample_id']:score(r['predictions']) for r in values} for key,values in all_records.items()}
     require(all(len(v)==3242 for v in base_scores.values()),'Unpaired member population')
@@ -425,8 +425,8 @@ def plots(result):
 def visual_pages(cfg, rows, scores, result, decisions, selection, manifests, folds):
     from PIL import Image, ImageDraw, ImageFont
 
-    font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial.ttf', 16)
-    small = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial.ttf', 14)
+    font = ImageFont.truetype(_platform.arial_font(), 16)
+    small = ImageFont.truetype(_platform.arial_font(), 14)
     sets = {k: set(v) for k, v in decisions.items()}
     pages = []
     for fid in sorted(folds):
@@ -625,7 +625,7 @@ def main():
     start = time.monotonic()
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / 'execution.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _platform.lock_exclusive(lock)
         cfg, rows, scores, validation, selection, manifests, folds = preflight()
         if args.check_only:
             save(OUT / 'preflight.json', validation)

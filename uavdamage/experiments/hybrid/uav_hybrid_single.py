@@ -11,7 +11,6 @@ import json
 import math
 import os
 import platform
-import resource
 import sys
 import time
 from collections import Counter
@@ -23,6 +22,7 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage import _platform
 from uavdamage.experiments.classification import uav_pretrained_segmentation as segmentation
 from uavdamage.experiments.classification import uav_pretrained_model_screen as model_screen
 
@@ -115,7 +115,7 @@ def environment_check(c):
 
 def source_pins(c):
     names = [
-        str(CONFIG.relative_to(ROOT)),
+        CONFIG.relative_to(ROOT).as_posix(),
         c["parent_config"],
         "uavdamage/experiments/hybrid/uav_hybrid_single.py",
         "uavdamage/experiments/hybrid/run_uav_hybrid_single.py",
@@ -130,12 +130,12 @@ def source_pins(c):
     ]
     for name in ("timm", "safetensors"):
         directory = ROOT / c["vendor_root"] / name
-        names.extend(str(p.relative_to(ROOT)) for p in sorted(directory.rglob("*.py")))
+        names.extend(p.relative_to(ROOT).as_posix() for p in sorted(directory.rglob("*.py")))
     import ultralytics
     import torchvision
 
     for directory in (Path(ultralytics.__file__).parent, Path(torchvision.__file__).parent):
-        names.extend(str(p.relative_to(ROOT)) for p in sorted(directory.rglob("*.py")))
+        names.extend(p.relative_to(ROOT).as_posix() for p in sorted(directory.rglob("*.py")))
     names.extend(spec["local_weight"] for spec in c["models"].values())
     return {name: sha256(ROOT / name) for name in names}
 
@@ -174,7 +174,7 @@ def prepare(c):
         "YOLO checkpoint differs",
     )
     for f in folds:
-        pins[str(f["manifest"].relative_to(ROOT))] = sha256(f["manifest"])
+        pins[f["manifest"].relative_to(ROOT).as_posix()] = sha256(f["manifest"])
     for row in fold["rows"]:
         for kind in ("image", "validity", "label"):
             p = model_screen.safe_asset(
@@ -183,7 +183,7 @@ def prepare(c):
                 kind,
                 (ROOT / read_json(ROOT / c["reference_config"])["base_r160_manifest"]).parent,
             )
-            pins[str(p.relative_to(ROOT))] = sha256(p)
+            pins[p.relative_to(ROOT).as_posix()] = sha256(p)
     reps = [next(r["sample_id"] for r in fold["val"] if int(r["class_id"]) == k) for k in range(4)]
     OUT.mkdir(parents=True, exist_ok=True)
     write_json(OUT / "reference_predictions.json", reference)
@@ -263,6 +263,9 @@ def write_yolo_source_list(destination, image_paths):
     require(all(p.is_file() and p.suffix.lower() == ".png" and str(p).strip() == str(p)
                 and not any(v in str(p) for v in ("\n", "\r", "*", "?", "[")) for p in paths),
             "YOLO source list requires exact local PNG paths")
+    if _platform.WINDOWS:
+        identities = {(st.st_dev, st.st_ino) for st in map(Path.stat, paths)}
+        require(len(identities) == len(paths), "YOLO source paths are empty or repeated")
     with Path(destination).open("x") as handle:
         handle.write("\n".join(map(str, paths)) + "\n")
     return Path(destination)
@@ -373,7 +376,7 @@ def read_instances(folder, sid):
 
 
 def artifacts(folder):
-    return {str(p.relative_to(folder)): sha256(p) for p in sorted(folder.rglob("*"))
+    return {p.relative_to(folder).as_posix(): sha256(p) for p in sorted(folder.rglob("*"))
             if p.is_file() and p.name != "complete.json"}
 
 
@@ -870,14 +873,14 @@ def classifier(c, model_id, fold, targets, associations, update):
                 row, fold["manifest"], target, instances, folder / "visuals" / f"{sid}.png"
             )
     plot_losses(folder)
-    peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    peak_rss = _platform.peak_rss_bytes()
     write_json(
         folder / "runtime.json",
         {
             "seconds": time.perf_counter() - started,
             "training_seconds_including_logging_and_checkpoints": training_seconds,
             "classification_softmax_seconds": classification_seconds,
-            "process_peak_rss_bytes": int(peak_rss if platform.system() == "Darwin" else peak_rss * 1024),
+            "process_peak_rss_bytes": peak_rss,
             "train_items": len(train_idx),
             "validation_proposals": len(val_idx),
             "validation_cases": len(fold["val"]),

@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime
-import fcntl
 import signal
 import sys
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_finetune as experiment
 from uavdamage.experiments.hybrid.run_uav_hybrid_single import offline_execution
 
@@ -353,7 +353,7 @@ def main(argv=None):
     experiment.classifier.branch_check()
     experiment.OUT.mkdir(parents=True, exist_ok=True)
     with (experiment.OUT / "execution.lock").open("a+") as lock, offline_execution():
-        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try: _platform.lock_exclusive(lock)
         except BlockingIOError: raise RuntimeError("A hybrid stage is already running.") from None
         if action == "prepare": experiment.prepare(experiment_config); return
         experiment.registration_check(experiment_config)

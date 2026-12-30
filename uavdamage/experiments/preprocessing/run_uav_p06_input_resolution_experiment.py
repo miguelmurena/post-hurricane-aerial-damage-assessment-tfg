@@ -16,7 +16,7 @@ import csv
 import hashlib
 import json
 import os
-import resource
+import shutil
 import statistics
 import subprocess
 import sys
@@ -37,6 +37,7 @@ from torch import nn
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from uavdamage import _platform
 from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
 from uavdamage.experiments.preprocessing import run_uav_p04_tiebreak_experiment as tie
 
@@ -83,7 +84,7 @@ DEFAULT_LEAKAGE_AUDIT = Path(
 DEFAULT_BASELINE_DIR = Path("reports/preprocessing/uav_p04_tiebreak")
 DEFAULT_OUTPUT_DIR = Path("reports/preprocessing/uav_p06_input_resolution")
 DEFAULT_VISUAL_DIR = Path("outputs/local_context/uav_p06_input_resolution")
-DEFAULT_CACHE_DIR = Path("/private/tmp/uav_p06_input_cache")
+DEFAULT_CACHE_DIR = _platform.input_cache("uav_p06_input_cache")
 DEFAULT_ASSETS_DIR = Path("docs/assets/uav-preprocessing")
 RECOMPUTATION_TOLERANCE = 1e-7
 
@@ -758,8 +759,7 @@ def run_audit(args: argparse.Namespace) -> None:
 
 
 def peak_rss_bytes() -> int:
-    value = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
-    return value if sys.platform == "darwin" else value * 1024
+    return _platform.peak_rss_bytes()
 
 
 def normalized_batch(array: np.ndarray) -> torch.Tensor:
@@ -2224,10 +2224,7 @@ def run_finalize(args: argparse.Namespace) -> None:
 def run_preflight(args: argparse.Namespace) -> None:
     rows, samples = validate_inputs(args)
     variants = parse_variants(args.variants)
-    free_bytes = (
-        os.statvfs(args.cache_dir.parent).f_bavail
-        * os.statvfs(args.cache_dir.parent).f_frsize
-    )
+    free_bytes = shutil.disk_usage(args.cache_dir.parent).free
     estimated_cache = sum(
         EXPECTED_TOTAL * variant.input_size * variant.input_size * 3
         for variant in variants

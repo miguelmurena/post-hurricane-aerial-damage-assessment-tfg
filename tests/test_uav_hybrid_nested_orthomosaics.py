@@ -11,6 +11,7 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_nested_orthomosaics as exp
 from uavdamage.experiments.hybrid import run_uav_hybrid_nested_orthomosaics as run
 
@@ -89,7 +90,10 @@ class NestedTests(unittest.TestCase):
             self.assertEqual({p.stem for p in (dataset / "images/val").glob("*.png")}, {r["sample_id"] for r in f["inner"]})
             outer = {r["sample_id"] for r in f["outer"]}
             self.assertFalse(any(p.stem in outer for p in dataset.rglob("*")))
-            self.assertTrue(all(p.is_symlink() for p in (dataset / "images/train").glob("*.png")))
+            for image in (dataset / "images/train").glob("*.png"):
+                self.assertTrue(image.samefile(root / image.name))
+                if not _platform.WINDOWS:
+                    self.assertTrue(image.is_symlink())
             with self.assertRaisesRegex(RuntimeError, "overwrite"):
                 exp.make_detector_dataset(f, root / "new", self.c)
 

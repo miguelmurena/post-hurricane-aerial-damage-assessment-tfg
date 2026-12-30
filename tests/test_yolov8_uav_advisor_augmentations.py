@@ -442,7 +442,7 @@ class AdvisorAugmentationTests(unittest.TestCase):
         self.assertEqual(gaussian["logical_id"], config["candidate_id"])
         self.assertEqual(
             gaussian["config"],
-            str(GAUSSIAN_SCIENTIFIC_CONFIG.relative_to(ROOT)),
+            GAUSSIAN_SCIENTIFIC_CONFIG.relative_to(ROOT).as_posix(),
         )
         self.assertTrue(gaussian["timing_authorization_consumed"])
         self.assertTrue(gaussian["timing_epoch_completed"])
@@ -533,7 +533,7 @@ class AdvisorAugmentationTests(unittest.TestCase):
         )
         self.assertEqual(
             gaussian["config"],
-            str(GAUSSIAN_SCIENTIFIC_CONFIG.relative_to(ROOT)),
+            GAUSSIAN_SCIENTIFIC_CONFIG.relative_to(ROOT).as_posix(),
         )
         self.assertEqual(
             gaussian["status"],

@@ -11,6 +11,7 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_finetune as ft
 from uavdamage.experiments.hybrid import run_uav_hybrid_finetune as run
 
@@ -352,10 +353,9 @@ class OvernightTests(unittest.TestCase):
             self.assertEqual(calls,[]);self.assertEqual((out/'batch_complete.json').read_bytes(),before)
 
     def test_single_execution_lock_covers_entire_batch(self):
-        import fcntl
         with self.fixture() as (p,c,out,folds,calls):
             with (out/'execution.lock').open('a+') as lock:
-                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                _platform.lock_exclusive(lock)
                 with self.assertRaisesRegex(RuntimeError,'already running'):run.main(['all'])
             self.assertEqual(calls,[]);self.assertFalse((out/'launch_all.json').exists())
 

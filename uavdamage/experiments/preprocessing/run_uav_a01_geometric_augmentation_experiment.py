@@ -32,6 +32,7 @@ from torch import nn
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from uavdamage import _platform
 from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
 from uavdamage.experiments.preprocessing import run_uav_p04_tiebreak_experiment as tie
 from uavdamage.experiments.preprocessing import run_uav_p06_input_resolution_experiment as p06
@@ -63,7 +64,7 @@ DEFAULT_LEAKAGE_AUDIT = p06.DEFAULT_LEAKAGE_AUDIT
 DEFAULT_BASELINE_DIR = p06.DEFAULT_BASELINE_DIR
 DEFAULT_OUTPUT_DIR = Path("reports/preprocessing/uav_a01_geometric_augmentation")
 DEFAULT_VISUAL_DIR = Path("outputs/local_context/uav_a01_geometric_augmentation")
-DEFAULT_CACHE_DIR = Path("/private/tmp/uav_a01_input_cache")
+DEFAULT_CACHE_DIR = _platform.input_cache("uav_a01_input_cache")
 DEFAULT_ASSETS_DIR = Path("docs/assets/uav-preprocessing")
 
 

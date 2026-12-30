@@ -45,7 +45,7 @@ def validate_config(config):
     old = qa.read_json(ROOT / config["reference_config"])
     for key in ("training", "evaluation", "environment", "weights"):
         require(config[key] == old[key], f"Frozen {key} differs from ordinary control")
-    require(config["local_output_root"] == str(OUT.relative_to(ROOT)), "Unexpected output root")
+    require(config["local_output_root"] == OUT.relative_to(ROOT).as_posix(), "Unexpected output root")
     return old
 
 
@@ -288,7 +288,7 @@ def main():
             else:
                 schedule_path.write_bytes(packed)
             member = {"seed": seed, "schedule": summary, "index_loader_audit": index_audit,
-                      "image_loader_audit": image_audit, "schedule_path": str(schedule_path.relative_to(ROOT)),
+                      "image_loader_audit": image_audit, "schedule_path": schedule_path.relative_to(ROOT).as_posix(),
                       "schedule_file_sha256": qa.sha256_file(schedule_path), "training_authorized": False}
             write_json(folder / "profile.json", member)
             members.append(member)
@@ -308,7 +308,7 @@ def main():
                ROOT / "uavdamage/experiments/yolo/yolov8_uav_repeat_factor_sampling.py", ROOT / "uavdamage/experiments/yolo/yolov8_uav_repeat_factor_trainer.py",
                ROOT / "uavdamage/validity/yolov8_uav_validity.py", ROOT / "uavdamage/experiments/yolo/prepare_yolov8_uav_repeat_factor_seed17.py"]
     report = {"status": "PASS_PREPARATION_ONLY", "scientific_decision": "PENDING", "execution_ready": False,
-              "source_hashes": {str(p.relative_to(ROOT)): qa.sha256_file(p) for p in sources},
+              "source_hashes": {p.relative_to(ROOT).as_posix(): qa.sha256_file(p) for p in sources},
               "unique_input_files_verified": len(assets), "original_target_masks_verified": target_count,
               "historical_source_hashes_verified": len(registration["source_hashes"]),
               "historical_preparation_hashes_verified": len(prior_audit["source_hashes"]),

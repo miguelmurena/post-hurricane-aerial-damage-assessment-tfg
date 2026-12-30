@@ -27,7 +27,7 @@ SOURCES = ('configs/uav_rtmdet_split_seed17.json', 'uavdamage/experiments/rtmdet
 
 def load_plan():
     p = exp.read_json(CONFIG)
-    exp.require(p['base_config'] == str(exp.CONFIG.relative_to(exp.ROOT))
+    exp.require(p['base_config'] == exp.CONFIG.relative_to(exp.ROOT).as_posix()
                 and exp.sha256(exp.CONFIG) == p['base_config_sha256'], 'Frozen scientific recipe changed')
     exp.require(not p['scientific_recipe_changed'] and p['epochs_per_fold'] == 30 and p['seed'] == 17
                 and not p['reuse_technical_checkpoint'] and not p['within_fold_resume']
@@ -160,7 +160,7 @@ def train_fold(c, fold, targets, folder, representatives, on_epoch):
                   inference_scoring_saving_seconds=time.perf_counter() - started, native_transfer=transfer)
     exp.write_json(folder / 'timing.json', timing)
     del model, optimizer
-    manifest = {str(path.relative_to(folder)): exp.sha256(path)
+    manifest = {path.relative_to(folder).as_posix(): exp.sha256(path)
                 for path in sorted(folder.rglob('*')) if path.is_file()}
     exp.write_json(folder / 'fold_complete.json', dict(fold_id=fold['info']['fold_id'],
                    base_config_sha256=exp.sha256(exp.CONFIG), artifact_hashes=manifest))
@@ -174,7 +174,7 @@ def verify_fold(c, fold, targets, folder):
         and complete['base_config_sha256'] == exp.sha256(exp.CONFIG),
         'Completed round recipe changed',
     )
-    actual = {str(path.relative_to(folder)) for path in folder.rglob('*') if path.is_file()}
+    actual = {path.relative_to(folder).as_posix() for path in folder.rglob('*') if path.is_file()}
     exp.require(
         actual == set(complete['artifact_hashes']) | {'fold_complete.json'}, 'Round artifact population changed'
     )
@@ -205,7 +205,7 @@ def verify_fold(c, fold, targets, folder):
     rebuilt = []
     for row in fold['val']:
         path = folder / 'masks' / f"{row['sample_id']}.npz"
-        exp.require(exp.sha256(path) == mask_pins[str(path.relative_to(folder))], 'Saved mask changed')
+        exp.require(exp.sha256(path) == mask_pins[path.relative_to(folder).as_posix()], 'Saved mask changed')
         with np.load(path, allow_pickle=False) as saved:
             masks = np.unpackbits(saved['masks'], axis=-1)[..., :160].astype(bool)
             exp.require(
@@ -315,7 +315,7 @@ def aggregate(p, c, out, folds, targets):
     artifacts += [out/'scientific'/f['info']['fold_id']/'fold_complete.json' for f in folds]
     exp.write_json(out / 'complete.json', dict(config_sha256=exp.sha256(exp.CONFIG), source_pins=exp.source_pins(),
                    split_plan_sha256=exp.sha256(CONFIG), split_source_pins=source_pins(),
-                   artifact_hashes={str(path.relative_to(out)):exp.sha256(path) for path in artifacts}))
+                   artifact_hashes={path.relative_to(out).as_posix():exp.sha256(path) for path in artifacts}))
     update(p, out, 'COMPLETED_REVIEW_PENDING', completed_folds=5, completed_epochs=150,
            macro_f1=result['rtmdet']['pooled']['macro_f1'], report=str(out/'resultado_es.md'))
 

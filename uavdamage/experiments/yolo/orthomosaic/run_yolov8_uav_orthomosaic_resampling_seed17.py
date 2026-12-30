@@ -7,7 +7,6 @@ import argparse
 import csv
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -20,6 +19,7 @@ from typing import Any
 import numpy as np
 import yaml
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.yolov8_uav_class_only_sampling import (
@@ -353,7 +353,7 @@ def prepare(config: dict[str, Any]) -> dict[str, Any]:
             for kind in ("images", "labels", "validity"):
                 source = source_file_for_row(base_root, original, kind)
                 destination = dataset_root / kind / role / names[kind]
-                destination.symlink_to(source.resolve())
+                _platform.link_asset(destination, source.resolve())
                 total_symlinks += 1
 
         held_out = audited_fold["held_out_source"]
@@ -384,10 +384,10 @@ def prepare(config: dict[str, Any]) -> dict[str, Any]:
             {
                 "fold_id": fold_id,
                 "held_out_source": held_out,
-                "fold_root": str(fold_root.relative_to(ROOT)),
-                "materialized_manifest": str(manifest_path.relative_to(ROOT)),
+                "fold_root": fold_root.relative_to(ROOT).as_posix(),
+                "materialized_manifest": manifest_path.relative_to(ROOT).as_posix(),
                 "materialized_manifest_sha256": sha256_file(manifest_path),
-                "dataset_yaml": str(dataset_yaml.relative_to(ROOT)),
+                "dataset_yaml": dataset_yaml.relative_to(ROOT).as_posix(),
                 "dataset_yaml_sha256": sha256_file(dataset_yaml),
                 "train_rows": len(train_rows),
                 "validation_rows": len(validation_rows),
@@ -450,7 +450,7 @@ def run_config(
             "max_detections": evaluation["max_detections"],
             "retina_masks": evaluation["retina_masks"],
         },
-        "output_root": str(output_root.relative_to(ROOT)),
+        "output_root": output_root.relative_to(ROOT).as_posix(),
         "condition": condition,
         "held_out_source": fold["held_out_source"],
     }

@@ -51,7 +51,7 @@ def validate_config(config):
         "reference_preparation_sha256",
     ):
         require(config[key] == prep[key], f"Frozen {key} changed")
-    require(config["local_output_root"] == str(OUTPUT.relative_to(ROOT)), "Unexpected output root")
+    require(config["local_output_root"] == OUTPUT.relative_to(ROOT).as_posix(), "Unexpected output root")
     auth = config["authorization"]
     for key in (
         "scientific_training_authorized",

@@ -180,7 +180,7 @@ def run_timing(candidate: dict[str, Any]) -> dict[str, Any]:
             "resolved_timing_config.json",
         }
         existing_files = {
-            str(path.relative_to(TIMING_ROOT))
+            path.relative_to(TIMING_ROOT).as_posix()
             for path in TIMING_ROOT.rglob("*")
             if path.is_file()
         }

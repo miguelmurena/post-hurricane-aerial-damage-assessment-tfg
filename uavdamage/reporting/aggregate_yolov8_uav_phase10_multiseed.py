@@ -337,7 +337,7 @@ def main() -> None:
             {
                 "status": result["status"],
                 "phase11_base": result["phase11_base"],
-                "output": str(output.relative_to(ROOT)),
+                "output": output.relative_to(ROOT).as_posix(),
             },
             sort_keys=True,
         )

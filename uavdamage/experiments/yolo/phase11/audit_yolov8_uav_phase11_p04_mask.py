@@ -548,7 +548,7 @@ def _write_mask_handoff(
         "laura_source_reads": 0,
         "model_loaded": False,
         "epoch_started": False,
-        "report": str(report_path.relative_to(ROOT)),
+        "report": report_path.relative_to(ROOT).as_posix(),
         "report_sha256": sha256_file(report_path),
         "visual": config["audit"]["local_visual"],
         "next_gate": report["next_gate"],

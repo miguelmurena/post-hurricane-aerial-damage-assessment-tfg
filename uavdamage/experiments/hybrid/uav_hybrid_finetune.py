@@ -5,7 +5,6 @@ from contextlib import contextmanager
 from copy import deepcopy
 import math
 import platform
-import resource
 import shutil
 import time
 from pathlib import Path
@@ -15,6 +14,7 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_single as hybrid
 from uavdamage.experiments.classification import uav_mobilenet_classifier as classifier
 
@@ -119,7 +119,7 @@ def prepare(c):
     historical, reference_pins = hybrid.common.historical_yolo(base, all_folds, verify_checkpoints=True)
     sources = dict(old["sources"])
     for name in (
-        str(CONFIG.relative_to(ROOT)),
+        CONFIG.relative_to(ROOT).as_posix(),
         "uavdamage/experiments/hybrid/uav_hybrid_finetune.py",
         "uavdamage/experiments/hybrid/run_uav_hybrid_finetune.py",
         "scripts/run_uav_hybrid_finetune.sh",
@@ -156,15 +156,15 @@ def prepare(c):
             folder / "reference_metrics.json",
             folder / "registration.json",
         ]:
-            pins[str(p.relative_to(ROOT))] = sha256(p)
+            pins[p.relative_to(ROOT).as_posix()] = sha256(p)
         for row in f["rows"]:
             for kind in ("image", "validity", "label"):
                 p = f["manifest"].parent / row[f"{kind}_path"]
-                pins[str(p.relative_to(ROOT))] = sha256(p)
+                pins[p.relative_to(ROOT).as_posix()] = sha256(p)
         if spec.get("reuse_cache"):
             verify_cache(c, f, targets)
             p = cache_root(c, f) / "segmentation/complete.json"
-            pins[str(p.relative_to(ROOT))] = sha256(p)
+            pins[p.relative_to(ROOT).as_posix()] = sha256(p)
         population.append(
             {
                 "fold_id": fid,
@@ -469,8 +469,7 @@ def run_fold(c, model_id, fold, targets, guard):
             "train_items": len(train),
             "validation_cases": len(fold["val"]),
             "validation_proposals": len(validation),
-            "process_peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-            * (1 if platform.system() == "Darwin" else 1024),
+            "process_peak_rss_bytes": _platform.peak_rss_bytes(),
         },
     )
     write_json(

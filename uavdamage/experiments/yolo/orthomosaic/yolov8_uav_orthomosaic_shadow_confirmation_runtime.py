@@ -82,8 +82,8 @@ def validate_config(config):
         "Three five-run blocks required",
     )
     require(
-        config["local_output_root"] == str(OUTPUT.relative_to(ROOT))
-        and config["runtime_registration"] == str((OUTPUT / "runtime_registration.json").relative_to(ROOT)),
+        config["local_output_root"] == OUTPUT.relative_to(ROOT).as_posix()
+        and config["runtime_registration"] == (OUTPUT / "runtime_registration.json").relative_to(ROOT).as_posix(),
         "Output paths changed",
     )
     auth = config["authorization"]
@@ -131,7 +131,7 @@ def resolved_config(config, fold, block):
     resolved = legacy.run_config(for_seed(config,seed), fold, "control")
     rid = f"{fold['fold_id']}__{condition}__seed{seed}"
     resolved.update(run_id=rid, condition=condition, manual_block=block,
-                    output_root=str((OUTPUT/"runs"/rid).relative_to(ROOT)))
+                    output_root=(OUTPUT/"runs"/rid).relative_to(ROOT).as_posix())
     resolved["training"]["run_name"] = rid
     resolved["phase11_augmentation"] = dict(config["profile"],seed=seed) if condition != "control" else None
     return resolved

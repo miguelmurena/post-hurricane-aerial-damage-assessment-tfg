@@ -257,7 +257,7 @@ def run_timing(config_path: Path, candidate: dict[str, Any]) -> dict[str, Any]:
             "input_audit.json",
             "resolved_timing_config.json",
         }
-        existing = {str(path.relative_to(TIMING_ROOT)) for path in TIMING_ROOT.rglob("*") if path.is_file()}
+        existing = {path.relative_to(TIMING_ROOT).as_posix() for path in TIMING_ROOT.rglob("*") if path.is_file()}
         require(
             existing <= allowed and not (TIMING_ROOT / "training").exists(),
             f"Refusing to overwrite or repeat timing: {TIMING_ROOT}",
@@ -350,7 +350,7 @@ def run_timing(config_path: Path, candidate: dict[str, Any]) -> dict[str, Any]:
     write_json(SANITIZED_REPORT, result)
     candidate["timing_result"] = {
         "status": "PASS",
-        "report": str(SANITIZED_REPORT.relative_to(ROOT)),
+        "report": SANITIZED_REPORT.relative_to(ROOT).as_posix(),
         "measured_epoch_seconds": epoch_seconds,
         "projected_30_epoch_minutes": projected_minutes,
         "time_band": band,
@@ -408,7 +408,7 @@ def main() -> None:
         "other_candidate_run": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "report": str(SANITIZED_REPORT.relative_to(ROOT)),
+        "report": SANITIZED_REPORT.relative_to(ROOT).as_posix(),
         "report_sha256": sha256_file(SANITIZED_REPORT),
         "next_gate": result["next_gate"],
     }, indent=2, sort_keys=True))

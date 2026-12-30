@@ -9,6 +9,7 @@ import importlib.metadata
 from itertools import chain
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import (
@@ -110,8 +111,8 @@ def main():
                     ROOT / old['environment']['lock_file'],
                     ROOT / 'uavdamage/experiments/yolo/run_yolov8_uav_phase9_baseline.py',
                     ROOT / 'uavdamage/validity/yolov8_uav_validity.py',
-                    ROOT / '.venv/lib/python3.13/site-packages/ultralytics/engine/trainer.py',
-                    ROOT / '.venv/lib/python3.13/site-packages/ultralytics/data/build.py']
+                    _platform.protocol_packages(ROOT) / 'ultralytics/engine/trainer.py',
+                    _platform.protocol_packages(ROOT) / 'ultralytics/data/build.py']
     folds, timing_control, timing_previous = [], [], []
     for fold in prep['folds']:
         fid = fold['fold_id']
@@ -141,7 +142,7 @@ def main():
             require(ref['training']['optimizer'] == 'AdamW', 'Reference optimizer changed')
             source_paths.extend([path, Path(ref['training']['results_csv'])])
             require(qa.sha256_file(Path(ref['training']['results_csv'])) == ref['training']['results_csv_sha256'], 'Training log changed')
-            refs = {'summary': str(path.relative_to(ROOT)), 'summary_sha256': qa.sha256_file(path),
+            refs = {'summary': path.relative_to(ROOT).as_posix(), 'summary_sha256': qa.sha256_file(path),
                     'prediction_sha256': hashes[rid],
                     'historical_wall_minutes': ref['training']['timing']['total_wall_minutes']}
             references[condition] = refs
@@ -165,14 +166,14 @@ def main():
                    'held_out_source': fold['held_out_source'],
                    'materialized_manifest': fold['materialized_manifest'],
                    'materialized_manifest_sha256': fold['materialized_manifest_sha256'],
-                   'schedule_file': str(schedule_file.relative_to(ROOT)),
+                   'schedule_file': schedule_file.relative_to(ROOT).as_posix(),
                    'schedule_file_sha256': qa.sha256_file(schedule_file),
                    'schedule_sha256': summary['sequence_sha256'],
                    'training_authorized': False, 'decision_rule': config['decision_rule']}
         write_json(fold_output / 'profile.json', profile)
         result = {'fold_id': fid, 'validation_buildings': fold['validation_rows'],
                   'schedule': summary, 'budget': budget, 'loader_audit': loader,
-                  'references': references, 'profile': str((fold_output / 'profile.json').relative_to(ROOT))}
+                  'references': references, 'profile': (fold_output / 'profile.json').relative_to(ROOT).as_posix()}
         folds.append(result)
     visual_path = ROOT / 'outputs/local_context/yolov8_uav_resampling_error_review/visual_selection.json'
     visual = qa.read_json(visual_path)
@@ -207,7 +208,7 @@ def main():
                        'Expected class exposure matches; finite realized counts and sample order differ.',
                        'Reduced repetition variance is not a demonstrated cause of better predictions.',
                        'One seed, five development sources, three from Ian; Idalia destroyed support is one.'],
-        'source_hashes': {str(p.relative_to(ROOT)): qa.sha256_file(p) for p in source_paths}})
+        'source_hashes': {p.relative_to(ROOT).as_posix(): qa.sha256_file(p) for p in source_paths}})
     print(json.dumps({'status': 'PASS_WITH_RUNTIME_LIMITATIONS',
                       'folds': [{'fold': f['fold_id'],
                                  'previous_unique_fraction': f['schedule']['previous_replacement_mean_unique_fraction_per_budget_epoch'],

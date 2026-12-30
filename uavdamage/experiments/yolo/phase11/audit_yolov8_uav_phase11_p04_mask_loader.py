@@ -330,7 +330,7 @@ def main() -> None:
         "laura_references": 0,
         "laura_source_reads": 0,
         "static_report_sha256": report["static_audit_sha256"],
-        "report": str(output.relative_to(ROOT)),
+        "report": output.relative_to(ROOT).as_posix(),
         "report_sha256": sha256_file(output),
         "next_gate": report["next_gate"],
     }

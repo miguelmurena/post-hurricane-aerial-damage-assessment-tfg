@@ -167,7 +167,7 @@ def prepare(c):
         for fold in folds:
             fine_tuning.verify_cache(c, fold, targets)
         registration = read_json(OUT / "registration.json")
-        for name in (*SOURCE_FILES, str(HISTORICAL_CONFIG.relative_to(ROOT))):
+        for name in (*SOURCE_FILES, HISTORICAL_CONFIG.relative_to(ROOT).as_posix()):
             registration["sources"][name] = sha256(ROOT / name)
         audit.update(
             fixed_holdout_audit=split,
@@ -177,7 +177,7 @@ def prepare(c):
             previous_outputs_overwritten=False,
         )
         write_json(OUT / "preparation_audit.json", audit)
-        registration["input_reference_pins"][str((OUT / "preparation_audit.json").relative_to(ROOT))] = sha256(
+        registration["input_reference_pins"][(OUT / "preparation_audit.json").relative_to(ROOT).as_posix()] = sha256(
             OUT / "preparation_audit.json"
         )
         write_json(OUT / "registration.json", registration)

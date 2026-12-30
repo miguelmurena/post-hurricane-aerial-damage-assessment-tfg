@@ -9,9 +9,7 @@ import hashlib
 import importlib.metadata
 import json
 import math
-import os
 import platform
-import resource
 import sys
 import time
 from collections import defaultdict
@@ -24,6 +22,7 @@ import torch
 import yaml
 from ultralytics import YOLO, __version__ as ultralytics_version, settings
 
+from uavdamage import _platform
 from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
 
 
@@ -552,7 +551,7 @@ def run(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         "timing": {**timing, "total_wall_seconds_including_setup_and_final_validation": wall_seconds},
         "memory": {
             "peak_process_rss_bytes_sampled": monitor.peak_rss_bytes,
-            "peak_process_rss_bytes_resource": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
+            "peak_process_rss_bytes_resource": _platform.peak_rss_native(),
             "peak_mps_allocated_bytes_sampled": monitor.peak_mps_allocated_bytes,
             "peak_mps_driver_bytes_sampled": monitor.peak_mps_driver_bytes,
         },

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import importlib
 import importlib.metadata
 import json
@@ -17,6 +16,7 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage.experiments.classification import uav_pretrained_model_screen as experiment
 
 
@@ -39,7 +39,7 @@ def exclusive_lock():
     experiment.OUT.mkdir(parents=True, exist_ok=True)
     with (experiment.OUT / "manual_execution.lock").open("a+") as handle:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(handle)
         except BlockingIOError:
             raise RuntimeError(
                 "An experiment or setup is already running for these models. Wait for it to finish."

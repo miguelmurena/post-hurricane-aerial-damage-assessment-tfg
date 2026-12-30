@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from typing import Callable
 from copy import deepcopy
 from datetime import datetime
-import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -13,6 +12,7 @@ import subprocess
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 
 NAMES = ['no damage', 'minor damage', 'major damage', 'destroyed']
@@ -195,7 +195,7 @@ class CachedEvaluation:
                 and gate['cached_evaluation_available'] and gate['config_sha256'] == sha256(self.config), 'Cached authorization unavailable')
         self.output.mkdir(parents=True, exist_ok=True)
         with (self.output / 'execution.lock').open('a+') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
             require(not (self.output / 'launch.json').exists(), 'Concurrent/partial execution')
             write(self.output / 'registration.json', {'sources': {name: sha256(ROOT / name) for name in self.sources}, 'input_pins': spec['input_pins']})
             started = time.perf_counter()
@@ -273,7 +273,7 @@ class CachedEvaluation:
                           'clase/fuente/evento/modalidad en comparison.json.']
                 (self.output / 'resultado_es.md').write_text('\n'.join(lines) + '\n')
             verify_pins(spec['input_pins'])
-            artifacts = {str(p.relative_to(self.output)): sha256(p) for p in sorted(self.output.rglob('*'))
+            artifacts = {p.relative_to(self.output).as_posix(): sha256(p) for p in sorted(self.output.rglob('*'))
                          if p.is_file() and p.name not in ['execution.lock', 'complete.json']}
             write(self.output / 'complete.json', {'config_sha256': sha256(self.config), 'artifacts': artifacts,
                                         'seconds': time.perf_counter() - started, 'scientific_decision': 'PENDING'})

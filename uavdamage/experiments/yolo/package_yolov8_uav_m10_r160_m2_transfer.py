@@ -34,6 +34,7 @@ FILES = (
     "scripts/_compat.py",
     "uavdamage/__init__.py",
     "uavdamage/_paths.py",
+    "uavdamage/_platform.py",
     "uavdamage/_compat.py",
     "uavdamage/experiments/__init__.py",
     "uavdamage/experiments/yolo/__init__.py",

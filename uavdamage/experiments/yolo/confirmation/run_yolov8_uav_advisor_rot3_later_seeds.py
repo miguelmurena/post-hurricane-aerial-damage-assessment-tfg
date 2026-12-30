@@ -157,7 +157,7 @@ def load_candidate(path: Path, seed: int) -> dict[str, Any]:
     current = state["current_candidate"]
     require(state["status"] == state_status, "Shared ROT3 later-seed state changed")
     require(current["logical_id"] == CANDIDATE_ID, "ROT3 is not current")
-    require(current["config"] == str(path.relative_to(ROOT)), "Shared ROT3 config changed")
+    require(current["config"] == path.relative_to(ROOT).as_posix(), "Shared ROT3 config changed")
     require(current["allowed_scientific_seed"] == seed, "Shared authorized seed changed")
     require(current["completed_scientific_seeds"] == completed, "Shared seed order changed")
     state_record = current["later_seed_authorization"][f"seed_{seed}"]
@@ -254,9 +254,9 @@ def runtime_candidate(candidate: dict[str, Any], seed: int) -> dict[str, Any]:
         {
             "allowed_scientific_seed": seed,
             "artifacts": {
-                "failure_report": str(failure_report.relative_to(ROOT)),
-                "output_root": str(output_root.relative_to(ROOT)),
-                "report_root": str(report_root.relative_to(ROOT)),
+                "failure_report": failure_report.relative_to(ROOT).as_posix(),
+                "output_root": output_root.relative_to(ROOT).as_posix(),
+                "report_root": report_root.relative_to(ROOT).as_posix(),
             },
             "completed_scientific_seeds": list(candidate["completed_scientific_seeds"]),
             "control": {
@@ -333,7 +333,7 @@ def update_state(
         for target in (current, gate):
             target["allowed_scientific_seed"] = 43
             target["completed_scientific_seeds"] = [17, 29]
-            target["config"] = str(candidate_path.relative_to(ROOT))
+            target["config"] = candidate_path.relative_to(ROOT).as_posix()
             target["scientific_training_authorized"] = True
             target["scientific_authorization_consumed"] = False
             target["scientific_training_completed"] = False
@@ -440,7 +440,7 @@ def aggregate_three_seeds(candidate: dict[str, Any], *, write_report: bool = Tru
                 - report["dangerous_false_negative_count"]["control"]
             ),
             "isolated_scientific_decision": report["scientific_decision"],
-            "comparison_report": str(path.relative_to(ROOT)),
+            "comparison_report": path.relative_to(ROOT).as_posix(),
             "comparison_report_sha256": sha256_file(path),
         }
         for report, path in zip(reports, comparison_paths)
@@ -515,7 +515,7 @@ def aggregate_three_seeds(candidate: dict[str, Any], *, write_report: bool = Tru
     path = ROOT / f"reports/yolov8_uav/{CANDIDATE_ID}/three_seed_comparison.json"
     if write_report:
         write_json(path, report)
-        report["report"] = str(path.relative_to(ROOT))
+        report["report"] = path.relative_to(ROOT).as_posix()
         report["report_sha256"] = sha256_file(path)
     return report
 
@@ -566,9 +566,9 @@ def recovered_seed43_result(candidate: dict[str, Any], *, write_report: bool) ->
         "other_candidate_authorized": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "summary_report": str(summary_path.relative_to(ROOT)),
+        "summary_report": summary_path.relative_to(ROOT).as_posix(),
         "summary_report_sha256": sha256_file(summary_path),
-        "comparison_report": str(comparison_path.relative_to(ROOT)),
+        "comparison_report": comparison_path.relative_to(ROOT).as_posix(),
         "comparison_report_sha256": sha256_file(comparison_path),
         "claim_boundary": candidate["interpretation_boundary"],
         "postprocessing_recovery": {
@@ -681,9 +681,9 @@ def run_seed(candidate_path: Path, candidate: dict[str, Any], seed: int) -> dict
         "other_candidate_authorized": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "summary_report": str((report_root / "summary.json").relative_to(ROOT)),
+        "summary_report": (report_root / "summary.json").relative_to(ROOT).as_posix(),
         "summary_report_sha256": sha256_file(report_root / "summary.json"),
-        "comparison_report": str((report_root / comparison_name).relative_to(ROOT)),
+        "comparison_report": (report_root / comparison_name).relative_to(ROOT).as_posix(),
         "comparison_report_sha256": sha256_file(report_root / comparison_name),
         "claim_boundary": candidate["interpretation_boundary"],
         "next_gate": comparison["next_gate"],

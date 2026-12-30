@@ -29,6 +29,30 @@ python3.12 -m venv .venv
 .venv/bin/python -m pytest -q
 ```
 
+On Windows x64, use PowerShell in a short checkout path such as `C:\src\tfg`.
+Use UTF-8 for the session so existing manifests and logs retain their encoding.
+
+```powershell
+$env:PYTHONUTF8 = "1"
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m uavdamage.launch --help
+```
+
+Use `-m uavdamage.launch NAME` in place of `bash scripts/NAME.sh`, with
+the same arguments. For example, `-m uavdamage.launch run_uav_hybrid_single --help`
+shows the driver's options. Launchers marked `*` in the list start execution
+automatically, just like their shell counterparts. No launcher installs packages
+or changes branches. Keep the computer awake during a run.
+
+The Windows implementation uses nonblocking file locks and reports peak working
+set size in bytes. For datasets, enable symbolic links or keep source and output
+on the same NTFS volume so hard links can be used. The M10 M2 transfer script
+and the native RTMDet protocol still require their registered Apple Silicon
+environments. Windows dependency resolution and simulated platform checks
+have been tested on macOS. A native Windows run remains unverified.
+
 The test command runs the checks that can use repository configuration and
 small artificial inputs. A successful run ends with a count of passed tests.
 Audits that require archived experiment files or a local vendor directory are

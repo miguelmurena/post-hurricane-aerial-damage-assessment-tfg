@@ -235,7 +235,7 @@ def build_training_config(config: dict[str, Any], seed: int, epochs: int) -> dic
             "dataset_id": config["variant"]["dataset_id"],
             "dataset_summary": config["dataset"]["dataset_summary"],
             "materialized_manifest": config["dataset"]["materialized_manifest"],
-            "dataset_yaml": str(runtime_yaml.relative_to(ROOT)),
+            "dataset_yaml": runtime_yaml.relative_to(ROOT).as_posix(),
             "expected_dataset_sha256": config["dataset"]["expected_dataset_sha256"],
             "expected_effective_assignment_sha256": config["dataset"][
                 "expected_effective_assignment_sha256"

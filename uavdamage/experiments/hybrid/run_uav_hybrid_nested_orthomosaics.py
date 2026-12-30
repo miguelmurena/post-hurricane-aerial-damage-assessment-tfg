@@ -4,11 +4,11 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime
-import fcntl
 import sys
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_nested_orthomosaics as experiment
 from uavdamage.experiments.hybrid.run_uav_hybrid_single import offline_execution
 
@@ -22,7 +22,7 @@ def exclusive_lock():
     experiment.OUT.mkdir(parents=True, exist_ok=True)
     with (experiment.OUT / "execution.lock").open("a+") as handle:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(handle)
         except BlockingIOError:
             raise RuntimeError("A comparison is running. Wait for it to finish.") from None
         yield

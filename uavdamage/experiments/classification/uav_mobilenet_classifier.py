@@ -8,7 +8,6 @@ import math
 import os
 import platform
 import random
-import resource
 import shutil
 import subprocess
 import time
@@ -21,6 +20,7 @@ import torchvision
 from torch import nn
 from torchvision.models import mobilenet_v3_small
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as split_qa
 
@@ -488,8 +488,7 @@ def train(config, run, fold, guard):
         "total_optimizer_steps": sum(r["optimizer_steps"] for r in history),
         "total_presentations": sum(r["presentations"] for r in history),
         "wall_seconds": time.monotonic() - start,
-        "process_peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        * (1 if platform.system() == "Darwin" else 1024),
+        "process_peak_rss_bytes": _platform.peak_rss_bytes(),
     }
     write_json(output / "training_complete.json", completion)
     return completion

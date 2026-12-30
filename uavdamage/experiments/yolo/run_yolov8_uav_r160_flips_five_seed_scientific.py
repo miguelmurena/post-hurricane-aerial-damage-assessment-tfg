@@ -264,7 +264,7 @@ def update_operational_state(status: str, completed_runs: int, current_run: str 
     candidate.update(
         {
             "candidate_type": "PHASE12_PAIRED_CONFIRMATION_SCIENTIFIC_SEQUENCE",
-            "scientific_config": str(DEFAULT_CONFIG.relative_to(ROOT)),
+            "scientific_config": DEFAULT_CONFIG.relative_to(ROOT).as_posix(),
             "scientific_training_authorized": status == AUTHORIZED,
             "scientific_authorization_consumed": status in {IN_PROGRESS, COMPLETE, FAILED},
             "scientific_sequence_completed": status == COMPLETE,
@@ -283,7 +283,7 @@ def update_operational_state(status: str, completed_runs: int, current_run: str 
     gate.update(
         {
             "status": status,
-            "scientific_config": str(DEFAULT_CONFIG.relative_to(ROOT)),
+            "scientific_config": DEFAULT_CONFIG.relative_to(ROOT).as_posix(),
             "scientific_training_authorized": status == AUTHORIZED,
             "scientific_authorization_consumed": status in {IN_PROGRESS, COMPLETE, FAILED},
             "model_loading_authorized": status == AUTHORIZED,
@@ -482,13 +482,13 @@ def run_one(
         candidate = summary_row(sanitized)
         comparison = paired_comparison(candidate, control)
         write_json(comparison_path(parent, condition, seed), comparison)
-        record["comparison_report"] = str(comparison_path(parent, condition, seed).relative_to(ROOT))
+        record["comparison_report"] = comparison_path(parent, condition, seed).relative_to(ROOT).as_posix()
         record["primary_delta"] = comparison["metrics"]["equal_source_macro_f1"]["delta"]
 
     record.update(
         {
             "status": "COMPLETE",
-            "summary_report": str((report_root / "summary.json").relative_to(ROOT)),
+            "summary_report": (report_root / "summary.json").relative_to(ROOT).as_posix(),
             "summary_sha256": sha256_file(report_root / "summary.json"),
             "selected_epoch": int(summary["selected_checkpoint"]["epoch"]),
             "selected_confidence_threshold": float(summary["selected_checkpoint"]["confidence_threshold"]),

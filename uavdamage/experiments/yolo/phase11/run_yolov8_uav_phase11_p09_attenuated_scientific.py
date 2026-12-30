@@ -641,10 +641,10 @@ def recover_completed_reporting(config_path: Path) -> dict[str, Any]:
         "other_candidate_authorized": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "failure_report_preserved": str(FAILURE_REPORT.relative_to(ROOT)),
-        "summary_report": str((REPORT_ROOT / "summary.json").relative_to(ROOT)),
+        "failure_report_preserved": FAILURE_REPORT.relative_to(ROOT).as_posix(),
+        "summary_report": (REPORT_ROOT / "summary.json").relative_to(ROOT).as_posix(),
         "summary_report_sha256": sha256_file(REPORT_ROOT / "summary.json"),
-        "comparison_report": str((REPORT_ROOT / "comparison_to_b00_seed17.json").relative_to(ROOT)),
+        "comparison_report": (REPORT_ROOT / "comparison_to_b00_seed17.json").relative_to(ROOT).as_posix(),
         "comparison_report_sha256": sha256_file(REPORT_ROOT / "comparison_to_b00_seed17.json"),
         "next_gate": "CLOSE_P09_ATTENUATED_SEED17_WITH_MIGUEL_BEFORE_ANY_LATER_SEED_OR_CANDIDATE",
     }
@@ -658,7 +658,7 @@ def recover_completed_reporting(config_path: Path) -> dict[str, Any]:
         "checkpoint_inference_repeated": False,
         "model_loaded": False,
         "epochs_run": 0,
-        "failure_report_preserved": str(FAILURE_REPORT.relative_to(ROOT)),
+        "failure_report_preserved": FAILURE_REPORT.relative_to(ROOT).as_posix(),
     }
     complete_authorization(config_path, candidate, result)
     return result
@@ -711,9 +711,9 @@ def run_scientific(config_path: Path, candidate: dict[str, Any]) -> dict[str, An
         "other_candidate_authorized": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "summary_report": str((REPORT_ROOT / "summary.json").relative_to(ROOT)),
+        "summary_report": (REPORT_ROOT / "summary.json").relative_to(ROOT).as_posix(),
         "summary_report_sha256": sha256_file(REPORT_ROOT / "summary.json"),
-        "comparison_report": str((REPORT_ROOT / "comparison_to_b00_seed17.json").relative_to(ROOT)),
+        "comparison_report": (REPORT_ROOT / "comparison_to_b00_seed17.json").relative_to(ROOT).as_posix(),
         "comparison_report_sha256": sha256_file(REPORT_ROOT / "comparison_to_b00_seed17.json"),
         "next_gate": "CLOSE_P09_ATTENUATED_SEED17_WITH_MIGUEL_BEFORE_ANY_LATER_SEED_OR_CANDIDATE",
     }

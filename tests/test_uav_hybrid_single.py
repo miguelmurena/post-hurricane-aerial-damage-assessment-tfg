@@ -18,6 +18,7 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_single as hybrid
 from uavdamage.experiments.hybrid import run_uav_hybrid_single as launcher
 
@@ -135,12 +136,12 @@ class HybridTests(unittest.TestCase):
     def test_source_list_refuses_duplicate_paths_and_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); p = root / "a.png"; Image.new("RGB", (160, 160)).save(p)
-            link = root / "alias.png"; link.symlink_to(p)
+            link = root / "alias.png"; _platform.link_asset(link, p)
             for paths in ([], [p, p], [p, link], [root / "missing.png"], [root]):
                 with self.assertRaises(RuntimeError): hybrid.write_yolo_source_list(root / "sources.txt", paths)
                 self.assertFalse((root / "sources.txt").exists())
             source = hybrid.write_yolo_source_list(root / "sources.txt", [link])
-            self.assertEqual(source.read_text(), str(p.resolve())+"\n")
+            self.assertEqual(source.read_text(), str(link.resolve())+"\n")
             with self.assertRaises(FileExistsError): hybrid.write_yolo_source_list(source, [p])
 
     def test_prediction_rejects_unknown_repeated_or_missing_path(self):
@@ -554,7 +555,7 @@ class HybridTests(unittest.TestCase):
             "scientific_training_epochs": 0, "uav_inference_attempted": True,
             "config_sha256": hybrid.sha256(hybrid.CONFIG), "failure_artifacts": pins,
             "registration_sha256": hybrid.sha256(root / "registration.json"),
-            "prior_attempt_artifacts": {str(prior.relative_to(root)): hybrid.sha256(prior)}})
+            "prior_attempt_artifacts": {prior.relative_to(root).as_posix(): hybrid.sha256(prior)}})
         state["hybrid_single_seed17"]["segmentation_retry_review_sha256"] = hybrid.sha256(review)
         hybrid.write_json(hybrid.STATE, state)
         return state

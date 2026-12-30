@@ -103,7 +103,7 @@ def source_pins():
 
     package = Path(ultralytics.__file__).parent
     names.extend(
-        str((package / p).relative_to(ROOT))
+        (package / p).relative_to(ROOT).as_posix()
         for p in (
             "utils/loss.py",
             "nn/tasks.py",
@@ -186,11 +186,11 @@ def prepare(c):
     pins = {**target_pins, **control_pins}
     # Pin every input/fold asset, not just summary evidence.
     for fold in folds:
-        pins[str(fold["manifest"].relative_to(ROOT))] = sha256(fold["manifest"])
+        pins[fold["manifest"].relative_to(ROOT).as_posix()] = sha256(fold["manifest"])
         for row in fold["rows"]:
             for kind in ("image", "validity", "label"):
                 p = (fold["manifest"].parent / row[f"{kind}_path"]).resolve()
-                pins[str(p.relative_to(ROOT))] = row["image_file_sha256" if kind == "image" else f"{kind}_sha256"]
+                pins[p.relative_to(ROOT).as_posix()] = row["image_file_sha256" if kind == "image" else f"{kind}_sha256"]
     pins[c["reference_config"]] = c["reference_config_sha256"]
     pins[c["reference_preparation"]] = c["reference_preparation_sha256"]
     write_json(OUT / "reference_metrics.json", reference)

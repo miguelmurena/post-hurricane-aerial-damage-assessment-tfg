@@ -4,10 +4,8 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 import csv
-import fcntl
 import hashlib
 import math
-import os
 from pathlib import Path
 import random
 import signal
@@ -18,6 +16,7 @@ import numpy as np
 import psutil
 import torch
 
+from uavdamage import _platform
 from uavdamage.experiments.rtmdet import uav_rtmdet_experiment as exp
 from uavdamage.experiments.rtmdet.uav_rtmdet_adapter import build_model, transfer_weights, batch_loss
 
@@ -60,13 +59,13 @@ def lock():
     path = exp.ROOT / "outputs/local_context/uav_native_instance_screen_seed17/execution.lock"
     with path.open("a") as handle:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(handle)
         except BlockingIOError as error:
             raise RuntimeError("Another experiment is running") from error
         try:
             yield
         finally:
-            fcntl.flock(handle, fcntl.LOCK_UN)
+            _platform.unlock(handle)
 
 
 def initialize(c):
@@ -324,7 +323,7 @@ def scientific(c, folds, targets, audit):
         dict(
             config_sha256=exp.sha256(exp.CONFIG),
             source_pins=exp.source_pins(),
-            artifact_hashes={str(p.relative_to(exp.OUT)): exp.sha256(p) for p in artifacts},
+            artifact_hashes={p.relative_to(exp.OUT).as_posix(): exp.sha256(p) for p in artifacts},
         ),
     )
     progress(
@@ -357,7 +356,7 @@ def verify_saved(c, folds, targets):
         exp.require(set(pins)=={f"masks/{r['sample_id']}.npz" for r in fold['val']}, 'Saved mask population changed')
         for row in fold["val"]:
             p = folder / "masks" / f"{row['sample_id']}.npz"
-            exp.require(exp.sha256(p) == pins[str(p.relative_to(folder))], "Saved mask changed")
+            exp.require(exp.sha256(p) == pins[p.relative_to(folder).as_posix()], "Saved mask changed")
             with np.load(p, allow_pickle=False) as saved:
                 masks = np.unpackbits(saved["masks"], axis=-1)[..., :160].astype(bool)
                 exp.require(masks.shape==(int(saved['count']),160,160)

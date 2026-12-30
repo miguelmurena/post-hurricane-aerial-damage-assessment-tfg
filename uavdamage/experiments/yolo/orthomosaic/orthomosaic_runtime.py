@@ -13,6 +13,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import ROOT, BRIGHTNESS, BOOTSTRAP, FLIPS, write_json
 from uavdamage.experiments.yolo.orthomosaic import run_yolov8_uav_orthomosaic_resampling_seed17 as legacy
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
@@ -103,7 +104,7 @@ def resolved_config(pilot, config, fold):
     resolved = legacy.run_config(config, fold, "control")
     run_id = f"{fold['fold_id']}__{pilot.condition}__seed17"
     resolved.update(run_id=run_id, condition=pilot.condition,
-                    output_root=str((output / "runs" / run_id).relative_to(ROOT)))
+                    output_root=(output / "runs" / run_id).relative_to(ROOT).as_posix())
     resolved["training"]["run_name"] = run_id
     if pilot != BOOTSTRAP:
         resolved["phase11_augmentation"] = dict(config["profile"])
@@ -221,7 +222,7 @@ def preflight(
     from matplotlib import font_manager
 
     require(
-        any("Arial.ttf" in p and Path(p).is_file() for p in font_manager.findSystemFonts()),
+        any(("arial.ttf" in p.lower() if _platform.WINDOWS else "Arial.ttf" in p) and Path(p).is_file() for p in font_manager.findSystemFonts()),
         "Arial is unavailable locally. Stopping to prevent an automatic download.",
     )
     require(

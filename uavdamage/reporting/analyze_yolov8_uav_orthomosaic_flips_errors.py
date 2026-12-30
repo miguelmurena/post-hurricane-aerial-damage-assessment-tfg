@@ -11,6 +11,7 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 from uavdamage.reporting.analyze_yolov8_uav_resampling_errors import (
@@ -116,7 +117,7 @@ def select_visual_rows(rows):
 def render(selected, manifests, folds):
     from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-    font_path = '/System/Library/Fonts/Supplemental/Arial.ttf'
+    font_path = _platform.arial_font()
     font = ImageFont.truetype(font_path, 16)
     title = ImageFont.truetype(font_path, 21)
     sheets, evidence = [], []

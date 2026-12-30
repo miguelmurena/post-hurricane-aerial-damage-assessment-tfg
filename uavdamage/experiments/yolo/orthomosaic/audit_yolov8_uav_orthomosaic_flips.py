@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_flips_runtime as rt
 
 
@@ -89,7 +90,7 @@ def main():
     rt.require(len(rows) == 3242 and len(tiles) == 50, "Audit population incomplete")
     output = rt.OUTPUT / "visual_preparation"
     output.mkdir(parents=True, exist_ok=True)
-    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 13)
+    font = ImageFont.truetype(_platform.arial_font(), 13)
     paths = []
     for page in range(5):
         sheet = Image.new("RGB", (880, 1900), "#f4f5f7")
@@ -109,7 +110,7 @@ def main():
                 sheet.paste(im, (200 + col * 170, y))
         path = output / f"sheet_{page + 1:02d}.png"
         sheet.save(path)
-        paths.append({"path": str(path.relative_to(rt.ROOT)), "sha256": rt.sha256(path)})
+        paths.append({"path": path.relative_to(rt.ROOT).as_posix(), "sha256": rt.sha256(path)})
     result = {
         "status": "PASS",
         "buildings": 3242,

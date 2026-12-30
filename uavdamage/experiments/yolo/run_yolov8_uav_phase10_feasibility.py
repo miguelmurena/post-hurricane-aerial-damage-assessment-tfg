@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import resource
 import time
 from pathlib import Path
 from typing import Any, Mapping
@@ -15,6 +14,7 @@ import numpy as np
 import psutil
 from ultralytics import YOLO, settings
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import (
     RuntimeMonitor,
@@ -259,7 +259,7 @@ def run(config_path: Path, variant_name: str) -> dict[str, Any]:
             },
             "memory": {
                 "peak_process_rss_bytes_sampled": monitor.peak_rss_bytes,
-                "peak_process_rss_bytes_resource": int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
+                "peak_process_rss_bytes_resource": _platform.peak_rss_native(),
                 "final_process_rss_bytes": psutil.Process().memory_info().rss,
             },
             "resolved_training_arguments": resolved,

@@ -105,7 +105,7 @@ def prepare_repeat_config(
     config["environment"]["device"] = "cpu"
     config["training"]["amp"] = False
     config["training"]["run_name"] = f"phase8_cpu_repeat_{repeat_number}"
-    config["output_root"] = str(repeat_root.relative_to(ROOT))
+    config["output_root"] = repeat_root.relative_to(ROOT).as_posix()
     config_path = audit_root / f"repeat_{repeat_number}_config.json"
     write_json(config_path, config)
     return config_path, repeat_root

@@ -50,7 +50,7 @@ def validate_config(config):
 def resolved_config(config, fold):
     resolved = legacy.run_config(config, fold, "control")
     rid = f"{fold['fold_id']}__severe_positive2__seed17"
-    resolved.update(run_id=rid, condition="severe_positive2", output_root=str((OUT / "runs" / rid).relative_to(ROOT)))
+    resolved.update(run_id=rid, condition="severe_positive2", output_root=(OUT / "runs" / rid).relative_to(ROOT).as_posix())
     resolved["training"]["run_name"] = rid
     return resolved
 
@@ -214,7 +214,7 @@ def main():
     report = {
         "status": "PASS_PREPARATION_ONLY",
         "config_sha256": qa.sha256_file(CONFIG),
-        "source_hashes": {str(p.relative_to(ROOT)): qa.sha256_file(p) for p in sources},
+        "source_hashes": {p.relative_to(ROOT).as_posix(): qa.sha256_file(p) for p in sources},
         "unique_input_files_verified": len(hashes),
         "original_target_masks_verified": 3242,
         "frozen_rfs_source_hashes_verified": len(registration["source_hashes"]),

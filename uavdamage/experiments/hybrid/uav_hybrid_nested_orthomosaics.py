@@ -19,6 +19,7 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_finetune as fine_tuning
 from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
 
@@ -41,7 +42,7 @@ read_json, write_json, require, sha256 = (
 
 def load_config():
     experiment_config = read_json(CONFIG)
-    require(experiment_config["experiment_id"] == EXPERIMENT and experiment_config["local_output_root"] == str(OUT.relative_to(ROOT)), "Wrong experiment/root")
+    require(experiment_config["experiment_id"] == EXPERIMENT and experiment_config["local_output_root"] == OUT.relative_to(ROOT).as_posix(), "Wrong experiment/root")
     require(experiment_config["training"]["seed"] == 17 and experiment_config["training"]["epochs"] == 30, "Only seed17/max30 prepared")
     require(experiment_config["training"]["device"] == "cpu" and not experiment_config["training"]["amp"], "Registered CPU/fp32 recipe changed")
     require(experiment_config["split"]["selection_patience"] == 5 and experiment_config["split"]["minimum_delta"] == 0, "Selection rule changed")
@@ -150,7 +151,7 @@ def environment_check(c):
 def source_pins(c):
     pins = hybrid.source_pins(c)
     names = [
-        str(CONFIG.relative_to(ROOT)),
+        CONFIG.relative_to(ROOT).as_posix(),
         "uavdamage/experiments/hybrid/uav_hybrid_nested_orthomosaics.py",
         "uavdamage/experiments/hybrid/run_uav_hybrid_nested_orthomosaics.py",
         "scripts/run_uav_hybrid_nested_orthomosaics.sh",
@@ -183,11 +184,11 @@ def prepare(c):
     environment_check(c)
     folds, _, audit, pins = data(c, assets=True)
     for f in folds:
-        pins[str(f["manifest"].relative_to(ROOT))] = sha256(f["manifest"])
+        pins[f["manifest"].relative_to(ROOT).as_posix()] = sha256(f["manifest"])
         for row in f["rows"]:
             for kind in ("image", "validity", "label"):
                 p = (f["manifest"].parent / row[f"{kind}_path"]).resolve()
-                pins[str(p.relative_to(ROOT))] = row[
+                pins[p.relative_to(ROOT).as_posix()] = row[
                     "image_file_sha256" if kind == "image" else f"{kind}_sha256"
                 ]
         write_json(OUT / "folds" / f["info"]["fold_id"] / "population.json", population(f))
@@ -322,7 +323,8 @@ def make_detector_dataset(f, folder, c):
                 ("label", "labels", ".txt"),
                 ("validity", "validity", ".valid.png"),
             ):
-                (root / directory / role / (sid + suffix)).symlink_to(
+                _platform.link_asset(
+                    root / directory / role / (sid + suffix),
                     (f["manifest"].parent / row[f"{kind}_path"]).resolve()
                 )
     yaml = root / "data.yaml"
@@ -386,7 +388,7 @@ def fit_detector(c, f, folder, guard):
             "selected_epoch": saved["epoch"] + 1,
             "inner_loss": trainer.inner_selection.best_loss,
             "seconds": time.perf_counter() - started,
-            "checkpoint": str(checkpoint.relative_to(folder)),
+            "checkpoint": checkpoint.relative_to(folder).as_posix(),
             "checkpoint_sha256": sha256(checkpoint),
             "starting_weight_sha256": c["detector"]["weights"]["sha256"],
             "resolved_arguments": vars(trainer.args),
@@ -410,7 +412,7 @@ def segment_rows(c, f, checkpoint, rows, folder):
         **c,
         "segmenter": {
             **c["segmenter"],
-            "checkpoint": str(checkpoint.relative_to(ROOT)),
+            "checkpoint": checkpoint.relative_to(ROOT).as_posix(),
             "checkpoint_sha256": sha256(checkpoint),
         },
     }

@@ -250,7 +250,7 @@ class ScientificRun:
         current = state["current_candidate"]
         require(state["status"] == expected_state, "Operational scientific state changed")
         require(current["logical_id"] == self.candidate_id, f"{name} is not the current candidate")
-        require(current["config"] == str(path.relative_to(ROOT)), "State scientific config changed")
+        require(current["config"] == path.relative_to(ROOT).as_posix(), "State scientific config changed")
         require(current["scientific_training_authorized"] is True, "State does not authorize science")
         require(current["scientific_authorization_consumed"] is False, "State authorization was consumed")
         require(current["scientific_training_completed"] is False, "State says science is complete")
@@ -648,9 +648,9 @@ class ScientificRun:
             "other_candidate_authorized": False,
             "laura_references": 0,
             "laura_source_reads": 0,
-            "summary_report": str((report_root / "summary.json").relative_to(ROOT)),
+            "summary_report": (report_root / "summary.json").relative_to(ROOT).as_posix(),
             "summary_report_sha256": sha256_file(report_root / "summary.json"),
-            "comparison_report": str((report_root / comparison_name).relative_to(ROOT)),
+            "comparison_report": (report_root / comparison_name).relative_to(ROOT).as_posix(),
             "comparison_report_sha256": sha256_file(report_root / comparison_name),
             "claim_boundary": config["dataset"]["interpretation_boundary"],
             "next_gate": comparison["next_gate"],

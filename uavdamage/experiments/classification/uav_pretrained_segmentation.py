@@ -98,7 +98,7 @@ def data_and_targets(c, *, assets=True):
             p = (allowed / f"{sid}.png").resolve()
             require(p.is_relative_to(allowed), "Target escaped registered development directory")
             targets[sid] = p
-            target_hashes[str(p.relative_to(ROOT))] = record["mask_sha256"]
+            target_hashes[p.relative_to(ROOT).as_posix()] = record["mask_sha256"]
             if assets:
                 require(sha256(p) == record["mask_sha256"], "Exact target mask hash changed")
                 with Image.open(p) as image:
@@ -409,12 +409,12 @@ def historical_yolo(c, folds, *, verify_checkpoints=True):
         ):
             require(computed[key] == reported[key], f"Historical YOLO recomputation differs: {fid}/{key}")
         for p in (summary_path, path):
-            pins[str(p.relative_to(ROOT))] = sha256(p)
+            pins[p.relative_to(ROOT).as_posix()] = sha256(p)
         if verify_checkpoints:
             checkpoint = Path(summary["checkpoint_path"])
             require(checkpoint.resolve().is_relative_to(root.resolve()), "Checkpoint outside historical run")
             require(sha256(checkpoint) == summary["checkpoint_sha256"], "Historical checkpoint changed")
-            pins[str(checkpoint.relative_to(ROOT))] = summary["checkpoint_sha256"]
+            pins[checkpoint.relative_to(ROOT).as_posix()] = summary["checkpoint_sha256"]
         records.extend(current)
     validate_records(records, folds[0]["rows"])
     for name in (c["yolo_reference"]["summary"], c["yolo_reference"]["validation"]):

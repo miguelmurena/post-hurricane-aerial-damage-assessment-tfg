@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
-import fcntl
 import os
 import signal
 import sys
@@ -17,6 +16,7 @@ from unittest.mock import patch
 os.environ["YOLO_OFFLINE"] = "true"
 os.environ["YOLO_AUTOINSTALL"] = "false"
 
+from uavdamage import _platform
 from uavdamage.experiments.classification import uav_native_instance_screen as experiment
 
 
@@ -38,13 +38,13 @@ def exclusive_lock():
     experiment.OUT.mkdir(parents=True, exist_ok=True)
     with (experiment.OUT / "execution.lock").open("a") as handle:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(handle)
         except BlockingIOError as exc:
             raise RuntimeError("Another process is using this block. Do not start a second one.") from exc
         try:
             yield
         finally:
-            fcntl.flock(handle, fcntl.LOCK_UN)
+            _platform.unlock(handle)
 
 
 def progress(model_id, status, **details):
@@ -228,7 +228,7 @@ def scientific_run(c, model_id):
             folder / "runtime.json",
             {"folds": training, "total_training_seconds": sum(r["training_seconds"] for r in training)},
         )
-        artifacts = {str(p.relative_to(folder)): experiment.sha256(p) for p in folder.rglob("*") if p.is_file()}
+        artifacts = {p.relative_to(folder).as_posix(): experiment.sha256(p) for p in folder.rglob("*") if p.is_file()}
         experiment.write_json(
             folder / "complete.json",
             {

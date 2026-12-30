@@ -13,6 +13,7 @@ from pathlib import Path
 os.environ["YOLO_OFFLINE"] = "true"
 os.environ["YOLO_AUTOINSTALL"] = "false"
 
+from uavdamage import _platform
 from uavdamage.experiments.classification import uav_native_instance_screen as native
 from uavdamage.experiments.classification import run_uav_native_instance_screen as engine
 
@@ -43,9 +44,9 @@ def source_pins():
         native.OUT / "registration.json",
         native.OUT / "yolo26n_weight_check.json",
         native.OUT / "timing/yolo26n/timing.json",
-        ROOT / ".venv/lib/python3.13/site-packages/ultralytics/models/yolo/segment/val.py",
+        _platform.protocol_packages(ROOT) / "ultralytics/models/yolo/segment/val.py",
     ]
-    return {**native.source_pins(), **{str(p.relative_to(ROOT)): sha256(p) for p in paths}}
+    return {**native.source_pins(), **{p.relative_to(ROOT).as_posix(): sha256(p) for p in paths}}
 
 
 def selected_fold(spec, folds):
@@ -410,7 +411,7 @@ def run_one(spec, c):
         metrics = native.common.grouped_metrics(records, c)
         write_json(folder / "metrics.json", metrics)
         write_json(folder / "runtime.json", runtime)
-        artifacts = {str(p.relative_to(folder)): sha256(p) for p in folder.rglob("*") if p.is_file()}
+        artifacts = {p.relative_to(folder).as_posix(): sha256(p) for p in folder.rglob("*") if p.is_file()}
         write_json(
             folder / "complete.json",
             {

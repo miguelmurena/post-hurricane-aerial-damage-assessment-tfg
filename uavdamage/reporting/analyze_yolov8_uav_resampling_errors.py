@@ -11,6 +11,7 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 
@@ -89,7 +90,7 @@ def select_visual_rows(rows):
 def contact_sheets(selected, base, base_root):
     from PIL import Image, ImageDraw, ImageFont
 
-    font_path = '/System/Library/Fonts/Supplemental/Arial.ttf'
+    font_path = _platform.arial_font()
     font = ImageFont.truetype(font_path, 16)
     heading = ImageFont.truetype(font_path, 22)
     sheets, image_evidence = [], []
@@ -150,7 +151,7 @@ def contact_sheets(selected, base, base_root):
             )
         target = OUT / f'{fold}_examples.png'
         sheet.save(target)
-        sheets.append(str(target.relative_to(ROOT)))
+        sheets.append(target.relative_to(ROOT).as_posix())
     write_json(
         OUT / 'visual_selection.json',
         {
@@ -268,7 +269,7 @@ def main():
             ),
             'leakage':split_profile,'models_loaded':0,'epochs_started':0,'external_accesses':0,'final_event_source_reads':0,
             'methodology_conflict':original['methodology_wording_conflict'],'visual_sheets':sheets,'provenance':provenance,
-            'source_hashes':{str(p.relative_to(ROOT)):qa.sha256_file(p) for p in (qa.CONFIG_PATH,qa.REPORT_PATH,qa.VALIDATION_PATH,base_path,local/'preparation_summary.json')},
+            'source_hashes':{p.relative_to(ROOT).as_posix():qa.sha256_file(p) for p in (qa.CONFIG_PATH,qa.REPORT_PATH,qa.VALIDATION_PATH,base_path,local/'preparation_summary.json')},
             'decision_unchanged':original['decision'],'next_action':(
                 'Miguel reviews diagnosis and resolves metric wording before authorizing any new '
                 'experiment.'

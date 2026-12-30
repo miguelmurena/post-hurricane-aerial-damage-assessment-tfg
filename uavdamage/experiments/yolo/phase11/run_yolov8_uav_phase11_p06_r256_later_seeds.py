@@ -449,7 +449,7 @@ def aggregate_three_seeds() -> dict[str, Any]:
     }
     path = ROOT / f"reports/yolov8_uav/{CANDIDATE_ID}/three_seed_comparison.json"
     yolo_baseline.write_json(path, result)
-    result["report"] = str(path.relative_to(ROOT))
+    result["report"] = path.relative_to(ROOT).as_posix()
     result["report_sha256"] = sha256_file(path)
     return result
 
@@ -563,11 +563,11 @@ def run_seed(config_path: Path, candidate: dict[str, Any], seed: int) -> dict[st
         "parallel_m10_r160_job_touched": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "summary_report": str((report_root(seed) / "summary.json").relative_to(ROOT)),
+        "summary_report": (report_root(seed) / "summary.json").relative_to(ROOT).as_posix(),
         "summary_report_sha256": sha256_file(report_root(seed) / "summary.json"),
-        "primary_comparison_report": str(primary_path.relative_to(ROOT)),
+        "primary_comparison_report": primary_path.relative_to(ROOT).as_posix(),
         "primary_comparison_report_sha256": sha256_file(primary_path),
-        "secondary_comparison_report": str(secondary_path.relative_to(ROOT)),
+        "secondary_comparison_report": secondary_path.relative_to(ROOT).as_posix(),
         "secondary_comparison_report_sha256": sha256_file(secondary_path),
         "next_gate": (
             "RUN_SEED43_AFTER_CONFIRMING_THIS_SEED29_HANDOFF_PASS"

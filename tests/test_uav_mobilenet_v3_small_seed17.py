@@ -14,6 +14,7 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage import _platform
 from uavdamage.experiments.classification import uav_mobilenet_classifier as rt
 from uavdamage.experiments.classification import run_uav_mobilenet_v3_small_seed17 as driver
 
@@ -230,13 +231,13 @@ class SafetyTests(unittest.TestCase):
             spawn.return_value.wait.assert_called_once_with()
 
     def test_manual_interrupt_still_terminates_unresponsive_child(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(rt, "OUT", Path(tmp)), patch.object(driver.subprocess, "Popen") as spawn, patch.object(driver.os, "killpg") as kill:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(rt, "OUT", Path(tmp)), patch.object(driver.subprocess, "Popen") as spawn, patch.object(driver._platform, "signal_group") as kill:
             spawn.return_value.pid = 12345
             spawn.return_value.wait.side_effect = [KeyboardInterrupt,
                 driver.subprocess.TimeoutExpired("synthetic-worker", .1), 0]
             self.assertEqual(driver.supervise(["synthetic-worker"], grace=.1), 75)
             self.assertEqual([call.args for call in kill.call_args_list],
-                             [(12345, driver.signal.SIGTERM), (12345, driver.signal.SIGKILL)])
+                             [(spawn.return_value,), (spawn.return_value, True)])
 
 
 class SyntheticIntegrationTests(unittest.TestCase):

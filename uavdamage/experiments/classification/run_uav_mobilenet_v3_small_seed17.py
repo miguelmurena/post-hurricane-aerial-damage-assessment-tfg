@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import gc
 import os
-import signal
 import ssl
 import subprocess
 import sys
@@ -16,6 +14,7 @@ from pathlib import Path
 
 import certifi
 
+from uavdamage import _platform
 from uavdamage.experiments.classification import uav_mobilenet_classifier as rt
 
 
@@ -196,18 +195,18 @@ def run_block(config, guard=lambda: None):
 
 
 def supervise(command, grace=10):
-    process = subprocess.Popen(command, cwd=rt.ROOT, start_new_session=True)
+    process = subprocess.Popen(command, cwd=rt.ROOT, **_platform.process_group_options())
     try:
         return process.wait()
     except KeyboardInterrupt:
         try:
-            os.killpg(process.pid, signal.SIGTERM)
+            _platform.signal_group(process)
         except ProcessLookupError:
             pass
         try:
             process.wait(timeout=grace)
         except subprocess.TimeoutExpired:
-            os.killpg(process.pid, signal.SIGKILL)
+            _platform.signal_group(process, True)
             process.wait()
         if (rt.OUT / "block_status.json").exists():
             progress = rt.read_json(rt.OUT / "block_status.json")["runs"]
@@ -242,7 +241,7 @@ def main():
         return run_block(config)
     with (rt.OUT / "execution.lock").open("a") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
         except BlockingIOError:
             raise RuntimeError("This block is already running in another terminal.") from None
         ensure_weights(config)

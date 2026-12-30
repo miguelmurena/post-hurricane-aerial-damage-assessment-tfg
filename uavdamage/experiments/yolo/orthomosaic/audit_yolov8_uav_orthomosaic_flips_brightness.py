@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import defaultdict
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_flips_brightness_runtime as rt
 
 
@@ -98,7 +99,7 @@ def main():
     rt.require(len(rows) == 3242 and checked == 9726 and draws == 97260 and len(tiles) == 50, "Incomplete audit")
     out = rt.OUTPUT / "visual_preparation"
     out.mkdir(parents=True, exist_ok=True)
-    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 13)
+    font = ImageFont.truetype(_platform.arial_font(), 13)
     sheets = []
     for page in range(5):
         sheet = Image.new("RGB", (1050, 1900), "#f4f5f7")
@@ -113,7 +114,7 @@ def main():
                 sheet.paste(im, (200+col*170, y))
         path = out / f"sheet_{page+1:02d}.png"
         sheet.save(path)
-        sheets.append({"path": str(path.relative_to(rt.ROOT)), "sha256": rt.sha256(path)})
+        sheets.append({"path": path.relative_to(rt.ROOT).as_posix(), "sha256": rt.sha256(path)})
     for stats in counts.values():
         stats["changed_valid_pixel_fraction"] = stats["changed_valid_pixels"] / stats["valid_pixels"]
         stats["mean_absolute_rgb_change_uint8"] = stats["absolute_rgb_change"] / (3*stats["valid_pixels"])

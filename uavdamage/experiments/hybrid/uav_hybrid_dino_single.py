@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime
-import fcntl
 import hashlib
 import json
 import os
@@ -18,6 +17,7 @@ import subprocess
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 
 OUT = ROOT / "outputs/local_context/uav_hybrid_finetune_seed17"
@@ -57,7 +57,7 @@ def write(path, value):
 def execution_lock():
     with (OUT / "execution.lock").open("a+") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
         except BlockingIOError:
             yield False
         else:
@@ -294,7 +294,7 @@ def watch():
     folder = OUT / "single_dino_scope_20261007"
     verify_amendment()
     with (folder / "controller.lock").open("a+") as own_lock:
-        fcntl.flock(own_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _platform.lock_exclusive(own_lock)
         write(
             folder / "controller_status.json",
             {"status": "WATCHING_CURRENT_TRAINING", "pid": os.getpid(), "started_on": now(), "kept_fold": KEPT},

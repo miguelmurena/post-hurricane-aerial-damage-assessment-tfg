@@ -5,7 +5,6 @@ import argparse
 from importlib import import_module
 import json
 import os
-import signal
 import subprocess
 import sys
 import time
@@ -14,6 +13,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Callable
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 
 
@@ -169,7 +169,7 @@ def synchronize_local_state(pilot, root, state_path, state, *, update_handoff=No
         command = "FLIPS_BRIGHTNESS" if pilot == BRIGHTNESS else "FLIPS"
         review = f"REVIEW_FIVE_SOURCE_HELD_OUT_{command}_RESULTS_NO_AUTOMATIC_NEXT_SEED_OR_CANDIDATE"
     progress.update(
-        status=state["status"], execution_state=str(state_path.relative_to(root)),
+        status=state["status"], execution_state=state_path.relative_to(root).as_posix(),
         trainings_verified=trained, evaluations_verified=evaluated,
         scientific_runs_started=sum(s != "NOT_STARTED" for s in statuses),
         verified_scientific_epochs_completed=30*trained,
@@ -354,14 +354,14 @@ def terminate_process_group(process, grace_seconds):
     if process.poll() is not None:
         return
     try:
-        os.killpg(process.pid, signal.SIGTERM)
+        _platform.signal_group(process)
     except ProcessLookupError:
         return
     try:
         process.wait(timeout=grace_seconds)
     except subprocess.TimeoutExpired:
         try:
-            os.killpg(process.pid, signal.SIGKILL)
+            _platform.signal_group(process, True)
         except ProcessLookupError:
             pass
         process.wait(timeout=2)
@@ -370,7 +370,7 @@ def terminate_process_group(process, grace_seconds):
 def supervise(command, env, seconds=HARD_LIMIT_SECONDS, grace_seconds=TERMINATION_GRACE_SECONDS):
     """Bound the complete child process group, including slow native operations."""
     started = time.monotonic()
-    process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True)
+    process = subprocess.Popen(command, cwd=ROOT, env=env, **_platform.process_group_options())
     try:
         return process.wait(timeout=max(.01, seconds - STOP_RESERVE_SECONDS - (time.monotonic()-started)))
     except subprocess.TimeoutExpired:
@@ -383,7 +383,6 @@ def supervise(command, env, seconds=HARD_LIMIT_SECONDS, grace_seconds=TERMINATIO
 
 def main(pilot, description, load_runtime, execute, save_state):
     """Acquire the pilot lock and supervise at most one explicitly requested block."""
-    import fcntl
 
     output = pilot.output
     config_path = pilot.config_path
@@ -405,8 +404,7 @@ def main(pilot, description, load_runtime, execute, save_state):
         if not 0 < expires - time.time() <= HARD_LIMIT_SECONDS:
             raise SystemExit("The worker requires the five-hour supervisor.")
         deadline = Deadline(expires)
-        signal.signal(
-            signal.SIGTERM,
+        _platform.on_termination(
             lambda signum, frame: (_ for _ in ()).throw(BlockWindowEnd("Supervisor time limit reached.")),
         )
         rt = load_runtime()
@@ -416,7 +414,7 @@ def main(pilot, description, load_runtime, execute, save_state):
         return execute(config, prep, audit, schedules, references, checked, deadline)
     with (output / "execution.lock").open("a+") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
         except BlockingIOError:
             subject = "The pilot" if pilot == BOOTSTRAP else "This experiment"
             raise SystemExit(f"{subject} is already running in another terminal.")

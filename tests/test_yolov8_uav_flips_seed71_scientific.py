@@ -155,7 +155,7 @@ class FlipsSeed71ScientificTests(unittest.TestCase):
         self.assertEqual(current["status"], COMPLETE)
         self.assertTrue(state["confirmation_execution_locked_until_separate_authorization"])
         self.assertEqual(current["authorized_scientific_runs"], [RUN_ID])
-        self.assertEqual(current["scientific_config"], str(CONFIG.relative_to(ROOT)))
+        self.assertEqual(current["scientific_config"], CONFIG.relative_to(ROOT).as_posix())
         self.assertFalse(current["scientific_training_authorized"])
         self.assertTrue(current["scientific_authorization_consumed"])
         self.assertTrue(current["scientific_training_completed"])

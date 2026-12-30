@@ -6,6 +6,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 from uavdamage.reporting.analyze_yolov8_uav_resampling_errors import selected_prediction, severity_state
@@ -93,8 +94,8 @@ def main():
     else:
         write_json(selection_path, selection)
     from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
-    font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 15)
-    heading = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 21)
+    font = ImageFont.truetype(_platform.arial_font(), 15)
+    heading = ImageFont.truetype(_platform.arial_font(), 21)
     sheets, assets = [], []
     for fid in sorted({r["fold_id"] for r in selected}):
         subset = [r for r in selected if r["fold_id"] == fid]
@@ -134,7 +135,7 @@ def main():
             assets.append({"sample_id": sid, "image_sha256": meta["image_file_sha256"], "original_target_sha256": masksha})
         target = OUT / f"{fid}_control_review.png"
         sheet.save(target)
-        sheets.append(str(target.relative_to(ROOT)))
+        sheets.append(target.relative_to(ROOT).as_posix())
     severe = [r for r in rows if r["true_class_id"] >= 2]
     failures = [r for r in severe if r["state"] != "severe"]
     report = {"status": "NUMERICAL_AND_IMAGE_PROVENANCE_PASS_VISUAL_INTERPRETATION_SEPARATE",

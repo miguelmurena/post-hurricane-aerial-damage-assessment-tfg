@@ -65,7 +65,7 @@ def main():
                 canvas.paste(rt.Image.fromarray(rt.reflect(rgb, h, v)), (160 + col * 164, 55 + k * 190))
         path = rt.OUT / f"visual_inputs_source_{index}.png"
         canvas.save(path)
-        images.append({"path": str(path.relative_to(rt.ROOT)), "sha256": rt.sha256(path)})
+        images.append({"path": path.relative_to(rt.ROOT).as_posix(), "sha256": rt.sha256(path)})
     audit = {
         "status": "PASS",
         "unique_images": len(rows),

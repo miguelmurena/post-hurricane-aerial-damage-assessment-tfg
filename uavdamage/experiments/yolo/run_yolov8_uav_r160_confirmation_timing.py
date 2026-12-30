@@ -363,7 +363,7 @@ def run_timing(config_path: Path, authorization: dict[str, Any]) -> dict[str, An
     write_json(report, result)
     timing_result = {
         "status": "PASS",
-        "report": str(report.relative_to(ROOT)),
+        "report": report.relative_to(ROOT).as_posix(),
         "report_sha256": sha256_file(report),
         "complete_timing_epochs": 1,
         "measured_epoch_seconds": epoch_seconds,

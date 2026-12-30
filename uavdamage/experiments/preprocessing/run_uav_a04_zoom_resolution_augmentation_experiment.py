@@ -13,7 +13,6 @@ import argparse
 import copy
 import hashlib
 import json
-import resource
 import statistics
 import subprocess
 import sys
@@ -34,6 +33,7 @@ from torch import nn
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from uavdamage import _platform
 from uavdamage.experiments.preprocessing import run_uav_a01_geometric_augmentation_experiment as a01
 from uavdamage.experiments.preprocessing import run_uav_a02_photometric_augmentation_experiment as a02
 from uavdamage.experiments.preprocessing import run_uav_a03_translation_augmentation_experiment as a03
@@ -73,7 +73,7 @@ DEFAULT_LEAKAGE_AUDIT = p06.DEFAULT_LEAKAGE_AUDIT
 DEFAULT_BASELINE_DIR = Path("reports/preprocessing/uav_a02_photometric_augmentation")
 DEFAULT_OUTPUT_DIR = Path("reports/preprocessing/uav_a04_zoom_resolution_augmentation")
 DEFAULT_VISUAL_DIR = Path("outputs/local_context/uav_a04_zoom_resolution_augmentation")
-DEFAULT_CACHE_DIR = Path("/private/tmp/uav_a04_input_cache")
+DEFAULT_CACHE_DIR = _platform.input_cache("uav_a04_input_cache")
 DEFAULT_ASSETS_DIR = Path("docs/assets/uav-preprocessing")
 
 
@@ -818,8 +818,7 @@ def eligible_standalone_variants(
 
 
 def peak_rss_bytes() -> int:
-    value = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
-    return value if sys.platform == "darwin" else value * 1024
+    return _platform.peak_rss_bytes()
 
 
 def small_building_metrics(

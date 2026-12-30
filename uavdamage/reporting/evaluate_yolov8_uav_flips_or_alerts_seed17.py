@@ -8,13 +8,13 @@ and illustrations. This is a post-hoc development analysis, not confirmation.
 from __future__ import annotations
 
 import argparse
-import fcntl
 import json
 import math
 import subprocess
 import time
 from pathlib import Path
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 
@@ -96,7 +96,7 @@ def aggregate(rows):
 def preflight():
     from PIL import ImageFont
 
-    ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial.ttf', 16)
+    ImageFont.truetype(_platform.arial_font(), 16)
     branch = subprocess.run(
         ['git', 'branch', '--show-current'], cwd=ROOT, check=True, text=True, capture_output=True
     ).stdout.strip()
@@ -289,7 +289,7 @@ def render_visuals(out, rows, manifests, folds, selection):
     from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
     by_id = {r['sample_id']: r for r in rows}
-    font = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial.ttf', 16)
+    font = ImageFont.truetype(_platform.arial_font(), 16)
     pages = []
     for fid in sorted(folds):
         selected = [x for x in selection['records'] if x['fold_id'] == fid]
@@ -447,7 +447,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     with (out / '.analysis.lock').open('a') as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
         except BlockingIOError as exc:
             raise RuntimeError('This analysis is already running in another terminal.') from exc
         complete = out / 'execution_state.json'

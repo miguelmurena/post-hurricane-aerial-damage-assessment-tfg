@@ -270,7 +270,7 @@ def main() -> None:
         "epoch_started": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "report": str(output.relative_to(ROOT)),
+        "report": output.relative_to(ROOT).as_posix(),
         "report_sha256": sha256_file(output),
         "next_gate": report["next_gate"],
     }

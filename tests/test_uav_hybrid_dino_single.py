@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_dino_single as single
 from uavdamage.experiments.hybrid import uav_hybrid_finetune as ft
 
@@ -31,9 +32,8 @@ class SingleDinoTests(unittest.TestCase):
             yield root,out,state_path,config,ids,active
 
     def apply(self,out):
-        import fcntl
         with (out/'execution.lock').open('a+') as lock:
-            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            _platform.lock_exclusive(lock)
             return single.apply()
 
     def test_cancellation_guards_preserve_current_training_and_block_actual_later_fold_entry(self):

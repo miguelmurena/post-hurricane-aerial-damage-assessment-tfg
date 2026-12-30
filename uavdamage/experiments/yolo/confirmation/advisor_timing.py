@@ -61,7 +61,7 @@ class Timing:
         current = state["current_candidate"]
         require(state["status"] == expected_state, f"Operational {self.name} state changed")
         require(current["logical_id"] == self.candidate_id, f"{self.name} is not the current candidate")
-        require(current["config"] == str(path.relative_to(ROOT)), "State timing config changed")
+        require(current["config"] == path.relative_to(ROOT).as_posix(), "State timing config changed")
         require(current["transform_protocol_version"] == PROTOCOL_VERSION, "State profile changed")
         require(
             current["timing_epoch_authorized"] is authorized,
@@ -127,7 +127,7 @@ class Timing:
                     "other_candidate_run": False,
                     "laura_references": 0,
                     "laura_source_reads": 0,
-                    "report": str(self.sanitized_report.relative_to(ROOT)),
+                    "report": self.sanitized_report.relative_to(ROOT).as_posix(),
                     "report_sha256": sha256_file(self.sanitized_report),
                     "next_gate": result["next_gate"],
                 },
@@ -382,7 +382,7 @@ class Timing:
         )
         timing_result = {
             "status": "PASS",
-            "report": str(self.sanitized_report.relative_to(ROOT)),
+            "report": self.sanitized_report.relative_to(ROOT).as_posix(),
             "complete_timing_epochs": 1,
             "measured_epoch_seconds": epoch_seconds,
             "observed_total_wall_seconds": training["timing"]["total_wall_seconds"],

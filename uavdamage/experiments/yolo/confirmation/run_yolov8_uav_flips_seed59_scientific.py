@@ -173,7 +173,7 @@ def load_authorization(
     state = read_json(STATE_PATH)
     current = state["current_candidate"]
     gate = state["current_phase12_confirmation_gate"]
-    relative_config = str(path.relative_to(ROOT))
+    relative_config = path.relative_to(ROOT).as_posix()
     require(state["status"] == AUTHORIZED, "Operational flips authorization state changed")
     require(
         current["logical_id"] == "Y8-UAV-R160-FLIPS-FIVE-SEED-CONFIRMATION",
@@ -233,7 +233,7 @@ def update_operational_state(
     state = read_json(STATE_PATH)
     current = state["current_candidate"]
     gate = state["current_phase12_confirmation_gate"]
-    relative_config = str(DEFAULT_CONFIG.relative_to(ROOT))
+    relative_config = DEFAULT_CONFIG.relative_to(ROOT).as_posix()
     state["status"] = status
     state["confirmation_execution_locked_until_separate_authorization"] = status != AUTHORIZED
     state["next_candidate_locked_until_current_closure"] = True
@@ -382,9 +382,9 @@ def run_scientific(
         "repeat_authorized": False,
         "laura_references": 0,
         "laura_source_reads": 0,
-        "summary_report": str((report_root / "summary.json").relative_to(ROOT)),
+        "summary_report": (report_root / "summary.json").relative_to(ROOT).as_posix(),
         "summary_report_sha256": sha256_file(report_root / "summary.json"),
-        "comparison_report": str(comparison_report.relative_to(ROOT)),
+        "comparison_report": comparison_report.relative_to(ROOT).as_posix(),
         "comparison_report_sha256": sha256_file(comparison_report),
         "claim_boundary": parent["datasets"]["interpretation_boundary"],
         "next_gate": "MIGUEL_REVIEWS_FLIPS_SEED59_BEFORE_SEPARATELY_AUTHORIZING_B00_SEED71",

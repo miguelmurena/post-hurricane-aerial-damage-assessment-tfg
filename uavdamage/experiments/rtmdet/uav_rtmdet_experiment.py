@@ -104,7 +104,7 @@ def source_pins():
               "models/data_preprocessors/data_preprocessor.py")]
     paths += list((package / ".mim/configs/rtmdet").glob("*.py"))
     paths += list(Path(mmcv.__file__).parent.glob("_ext*.so"))
-    return {str(p.relative_to(ROOT)): sha256(p) for p in paths}
+    return {p.relative_to(ROOT).as_posix(): sha256(p) for p in paths}
 
 
 def data(c, *, assets=False):
@@ -129,11 +129,11 @@ def prepare(c):
             "Global YOLO reference differs")
     pins.update(target_pins)
     for fold in folds:
-        pins[str(fold["manifest"].relative_to(ROOT))] = sha256(fold["manifest"])
+        pins[fold["manifest"].relative_to(ROOT).as_posix()] = sha256(fold["manifest"])
     for row in folds[0]["rows"]:
         for kind in ("image", "validity", "label"):
             p = (folds[0]["manifest"].parent / row[f"{kind}_path"]).resolve()
-            pins[str(p.relative_to(ROOT))] = row["image_file_sha256" if kind == "image" else f"{kind}_sha256"]
+            pins[p.relative_to(ROOT).as_posix()] = row["image_file_sha256" if kind == "image" else f"{kind}_sha256"]
     frozen = {"source_pins": source_pins(), "input_reference_pins": pins,
               "config_sha256": sha256(CONFIG), "target_count": len(targets),
               "reference_metrics_sha256": hashlib.sha256(json.dumps(metrics, sort_keys=True).encode()).hexdigest(),
@@ -212,7 +212,7 @@ def evaluate(c, model, rows, fold, targets, folder, representatives):
         np.savez_compressed(path, masks=np.packbits(masks, axis=-1), count=len(masks),
                             labels=np.array([i["class_id"] for i in instances], dtype=np.int64),
                             scores=np.array([i["confidence"] for i in instances], dtype=np.float64))
-        mask_pins[str(path.relative_to(folder))] = sha256(path)
+        mask_pins[path.relative_to(folder).as_posix()] = sha256(path)
         if row["sample_id"] in representatives:
             sheet = Image.new("RGB", (480, 180), "white")
             draw = ImageDraw.Draw(sheet)

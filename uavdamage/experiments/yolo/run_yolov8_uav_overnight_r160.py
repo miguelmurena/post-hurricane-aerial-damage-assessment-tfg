@@ -17,12 +17,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from uavdamage import _platform
 from uavdamage._paths import ROOT
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_overnight_r160.json"
-VENV_PYTHON = ROOT / ".venv/bin/python"
-VENV_COMMAND = ["/usr/bin/arch", "-arm64", str(VENV_PYTHON)]
+VENV_PYTHON = _platform.venv_python(ROOT / ".venv")
+VENV_COMMAND = [str(VENV_PYTHON)] if _platform.WINDOWS else ["/usr/bin/arch", "-arm64", str(VENV_PYTHON)]
 EXPECTED_BRANCH = "miguel/uav-preprocessing"
 FINAL_EVENT = "Hurricane Laura"
 os.environ.setdefault(
