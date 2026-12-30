@@ -15,7 +15,7 @@ the same split in each round. The protocol is recorded in
 Seed 17, 30 fixed epochs, final epoch 30, confidence and mask-match thresholds
 0.50. No independent stopping split or early stopping. The preprocessing,
 optimizer and CPU/fp32/four-thread recipe remain unchanged. The completed block
-adds only the four missing DINO fits (120 epochs, approximately 3h39m total);
+adds only the four missing DINO fits (120 epochs, approximately 3 h 39 min total);
 verified five-source YOLO/MobileNet and completed Kennedy DINO results are reused.
 
 Pooled macro F1 combines all building predictions and detection extras before

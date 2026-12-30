@@ -3,7 +3,7 @@
 Date: 2026-09-29. Experiment: `UAV-MNV3S-R160-FLIPS-S17`.
 Scientific decision: **PENDING**. Execution: **10/10 trainings and evaluations complete; independently reviewed on 2026-09-30**.
 
-Completion review: all300 epochs, 48,780 optimizer steps and 778,080 training
+Completion review: all 300 epochs, 48,780 optimizer steps and 778,080 training
 presentations verified. All original checkpoint/trace/prediction hashes pass;
 independent arithmetic reproduces pooled, source, event and UAS metrics,
 calibration and the registered safeguards. Paired initialization and sample
@@ -19,19 +19,19 @@ orders are identical. The completed block's execution authorization is consumed.
 | Severe false alerts | 314 | 237 |
 | Equal-source macro F1 | 0.484036 | 0.480362 |
 
-Flips fails3/4 prospective criteria. Among757 severe buildings,60 are recovered
-but97 are lost with flips:37 more misses. Exact destroyed recall drops from
-0.643098 to0.572391;6/9 supported source/class cells exceed the allowed recall
+Flips fails 3/4 prospective criteria. Among 757 severe buildings, 60 are recovered
+but 97 are lost with flips:37 more misses. Exact destroyed recall drops from
+0.643098 to 0.572391;6/9 supported source/class cells exceed the allowed recall
 drop. Fewer false alerts and improved minor-class recall do not satisfy the
 registered severe-priority rule. Operational recommendation: do not adopt flips
 for this model/recipe from this seed; retain plain as a provisional reference.
 This is not a universal rejection of flips or a direct comparison with YOLO.
 
-All ten loss curves have their minimum validation CE at epoch1–4 followed by
+All ten loss curves have their minimum validation CE at epoch 1–4 followed by
 higher validation loss while training loss decreases. This is consistent with
 overfitting/source shift and excess confidence; it does not establish an exact
-cause or optimal stopping epoch. The registered epoch30 results are preserved.
-Pooled ECE is0.31354/0.30253 and mean confidence is0.90145/0.88242 versus accuracy
+cause or optimal stopping epoch. The registered epoch 30 results are preserved.
+Pooled ECE is 0.31354/0.30253 and mean confidence is 0.90145/0.88242 versus accuracy
 0.58791/0.57989 for plain/flips. No earlier checkpoint has been rescored or selected.
 
 Before another architecture block, the review recommends PREPARING a grouped
@@ -56,7 +56,7 @@ their archived config/registration. Tests cover preservation of those records,
 rejection of scientific changes, and continuation beyond five simulated hours.
 
 Latest progress, 2026-09-29: Kennedy Green plain/flips and San Carlos plain
-completed all30 epochs and fixed evaluation. Their checkpoint, trace and
+completed all 30 epochs and fixed evaluation. Their checkpoint, trace and
 prediction hashes and cached metrics were verified. No training is partial.
 Seven runs remained at that pause. The later owner instruction above removes
 the window for the next invocation; San Carlos flips is still next. This paragraph
@@ -111,23 +111,23 @@ leaderboard. The change of task was explicitly selected by Miguel.
   deviation `[0.229, 0.224, 0.225]`. No resize, center crop or auto-contrast.
   Invalid black becomes the corresponding normalized channel value; it is not
   reinterpreted as valid. There is no per-pixel classification loss to mask.
-- Official installed torchvision0.28.0 `mobilenet_v3_small`, original ImageNet1K
+- Official installed torchvision 0.28.0 `mobilenet_v3_small`, original ImageNet1K
   V1 weights, replace the 1,000-output head with four outputs. Fine-tune all
   parameters, including normal training-mode BatchNorm. Dropout 0.2.
   Four-class parameter count: **1,521,956**.
-- CPU float32, four Torch threads, deterministic algorithms, seed17, batch16,
+- CPU float32, four Torch threads, deterministic algorithms, seed 17, batch 16,
   zero workers, no AMP, no gradient accumulation, keep the final short batch.
-- Unweighted categorical cross-entropy, no label smoothing. AdamW LR0.0003,
-  weight decay0.0001, betas(0.9,0.999), epsilon1e-8, `foreach=False`.
+- Unweighted categorical cross-entropy, no label smoothing. AdamW LR 0.0003,
+  weight decay 0.0001, betas(0.9,0.999), epsilon 1e-8, `foreach=False`.
   CosineAnnealingLR over 30 epochs to eta_min0.000003, stepped after each epoch.
   These are prospective common baseline settings, not tuned UAV optima.
 - Ordinary sampling without replacement, exactly one presentation per training
   building per epoch. Sort sample IDs; each epoch uses a separate `torch.randperm`
   generator seeded with `17 + zero_based_epoch`. Both arms share that order.
-- Only the flips arm uses independent H/V probability0.5. Its namespace, sample ID,
+- Only the flips arm uses independent H/V probability 0.5. Its namespace, sample ID,
   seed and zero-based epoch match the frozen historical flip decisions exactly.
   It consumes no global Torch RNG; validation remains unaugmented.
-- Thirty epochs and the epoch30 checkpoint for every run; no early stopping or
+- Thirty epochs and the epoch 30 checkpoint for every run; no early stopping or
   retrospective best-checkpoint selection. Log training and validation CE every
   epoch. A validation loss of zero is not a prerequisite for comparison.
 
@@ -154,7 +154,7 @@ averages recall only over classes with positive support. Undefined binary severe
 recall/precision use JSON null. No sample or minority class is silently dropped.
 
 Calibration includes 15 equal-width confidence ECE bins, multiclass Brier score
-(mean of the sum of four squared errors) and NLL (probability floor1e-12).
+(mean of the sum of four squared errors) and NLL (probability floor 1e-12).
 Report pooled, equal-source, source, event and UAS summaries; all inputs here are
 UAV/UAS, so this does not establish satellite performance.
 
@@ -164,7 +164,7 @@ For flips versus the new MobileNet plain arm, require all of:
 2. No increase in binary severe false negatives.
 3. Equal-source mean macro F1 delta at least -0.01.
 4. Exact major/destroyed recall delta at least -0.05 in each source/class cell
-   with support at least20.
+   with support at least 20.
 
 These are prospective safeguards, not statistical significance tests. Every
 single-seed outcome remains **PENDING** for review. Passing recommends considering
@@ -175,7 +175,7 @@ The script never authorizes another model, seed, candidate or loss.
 
 The exact official checkpoint is
 `https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth`
-(approximately10 MB). No download occurred during preparation. The launcher
+(approximately 10 MB). No download occurred during preparation. The launcher
 describes the destination and asks Miguel to type `DESCARGAR` before the one
 network request, as required by AGENTS.md. Any other answer stops before training.
 No dependency installation, project-data upload or other external request occurs.
@@ -212,7 +212,7 @@ one-assistant-at-a-time rule.
 The manual command verifies and reuses completed training/evaluations, then
 finishes all pending work within the original ten runs. A partial training is never automatically
 resumed or retrained; it blocks for review. Interrupted fixed evaluations may be
-rerun from the verified epoch30 model. A changed source/config/data hash blocks.
+rerun from the verified epoch 30 model. A changed source/config/data hash blocks.
 The sole registered exception preserves the three original complete runs from
 the five-hour implementation: config equality is required for every field except
 `block_budget`, prior config/registration hashes are checked, and each accepted
@@ -230,9 +230,9 @@ Outputs remain in ignored `outputs/local_context/uav_mobilenet_v3_small_seed17/`
 - `weight_download_authorization.json`, `weight_registration.json`,
   `pretrained_model_check.json`: created at the consent/initialization stage.
 
-Require3 GB free at preflight. Record parameter count, training wall time,
+Require 3 GB free at preflight. Record parameter count, training wall time,
 process peak RSS (cumulative process maximum, not isolated per-model allocation),
-and CPU batch16 pipeline milliseconds/crop. The latter includes normalization
+and CPU batch 16 pipeline milliseconds/crop. The latter includes normalization
 and probability collection and is not single-image serving latency.
 
 ## Preparation validation and limitations
@@ -245,14 +245,14 @@ it does not invent a new geographic deduplication assessment.
 
 Input audit checks 12,968 reversible reflections and 97,260 exact matches to the
 historical flip RNG, plus normalization round trips. Five visual sheets use the
-same20 representative crops (lowest ID per source/class, independent of any
+same 20 representative crops (lowest ID per source/class, independent of any
 prediction), showing original/H/V/H+V. Review found preserved full canvases,
 black invalid fill and building details; heterogeneous source resolution remains.
 
 Tests exercise independently hand-calculated metrics/calibration, severe-label
 semantics, absent classes, invalid/duplicate probabilities, paired guardrails,
 normalization, flips, deterministic sampling, the real architecture's forward
-and backward paths, finite gradients, synthetic30-epoch checkpoint/evaluation I/O,
+and backward paths, finite gradients, synthetic 30-epoch checkpoint/evaluation I/O,
 hash tampering, validation without augmentation, download refusal, the ten-run
 limit, completed-run reuse, partial-run refusal and manual process termination.
 Synthetic fixtures are software tests, not UAV efficacy evidence.
@@ -277,5 +277,5 @@ local changes are preserved. No Git mutation, remote operation or deployment.
 The owner-authorized unlimited-execution revision updates the execution config,
 Python runner, shell launcher, classifier provenance validation, targeted tests,
 this protocol and the formal registry. Local continuity and
-`unlimited_execution_validation.json` record28 passing tests, the unchanged
+`unlimited_execution_validation.json` record 28 passing tests, the unchanged
 scientific recipe, and unchanged hashes of all three completed runs' artifacts.

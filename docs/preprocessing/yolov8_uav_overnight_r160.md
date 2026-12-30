@@ -2,7 +2,10 @@
 
 ## Status
 
-`COMPLETE — THREE SEED-17 RUNS PASS; OWNER REVIEW AND ONE RULE CONFLICT PENDING`
+All three seed-17 runs passed their execution checks. The [owner review](#owner-decision-after-review)
+on 18 August resolved the A06 conflict in favor of the registry rule.
+A03 and A06 were excluded. A05 remained inconclusive. The pre-review
+recommendations below document what was known at the time.
 
 Miguel authorized on 2026-08-18 one unattended, sequential block of exactly
 three independent R160 candidates:
@@ -28,7 +31,7 @@ learning while reducing dominant-source shortcuts. The main risk is repeated
 exposure and overfitting to rare individual buildings. Image pixels and
 VALIDATION sampling are unchanged.
 
-### A03 adaptive crop90
+### A03 adaptive crop 90
 
 Only TRAIN images receive a deterministic per-sample/per-epoch source-window
 displacement. The selected crop must retain at least 90% of the building
@@ -37,7 +40,7 @@ hypothesis is reduced dependence on perfect building centring. The main risk
 is loss of peripheral debris evidence. All 30-epoch renders are prepared in a
 local ignored cache before model training.
 
-### A05 soft shadow10-25
+### A05 soft shadow 10-25
 
 Only TRAIN images can receive the coherent shadow, with probability 0.5,
 10-25% building coverage, transmission 0.70-0.85 and R160-scaled soft-edge
@@ -130,8 +133,8 @@ Hurricane Laura at zero references and zero source reads.
 | Candidate | Equal-source macro F1 delta vs R160 | Nonnegative sources | Major recall delta | Destroyed recall delta | Dangerous FN | Dice delta | Registered runner output |
 |---|---:|---:|---:|---:|---:|---:|---|
 | A06 balanced sampling | -0.03305 | 2/5 | +0.14493 | -0.03333 | 68 vs 88 | -0.02613 | `NEEDS FULL DATA — LARGE DETERIORATION` |
-| A03 crop90 | -0.06246 | 1/5 | +0.13768 | -0.13333 | 71 vs 88 | -0.05986 | `NEEDS FULL DATA — SEVERE-CLASS SAFEGUARD FAILED` |
-| A05 shadow10-25 | -0.01129 | 3/5 | +0.05072 | +0.03333 | 78 vs 88 | -0.03354 | `NEEDS FULL DATA — INCONCLUSIVE` |
+| A03 crop 90 | -0.06246 | 1/5 | +0.13768 | -0.13333 | 71 vs 88 | -0.05986 | `NEEDS FULL DATA — SEVERE-CLASS SAFEGUARD FAILED` |
+| A05 shadow 10-25 | -0.01129 | 3/5 | +0.05072 | +0.03333 | 78 vs 88 | -0.03354 | `NEEDS FULL DATA — INCONCLUSIVE` |
 
 A03 is the clearest rejection candidate: the primary metric, four of five
 sources, destroyed recall, destroyed F1 and every principal segmentation
@@ -157,7 +160,7 @@ A06 improves major-damage recall by 0.14493 and decreases dangerous false
 negatives from 88 to 68. It therefore receives `LARGE DETERIORATION` under the
 runner's simplified rule but `NEEDS FULL DATA — INCONCLUSIVE` under the frozen
 registry rule. The raw metrics are valid; only the formal label is disputed.
-No final A06 closure is recorded until Miguel chooses which rule controls.
+At this stage the team was waiting for Miguel to choose the controlling rule.
 
 ## Recommended next gate
 

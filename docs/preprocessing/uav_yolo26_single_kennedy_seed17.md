@@ -6,7 +6,7 @@ the registered severe/minority safeguards. Formal decision PENDING; retain the
 YOLOv8 reference pending owner review. Preparation statements below describe the
 earlier preparation stage. See the completed comparison at the end of this file.
 
-Prepared2026-10-04. ID:`UAV-YOLO26-SINGLE-KENNEDY-R160-S17`.
+Prepared 2026-10-04. ID:`UAV-YOLO26-SINGLE-KENNEDY-R160-S17`.
 Miguel explicitly replaced the proposed five-fold run with **one training**
 and requested code for his Terminal. Manual scientific execution of exactly
 one YOLO26n-seg run is authorized; assistant scientific execution is not.
@@ -17,15 +17,15 @@ preparation.
 
 Use the first previously registered source fold, the same one used for the
 technical timing. This selection precedes YOLO26 scientific outcomes and is
-not chosen from reference accuracy. Keep2,254 TRAIN crops from the other four
-sources and988 VALIDATION crops from Kennedy Green (Hurricane Ian).
-Validation class counts are365 no damage,403 minor,196 major and24 destroyed.
+not chosen from reference accuracy. Keep 2,254 TRAIN crops from the other four
+sources and 988 VALIDATION crops from Kennedy Green (Hurricane Ian).
+Validation class counts are 365 no damage, 403 minor, 196 major and 24 destroyed.
 Each original source/building/group/duplicate boundary remains unchanged.
 
-Reuse the completed YOLOv8n-seg **control for this exact fold**, seed17, fixed
-epoch30/confidence0.50. Filter the independently verified cached reference
-records to these same988 IDs. Do not compare the new single-fold score with
-the pooled3,242-case five-fold score. No YOLOv8 training or inference is needed.
+Reuse the completed YOLOv8n-seg **control for this exact fold**, seed 17, fixed
+epoch 30/confidence 0.50. Filter the independently verified cached reference
+records to these same 988 IDs. Do not compare the new single-fold score with
+the pooled 3,242-case five-fold score. No YOLOv8 training or inference is needed.
 The existing controls for the other four sources are historical evidence only.
 
 This is a single development-source holdout and one seed, on annotation-centered
@@ -39,17 +39,17 @@ not erased or retroactively executed.
 
 Reuse the parent native YOLO recipe and validity model without changing it:
 plain RGB/255, R160, original tight polygon/zero context, alpha>0, black invalid
-fill, IGNORE255 and rejection only when invalid building-polygon fraction>0.50.
+fill, IGNORE 255 and rejection only when invalid building-polygon fraction>0.50.
 No augmentation, contrast, denoising, loss/threshold/grid search or split rebuild.
-Reuse exact Pillow9 masks and existing development inputs, not new rasterization.
+Reuse exact Pillow 9 masks and existing development inputs, not new rasterization.
 
 Full four-class fine-tuning from the pinned official YOLO26n-seg checkpoint,
-CPU/fp32/four threads, batch16/workers0, seed17, AdamW via the registered auto
-rule,30 epochs and no early stopping. Save every epoch and evaluate epoch30;
+CPU/fp32/four threads, batch 16/workers 0, seed 17, AdamW via the registered auto
+rule, 30 epochs and no early stopping. Save every epoch and evaluate epoch 30;
 do not select best.pt or the most favorable epoch. Both native training heads
 and alpha-safe instance/semantic losses remain. Native one-to-one prediction
-uses end2end=True, confidence0.50, mask match0.50, proposal floor0.001,
-max300 and retina masks. Only RGB enters prediction; targets score it afterwards.
+uses end2end=True, confidence 0.50, mask match 0.50, proposal floor 0.001,
+max 300 and retina masks. Only RGB enters prediction; targets score it afterwards.
 
 YOLO26 CSV loss columns are box/seg/cls/**l1/sem**, rather than YOLOv8's DFL
 schema. The separate single-run driver reads/plots all five native components
@@ -67,7 +67,7 @@ Source/event slices contain only the selected source/event. Preserve the existin
 severe/minority safeguards as diagnostics; a single source/seed cannot auto-KEEP
 or automatically select a winner.
 
-Save all predicted instances/masks/confidences, native loss curves,30 checkpoints,
+Save all predicted instances/masks/confidences, native loss curves, 30 checkpoints,
 time and sampled process RSS, plus the same preregistered representative IDs
 from this fold. Reconstruct saved-mask geometry and metrics without a model.
 Historical YOLOv8 raw masks were not archived: preserve its original mask metrics
@@ -91,14 +91,14 @@ bash scripts/run_uav_yolo26_single.sh
 ```
 
 Keep Terminal open and the Mac connected to power. The shell uses caffeinate
-on macOS to prevent idle sleep. Expected progress:epochs1/30 through30/30,
-then evaluation of988 held-out cases, then `TERMINADO: un entrenamiento YOLO26`
+on macOS to prevent idle sleep. Expected progress:epochs 1/30 through 30/30,
+then evaluation of 988 held-out cases, then `TERMINADO: un entrenamiento YOLO26`
 and the absolute report path. No automatic next model/fold/seed starts.
 
-Approximate training-only projection:130.11 minutes (about2h10) from the measured
-first technical epoch260.223s. Initialization is multiplied in that extrapolation;
+Approximate training-only projection:130.11 minutes (about 2 h 10 min) from the measured
+first technical epoch 260.223 s. Initialization is multiplied in that extrapolation;
 later epochs may be faster. Validation/final inference add unmeasured cost.
-The sampled timing peak RSS was747.9MB; neither duration nor memory is guaranteed.
+The sampled timing peak RSS was 747.9 MB; neither duration nor memory is guaranteed.
 There is no wall-time cutoff. No additional download/install is required.
 
 Optional verification only:
@@ -124,7 +124,7 @@ same-fold reference filtering, cached-mask arithmetic/tamper refusal, completion
 reuse, interruption without inference/retry, state isolation and native loss
 columns. The native trainer/validator/CSV/final-checkpoint/plot integration test
 uses only artificial temporary RGB/alpha/labels and random architecture weights.
-It is not a UAV scientific run or an efficacy measurement. Parent53 preparation
+It is not a UAV scientific run or an efficacy measurement. Parent 53 preparation
 checks and the official-checkpoint/timing evidence remain intact.
 
 New versionable files:single config, Python/shell driver, tests and this protocol.
@@ -189,7 +189,7 @@ Unchanged executable sources retain the 11 preparation tests; artifact/metric
 checks provide the relevant post-run validation instead of repeating training.
 
 Training wall time including epoch validation: 8,940.975 s (149.02 min, about
-2h29). Epoch validation callbacks sum to 626.909 s (10.45 min), already within
+2 h 29 min). Epoch validation callbacks sum to 626.909 s (10.45 min), already within
 that wall time. Final cached inference/review is additional and its elapsed time
 was not recorded separately. Sampled process RSS peak 786,677,760 bytes
 (786.7 MB); not whole-machine memory. Training-only projection was not a total
@@ -200,12 +200,12 @@ visually reviewed. The minor/destroyed samples and major-to-destroyed confusion
 illustrate class/boundary errors; they are descriptive, not a substitute for the
 full population. Historical reference masks remain unavailable for paired visual
 boundaries. The original loss figure and results are preserved. Validation
-instance loss rises from its epoch4 minimum 2.47934 to 4.44210 while training
-loss reaches 0.45517; validation classification loss rises from epoch5 minimum
+instance loss rises from its epoch 4 minimum 2.47934 to 4.44210 while training
+loss reaches 0.45517; validation classification loss rises from epoch 5 minimum
 1.07562 to 2.55283 while training loss reaches 0.02627. This pattern suggests
 overfitting under this recipe. No earlier checkpoint or threshold is selected.
 `val/sem_loss=0` is an uncomputed auxiliary semantic validation term: installed
-Proto26 returns semantic logits only in training. It does not mean zero semantic
+Proto 26 returns semantic logits only in training. It does not mean zero semantic
 error; train/validation total loss sums do not include the same terms.
 
 Limitations remain one source/seed, known development events, R160 annotation-

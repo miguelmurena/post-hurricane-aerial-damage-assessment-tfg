@@ -314,7 +314,7 @@ Source:
 
 In the historical screen, safe +/-5% translation won 2/3 seeds but lost one,
 making the registered all-five-seed win requirement unreachable; +/-10%
-failed geometry before training. The later R160 crop90 test is directly
+failed geometry before training. The later R160 crop 90 test is directly
 negative: primary -0.06246, destroyed recall -0.13333, Dice -0.05986,
 foreground IoU -0.07668 and mask mAP50-95 -0.11586. It improved major recall,
 but failed the destroyed safeguard and harmed four of five sources.

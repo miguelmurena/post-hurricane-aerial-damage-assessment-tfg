@@ -1,4 +1,4 @@
-# Three pretrained encoders: frozen-feature R160 screen, seed17
+# Three pretrained encoders: frozen-feature R160 screen, seed 17
 
 **SUPERSEDED — 2026-10-01:** Miguel clarified that the experiments must find
 and segment a building and classify its damage, with directly comparable
@@ -72,11 +72,11 @@ performance attainable with model-specific full fine-tuning.
 - Feature mean/population std is fitted **separately on each fold's TRAIN
   features only**. Constant dimensions use scale 1. Validation never fits it.
   This gives the identical head optimizer a usable feature scale across encoders.
-- Seed17, one `Linear(D,4)` head, no dropout; unweighted cross entropy;
-  AdamW lr0.001, weight decay0.0001, betas(0.9,0.999), eps1e-8;
-  batch64, cosine30 to lr0.00001. Encoder extraction batch16.
+- Seed 17, one `Linear(D,4)` head, no dropout; unweighted cross entropy;
+  AdamW lr 0.001, weight decay 0.0001, betas(0.9,0.999), eps 1e-8;
+  batch 64, cosine 30 to lr 0.00001. Encoder extraction batch 16.
 - CPU/fp32, four threads, deterministic algorithms. No AMP or accelerator changes.
-- Exactly 30 epochs per head, final epoch30 for scoring. Per-epoch train and
+- Exactly 30 epochs per head, final epoch 30 for scoring. Per-epoch train and
   validation loss is diagnostic only. No early stopping or tuning using the
   held-out source. No “best.pt” selection.
 
@@ -93,8 +93,8 @@ exhaustive perceptual-duplicate investigation. Ian folds do not hold out Ian as
 an event. Laura imagery/labels/manifests are never read. General-purpose
 pretraining-corpus overlap with public disaster imagery cannot be certified.
 
-R160 is below the nominal inputs of these weights (DINOv3 config256,
-ConvNeXt224, LingBot512). The released ViT definitions use dynamic image size;
+R160 is below the nominal inputs of these weights (DINOv3 config 256,
+ConvNeXt 224, LingBot 512). The released ViT definitions use dynamic image size;
 the launcher sets 160 and validates output shape before reading images through
 an encoder. Keeping R160 makes this a controlled existing-input screen, but
 can understate potential performance, particularly LingBot. Higher resolution,
@@ -105,7 +105,7 @@ CLS pooling, hyperparameter searches and fine-tuning require later experiments.
 OOF metrics use the existing validated evaluator: four-class argmax, first
 index on a tie; severe means argmax in classes 2/3, not a tuned probability
 threshold. Required outputs: macro/weighted F1, balanced accuracy, each class's
-precision/recall/F1, confusion matrix, severe recall/precision/FN/FP, ECE15,
+precision/recall/F1, confusion matrix, severe recall/precision/FN/FP, ECE 15,
 multiclass sum Brier and NLL. Results are separated by source, event and
 imagery modality (`UAS`, displayed as UAV). Macro F1 always averages all four
 labels with zero division 0; balanced accuracy averages supported classes.
@@ -176,7 +176,7 @@ protocol, and an end-to-end claim against YOLO needs the same localization stage
    bash scripts/run_uav_pretrained_model_screen.sh compare
    ```
 
-The individual weights are 86.4 / 114.6 / 86.4 MB, total287.3 MB. No images are
+The individual weights are 86.4 / 114.6 / 86.4 MB, total 287.3 MB. No images are
 uploaded. TLS hostname/certificate checks remain enabled; certifi supplies
 trusted roots for the existing Mac Python. No credentials or token are required
 for these public ungated pinned repositories; tokens are not stored.
@@ -198,12 +198,12 @@ Outputs, all local and ignored:
   readable results and selection limitations.
 - `comparison.csv` and `comparison.json`: ranking, full grouped metrics and safeguards.
 - `models/<model>/loss_curves.png`, `metrics.json`, `predictions.json`.
-- Per-fold epoch30 head and scaler; frozen feature cache/provenance; console logs.
+- Per-fold epoch 30 head and scaler; frozen feature cache/provenance; console logs.
 - `status.json`: latest progress; partial outputs remain available for diagnosis.
 
 ## Preparation validation
 
-Offline preparation audits all3,242 image/validity/target asset hashes, RGB
+Offline preparation audits all 3,242 image/validity/target asset hashes, RGB
 160 shape, invalid black fill, alpha rejection and class mapping. Five split
 manifests and the frozen split audit are pinned. All sources/group IDs are
 isolated and each sample is OOF once. Twenty source/class representatives use
@@ -212,7 +212,7 @@ the ignored input sheet was visually reviewed.
 
 Tests exercise source/group/final-event isolation, asset containment,
 normalization, TRAIN-only feature statistics, frozen/eval model adapters,
-mandatory/strict weights, deterministic fixed epoch30 synthetic heads,
+mandatory/strict weights, deterministic fixed epoch 30 synthetic heads,
 minority safeguards, partial-run refusal, interactive consent and TLS.
 Alpha tests are also run. These artificial-feature/adapter tests are not
 evidence of scientific model quality.

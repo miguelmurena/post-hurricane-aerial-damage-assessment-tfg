@@ -1,6 +1,6 @@
-# Corrected whole-orthomosaic comparison — fixed4+1, seed17
+# Corrected whole-orthomosaic comparison — fixed 4+1, seed 17
 
-Experiment: `UAV-HYBRID-FIVE-ORTHO-R160-S17`, prepared2026-10-11;
+Experiment: `UAV-HYBRID-FIVE-ORTHO-R160-S17`, prepared 2026-10-11;
 scientific **PENDING**, manual execution only.
 
 Miguel clarified that the requested macro F1 must cover the entire orthomosaic
@@ -21,24 +21,24 @@ changing the historical training recipe or selecting sources by performance.
 Each round trains on the other four complete orthomosaics. All models use the
 same source split in that round; the held-out source changes between rounds.
 Every building is evaluated exactly once by a model that did not train on its
-source. **Whole-set macro F1 pools predictions for all3,242 buildings** before
+source. **Whole-set macro F1 pools predictions for all 3,242 buildings** before
 calculating per-class F1 and its four-class mean. The mean of the five source
 macro F1 values is a separate metric, also reported. No single-source DINO
 score is reported as a five-source result.
 
 ## Reuse and exact remaining budget
 
-All five YOLO controls and MobileNet fits already completed the same fixed30/
-seed17/R160 protocol. Both latest Kennedy classifier repeats reproduced their
-historical predictions and all30 training states exactly. Reuse latest Kennedy
+All five YOLO controls and MobileNet fits already completed the same fixed 30/
+seed 17/R160 protocol. Both latest Kennedy classifier repeats reproduced their
+historical predictions and all 30 training states exactly. Reuse latest Kennedy
 MobileNet/DINO and the other four original MobileNet results. Verify all saved
 artifacts and provenance, and reuse the complete original YOLO masks per fold.
-Only **four new DINO fits,30 epochs each (120 epochs)** remain. They start from
+Only **four new DINO fits, 30 epochs each (120 epochs)** remain. They start from
 the original local pretrained DINO weights, not previous UAV checkpoints.
 
-Existing global results cover all3,242 buildings: YOLO macro F1 **0.423580**,
-full MobileNet **0.516572**. DINO whole-set macro F1 is pending until5/5 source
-folds finish. Its Kennedy0.314707 is not substituted for missing folds.
+Existing global results cover all 3,242 buildings: YOLO macro F1 **0.423580**,
+full MobileNet **0.516572**. DINO whole-set macro F1 is pending until 5/5 source
+folds finish. Its Kennedy 0.314707 is not substituted for missing folds.
 
 New DINO results go to a separate ignored root. Historical cancelled-fold
 directories/markers, consumed old launch gates and completed fixed-Kennedy
@@ -47,10 +47,10 @@ not continuation through a cancelled directory. No completed fit is repeated.
 
 ## Fixed methodology and required evidence
 
-No INNER split/early stopping. Always epoch30, seed17, CPU/fp32/four threads,
-batch16, historical full-network AdamW/cosine recipe. Validation loss is logging
+No INNER split/early stopping. Always epoch 30, seed 17, CPU/fp32/four threads,
+batch 16, historical full-network AdamW/cosine recipe. Validation loss is logging
 only, with no checkpoint, threshold or hyperparameter selection. Plain R160,
-predicted-mask bounding-box ROI, original alpha/IGNORE255 rules, fixed0.50
+predicted-mask bounding-box ROI, original alpha/IGNORE 255 rules, fixed 0.50
 localization/mask matching and four-class argmax remain unchanged. No
 augmentation or rejected preprocessing step is introduced.
 
@@ -81,7 +81,7 @@ bash "/path/to/research-workspace/scripts/run_uav_hybrid_five_orthomosaics.sh" a
 ```
 
 3. Keep Terminal open, power connected and lid open. DINO runs San Carlos,
-   Ft. Myers, Ida and Idalia in this fixed order,30 epochs each. No confirmation
+   Ft. Myers, Ida and Idalia in this fixed order, 30 epochs each. No confirmation
    word is requested. On success expect `TERMINADO: cinco ortomosaicos`.
 4. If `DETENIDO` appears, preserve files and share the message; never relaunch
    a partial run. No automatic retry/resume or extra fold/seed.

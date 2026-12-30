@@ -37,8 +37,8 @@ the R160 effect with between-seed training variation.
 
 All six future runs use YOLOv8n-seg, 30 epochs, CPU, batch 16, AMP disabled,
 deterministic execution, all 30 checkpoints, and the registered 19 confidence
-thresholds. B00 uses the existing 96px dataset. R160 and flips use the same
-existing 160px dataset. Flips remain independent exact horizontal and vertical
+thresholds. B00 uses the existing 96 px dataset. R160 and flips use the same
+existing 160 px dataset. Flips remain independent exact horizontal and vertical
 reflections with probability 0.5 per axis, applied only to TRAIN; VALIDATION
 remains clean.
 
@@ -119,7 +119,7 @@ timing permission is consumed.
 ## B00 seed-59 scientific result
 
 Miguel subsequently authorized the first scientific run only: B00 seed 59,
-30 epochs. B00 is the paired 96px reference for the future R160 seed-59
+30 epochs. B00 is the paired 96 px reference for the future R160 seed-59
 comparison; it uses zero augmentation, CPU, batch 16, deterministic execution,
 AMP disabled, no early stopping, all 30 checkpoints and the registered 570
 checkpoint-threshold evaluations. This reference run cannot by itself produce
@@ -175,7 +175,7 @@ runs and every retry remain unrun and unauthorized.
 
 Miguel authorized exactly the second scientific run in the frozen order:
 unaugmented R160 seed 59 for 30 epochs, paired against the completed B00 seed-59
-control. It used the existing 160px dataset, CPU, batch 16, AMP disabled,
+control. It used the existing 160 px dataset, CPU, batch 16, AMP disabled,
 deterministic execution, no early stopping, zero augmentation, all 30 epoch
 checkpoints and all 570 registered checkpoint-threshold evaluations.
 
@@ -331,7 +331,7 @@ consumed and does not authorize a repeat or any seed-71 run.
 
 Miguel reviewed the flips seed-59 result and separately authorized only the
 fourth run in the frozen order: B00 seed 71 for exactly 30 epochs. This is the
-96px zero-augmentation paired reference required before R160 seed 71 can be
+96 px zero-augmentation paired reference required before R160 seed 71 can be
 compared at the same seed. It is not a new candidate and cannot produce an
 individual pipeline `KEEP` or `REJECT`.
 
@@ -407,7 +407,7 @@ reviewed this reference and separately authorized R160 seed 71.
 
 Miguel authorized exactly the fifth run in the frozen order: R160 seed 71 for
 30 epochs, paired against the completed B00 seed-71 reference. The run keeps
-the existing 160px dataset, CPU, batch 16, AMP disabled, deterministic
+the existing 160 px dataset, CPU, batch 16, AMP disabled, deterministic
 execution, zero augmentation, no early stopping, all 30 checkpoints, and all
 570 registered checkpoint-threshold evaluations.
 
@@ -474,7 +474,7 @@ Miguel authorized exactly the sixth and final prepared run:
 `Y8-UAV-A01-FLIPS-HV-R160` seed 71 for 30 epochs. It is paired only against
 the completed R160 seed-71 control. Independent exact horizontal and vertical
 reflections retain probability 0.5 per axis and apply only to TRAIN;
-VALIDATION remains clean. CPU, 160px input, batch 16, AMP off, deterministic
+VALIDATION remains clean. CPU, 160 px input, batch 16, AMP off, deterministic
 execution, no early stopping, 30 checkpoints and the 570 registered
 checkpoint-threshold pairs remain frozen.
 

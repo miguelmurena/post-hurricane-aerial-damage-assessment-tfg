@@ -13,11 +13,11 @@ disagreements retain MobileNet. The rule is recorded in
 [the frozen protocol](uav_hybrid_severe_union_seed17.md), unchanged after scoring.
 No true class, source label or target-mask matching chooses the prediction.
 
-All3,242 development buildings are evaluated once, in the five original rounds
-of four complete TRAIN sources and one complete evaluation source. Seed17,
-fixed epoch30 and confidence/mask-match0.50 unchanged. Same8,467 saved proposals,
+All 3,242 development buildings are evaluated once, in the five original rounds
+of four complete TRAIN sources and one complete evaluation source. Seed 17,
+fixed epoch 30 and confidence/mask-match 0.50 unchanged. Same 8,467 saved proposals,
 3,576 eligible proposals, masks and baseline prediction caches. The rule changes
-2,330 saved class predictions, including483 eligible proposals. This is a
+2,330 saved class predictions, including 483 eligible proposals. This is a
 four-class fused prediction, not a binary any-proposal crop-alert endpoint.
 Missed buildings and extra detections remain in the whole-set metrics.
 
@@ -29,16 +29,16 @@ Missed buildings and extra detections remain in the whole-set metrics.
 | YOLO→MobileNet | 0.51657 | 0.55199 | 0.54539 | 0.44330 | 0.59577 | 306 | 344 |
 | Fixed severe union | **0.47877** | 0.52337 | 0.55824 | 0.43203 | **0.73976** | **197** | 718 |
 
-Of757 severe buildings, the union recognizes560, versus YOLO485 and MobileNet451.
+Of 757 severe buildings, the union recognizes 560, versus YOLO 485 and MobileNet 451.
 Relative to YOLO: **75 additional severe recoveries**, zero lost severe cases,
 macro F1 +0.05519, severe recall +0.09908 and **121 additional false alerts**.
-Those additional false alerts comprise91 newly flagged matched nonsevere
-buildings and30 extra unmatched severe detections:1.61 additional false alerts
+Those additional false alerts comprise 91 newly flagged matched nonsevere
+buildings and 30 extra unmatched severe detections:1.61 additional false alerts
 per recovered severe building. False-alert counts are detection counts, not
 unique nonsevere buildings or a binary crop-alert denominator.
 
-Relative to MobileNet:109 additional severe recoveries and374 additional false
-alerts, while macro F1 decreases0.03781. Both comparisons matter; the union
+Relative to MobileNet:109 additional severe recoveries and 374 additional false
+alerts, while macro F1 decreases 0.03781. Both comparisons matter; the union
 does not retain the complete original MobileNet classification improvement.
 
 ## Orthomosaics and minority classes
@@ -73,15 +73,15 @@ classes followed by missed localization:
   10   16   31  224  16
 ```
 
-Grouped event results (macro F1 / severe recall): Ian0.47574/0.80622 on2,326
-buildings; Ida0.42325/0.58919 on342; Idalia0.33678/0.40000 on574. All imagery is
+Grouped event results (macro F1 / severe recall): Ian 0.47574/0.80622 on 2,326
+buildings; Ida 0.42325/0.58919 on 342; Idalia 0.33678/0.40000 on 574. All imagery is
 UAS. Three Ian sources are held out separately; this is not an unseen-Ian test.
 
 ## Geometry, calibration and visual evidence
 
-Identical class-agnostic geometry:3,173 matched buildings,69 missed,403 extra
-detections, coverage0.97872, missed rate0.02128, mean IoU0.64033, foreground IoU
-0.79400 and Dice0.87292. Per-true-class foreground IoU is
+Identical class-agnostic geometry:3,173 matched buildings, 69 missed, 403 extra
+detections, coverage 0.97872, missed rate 0.02128, mean IoU 0.64033, foreground IoU
+0.79400 and Dice 0.87292. Per-true-class foreground IoU is
 0.82545/0.79269/0.76538/0.68170. Class-aware AP can change with damage labels;
 full mask AP and source/event/modality class and confusion metrics are saved in
 the local `comparison.json`.
@@ -89,10 +89,10 @@ the local `comparison.json`.
 The rule has no calibrated four-class probability distribution. Original
 MobileNet probabilities are identified as upstream values; they are never
 presented as fused probabilities. Diagnostic localization-confidence calibration
-against class-correct mask matching yields Brier0.37259 and ECE0.37377; this is
+against class-correct mask matching yields Brier 0.37259 and ECE 0.37377; this is
 not four-class probability calibration or a threshold-selection exercise.
 
-Five paired sheets and60 individual panels use exactly the same20 registered
+Five paired sheets and 60 individual panels use exactly the same 20 registered
 baseline representatives. All five sheets were visually inspected: shared RGB,
 target and mask geometry are preserved; expected severe-class overrides occur,
 including genuine recoveries and new false alerts. Panels display all eligible
@@ -103,14 +103,14 @@ estimate. Images stay under the ignored output path.
 ## Validation, limits and handoff
 
 Ten behavioral tests and five alpha tests PASS. Native saved-input verification
-checks748 source/weight pins,61,746 input/reference pins, source/building/group/
+checks 748 source/weight pins, 61,746 input/reference pins, source/building/group/
 hash isolation and complete five-round population; both baselines reproduce
 exactly before fusion. No model construction or forward is allowed. Independent
-standard-library review performs33,704 checks: all8,467 class decisions and
+standard-library review performs 33,704 checks: all 8,467 class decisions and
 unchanged geometry/scores, honest probability semantics, pooled and every
 source/event/modality metric, source/input/output hashes, severe recoveries and
 original historical state preservation. Completed artifact verification PASS.
-Cached evaluation including native checks/panels took50.31 seconds.
+Cached evaluation including native checks/panels took 50.31 seconds.
 
 The union passes all four inherited YOLO safeguards. **Scientific PENDING**:
 the hypothesis was formed after inspecting known development results; only one
@@ -121,7 +121,7 @@ remain limitations. This result does not establish unseen-event performance.
 Hurricane Laura remains sealed, with zero final-event asset reads.
 
 No additional rule, threshold, seed or model run starts automatically. Next:
-Miguel/advisor review the75 severe recoveries versus121 extra false alerts;
+Miguel/advisor review the 75 severe recoveries versus 121 extra false alerts;
 any independent confirmation requires a separately authorized bounded scope.
 Original model-training authorizations and all baseline artifacts remain intact.
 

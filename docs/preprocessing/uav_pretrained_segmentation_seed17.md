@@ -16,7 +16,7 @@ extra detections in the score?
 | DINOv3 ViT-S/16 + spatial decoder | `vit_small_patch16_dinov3.lvd1689m` | Joint foreground/background and damage decoder |
 | ConvNeXt V2 Tiny + spatial decoder | `convnextv2_tiny.fcmae_ft_in22k_in1k` | Same decoder recipe |
 | LingBot-Vision Small + spatial decoder | `vit_small_patch16_lingbot.robbyant` | Same decoder recipe |
-| YOLOv8n-seg control | Historical complete seed17 model | Reuse all five verified completed controls; no new YOLO runs |
+| YOLOv8n-seg control | Historical complete seed 17 model | Reuse all five verified completed controls; no new YOLO runs |
 
 The first three are pretrained **encoders**, not ready-made pretrained damage
 segmenters. Each receives a new trained spatial decoder. The dataset-specific
@@ -29,7 +29,7 @@ Public model sources and the pinned implementation:
 - [DINOv3 author repository](https://github.com/facebookresearch/dinov3).
 - [ConvNeXt V2 author repository](https://github.com/facebookresearch/ConvNeXt-V2).
 - [LingBot-Vision author repository](https://github.com/Robbyant/lingbot-vision).
-- [timm1.0.30 spatial model definitions](https://github.com/huggingface/pytorch-image-models/blob/v1.0.30/timm/models/eva.py).
+- [timm 1.0.30 spatial model definitions](https://github.com/huggingface/pytorch-image-models/blob/v1.0.30/timm/models/eva.py).
 
 LingBot uses the converted safetensors checkpoint explicitly adopted by timm.
 The publisher's reported conversion parity is not independently reproduced here.
@@ -47,55 +47,55 @@ using annotation locations. This is not evidence of independent discovery of
 all buildings in full imagery. That objective needs a common full-image/tile
 protocol for all systems and a new YOLO evaluation.
 
-Keep the frozen3,242 crops (class counts1,520/965/460/297, severe757), five
-whole-orthomosaic folds, seed17,30 epochs, fixed final epoch30, primary confidence
-0.5 and mask matching IoU0.5. Every building is OOF once. Hold out entire source
+Keep the frozen 3,242 crops (class counts 1,520/965/460/297, severe 757), five
+whole-orthomosaic folds, seed 17,30 epochs, fixed final epoch 30, primary confidence
+0.5 and mask matching IoU 0.5. Every building is OOF once. Hold out entire source
 and its registered building/equivalent/near-duplicate groups. Three sources
 belong to Ian; one each to Ida and Idalia. This is source-held-out development,
 not uniformly event-held-out testing. Laura remains sealed and is not read.
 
-RGB160, existing context/crop geometry, black alpha-invalid fill, required
+RGB 160, existing context/crop geometry, black alpha-invalid fill, required
 ImageNet input normalization, no resize/center crop/new pixel treatment.
 No flips, shadows, contrast, denoising, oracle masks, sampling experiment or
 loss grid. The alpha rejection rule stays strictly >50% polygon invalidity.
 No historical preprocessing decision is reopened.
 
 Reuse the **exact binary target masks** from the historical evaluator,
-hash-verified against its Pillow9.0.1 rasterization. Re-rasterizing with the
-installed Pillow12 could change boundary pixels and invalidate direct IoU
-comparison. Supervision is background0, no damage1, minor2, major3, destroyed4,
-alpha-invalid255. `IGNORE=255` never contributes to loss or geometry scores.
+hash-verified against its Pillow 9.0.1 rasterization. Re-rasterizing with the
+installed Pillow 12 could change boundary pixels and invalidate direct IoU
+comparison. Supervision is background 0, no damage 1, minor 2, major 3, destroyed 4,
+alpha-invalid 255. `IGNORE=255` never contributes to loss or geometry scores.
 
 ## New model recipe
 
 Each frozen encoder is in evaluation mode, without gradients or stochastic
 augmentation. Extract unpooled final spatial features once per crop:
 
-- DINOv3/LingBot: exclude CLS and four register tokens;384 channels,10x10.
-- ConvNeXt V2:768 channels,5x5; no spatial average pooling.
+- DINOv3/LingBot: exclude CLS and four register tokens;384 channels, 10x10.
+- ConvNeXt V2:768 channels, 5x5; no spatial average pooling.
 
 Caching all crops is safe because the fixed encoder fits no statistics or
 parameters to any development images. No validation image changes another
 image's representation. Feature caches stay ignored/local on disk.
 
-Shared decoder recipe: Conv1x1 C→64, GroupNorm8, GELU, bilinear upsample40,
-Conv3x3 64→32, GroupNorm8, GELU, Conv1x1 32→5, bilinear upsample160.
+Shared decoder recipe: Conv1x1 C→64, GroupNorm 8, GELU, bilinear upsample 40,
+Conv3x3 64 → 32, GroupNorm 8, GELU, Conv1x1 32 → 5, bilinear upsample 160.
 GroupNorm operates within the individual sample, without cross-sample fitted
 population statistics. The learned decoder produces five joint pixel logits.
 
-Seed17 per fold, CPU/fp32, four threads, batch16, unweighted pixel cross entropy
-with IGNORE255; AdamW lr0.001, wd0.0001, betas0.9/0.999, eps1e-8; cosine30 to
-lr0.00001. All training samples occur once per epoch. Exactly30 epochs, no
+Seed 17 per fold, CPU/fp32, four threads, batch 16, unweighted pixel cross entropy
+with IGNORE 255; AdamW lr 0.001, wd 0.0001, betas 0.9/0.999, eps 1e-8; cosine 30 to
+lr 0.00001. All training samples occur once per epoch. Exactly 30 epochs, no
 early stopping, checkpoint search or validation-driven threshold tuning.
 Training curves record pixel-weighted optimization-batch loss; validation
 curves record the full held-out source after each epoch. Curves are diagnostic.
 
-At inference, foreground probability is `1 - P(background)`. Fixed0.5 threshold,
+At inference, foreground probability is `1 - P(background)`. Fixed 0.5 threshold,
 8-connected components, no GT selection, no area tuning/removal. Every component
 gets damage `argmax(mean joint damage probabilities within its own predicted
 mask)` and that maximum mean joint probability as confidence. Keep confidence
-≥0.001 candidates, at most300, ranked by confidence then class. Primary metrics
-subsequently apply the same0.5 confidence threshold as YOLO. The foreground
+≥0.001 candidates, at most 300, ranked by confidence then class. Primary metrics
+subsequently apply the same 0.5 confidence threshold as YOLO. The foreground
 and confidence thresholds are distinct and explicitly fixed.
 
 Connected components are a semantic-to-instance conversion. Adjacent touching
@@ -104,17 +104,17 @@ segmentation architecture. The current one-target-per-crop evaluator makes that
 limitation visible through mask overlap, misses and extra detections.
 
 Total: three encoder extractions;15 newly trained segmentation+damage decoders;
-450 decoder epochs. Raw spatial caches total about1.25 GB plus targets/results.
+450 decoder epochs. Raw spatial caches total about 1.25 GB plus targets/results.
 Leave several GB free. No wall-time estimate has been measured. R160 gives
 coarser spatial features than the nominal pretrained resolutions, particularly
-LingBot512. Full encoder fine-tuning and higher resolution are not included.
+LingBot 512. Full encoder fine-tuning and higher resolution are not included.
 
 The YOLO control was trained with its own registered loss/optimizer and full
 network, while the new encoders are frozen with the decoder trained. Therefore
 the **output/evaluation comparison is direct**, and the three new recipes are
 controlled against each other, but it compares these specific trained systems,
 not each architecture's maximum possible performance or identical adaptation
-budgets. Epoch30 has the same selection rule, not the same compute cost.
+budgets. Epoch 30 has the same selection rule, not the same compute cost.
 MobileNet's classification-only score cannot occupy this localization table.
 
 ## Exact common evaluation
@@ -137,7 +137,7 @@ switch to another balanced-accuracy definition for new systems.
 IoU/Dice are the **historical matched-instance geometry metrics**, not five-class
 pixel mIoU. Wrong damage affects classification/AP; it does not redefine mask
 geometry. Per-class foreground IoU groups targets by true damage. Missed targets
-receive foreground IoU/Dice0; mean IoU includes historical background IoU. All
+receive foreground IoU/Dice 0; mean IoU includes historical background IoU. All
 systems use exactly these definitions. Calibration assesses detection confidence
 against class-correct mask matches, not a four-class crop probability vector.
 
@@ -150,13 +150,13 @@ is explicitly distinguished from older matched-building-only FP summaries.
 Primary: severe recall, with macro F1 and the minority safeguards. A candidate
 is eligible for review before multiseed confirmation only if severe recall
 strictly improves YOLO, severe FN do not increase, equal-source macro F1 drops
-by no more than0.01, and every source/class major/destroyed cell with support≥20
-drops recall by no more than0.05. Rank eligible systems by severe recall then
+by no more than 0.01, and every source/class major/destroyed cell with support≥20
+drops recall by no more than 0.05. Rank eligible systems by severe recall then
 macro F1 then ID. Report all FP and segmentation tradeoffs. If none qualify,
 retain YOLO as comparator; never declare a new model better automatically.
 Formal decision remains PENDING after a one-seed screen.
 
-The report also records fixed diagnostic thresholds0.05–0.95. They do not select
+The report also records fixed diagnostic thresholds 0.05–0.95. They do not select
 the primary threshold or change historical results. Correlated crops are not
 treated as independent evidence for a significance claim.
 
@@ -171,8 +171,8 @@ bash scripts/run_uav_pretrained_segmentation.sh setup
 ```
 
 Setup requires the expected branch and exact base environment. It explains four
-isolated packages (timm1.0.30, huggingface-hub0.34.4, safetensors0.6.2,
-tqdm4.67.1) and asks for **INSTALAR** before installing from PyPI under ignored
+isolated packages (timm 1.0.30, huggingface-hub 0.34.4, safetensors 0.6.2,
+tqdm 4.67.1) and asks for **INSTALAR** before installing from PyPI under ignored
 outputs with `--target --no-deps --only-binary=:all:`. It preserves `.venv`.
 Technical zero-image tests then check each actual architecture and spatial map.
 
@@ -191,7 +191,7 @@ bash scripts/run_uav_pretrained_segmentation.sh lingbot
 ```
 
 Each download asks for **DESCARGAR** after explaining the specific file, size,
-license and destination. Total weights287.3 MB. No images are uploaded, no token
+license and destination. Total weights 287.3 MB. No images are uploaded, no token
 is required/stored. HTTPS hostname/certificates remain verified. Each file has
 immutable revision, exact size and full SHA-256; strict state loading precedes
 any scientific extraction. A real-weight zero-image spatial check must pass.
@@ -219,7 +219,7 @@ awake with caffeinate. Do not run other training processes at the same time.
 
 ## Preparation evidence and boundaries
 
-Full3,242 RGB/validity/label/target-mask hash audits and source/group isolation;
+Full 3,242 RGB/validity/label/target-mask hash audits and source/group isolation;
 20 common source/class examples visually reviewed, normalization pixel-exact,
 target/IGNORE overlay consistent. Exact supervised polygon pixel counts checked.
 All five historical YOLO checkpoints, fixed evaluation summaries and prediction
@@ -228,7 +228,7 @@ records are pinned and endpoint metrics reproduce exactly. No new YOLO inference
 Offline tests use artificial tensors/images only: joint outputs, alpha-ignore
 loss/gradients, individual-sample GroupNorm, exclusion of ViT prefix tokens,
 spatial map retention, RGB-only inference, connected components, missing/extra
-detection penalties, saved masks, epoch30 and validation-label independence,
+detection penalties, saved masks, epoch 30 and validation-label independence,
 full five-fold synthetic pipeline with tamper rejection, workspace isolation,
 and manual-scope preservation. Reused classifier/infrastructure and alpha tests
 also pass. They do not establish real scientific accuracy.

@@ -15,7 +15,7 @@ Four complete development orthomosaics supply TRAIN: San Carlos, Ft. Myers,
 Ida and Idalia, totaling 2,254 buildings. Kennedy Green supplies all 988
 evaluation buildings, Hurricane Ian / UAS. All 2,254 TRAIN buildings retain an
 eligible original YOLO proposal. Both classifiers start from the original local
-pretrained weights and train every layer, seed17, fixed epoch30, CPU/fp32/four
+pretrained weights and train every layer, seed 17, fixed epoch 30, CPU/fp32/four
 threads. No INNER split or early stopping; evaluation loss is logging only.
 Historical matching four-source YOLO and its masks are reused, with no new
 YOLO training or inference. Thresholds and preprocessing remain unchanged.
@@ -56,15 +56,15 @@ a performance improvement or independent-seed robustness.
 
 | Logged loss | MobileNet | DINOv3-S |
 |---|---:|---:|
-| TRAIN, epoch1 | 0.791734 | 0.808358 |
-| TRAIN, epoch30 | 0.005444 | 0.000374 |
-| Evaluation detected-only, epoch1 | 1.241043 | 1.238954 |
-| Evaluation detected-only, epoch30 | 2.177636 | 3.644549 |
+| TRAIN, epoch 1 | 0.791734 | 0.808358 |
+| TRAIN, epoch 30 | 0.005444 | 0.000374 |
+| Evaluation detected-only, epoch 1 | 1.241043 | 1.238954 |
+| Evaluation detected-only, epoch 30 | 2.177636 | 3.644549 |
 
 The falling TRAIN loss and increasing held-out loss are consistent with
-overfitting. Minimum logged held-out loss occurs at epoch2 for both classifiers;
+overfitting. Minimum logged held-out loss occurs at epoch 2 for both classifiers;
 this is retrospective diagnostic evidence, not checkpoint selection or proof
-that an earlier epoch would have higher macro F1. Epoch30 remains the fixed
+that an earlier epoch would have higher macro F1. Epoch 30 remains the fixed
 evaluated checkpoint. Kennedy must not be used to tune future epochs,
 thresholds or hyperparameters under an independent evaluation claim.
 
@@ -77,13 +77,13 @@ per-model metrics and paired comparison, with matching representative visuals.
 
 ## Execution and review
 
-Actual batch: 10,522.26 seconds, approximately **2h55m** including checks.
-Per-model runtime: MobileNet 7,206.95 seconds (~2h00m), DINO 3,263.69 seconds
-(~54m24s). Each completes 4,230 optimizer steps / 67,620 sample presentations.
+Actual batch: 10,522.26 seconds, approximately **2 h 55 min** including checks.
+Per-model runtime: MobileNet 7,206.95 seconds (~2 h 00 min), DINO 3,263.69 seconds
+(~54m24 s). Each completes 4,230 optimizer steps / 67,620 sample presentations.
 All classifier layers are trainable and backbone updates are verified.
 
 The model-free offline reviewer verifies 742 source/weight pins, 22,721 input/
-reference pins, paired masks, final epoch30 checkpoints and complete saved
+reference pins, paired masks, final epoch 30 checkpoints and complete saved
 artifact receipts. An independent standard-library review reconstructs three
 metric tables from saved predictions, verifies model/artifact hashes and exact
 historical reproducibility: 11 checks PASS. Original implementation evidence

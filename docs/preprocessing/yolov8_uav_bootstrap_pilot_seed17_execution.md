@@ -13,7 +13,7 @@ launcher; it does not request that the assistant start training now.
 ## Scope and prospective decision rule
 
 The accepted overall plan is 15 bootstrap members and 10 new ordinary
-members, reusing the five exact seed17 ordinary controls. Three members per
+members, reusing the five exact seed 17 ordinary controls. Three members per
 condition/fold use seeds 17, 29 and 43. The manual blocks are:
 
 | Block | Condition | Seed | New trainings |
@@ -47,14 +47,14 @@ result is retrospectively selected to define this rule.
 
 Use the five frozen strict leave-one-orthomosaic-out folds, exact original
 R160 images/labels/alpha masks, four classes, no augmentation and the original
-alpha-aware model/loss. Each seed17 member uses its already prepared fixed
+alpha-aware model/loss. Each seed 17 member uses its already prepared fixed
 TRAIN source/class bootstrap bag. N presentations per epoch, 30 epochs,
 batch 16, partial batches, AdamW resolution and gradient accumulation match
 the ordinary controls. No severe-positive loss is combined with bootstrap.
 
-Select epoch30 (`epoch29.pt`) and operational confidence0.50 in advance;
-retain confidence floor0.001, alpha-aware matching IoU0.50, box NMS0.70,
-retina masks and max300 detections. Do not select `best.pt` or tune on the
+Select epoch 30 (`epoch29.pt`) and operational confidence 0.50 in advance;
+retain confidence floor 0.001, alpha-aware matching IoU 0.50, box NMS 0.70,
+retina masks and max 300 detections. Do not select `best.pt` or tune on the
 held-out source. Each member starts from the original pretrained checkpoint,
 never a previous experimental checkpoint. Laura remains sealed.
 
@@ -91,10 +91,10 @@ remaining work in this pilot. It verifies/reuses completed trainings and
 evaluations, without starting another member or repeating trained models.
 An interrupted training with no verified completion marker is blocked for
 review. Its artifacts are retained, and are not silently resumed, deleted,
-declared complete or used as the final epoch30 model. Completed evaluations
+declared complete or used as the final epoch 30 model. Completed evaluations
 with missing or changed artifacts fail verification rather than being
 silently regenerated. Incomplete fixed evaluations may finish from the same
-verified epoch30 checkpoint. A process lock prevents concurrent invocations.
+verified epoch 30 checkpoint. A process lock prevents concurrent invocations.
 
 ## Ensemble protocol frozen before observing the pilot
 
@@ -113,7 +113,7 @@ registered fusion rule. The execution config records
   detection; select the highest mean score, breaking class ties by class ID.
   These are scores, not a guarantee of calibrated probabilities.
 - Average matched boxes and use the majority of matched masks, including
-  pixel ties at 0.50; apply same-class box NMS0.70 and the fixed final cutoff.
+  pixel ties at 0.50; apply same-class box NMS 0.70 and the fixed final cutoff.
 
 The same rule applies to bootstrap and ordinary ensembles. Its missing-member
 penalty may lower recall; it must be evaluated without post-pilot threshold
@@ -179,7 +179,7 @@ The remaining twenty trainings and ensemble inference are later blocks.
 
 ## Numerical post-run review (2026-09-11)
 
-The five authorized seed17 pilot trainings and five fixed evaluations completed
+The five authorized seed 17 pilot trainings and five fixed evaluations completed
 in one invocation, 14,920.96 seconds (4 h 8 min 41 s), within the five-hour limit.
 Training itself took 246.92 minutes. Post-run verification passes all 89 registered
 hashes, 9,726 input files, 3,242 original targets, 160 checkpoint hashes, sequential
@@ -203,11 +203,11 @@ Individual pilot screen: **FAIL_REGISTERED_CRITERIA**. The ordinary control rema
 the reference; no bootstrap member is promoted.
 
 The paired error decomposition is 133 new severe-flag failures and 57 recoveries,
-net +76. Underclassified severe buildings increase 242→312; unmatched severe
-buildings 30→36. Total unmatched buildings slightly decrease 69→65, so the primary
+net +76. Underclassified severe buildings increase 242 → 312; unmatched severe
+buildings 30 → 36. Total unmatched buildings slightly decrease 69 → 65, so the primary
 regression is severity assignment rather than a general loss of building coverage.
 Nonsevere buildings assigned a severe class by the matched prediction decrease
-426→238; this reduction does not meet the recall-first objective. These are
+426 → 238; this reduction does not meet the recall-first objective. These are
 matched-building outcomes, not all detection-level false positives.
 
 Dangerous-FN changes by held-out fold are Kennedy Green +45, San Carlos -7,
@@ -218,7 +218,7 @@ loss caused these outcomes.
 
 The parent scientific decision stays **PENDING** because the three-member ensemble
 has not been evaluated. The accepted plan has 20 new trainings remaining in
-separate manual blocks; the next planned block is the five seed29 bootstrap
+separate manual blocks; the next planned block is the five seed 29 bootstrap
 members. Do not change seeds, bags, thresholds, weights or fusion based on the
 pilot. No subsequent block has been prepared/launched by this numerical review.
 The same 50 visual inputs remain unchanged; human review of the new prediction

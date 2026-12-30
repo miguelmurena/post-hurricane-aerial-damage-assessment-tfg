@@ -194,9 +194,9 @@ tradeoff in the observed predictions. It does not establish that the sampler
 alone would reproduce the same tradeoff under other seeds or disasters.
 
 Overall building coverage improves from 0.97872 to 0.98242; missed buildings
-decline from 69 to 57. Dice changes 0.87292→0.87525, foreground mean IoU
-0.79400→0.79548, and mean IoU 0.64033→0.64009. Detection-calibration ECE changes
-0.39614→0.38199 and Brier score 0.40018→0.38622; these are diagnostic detection
+decline from 69 to 57. Dice changes 0.87292 → 0.87525, foreground mean IoU
+0.79400 → 0.79548, and mean IoU 0.64033 → 0.64009. Detection-calibration ECE changes
+0.39614 → 0.38199 and Brier score 0.40018 → 0.38622; these are diagnostic detection
 confidence measures, not calibrated four-class probabilities. Complete event,
 source, modality, confusion and per-class IoU results remain in the frozen
 aggregate report.

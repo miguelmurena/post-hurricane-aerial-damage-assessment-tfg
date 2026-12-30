@@ -25,7 +25,7 @@ confidence 0.65 were selected by the registered rule. The formal result is
 −0.02336, beyond the −0.01943 deterioration boundary, with declines in 4/5
 sources. Pooled macro/weighted F1 and balanced accuracy improved slightly
 (+0.00797/+0.01087/+0.01147). Major recall improved +0.01449, destroyed recall
-declined −0.01111, and dangerous false negatives changed 88→87, so the severe
+declined −0.01111, and dangerous false negatives changed 88 → 87, so the severe
 guardrail passed. Coverage, Dice, and foreground mean IoU also improved
 +0.00617/+0.00724/+0.00792. This mixed counterevidence prevents an automatic
 `REJECT`, but one seed cannot `KEEP`; R160 remains unchanged pending Miguel's
@@ -117,7 +117,7 @@ pipeline.
 | Logical candidate | Frozen definition | Scope | Current decision |
 |---|---|---|---|
 | `Y8-UAV-A01-FLIPS-HV-R160` | Independent exact horizontal and vertical flips, each with probability 0.5; four possible states: identity, H, V, H+V | TRAIN only | `NEEDS FULL DATA — STRONG IMPROVEMENT ELIGIBLE FOR FIVE-SEED CONFIRMATION` (seeds 17/29/43; not `KEEP`) |
-| `Y8-UAV-A01-ROT3-R160` | Probability 0.5; angle uniformly sampled from −3° to +3° when applied; rotate image, alpha validity, and polygon together; fit the complete 160px source canvas inside the output | TRAIN only | `NEEDS FULL DATA — INCONCLUSIVE` (seeds 17/29/43 complete; not `KEEP`; no pipeline effect) |
+| `Y8-UAV-A01-ROT3-R160` | Probability 0.5; angle uniformly sampled from −3° to +3° when applied; rotate image, alpha validity, and polygon together; fit the complete 160 px source canvas inside the output | TRAIN only | `NEEDS FULL DATA — INCONCLUSIVE` (seeds 17/29/43 complete; not `KEEP`; no pipeline effect) |
 | `Y8-UAV-A07-GAUSSIAN-R160` | Probability 0.5; independent zero-mean Gaussian RGB noise with one frozen level, σ=2 on the 0–255 scale; alpha-invalid RGB remains black | TRAIN only | Formal: `NEEDS FULL DATA — LARGE DETERIORATION` (seed 17; 4/5 sources decline; severe guardrail passes). Operational: `REJECT`; R160 retained and no later Gaussian seed authorized. |
 
 Random parameters are derived from the transform protocol, logical candidate,

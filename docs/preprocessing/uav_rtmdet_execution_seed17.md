@@ -1,4 +1,4 @@
-# RTMDet-Ins-Tiny: manual five-source experiment, seed17
+# RTMDet-Ins-Tiny: manual five-source experiment, seed 17
 
 This execution protocol extends the immutable 2026-10-17 preparation snapshot.
 It does not rewrite its receipts. Execution status and authorizations are in
@@ -29,19 +29,19 @@ research, with provenance/size/full SHA256 recorded; no redistribution is planne
 
 - Five existing source folds; each building evaluated once, after training on
   the other four sources. Exact manifests, groups, RGB, alpha and historical
-  Pillow9 target masks are verified before execution.
-- Seed17, 30 complete epochs per fold, fixed epoch30 for evaluation; no early
+  Pillow 9 target masks are verified before execution.
+- Seed 17, 30 complete epochs per fold, fixed epoch 30 for evaluation; no early
   stopping, best-epoch choice, threshold search, retry or automatic resume.
 - Native RTMDet-Ins-Tiny, four damage classes, full-model fine-tuning from the
   official COCO checkpoint. Only the final class-prediction tensors are newly
   initialized; backbone, neck, box and dynamic-mask tensors must transfer.
-- Isolated arm64 Python3.11.10 / PyTorch2.1.2 / torchvision0.16.2 / MMCV2.1.0 /
-  MMEngine0.10.7 / MMDetection3.3.0. Original YOLO environment remains separate.
-- CPU, four threads, batch16, workers0, fp32 and deterministic algorithms.
-- AdamW, learning rate0.00025 (= official0.004 scaled from batch256 to16),
-  weight decay0.05, zero decay for normalization/bias parameters,
-  betas(0.9,0.999), epsilon1e-8. Linear three-epoch warmup from factor0.001,
-  then cosine to factor0.05 at the last step. No EMA or gradient clipping.
+- Isolated arm64 Python 3.11.10 / PyTorch 2.1.2 / torchvision 0.16.2 / MMCV 2.1.0 /
+  MMEngine 0.10.7 / MMDetection 3.3.0. Original YOLO environment remains separate.
+- CPU, four threads, batch 16, workers 0, fp32 and deterministic algorithms.
+- AdamW, learning rate 0.00025 (= official 0.004 scaled from batch 256 to 16),
+  weight decay 0.05, zero decay for normalization/bias parameters,
+  betas(0.9,0.999), epsilon 1e-8. Linear three-epoch warmup from factor 0.001,
+  then cosine to factor 0.05 at the last step. No EMA or gradient clipping.
   This short-data schedule is registered prospectively, not tuned on held-out
   scores. It does not reproduce the public 300-epoch COCO augmentation recipe.
 - Native QualityFocal/GIoU/Dice losses and dynamic soft-label assignment.
@@ -64,14 +64,14 @@ only when >50% of the polygon is invalid. Exact historical raster masks are
 reused, not redrawn by the newly installed Pillow version. Invalid anchor centers
 are excluded from native assignment/classification/regression. Dynamic-mask
 Dice masks both sigmoid probabilities and target before its numerator and
-denominator, using the native stride4 sampling. All-valid inputs reproduce the
+denominator, using the native stride 4 sampling. All-valid inputs reproduce the
 unmodified native losses exactly. Artificial tests check zero invalid-pixel
 gradient, invalid-target invariance and full native backward/inference.
 
 `predict_rgb(model, rgb)` accepts only RGB. Target geometry, alpha and class enter
 evaluation after prediction. Native output masks retain 160x160 geometry. Scores
-are retained from0.001 for diagnostic AP/calibration, with NMS IoU0.7, maximum300
-detections and mask threshold0.5. Primary confidence/matching mask-IoU are both
+are retained from 0.001 for diagnostic AP/calibration, with NMS IoU 0.7, maximum 300
+detections and mask threshold 0.5. Primary confidence/matching mask-IoU are both
 0.5. Extra and missed instances retain the same penalties as the YOLO evaluator.
 Diagnostic threshold curves cannot select the reported operating threshold.
 
@@ -80,16 +80,16 @@ Diagnostic threshold curves cannot select the reported operating threshold.
 The owner starts one technical first-fold train epoch and one validation-loss
 pass. No quality metrics are used. Training/validation batch cost projects the
 five complete 30-epoch rounds, with a checkpoint-save allowance. Science starts
-only if the projection is <=1.5 times the historical16,051.5054 seconds (about
-6h41m). This estimate excludes final inference, may change with thermal load and
+only if the projection is <=1.5 times the historical 16,051.5054 seconds (about
+6 h 41 min). This estimate excludes final inference, may change with thermal load and
 is not a guaranteed elapsed-time limit. No mid-science time-based truncation is
 used. The technical model is discarded; all scientific folds initialize afresh.
 
 Only the final model+optimizer checkpoint per fold is saved, with per-epoch
-losses, counts, model hashes and curves for all30 epochs. Individual earlier
+losses, counts, model hashes and curves for all 30 epochs. Individual earlier
 epoch checkpoints are not retained. This storage change does not affect fixed
-epoch30 selection; it limits possible later retrospective analysis. At least
-4GiB free is required at launch and1GiB before each fold. Existing artifacts are
+epoch 30 selection; it limits possible later retrospective analysis. At least
+4 GiB free is required at launch and 1 GiB before each fold. Existing artifacts are
 never deleted to make room. Masks are packed and compressed; all data, weights,
 checkpoints, curves and reports remain under ignored `outputs/` paths.
 
@@ -111,7 +111,7 @@ bash scripts/run_uav_rtmdet.sh all
 
 Keep the Mac connected to power with the lid open and Terminal running.
 The launcher uses `caffeinate -i` on macOS, checks the expected branch and all
-pins, reports timing, and conditionally runs5x30 epochs. It consumes bounded
+pins, reports timing, and conditionally runs 5x30 epochs. It consumes bounded
 manual timing/science authorizations. It never enables assistant scientific
 execution, other models/seeds, partial reruns, Git operations or Laura access.
 On failure it preserves partial outputs and requires review before retry.

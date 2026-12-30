@@ -9,15 +9,15 @@ timing repeat, another seed, another candidate, or access to Hurricane Laura.
 
 ## Controlled question
 
-R256 isolates input resolution. The control is `Y8-UAV-B00` at 96px. Both use
+R256 isolates input resolution. The control is `Y8-UAV-B00` at 96 px. Both use
 the original released building polygon, zero context margin, the same 3,242
 building identities, the same 2,270 TRAIN / 972 VALIDATION roles, the same
 weights, CPU settings, alpha policy and zero augmentation. The only intended
-experimental change is the padded square canvas from 96px to 256px.
+experimental change is the padded square canvas from 96 px to 256 px.
 
 Dataset-specific hypothesis: the larger canvas may preserve real roof and
-facade texture that is lost at 96px and improve damage classification. Main
-risk: 256px may only add interpolation and computation, because some small
+facade texture that is lost at 96 px and improve damage classification. Main
+risk: 256 px may only add interpolation and computation, because some small
 native crops are upsampled and therefore gain no new information.
 
 ## Why the timing epoch is required
@@ -65,7 +65,7 @@ projection is 192.7345 minutes (about 3 hours 13 minutes), inside the
 registered 60-to-240-minute approval band and below the hard stop.
 
 All safety checks pass: one epoch, one epoch checkpoint, the same 3,242
-population and roles, seed 17, initial weights, 256px resolution, zero margin,
+population and roles, seed 17, initial weights, 256 px resolution, zero margin,
 zero augmentation, zero Laura references/reads, and no contact with the
 parallel M10-R160 job. Model-quality metrics were not extracted or interpreted.
 
@@ -81,13 +81,13 @@ seed 17 and the measured projection of 192.7345 minutes. Seeds 29 and 43, any
 repeat, any other candidate and Hurricane Laura access remain unauthorized.
 
 The scientific preflight checks the timing-report SHA-256, the complete
-3,242-row R256 population, 2,270/972 roles, 256px canvas, zero context margin,
+3,242-row R256 population, 2,270/972 roles, 256 px canvas, zero context margin,
 original-polygon geometry, zero augmentation, frozen weights and environment,
 seed 17, 30 epochs, CPU/AMP-off settings and the final-event seal without
 loading the model or starting an epoch.
 
 The registered primary comparison is R256 versus B00-96. A secondary R256
-versus R160 comparison measures whether the step from 160px to 256px adds
+versus R160 comparison measures whether the step from 160 px to 256 px adds
 incremental value. Both are single-variable resolution comparisons. The run
 will evaluate all 30 epoch checkpoints over the frozen confidence grid and
 report pooled, equal-source, event, class, severe-safety and segmentation
@@ -99,7 +99,7 @@ non-retry handoff. After completion, seeds 29/43 and every later candidate stay
 blocked until Miguel reviews and closes the seed-17 result.
 
 The local scientific preflight passed with 3,242 samples, 2,270 TRAIN, 972
-VALIDATION, 256px, zero margin, seed 17, zero epochs, model not loaded, zero
+VALIDATION, 256 px, zero margin, seed 17, zero epochs, model not loaded, zero
 Laura references/reads and no contact with M10-R160. The only remaining
 authorized action is one `--stage all` execution.
 
@@ -121,7 +121,7 @@ Against the active R160 base, the result is mixed. Equal-source macro F1 falls
 F1 is effectively tied (+0.00020). R256 improves combined severe recall
 +0.08772 and reduces dangerous false negatives by 20, but minor-damage recall
 falls -0.13495, building coverage -0.02160, Dice -0.02409 and foreground mIoU
--0.02583. Thus 256px trades source-balanced/minor/coverage/segmentation
+-0.02583. Thus 256 px trades source-balanced/minor/coverage/segmentation
 performance for better severe-damage safety in seed 17.
 
 Scientific recommendation: do not select R256 or close it as the winner from
@@ -210,7 +210,7 @@ candidate and final-event access remain unauthorized.
 
 Miguel reviewed the three-seed trade-off and closed the resolution-only P06
 decision. The selected configuration for the current YOLO pipeline is
-`Y8-UAV-R160`: 160px, original released polygon, zero context margin, aspect
+`Y8-UAV-R160`: 160 px, original released polygon, zero context margin, aspect
 ratio preserved, symmetric black padding, bilinear RGB, nearest-neighbour
 validity and zero augmentation.
 

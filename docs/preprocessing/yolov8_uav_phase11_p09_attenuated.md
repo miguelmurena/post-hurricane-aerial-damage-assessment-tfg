@@ -62,7 +62,7 @@ The fail-closed preflight passed on 2026-08-17:
 
 - 3,242 exact development cases and the 2,270/972 roles confirmed;
 - exact-label P09 v2 profile and all input hashes confirmed;
-- 30 epochs, seed 17, 96px, batch 16, CPU, AMP off and random augmentation
+- 30 epochs, seed 17, 96 px, batch 16, CPU, AMP off and random augmentation
   zero confirmed;
 - timing report and its 51.8615-minute projection confirmed;
 - model not loaded and epochs started: 0;
@@ -170,7 +170,7 @@ hash-frozen YOLO label. It:
 - leaves geometry, labels, groups, population, split, margin, input size, and
   augmentation unchanged.
 
-The fixed control is `Y8-UAV-B00`: original polygon, zero added margin, 96px,
+The fixed control is `Y8-UAV-B00`: original polygon, zero added margin, 96 px,
 RGB/255, UAV-P01 validity, and zero augmentation.
 
 ## Corrected boundary implementation

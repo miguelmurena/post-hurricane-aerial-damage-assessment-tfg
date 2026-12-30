@@ -2,9 +2,9 @@
 
 Miguel requested the same experiment in two terminal commands, with results
 unchanged by the pause. The pause is at an independent fold boundary, after
-fold3 has completed30 epochs, fixed evaluation and artifact verification.
-Session1 runs folds1–3; session2 runs folds4–5. Each fold already starts a new
-model/AdamW optimizer from the same official checkpoint and seed17. No trained
+fold 3 has completed 30 epochs, fixed evaluation and artifact verification.
+Session 1 runs folds 1–3; session 2 runs folds 4–5. Each fold already starts a new
+model/AdamW optimizer from the same official checkpoint and seed 17. No trained
 state crosses fold boundaries. No epoch, learning-rate, optimizer, mask,
 augmentation, source population or evaluation rule changes.
 
@@ -12,27 +12,27 @@ augmentation, source population or evaluation rule changes.
 
 The scientific recipe remains the exact hash-verified
 `configs/uav_rtmdet_execution_seed17.json`; the new configuration only schedules
-its five complete rounds into3+2. All3,242 buildings still receive one held-out
-evaluation. The primary reference is YOLO pooled/global macroF1
-0.42357982120034654. The final combined report is produced only after all5 rounds.
+its five complete rounds into 3+2. All 3,242 buildings still receive one held-out
+evaluation. The primary reference is YOLO pooled/global macro F1
+0.42357982120034654. The final combined report is produced only after all 5 rounds.
 
 This owner request supersedes the total-cost refusal for this new two-session
 scope. The old <=1.5x launch, failed timing receipt, technical checkpoint and all
 historical registrations remain closed/unchanged. No new timing epoch is run.
-The previous9.4386h total training/validation estimate remains: approximately
-5.49h for session1 and3.95h for session2, plus fixed inference/scoring/checks.
+The previous 9.4386 h total training/validation estimate remains: approximately
+5.49 h for session 1 and 3.95 h for session 2, plus fixed inference/scoring/checks.
 Splitting does not reduce total work; durations can vary. There is no automatic
-wall-clock truncation within a session and no automatic start of session2.
-Disk admission requires4GiB before session1 and2GiB before session2, accounting
-for its two remaining folds; each fold still requires at least1GiB free.
+wall-clock truncation within a session and no automatic start of session 2.
+Disk admission requires 4 GiB before session 1 and 2 GiB before session 2, accounting
+for its two remaining folds; each fold still requires at least 1 GiB free.
 Existing outputs are never deleted to satisfy these checks.
 
-Only owner terminal execution of these5 trainings/150 epochs is authorized.
+Only owner terminal execution of these 5 trainings/150 epochs is authorized.
 Assistant scientific execution, extra model/seed, within-fold resume, partial
 retry, backend change, downloads, installation, Git and Laura remain excluded.
 An interrupted session preserves its files and closes both remaining gates;
-it requires review before any retry. A planned stop after full session1 is a
-successful pause, and session2 is already within the requested scope.
+it requires review before any retry. A planned stop after full session 1 is a
+successful pause, and session 2 is already within the requested scope.
 
 ## Preservation and checks
 
@@ -40,20 +40,20 @@ New ignored output root:
 `outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/split_execution_20261020/`.
 The original runner/adapter/evaluator/config remain unchanged. The new runner
 reuses the original initialization, epoch implementation, deterministic loader,
-native losses and saved-mask evaluator. All49 versions, source/config/weight
+native losses and saved-mask evaluator. All 49 versions, source/config/weight
 hashes, full data/group separation and historical registration are checked.
 
-Each complete fold has a manifest of checkpoint,30-epoch history/curves,
-predictions, packed masks and other output hashes. Session2 verifies all3
+Each complete fold has a manifest of checkpoint, 30-epoch history/curves,
+predictions, packed masks and other output hashes. Session 2 verifies all 3
 completed folds, masks and provenance before training. Changed source, model,
-recipe, data or session1 outputs cause a stop. Repeating a completed command
+recipe, data or session 1 outputs cause a stop. Repeating a completed command
 performs verification without retraining. A partial round is never reused.
 The second session does not load the first session's optimizer: its two folds
 start fresh, exactly as they would in an uninterrupted five-fold loop.
 
 The equivalence check uses the actual pinned RTMDet native model, official
-checkpoint and30 epochs on artificial images. It compares five uninterrupted
-rounds with3+2 rounds in fresh processes: every epoch model hash/loss, final
+checkpoint and 30 epochs on artificial images. It compares five uninterrupted
+rounds with 3+2 rounds in fresh processes: every epoch model hash/loss, final
 optimizer tensors, RGB-only predictions, saved masks and grouped metrics must
 match exactly. Timing, process IDs and checkpoint ZIP container metadata are
 not numerical results. This verifies the scheduling change in the current CPU

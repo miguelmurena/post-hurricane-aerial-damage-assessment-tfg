@@ -18,10 +18,10 @@ full detector, UAV imagery, real-data timing, scientific training or final-event
 access was used. All new execution permissions are closed after completion.
 
 Installed under ignored `outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/environment/`:
-portable arm64 Python3.11.10, PyTorch2.1.2, torchvision0.16.2, NumPy1.26.4,
-MMCV2.1.0, MMEngine0.10.7 and MMDetection3.3.0. The original `.venv`, Python
+portable arm64 Python 3.11.10, PyTorch 2.1.2, torchvision 0.16.2, NumPy 1.26.4,
+MMCV 2.1.0, MMEngine 0.10.7 and MMDetection 3.3.0. The original `.venv`, Python
 installation and native-model registration were preserved. Direct constraints:
-`configs/uav_rtmdet_environment_constraints.txt`; complete49-distribution version
+`configs/uav_rtmdet_environment_constraints.txt`; complete 49-distribution version
 inventory: `requirements-rtmdet-feasibility-lock.txt`. The latter is not a
 platform-independent binary lock: MMCV needs the documented local CPU wheel.
 
@@ -35,13 +35,13 @@ is consumed, so re-running the artificial checks requires a new explicit scope.
 
 The published Python and MMCV source hashes were verified. Building required
 existing SDK C++ include/sysroot paths and `-Wno-invalid-specialization` for
-older PyTorch headers with Apple clang21. A build-process-only wrapper forced
+older PyTorch headers with Apple clang 21. A build-process-only wrapper forced
 CPU instead of auto-selecting MPS. No system toolchain or upstream source code
 was changed;531 non-generated source files match the official archive. Preserve
 these platform-specific build limitations: successful CPU components do not
 establish MPS support, full-model correctness, speed or UAV accuracy.
 
-The inspected native recipe uses SyncBN and mean/std normalization in0–255
+The inspected native recipe uses SyncBN and mean/std normalization in 0–255
 units. Their CPU/four-class/alpha-safe adaptation remains unimplemented and must
 be validated before use. The new framework/PyTorch versions also mean a future
 experiment compares complete adapted systems, not architecture alone under an
@@ -51,13 +51,13 @@ Local receipts, exact commands, logs, downloads, wheel hashes and eight-check
 JSON: `outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/environment_setup_20261017/`.
 All binaries/build files stay ignored. No data or credentials were added to
 versionable paths. Available disk space was checked during installation; the
-storage/checkpoint budget must be reviewed before the150-epoch scientific block.
+storage/checkpoint budget must be reviewed before the 150-epoch scientific block.
 No unrelated files were removed.
 
 Next: prepare the native four-class/alpha-valid adapter. Any official pretrained
 weight acquisition and real-weight compatibility check, actual timing and manual
 five-fold training still require their own bounded authorization. The global
-comparator stays0.4235798212 over3242 held-out buildings/five4+1 rounds.
+comparator stays 0.4235798212 over 3242 held-out buildings/five 4+1 rounds.
 
 The preparation configuration and two original receipts are retained as frozen
 pre-installation evidence. Their old source hashes include the earlier version
@@ -111,14 +111,14 @@ and severe omissions may remain the limiting problem. Existing overfitting
 signals also apply when considering a new model.
 
 Keep original tight crops, zero context, R160, alpha > 0, black invalid RGB,
-IGNORE255 and rejection only when more than 50% of the building polygon is
-alpha-invalid. Reuse exact historical Pillow9 target masks; do not rasterize
+IGNORE 255 and rejection only when more than 50% of the building polygon is
+alpha-invalid. Reuse exact historical Pillow 9 target masks; do not rasterize
 again with another Pillow version. No contrast, denoising, shadows, flips,
 mosaic, random resizing/cropping, class resampling or loss search.
 
-Proposed execution: CPU/fp32/four threads, batch16/workers0, seed17, fixed final
-epoch30, no early stopping or best-checkpoint selection, confidence0.50 and
-mask-match0.50. Native loss/optimizer/scheduler, CPU normalization and any SyncBN
+Proposed execution: CPU/fp32/four threads, batch 16/workers 0, seed 17, fixed final
+epoch 30, no early stopping or best-checkpoint selection, confidence 0.50 and
+mask-match 0.50. Native loss/optimizer/scheduler, CPU normalization and any SyncBN
 conversion must be specified and reviewed before scientific launch. Native RGB
 affine normalization is a model adapter; it must not change crop geometry.
 No unreviewed upstream augmentation or implicit pretrained-backbone download.
@@ -134,17 +134,17 @@ that this adapter is already implemented or compatible.
 Primary requested comparison: pooled macro F1 must exceed **0.4235798212**.
 Preserve the existing safety criteria: combined severe recall must improve over
 **0.6406869221**, severe misses must not exceed **272**, equal-source macro F1
-must not fall by more than0.01, and supported major/destroyed source/class cells
-(n>=20) must not lose more than0.05 recall. Idalia has just one destroyed case;
-report it descriptively. Report all false alerts; the YOLO baseline has597.
+must not fall by more than 0.01, and supported major/destroyed source/class cells
+(n>=20) must not lose more than 0.05 recall. Idalia has just one destroyed case;
+report it descriptively. Report all false alerts; the YOLO baseline has 597.
 A macro F1 improvement alone does not satisfy the severe-damage safeguards.
 The MobileNet hybrid's0.51657 remains an additional classification comparator;
 surpassing YOLO does not automatically establish the best existing system.
 
 Measure matched CPU training work before committing to the scientific block.
-The proposed accepted time budget is at most1.5 times YOLO's corresponding
-duration. Historical five-fold training was16,051.51s (~4h27m), giving a
-prospective training budget24,077.26s (~6h41m), excluding final inference.
+The proposed accepted time budget is at most 1.5 times YOLO's corresponding
+duration. Historical five-fold training was 16,051.51 s (~4 h 27 min), giving a
+prospective training budget 24,077.26 s (~6 h 41 min), excluding final inference.
 This is an acceptance budget, not a forecast or a mid-run stopping rule.
 Warm-up, backward/optimizer, validation, checkpoints, final inference and memory
 must be recorded separately under aligned conditions. No NVIDIA inference
@@ -158,23 +158,23 @@ KEEP from one seed. Further seeds require separate authorization.
 
 ## Isolated dependency feasibility and consent
 
-Local metadata inspection found Python3.13.2, PyTorch2.13.0 and torchvision0.28.0
+Local metadata inspection found Python 3.13.2, PyTorch 2.13.0 and torchvision 0.28.0
 in the arm64 project environment, with no MMCV/MMEngine/MMDetection installed.
-No Python3.10–3.12 executable was found in the inspected PATH or the framework
+No Python 3.10–3.12 executable was found in the inspected PATH or the framework
 version directory. This is a scoped inventory, not a whole-disk absence claim.
 
-Proposed isolated stack: arm64 Python3.11, PyTorch2.1.2, torchvision0.16.2,
-NumPy1.26.4, MMCV2.1.0, MMEngine0.10.7 and MMDetection3.3.0, plus their runtime
+Proposed isolated stack: arm64 Python 3.11, PyTorch 2.1.2, torchvision 0.16.2,
+NumPy 1.26.4, MMCV 2.1.0, MMEngine 0.10.7 and MMDetection 3.3.0, plus their runtime
 and compilation dependencies. These are **direct constraints, not a verified
 full dependency lock**. Resolve and record every installed version before use.
 Install only under the ignored candidate environment, preserving `.venv` and
 the existing Python/system environments. A separate native Python runtime is
 needed; do not repurpose the system's x86_64 Python or replace project packages.
 
-MMDetection3.3.0 requires MMCV<2.2.0; the latest MMCV is not interchangeable.
+MMDetection 3.3.0 requires MMCV<2.2.0; the latest MMCV is not interchangeable.
 Full MMCV CPU operators must be built and tested; `mmcv-lite` is insufficient.
 Upstream provides an Apple Silicon/macOS build path, but actual success here
-remains unverified. Proposed MMCV2.1.0 source SHA256:
+remains unverified. Proposed MMCV 2.1.0 source SHA256:
 `d387bcab66b467479b6660310e23746cfc79c6e57acf04094680adb499a5cd3f`.
 
 Next separate consent: download/install this isolated runtime and dependencies,

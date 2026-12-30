@@ -18,15 +18,15 @@ and meshgrid deprecation warnings did not cause the stop.
 The projection exceeds the ceiling by 41.12%. Both the ceiling and projection
 exclude final scientific inference; the projection is an estimate from one
 technical epoch and can vary with hardware load. The measured technical block
-took approximately 3m28s, excluding startup and preflight verification.
+took approximately 3m28 s, excluding startup and preflight verification.
 
 Review independently recomputed the five-fold projection from the frozen fold
-sizes and measured batch costs, checked the exact 1.5 ratio, verified all34
+sizes and measured batch costs, checked the exact 1.5 ratio, verified all 34
 registered source hashes, and confirmed there is no scientific output directory
 or completion record. No additional model execution was needed for this review.
 The technical checkpoint is preserved and cannot initialize a scientific fold.
 
-The global YOLO macro F1 comparator remains0.42357982120034654 across3,242
+The global YOLO macro F1 comparator remains 0.42357982120034654 across 3,242
 buildings. There is no RTMDet scientific macro F1, severe-class quality result,
 minority-class effect or comparative visual result from this technical epoch.
 The timing outcome cannot establish whether RTMDet would improve accuracy.

@@ -6,9 +6,9 @@ is [the five-source full-training hybrid protocol](uav_hybrid_finetune_seed17.md
 Its new configuration does not replace these completed results.
 
 Current progress (2026-10-06): shared segmentation and both classifiers completed
-and independently reviewed. DINOv3 completed20:08–20:09 with one frozen encoder
-extraction and one30-epoch seed17 linear head, fixed epoch30. All artifacts,
-paired populations, masks, probabilities, predictions and988-case metrics verify
+and independently reviewed. DINOv3 completed 20:08–20:09 with one frozen encoder
+extraction and one 30-epoch seed 17 linear head, fixed epoch 30. All artifacts,
+paired populations, masks, probabilities, predictions and 988-case metrics verify
 without executing a model; independent decision-metric arithmetic also passes.
 
 | System | Macro F1 | Severe recall | Severe misses | Severe false alerts |
@@ -22,10 +22,10 @@ than MobileNet, but both hybrids fail three of four preregistered safeguards
 against YOLO. Retain YOLO as the reference for this source/seed; formal decision
 **PENDING**, no automatic pipeline adoption or claim about unseen events.
 
-The unchanged shared3,242-case cache reproduces the historical YOLO results;
-all2,254 TRAIN buildings have usable proposals and no class/source exclusions.
-Stage runtimes before completion verification: segmentation75.2536s,
-MobileNet102.3507s, DINO57.8150s. Both failed segmentation attempts are preserved.
+The unchanged shared 3,242-case cache reproduces the historical YOLO results;
+all 2,254 TRAIN buildings have usable proposals and no class/source exclusions.
+Stage runtimes before completion verification: segmentation 75.2536 s,
+MobileNet 102.3507 s, DINO 57.8150 s. Both failed segmentation attempts are preserved.
 **All stages in the prepared scope are complete.** No new training or inference
 is pending. Optional offline reconstruction of the saved results:
 
@@ -39,7 +39,7 @@ Named commands use that preference, without an input prompt or confirmation
 word. Reissuing a completed scientific-stage command verifies its saved result
 and does not repeat that stage. The `verify` command reconstructs the comparison
 offline; expected: `REVISIÓN OFFLINE; ningún modelo ejecutado` and the report
-path. Both hybrids and YOLO include all988 buildings, misses and extra proposals.
+path. Both hybrids and YOLO include all 988 buildings, misses and extra proposals.
 
 Prepared 2026-10-06. ID `UAV-HYBRID-SINGLE-KENNEDY-R160-S17`.
 Scientific decision **PENDING**. Miguel requested preparation of these two
@@ -56,7 +56,7 @@ over the existing YOLOv8 damage head while preserving the same localization?
 
 | System | Localization | Damage classification |
 |---|---|---|
-| Historical reference | Completed Kennedy YOLOv8n-seg, fixed epoch30 | Original four-class YOLO head |
+| Historical reference | Completed Kennedy YOLOv8n-seg, fixed epoch 30 | Original four-class YOLO head |
 | Hybrid MobileNet | Exact same frozen YOLO checkpoint/proposals | Frozen MobileNetV3 Small ImageNet1K V1 + one new linear head |
 | Hybrid DINO | Exact same frozen YOLO checkpoint/proposals | Frozen DINOv3 ViT-S/16 LVD-1689M + one new linear head |
 
@@ -87,12 +87,12 @@ and acquisition provenance remain applicable. Pretraining overlap is unknown.
 Use the same first whole-source fold as the completed YOLO26/YOLO11 comparisons:
 2,254 TRAIN buildings from four development sources and 988 VALIDATION buildings
 from Kennedy Green, Hurricane Ian. Validation support is 365/403/196/24 for
-no/minor/major/destroyed damage. Seed17; fixed epoch30, confidence0.50 and
-ignore-aware mask matching IoU0.50. All 988 validation buildings count.
+no/minor/major/destroyed damage. Seed 17; fixed epoch 30, confidence 0.50 and
+ignore-aware mask matching IoU 0.50. All 988 validation buildings count.
 Do not compare a Kennedy score with the historical pooled five-fold scores.
 
 Reuse the frozen manifests, identity/source/equivalent/duplicate grouping,
-RGB/validity/labels and exact Pillow9 target masks. Source and group separation
+RGB/validity/labels and exact Pillow 9 target masks. Source and group separation
 is re-audited; no final-event assets are opened. Hurricane Laura remains sealed.
 One source and one seed cannot establish unseen-event generalization or a final
 architecture choice. A 10/20/30% subset would change the already registered
@@ -110,19 +110,19 @@ No YOLO training. Load only the completed Kennedy TRAIN-only checkpoint
 `epoch29.pt`, representing the 30th training epoch, verified by full SHA256.
 It used the held-out source only for diagnostics; neither checkpoint nor
 threshold was selected from that source. Infer each of the 3,242 development
-inputs once with the historical CPU/batch16/R160 recipe: proposal floor0.001,
-NMS IoU0.70, max300, retina masks, standard head. Cache actual masks, original
+inputs once with the historical CPU/batch 16/R160 recipe: proposal floor 0.001,
+NMS IoU 0.70, max 300, retina masks, standard head. Cache actual masks, original
 YOLO scores and proposal order. Both classifiers reuse this exact cache.
 
 Historical raw YOLO masks were not archived, so preparation required a separate
 manual segmentation stage to materialize predicted ROIs. That stage is now
 completed and verified. Before any classifier runs, saved validation masks must reconstruct the historical
 coverage, confusion matrix, severe recall, F1, balanced accuracy and IoU/Dice
-within the registered strict tolerance1e-8. Any mismatch stops for review;
+within the registered strict tolerance 1e-8. Any mismatch stops for review;
 do not silently replace the baseline, change the inference recipe or retry.
 Real-checkpoint reinference parity passed on all registered metric groups.
 
-Classifier input is the **bounding box of the predicted mask**, fit inside160
+Classifier input is the **bounding box of the predicted mask**, fit inside 160
 with bilinear RGB, nearest-neighbor validity, centered black padding, and black
 invalid RGB reset after resizing. RGB outside the predicted polygon but inside
 that box remains visible. No GT box fallback, GT masking, exterior attenuation,
@@ -143,7 +143,7 @@ or introduce fallback after observing that result. Both heads have the same
 selected TRAIN IDs. These proposals are **in-sample within TRAIN**, not
 cross-fitted. This can make their quality more optimistic than held-out
 proposals; it is a train/validation distribution limitation, not permission to
-use validation for fit. Completed segmentation retained all2,254 TRAIN buildings,
+use validation for fit. Completed segmentation retained all 2,254 TRAIN buildings,
 with zero exclusions in every source/class cell and no fallback.
 
 At validation classify **every** cached proposal, including unmatched false
@@ -162,10 +162,10 @@ frozen timm `vit_small_patch16_dinov3.lvd1689m`, average final patch tokens,
 384 dimensions, excluding CLS/register prefix. Strict local weight load;
 no random pretrained fallback or implicit Hub access.
 
-Train one Linear(C,4) per encoder: CPU/fp32/4threads, batch16, seed17,
-30 epochs, unweighted cross entropy, AdamW lr0.001/wd0.0001,
-cosine schedule to0.00001, without-replacement epoch shuffle, no augmentation
-or feature standardization. Save all30 head checkpoints and loss curves.
+Train one Linear(C, 4) per encoder: CPU/fp32/4 threads, batch 16, seed 17,
+30 epochs, unweighted cross entropy, AdamW lr 0.001/wd 0.0001,
+cosine schedule to 0.00001, without-replacement epoch shuffle, no augmentation
+or feature standardization. Save all 30 head checkpoints and loss curves.
 Held-out loss is logging-only on detected target proposals, with its denominator
 explicit. No early stopping, best-checkpoint selection, threshold selection,
 loss grid, balancing, shadows, flips or retrospective adjustments.
@@ -213,13 +213,13 @@ or changed resources stop; there is no automatic acquisition or overwrite.
 
    It starts directly, without any confirmation word. Expected:
    `REVISIÓN OFFLINE; ningún modelo ejecutado` and the absolute `resultado_es.md`
-   path. The report contains YOLO and both hybrids on988 cases. This command
+   path. The report contains YOLO and both hybrids on 988 cases. This command
    does not train or execute a model. Review the recorded tradeoffs before
    defining any new scientific experiment.
 
 Budget: one shared 3,242-case YOLO inference pass, two encoder extractions and
 two classifier trainings, 60 total head epochs; zero new YOLO trainings.
-Shared segmentation runtime75.25s; MobileNet102.35s; DINO57.82s. Reissuing a
+Shared segmentation runtime 75.25 s; MobileNet 102.35 s; DINO 57.82 s. Reissuing a
 completed stage only verifies its saved result.
 If a stage is interrupted or prints `DETENIDO`, preserve its files and share
 the message; partial stages block retry/resume and further stages until reviewed.
@@ -228,9 +228,9 @@ Git mutation, publication or deployment.
 
 ## DINO completed and both hybrids independently reviewed — 2026-10-06
 
-Miguel's direct DINO command completed20:08–20:09, without a typed confirmation.
-One frozen DINOv3 ViT-S/16 LVD1689M extraction and one30-epoch seed17 linear head,
-fixed epoch30. All prepared stages now completed and reviewed; no remaining
+Miguel's direct DINO command completed 20:08–20:09, without a typed confirmation.
+One frozen DINOv3 ViT-S/16 LVD1689M extraction and one 30-epoch seed 17 linear head,
+fixed epoch 30. All prepared stages now completed and reviewed; no remaining
 stage in this scope. Scientific decision **PENDING**. Both hybrids fail three
 of four registered safeguards; retain YOLO as this source/seed reference.
 DINO has the highest observed macro F1 here, not an adopted final architecture.
@@ -253,16 +253,16 @@ DINO has the highest observed macro F1 here, not an adopted final architecture.
 DINO versus YOLO: macro F1+0.19458892, weighted F1+0.13560899, balanced
 accuracy+0.07983214, severe recall−0.09545455, severe misses+21, severe false
 alerts−197. DINO versus MobileNet: macro F1+0.12232893, severe recall+0.18636364,
-41 fewer severe misses and14 more false alerts. DINO false alerts113=76 matched
-safe buildings+37 unmatched detections; YOLO310=238+72, MobileNet99=68+31.
+41 fewer severe misses and 14 more false alerts. DINO false alerts 113=76 matched
+safe buildings+37 unmatched detections; YOLO 310=238+72, MobileNet 99=68+31.
 These are recorded tradeoffs, not permission to change thresholds or priorities.
 
-Paired severe-case audit against YOLO (same220 targets):106 detected by both,
-44 detected only by YOLO,23 detected only by DINO,47 missed by both. The net21
+Paired severe-case audit against YOLO (same 220 targets):106 detected by both,
+44 detected only by YOLO, 23 detected only by DINO, 47 missed by both. The net 21
 additional misses therefore include both rescued and newly missed cases.
-Against MobileNet:72 detected by both,16 only by MobileNet,57 only by DINO,
-75 missed by both. Fixed masks/confidences are identical for all3,024 proposals;
-all988 targets,20 localization misses and131 unmatched eligible detections count.
+Against MobileNet:72 detected by both, 16 only by MobileNet, 57 only by DINO,
+75 missed by both. Fixed masks/confidences are identical for all 3,024 proposals;
+all 988 targets, 20 localization misses and 131 unmatched eligible detections count.
 
 | Class | Support | DINO precision | DINO recall | DINO F1 | YOLO recall | MobileNet recall |
 |---|---:|---:|---:|---:|---:|---:|
@@ -271,8 +271,8 @@ all988 targets,20 localization misses and131 unmatched eligible detections count
 | major damage | 196 | 0.47441860 | 0.52040816 | 0.49635036 | 0.35714286 | 0.28061224 |
 | destroyed | 24 | 0.48148148 | 0.54166667 | 0.50980392 | 0.66666667 | 0.29166667 |
 
-DINO major-class recall improves by0.16326531 (support196), but destroyed recall
-decreases by0.12500000 (support24), breaching the allowed0.05 drop. Severe-recall
+DINO major-class recall improves by 0.16326531 (support 196), but destroyed recall
+decreases by 0.12500000 (support 24), breaching the allowed 0.05 drop. Severe-recall
 improvement and severe-FN non-increase also fail; only the macro F1 floor passes.
 MobileNet fails the same three safeguards, with both severe class cells below
 the floor. Zero TRAIN exclusions in every source/class remain verified.
@@ -290,41 +290,41 @@ DINO confusion matrix, columns no/minor/major/destroyed/missed:
   0   5   6  13   0
 ```
 
-Class-dependent maskAP50/50:95: YOLO0.34483122/0.20363235,
-MobileNet0.24567519/0.14482811, DINO0.38714783/0.20712958. Geometry, coverage,
+Class-dependent maskAP50/50:95: YOLO 0.34483122/0.20363235,
+MobileNet 0.24567519/0.14482811, DINO 0.38714783/0.20712958. Geometry, coverage,
 missed rate and per-true-class foreground IoU remain identical in every pooled/
 source/event/UAS slice; class-dependent AP may change with labels.
-Conditional DINO softmax calibration on968 detected targets excludes20 misses:
+Conditional DINO softmax calibration on 968 detected targets excludes 20 misses:
 ECE15=0.06979234, multiclass-sum Brier=0.54769025, NLL=0.92686470, versus
-MobileNet0.17381737/0.66014145/1.17855407 on the same detected-building population.
+MobileNet 0.17381737/0.66014145/1.17855407 on the same detected-building population.
 These diagnostics are distinct from YOLO detection-confidence calibration.
-Main end-to-end metrics above retain all988 targets and extra detections.
+Main end-to-end metrics above retain all 988 targets and extra detections.
 
-DINO stage runtime57.815033s before completion-verification overhead:
-extraction53.968673s, head fit/checkpoint logging0.891092s, softmax0.001583s;
-process peak RSS317,931,520bytes. Saved cache5278×384, including2254 TRAIN and
-3024 VAL proposals; probabilities3024×4. All30 checkpoints preserved; final
-head metadata epoch30/seed17, weight4×384/bias4. Exact local pretrained weight,
+DINO stage runtime 57.815033 s before completion-verification overhead:
+extraction 53.968673 s, head fit/checkpoint logging 0.891092 s, softmax 0.001583 s;
+process peak RSS 317,931,520 bytes. Saved cache 5278×384, including 2254 TRAIN and
+3024 VAL proposals; probabilities 3024×4. All 30 checkpoints preserved; final
+head metadata epoch 30/seed 17, weight 4×384/bias 4. Exact local pretrained weight,
 frozen/eval extraction provenance and feature-item sequence verify. Both local
 encoders' actual forward compatibility is now observed. These single-run stage
 timings are not a repeated latency benchmark or a joint system inference time.
 
 Same four preregistered overlays and DINO loss curve visually reviewed. Example
-GT classes0/1/2/3 receive0/2/2/3: the minor example is overcalled major; the major
+GT classes 0/1/2/3 receive 0/2/2/3: the minor example is overcalled major; the major
 and destroyed examples receive their exact categories. Four examples do not
-override988-case results. TRAIN loss0.96216 → 0.51565; detected-only VALIDATION
-loss1.11664 → 0.92686, with fluctuations and a persistent gap. Epoch30 remains
+override 988-case results. TRAIN loss 0.96216 → 0.51565; detected-only VALIDATION
+loss 1.11664 → 0.92686, with fluctuations and a persistent gap. Epoch 30 remains
 fixed; no early-stop, alternative checkpoint, balancing, new seed or recipe.
 
 Independent saved-mask/probability/record/metric reconstruction PASS for both
 heads with all model loaders/forwards forbidden. A separate validator recomputes
 confusion, per-class precision/recall/F1, macro/weighted F1, balanced accuracy,
 coverage and severe misses without the project metric helpers: PASS for all
-three systems. Direct confusion arithmetic also verifies129 severe detections,
-91 misses and76 matched-safe false alerts.729 source/weight pins and12,990 input/
+three systems. Direct confusion arithmetic also verifies 129 severe detections,
+91 misses and 76 matched-safe false alerts.729 source/weight pins and 12,990 input/
 reference pins verify; current source/building/equivalent/duplicate separation
 PASS, zero Laura asset reads. No scientific inference/training, pretrained model
-load, download or installation by Codex. Code unchanged; prior39 hybrid tests
+load, download or installation by Codex. Code unchanged; prior 39 hybrid tests
 PASS, current reconstruction is the relevant check for this review block.
 
 Local review, validation, full comparison and independent/paired arithmetic:
@@ -346,9 +346,9 @@ assistant scientific execution or final-event access.
 
 ## MobileNet completed and independently reviewed — 2026-10-06
 
-Miguel's direct command completed18:58–18:59 without a typed confirmation.
-One frozen MobileNetV3 Small extraction, one30-epoch seed17 linear head, fixed
-final checkpoint; all988 Kennedy/Ian/UAS validation buildings evaluated.
+Miguel's direct command completed 18:58–18:59 without a typed confirmation.
+One frozen MobileNetV3 Small extraction, one 30-epoch seed 17 linear head, fixed
+final checkpoint; all 988 Kennedy/Ian/UAS validation buildings evaluated.
 Scientific decision **PENDING**. Three of four preregistered safeguards fail;
 retain YOLO as the operational reference for this source/seed. DINO is unstarted.
 
@@ -365,13 +365,13 @@ retain YOLO as the operational reference for this source/seed. DINO is unstarted
 | Foreground mean IoU | 0.81107347 | 0.81107347 |
 | Dice | 0.88407379 | 0.88407379 |
 
-Class-dependent mask AP50 falls0.34483122 → 0.24567519 and AP50:95 falls
+Class-dependent mask AP50 falls 0.34483122 → 0.24567519 and AP50:95 falls
 0.20363235 → 0.14482811 despite unchanged mask geometry, because damage labels
-changed. Both retain968 matched buildings,20 localization misses,131 unmatched
-eligible detections and the same confidence0.50/mask IoU0.50 thresholds.
-MobileNet severe true positives are88/220 versus150/220 for YOLO. Severe false
-alerts comprise68 matched safe buildings plus31 unmatched detections, versus
-238+72 for YOLO. Thus fewer false alerts accompany62 additional severe misses.
+changed. Both retain 968 matched buildings, 20 localization misses, 131 unmatched
+eligible detections and the same confidence 0.50/mask IoU 0.50 thresholds.
+MobileNet severe true positives are 88/220 versus 150/220 for YOLO. Severe false
+alerts comprise 68 matched safe buildings plus 31 unmatched detections, versus
+238+72 for YOLO. Thus fewer false alerts accompany 62 additional severe misses.
 
 | Class | Support | Precision | Recall | F1 | YOLO recall |
 |---|---:|---:|---:|---:|---:|
@@ -380,9 +380,9 @@ alerts comprise68 matched safe buildings plus31 unmatched detections, versus
 | major damage | 196 | 0.39285714 | 0.28061224 | 0.32738095 | 0.35714286 |
 | destroyed | 24 | 0.14893617 | 0.29166667 | 0.19718310 | 0.66666667 |
 
-No TRAIN minority attrition: all2,254 selected TRAIN IDs are retained. Both
-supported severe validation cells fail the allowed0.05 recall-drop floor:
-major196 support, delta−0.07653061; destroyed24 support, delta−0.37500000.
+No TRAIN minority attrition: all 2,254 selected TRAIN IDs are retained. Both
+supported severe validation cells fail the allowed 0.05 recall-drop floor:
+major 196 support, delta−0.07653061; destroyed 24 support, delta−0.37500000.
 The severe-recall improvement and non-increased severe FN checks also fail;
 only the macro F1 floor passes. Per-class F1 improvements do not establish
 improved severe-damage sensitivity. The destroyed sample remains small.
@@ -396,31 +396,31 @@ Saved confusion matrix, columns no/minor/major/destroyed/missed:
   5   7   5   7   0
 ```
 
-Conditional softmax calibration covers968 detected target buildings and excludes
+Conditional softmax calibration covers 968 detected target buildings and excludes
 20 misses: ECE15=0.17381737, multiclass-sum Brier=0.66014145,
 NLL=1.17855407. This is not directly comparable with YOLO detection-confidence
-calibration; the main comparison above keeps all988 cases and extras.
+calibration; the main comparison above keeps all 988 cases and extras.
 
-Stage runtime102.350702s before completion verification: extraction98.627073s,
-head fit/checkpoint logging1.318639s, softmax0.003468s; process peak RSS
-318,636,032bytes. Feature cache5278×576 consists of2254 TRAIN and3024 validation
-proposals; softmax cache3024×4. All30 checkpoints preserved; final head metadata
-is epoch30/seed17, weight4×576/bias4. Exact registered local pretrained weight
+Stage runtime 102.350702 s before completion verification: extraction 98.627073 s,
+head fit/checkpoint logging 1.318639 s, softmax 0.003468 s; process peak RSS
+318,636,032 bytes. Feature cache 5278×576 consists of 2254 TRAIN and 3024 validation
+proposals; softmax cache 3024×4. All 30 checkpoints preserved; final head metadata
+is epoch 30/seed 17, weight 4×576/bias 4. Exact registered local pretrained weight
 and frozen/eval extraction provenance verify. This records actual compatibility
 for MobileNet, not yet for DINO.
 
 The same four preregistered overlays and loss curve were visually reviewed.
-Masks/crops remain shared; qualitative examples cannot override988-case results.
-TRAIN loss falls0.87137 → 0.45109; detected-only VALIDATION loss is1.15224 at
-first epoch and1.17855 at epoch30, without sustained improvement. This is
+Masks/crops remain shared; qualitative examples cannot override 988-case results.
+TRAIN loss falls 0.87137 → 0.45109; detected-only VALIDATION loss is 1.15224 at
+first epoch and 1.17855 at epoch 30, without sustained improvement. This is
 consistent with a generalization gap, not a causal diagnosis or permission to
 select an earlier checkpoint. No threshold, recipe, epoch or balancing change.
 
 Offline registration/artifact/population/probability/prediction/metric
 reconstruction PASS, with model loaders and every model forward forbidden.
-729 source/weight pins and12,990 input/reference pins verify. Source/building/
+729 source/weight pins and 12,990 input/reference pins verify. Source/building/
 equivalent/duplicate separation remains PASS; Laura assets unopened. Current
-code is unchanged, with prior39 hybrid tests PASS; saved-result reconstruction
+code is unchanged, with prior 39 hybrid tests PASS; saved-result reconstruction
 is the relevant check for this documentation/review block. No new scientific
 training, pretrained-model load, inference, download or installation by Codex.
 
@@ -436,12 +436,12 @@ remote operation, publication, deployment or automatic scientific adoption.
 
 Next: Miguel runs `bash scripts/run_uav_hybrid_single.sh dinov3` directly;
 no authorization word. State/direct-launch gate PASS without starting DINO.
-It uses the same masks/IDs and one fixed30-epoch head; no extra seed/fold/model,
+It uses the same masks/IDs and one fixed 30-epoch head; no extra seed/fold/model,
 automatic retry, assistant scientific execution or final-event access.
 
 ## Checkpoint-loader repair and reviewed zero-work retry — 2026-10-06
 
-The original authorized Terminal attempt at14:06 failed at14:07 before the first
+The original authorized Terminal attempt at 14:06 failed at 14:07 before the first
 image prediction: the historical checkpoint references
 `yolov8_uav_validity.ValiditySegmentationModel`, while module-mode execution
 imports `scripts.yolov8_uav_validity`. This local adapter is already installed
@@ -452,11 +452,11 @@ namespace during deserialization, restores prior imports afterward, verifies
 the existing checkpoint SHA256 and rejects dependency-installation fallback.
 The unchanged local alpha adapter is now explicitly included in source pins.
 
-27 hybrid tests pass, including the original20 and seven regressions for the
+27 hybrid tests pass, including the original 20 and seven regressions for the
 actual historical pickle name, namespace restoration, hash/installer rejection,
 declined retry preserving locked state, explicitly consented failure archival,
 and rejection of any scientific partial output or changed failure evidence.
-The actual3,264,396-parameter/four-class historical checkpoint was loaded once
+The actual 3,264,396-parameter/four-class historical checkpoint was loaded once
 as a technical read-only compatibility check, with every `nn.Module` forward
 disabled: zero forward/inference/training/download/installation. This confirms
 deserialization, not scientific reinference parity or classifier efficacy.
@@ -479,32 +479,32 @@ external action, adoption and Laura access remain separately gated.
 
 ## Source-path repair and second-attempt review — 2026-10-06
 
-Miguel typed REINTENTAR_SEGMENTACION at14:55:30 for the first reviewed retry.
+Miguel typed REINTENTAR_SEGMENTACION at 14:55:30 for the first reviewed retry.
 That authorization was consumed. Checkpoint deserialization succeeded, but the
-attempt stopped at14:58:46 on its first returned image, before saving any mask.
-Ultralytics8.4.104 routes a Python list of filenames through `autocast_list` and
+attempt stopped at 14:58:46 on its first returned image, before saving any mask.
+Ultralytics 8.4.104 routes a Python list of filenames through `autocast_list` and
 `LoadPilAndNumpy`. EXIF transpose loses the filename; paths become `image0.jpg`,
 etc. This loader also sets its batch size to the full list length. The installed
-code implies all3,242 inputs were submitted as one batch before yielding the
+code implies all 3,242 inputs were submitted as one batch before yielding the
 first result, but the failed run saved no case counter. Record inference as
 attempted, with unverified count; zero saved masks and zero training are verified.
 
 Input now uses exact, absolute, resolved PNG filenames in local `.txt` lists,
 selecting `LoadImagesAndVideos`. A preflight verifies loader type, image mode,
-batch16, unique paths and full coverage before model prediction. TRAIN and
+batch 16, unique paths and full coverage before model prediction. TRAIN and
 VALIDATION have separate file lists and prediction calls on the same checkpoint;
-each of the3,242 cases is predicted once into one shared cache. This preserves
-the historical988-case validation loader order and batch boundaries. Stored
+each of the 3,242 cases is predicted once into one shared cache. This preserves
+the historical 988-case validation loader order and batch boundaries. Stored
 evaluation records return to manifest order by sample ID for independent mask
 reconstruction. No positional guess, generated-filename alias or GT lookup is
 used to associate a prediction with a building. Returned unknown, repeated or
 missing paths stop. Exceptions now remain in the stage log.
 
 36 hybrid tests PASS. Nine new regression tests cover the installed loader's
-actual path-loss bug; real random-parameter, four-class YOLOv8 predictions on17
-artificial PNGs in batches16+1; spaces, Unicode and repeated basenames across
+actual path-loss bug; real random-parameter, four-class YOLOv8 predictions on 17
+artificial PNGs in batches 16+1; spaces, Unicode and repeated basenames across
 folders; source duplication/symlinks/overwrite guards; unknown/repeated/missing
-result paths; loader preflight before prediction; complete8-case artificial
+result paths; loader preflight before prediction; complete 8-case artificial
 segmentation/mask-cache reconstruction despite reversed manifest order; immutable
 second-failure/first-archive evidence; interactive consent, cancellation and
 post-consent evidence checks; and exception logging. Existing head, alpha,
@@ -517,10 +517,10 @@ scientific permission and consumes no new consent.
 No pretrained weights or real UAV inference/training were executed during this
 repair. No new installation/download or final-event asset access occurred.
 
-All12,990 original input/reference pins and all unchanged sources/packages/weights
-verify. Registration still has729 source/weight pins, with exactly the two
+All 12,990 original input/reference pins and all unchanged sources/packages/weights
+verify. Registration still has 729 source/weight pins, with exactly the two
 repaired modules revised. The previous registration and second-failure state
-are preserved under ignored `source_path_repair_20261006/`. The historical988
+are preserved under ignored `source_path_repair_20261006/`. The historical 988
 validation filenames match the registered validation inputs. The existing
 source/building/equivalent/duplicate overlap audit remains PASS. Scientific
 config, checkpoint, split, alpha policy, thresholds, heads and decision PENDING
@@ -531,7 +531,7 @@ the first archive. State remains PARTIAL_REQUIRES_REVIEW with segment consumed
 and both classifiers unstarted. `retry-segment` now checks this new review;
 the first loader review cannot authorize another attempt. Only a new human
 REINTENTAR_SEGMENTACION archives this second empty stage/consent/status/log and
-starts one fresh3,242-case inference attempt. A declined answer preserves the
+starts one fresh 3,242-case inference attempt. A declined answer preserves the
 lock; any saved mask, changed evidence or consumed recovery archive blocks it.
 No automatic retry/resume, classifier or later scientific stage is authorized.
 
@@ -544,10 +544,10 @@ publication or deployment. Next exact authorization is the reviewed manual
 
 ## Shared segmentation completed and independently reviewed — 2026-10-06
 
-Miguel separately typed REINTENTAR_SEGMENTACION at16:24:46. The recovered stage
-finished at16:26:07. Its verified completion receipt contains3,242 cases, zero
-new YOLO trainings, the original checkpoint/config hashes, batch16 and separate
-TRAIN/VALIDATION prediction calls. Runtime75.253568 seconds includes checkpoint
+Miguel separately typed REINTENTAR_SEGMENTACION at 16:24:46. The recovered stage
+finished at 16:26:07. Its verified completion receipt contains 3,242 cases, zero
+new YOLO trainings, the original checkpoint/config hashes, batch 16 and separate
+TRAIN/VALIDATION prediction calls. Runtime 75.253568 seconds includes checkpoint
 loading, prediction, mask caching and representative figures; completion/hash/
 metric verification adds overhead and is excluded from that recorded duration.
 
@@ -556,7 +556,7 @@ Offline reconstruction PASS with segmenter/encoder constructors and every
 completion artifact hashes verify. Reloaded masks reproduce saved TRAIN
 association and validation records. All pooled/source/event/UAS metrics, AP,
 calibration, diagnostic thresholds and confusion counts exactly equal the
-historical control. All3,024 validation proposals retain the same class,
+historical control. All 3,024 validation proposals retain the same class,
 confidence and mask statistics. Native YOLO `box_iou` is a separate diagnostic:
 the historical record uses the floating native box, while the shared evaluator
 uses the predicted binary mask's bounding box. Those fields differ and do not
@@ -587,7 +587,7 @@ byte-identical to the reconstructed records.
 | destroyed | 273 | 273 | 0 |
 | Total | 2,254 | 2,254 | 0 |
 
-All16 event/source/class cells have zero attrition. This includes the single
+All 16 event/source/class cells have zero attrition. This includes the single
 Idalia destroyed TRAIN building; its original scarcity remains a limitation,
 not a newly dropped example. Four fixed representative overlays and four actual
 predicted classifier inputs were visually reviewed. They retain roof/context
@@ -601,15 +601,15 @@ evidence in separate ignored archives; hashes verify. No classifier has started.
 State is PREPARED_REMAINING_STAGES with segment completed and consent consumed,
 all execution permissions closed, formal PENDING. MobileNet state gate PASS;
 next exact permission is EJECUTAR_MOBILENET in the manual command at the top.
-This permits only frozen MobileNet extraction and one30-epoch linear head on
-TRAIN, followed by988-case fixed evaluation. DINOv3 requires a separate later
+This permits only frozen MobileNet extraction and one 30-epoch linear head on
+TRAIN, followed by 988-case fixed evaluation. DINOv3 requires a separate later
 consent. Classifier real-weight forward compatibility/efficacy and runtime
 remain pending. No repeat segmentation, automatic adoption or extra experiment.
 
 Reviewed existing results only: zero new model loads/inference/training,
 downloads/installations or Laura asset reads by the assistant. Existing source/
 building/equivalent/duplicate overlap audit remains PASS; alpha/splits/settings
-and code pins unchanged. Prior36 software tests apply to unchanged code; the
+and code pins unchanged. Prior 36 software tests apply to unchanged code; the
 new checks are full saved-artifact reconstruction and real-output visual review.
 Changed README, this protocol and additive registry record; three ignored
 continuity files and local completion-review evidence. No data/weights/binary/
@@ -639,8 +639,8 @@ scientific config hash. The frozen config's original approval wording remains
 preparation history, superseded by this later user instruction. Its checksum
 is preserved so completed segmentation evidence is not rewritten. No change to
 data, weights, alpha, split, crop, thresholds, epoch, seed, scientific metrics or
-PENDING decision. All12,990 input/reference pins and segmentation artifact hashes
-verify. Registration changes only the launcher source pin; all729 pins remain.
+PENDING decision. All 12,990 input/reference pins and segmentation artifact hashes
+verify. Registration changes only the launcher source pin; all 729 pins remain.
 Original registration/state saved under ignored `command_launch_policy_20261006/`.
 
 39 hybrid tests PASS, including both named classifier CLI paths without input,
@@ -659,10 +659,10 @@ MobileNet command at the top directly, then review before the DINOv3 command.
 ## Preparation evidence and changed files
 
 Preparation verification: **43 tests pass** (20 new hybrid tests, 18 common
-segmentation tests, 5 alpha tests). Real local audit verifies all3,242 RGB,
+segmentation tests, 5 alpha tests). Real local audit verifies all 3,242 RGB,
 validity, label and exact target-mask assets, the five frozen folds and completed
 YOLO reference artifacts; zero registered source/group overlap and zero Laura
-asset reads. Registration contains728 source/weight pins and12,990 input/reference
+asset reads. Registration contains 728 source/weight pins and 12,990 input/reference
 pins. These counts describe integrity checks, not model efficacy evidence.
 
 Targeted artificial tests cover predicted-ROI geometry/alpha, frozen real random

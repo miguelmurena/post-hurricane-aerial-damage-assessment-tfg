@@ -82,7 +82,7 @@ TRAIN buildings as every prior phase-11 sheet.
 
 ### Proposed interpretation
 
-The crop90/crop80 rows vary position without changing scale. For each TRAIN
+The crop 90/crop 80 rows vary position without changing scale. For each TRAIN
 draw:
 
 1. choose one of eight cardinal or diagonal source-window directions
@@ -103,8 +103,8 @@ roof evidence that lies outside the source image. VALIDATION remains clean.
 
 | Proposal | Minimum retention at audited maximum | Median directional maximum | Buildings with all eight directions non-zero |
 |---|---:|---:|---:|
-| crop90 | 90.00% | 14.35% of the applicable crop dimension (50 source pixels) | 2,265/2,270 |
-| crop80 | 80.00% | 21.87% (80.75 source pixels) | 2,265/2,270 |
+| crop 90 | 90.00% | 14.35% of the applicable crop dimension (50 source pixels) | 2,265/2,270 |
+| crop 80 | 80.00% | 21.87% (80.75 source pixels) | 2,265/2,270 |
 
 Five buildings have at least one raster-edge direction whose safe maximum is
 zero; the proposal handles that case without padding or invented pixels. The
@@ -120,7 +120,7 @@ The single-polygon prefix is methodology amendment
 `Y8-UAV-A03-SINGLE-POLYGON-SAFETY-v1`, approved by Miguel on 2026-08-11 during
 implementation audit. It prevents a concave roof from becoming a disconnected
 target that YOLO would represent with a false bridge. It affects 1/18,160
-crop90 direction cells and 5/18,160 crop80 direction cells; no building is
+crop 90 direction cells and 5/18,160 crop 80 direction cells; no building is
 excluded and the 90%/80% thresholds are unchanged.
 
 ## UAV-A05 — synthetic shadows
@@ -182,8 +182,8 @@ Miguel approved and froze all six runnable definitions:
 
 1. P09 Gaussian exterior blur radius 3.0 pixels;
 2. P09 valid-exterior multiplier 0.50;
-3. A03 adaptive crop90 sampling;
-4. A03 adaptive crop80 sampling;
+3. A03 adaptive crop 90 sampling;
+4. A03 adaptive crop 80 sampling;
 5. A05 soft 10–25% parameters;
 6. A05 moderate 25–50% parameters.
 

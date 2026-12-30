@@ -1,6 +1,9 @@
 # Selective YOLO correction of MobileNet — fixed margin 0.20, seed 17
 
 Prepared 2026-10-13, `UAV-HYBRID-SELECTIVE-MARGIN020-R160-S17`.
+**Reviewed outcome** — [REJECT at seed 17](uav_hybrid_selective_margin_seed17_results.md).
+The fixed margin failed the joint objective. The following text records the original protocol.
+
 Scientific decision before execution: **PENDING**. Miguel authorized the
 proposed fixed cached test with “vale, prueba eso”. This is one evaluation,
 with no new model training or inference and no threshold search.

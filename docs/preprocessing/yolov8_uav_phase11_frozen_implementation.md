@@ -54,11 +54,11 @@ The exhaustive 2,270-building × 8-direction audit found:
 
 | Variant | Direction cells | Topology-limited cells | Unique buildings | Total maximum reduction | Largest single reduction |
 |---|---:|---:|---:|---:|---:|
-| crop90 | 18,160 | 1 | 1 | 2 source px | 2 source px |
-| crop80 | 18,160 | 5 | 5 | 245 source px | 98 source px |
+| crop 90 | 18,160 | 1 | 1 | 2 source px | 2 source px |
+| crop 80 | 18,160 | 5 | 5 | 245 source px | 98 source px |
 
-The minimum selected retention remained 0.900000 for crop90 and 0.800044 for
-crop80. Convex polygons use the mathematical guarantee that the intersection
+The minimum selected retention remained 0.900000 for crop 90 and 0.800044 for
+crop 80. Convex polygons use the mathematical guarantee that the intersection
 of two convex polygons remains convex and connected; concave polygons undergo
 the complete integer-prefix check.
 

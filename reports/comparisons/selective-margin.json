@@ -7325,9 +7325,16 @@
         "delta_recall": -0.08333333333333334
       }
     ],
-    "scientific_decision": "PENDING"
+    "scientific_decision": "REJECT"
   },
-  "scientific_decision": "PENDING",
+  "scientific_decision": "REJECT",
+  "review": {
+    "date": "2026-10-13",
+    "pre_review_scientific_decision": "PENDING",
+    "scope": "Fixed margin 0.20 at seed 17 only",
+    "reason": "The rule failed the joint macro F1 and severe recall objective.",
+    "source": "docs/preprocessing/uav_hybrid_selective_margin_seed17_results.md"
+  },
   "claim_boundary": "One fixed exploratory post hoc development hypothesis; only MobileNet class1 and YOLO class2/3 with p_mobile[1]-p_mobile[yolo_class]<=0.20. No other margin/rule/seed, training, inference, tuning or unseen-event claim. Laura sealed.",
   "experiment_id": "UAV-HYBRID-SELECTIVE-MARGIN020-R160-S17",
   "audit": {

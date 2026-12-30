@@ -14,7 +14,7 @@ four cancelled DINO trainings, remain unchanged and closed.
 The earlier Kennedy full-classifier runs showed decreasing TRAIN loss and
 increasing held-out loss. That is consistent with overfitting and/or source
 shift, but does not prove that an earlier epoch would have improved F1. Those
-held-out data cannot now choose a historical checkpoint; only epoch30 was kept.
+held-out data cannot now choose a historical checkpoint; only epoch 30 was kept.
 This prospective comparison tests whether an independently selected hybrid can
 improve damage classification without sacrificing severe-damage recall against
 a YOLO baseline using exactly the same training and evaluation populations.
@@ -49,7 +49,7 @@ only CORE TRAIN. INNER is excluded from detector updates, including batch-normal
 updates. Thus neither stage has trained on its checkpoint-selection set.
 Select the minimum sum of INNER box, segmentation, classification and DFL losses.
 Keep the earliest epoch in an exact tie. Stop after five consecutive epochs
-without strict improvement; maximum30. Validation and inference use EMA weights;
+without strict improvement; maximum 30. Validation and inference use EMA weights;
 the selected detector checkpoint is saved in fp32. Native AP-based checkpoint
 selection, automatic NaN recovery, batch reduction and additional final
 revalidation are disabled or blocked.
@@ -57,14 +57,14 @@ revalidation are disabled or blocked.
 Freeze that detector. Generate its proposals for CORE TRAIN and INNER. Fully
 fine-tune MobileNetV3 Small and DINOv3 ViT-S/16 independently from the original
 local pretrained weights. Training and INNER loss each use the first eligible
-confidence-ranked proposal matching the target at mask IoU0.50, one per building.
+confidence-ranked proposal matching the target at mask IoU 0.50, one per building.
 The proposal/mask bounding box, rather than ground truth geometry, constructs
 the classifier input. Require all four classes to remain represented in both
 roles; otherwise stop for review instead of changing the split or threshold.
 Report attrition by source, event and class, including the INNER misses.
 
 Classifier selection minimizes mean cross entropy on detected INNER buildings,
-with the same earliest-tie/patience5/max30 rule. Keep a complete selected model;
+with the same earliest-tie/patience 5/max 30 rule. Keep a complete selected model;
 restore it before OUTER prediction. Missed INNER buildings contribute no
 classifier loss: this conditional selection limitation is explicit. No OUTER
 dataset or evaluation callback enters either fitting loop. Save all loss traces,
@@ -78,17 +78,17 @@ buildings and extra proposals. No refit on CORE+INNER is performed.
 
 ## Fixed recipe and comparison boundary
 
-Retain seed17, R160, batch16, local CPU/fp32, four threads, zero workers, plain
-sampling and no augmentation. Retain classifier AdamW LR0.0003, weight decay0.0001,
-cosine schedule over the maximum30-epoch horizon, and the existing model heads.
+Retain seed 17, R160, batch 16, local CPU/fp32, four threads, zero workers, plain
+sampling and no augmentation. Retain classifier AdamW LR 0.0003, weight decay 0.0001,
+cosine schedule over the maximum 30-epoch horizon, and the existing model heads.
 This LR is a starting recipe, not an established DINO optimum. Retain alpha>0,
-black invalid RGB, IGNORE255 and rejection only above50% alpha-invalid building
+black invalid RGB, IGNORE 255 and rejection only above 50% alpha-invalid building
 polygon. Do not reintroduce rejected preprocessing. Fixed localization confidence
-and matching IoU are both0.50; classifier class is softmax argmax without a new
+and matching IoU are both 0.50; classifier class is softmax argmax without a new
 confidence threshold. No backbone/model/LR/threshold search, extra seed or final
 event access is included.
 
-The old YOLO/MobileNet results trained on four sources and used epoch30.
+The old YOLO/MobileNet results trained on four sources and used epoch 30.
 This experiment trains on three sources to reserve an independent INNER source.
 Historical metrics are contextual, not a paired causal ablation of early stopping;
 an improvement could also reflect training-population changes. The new YOLO is
@@ -123,8 +123,8 @@ No new metrics are claimed before manual execution.
 
 ## Local manual execution
 
-There are exactly15 planned fits: five fresh YOLO, five MobileNet and five DINO;
-at most450 total epochs. Early stopping may reduce this. Runtime is not yet
+There are exactly 15 planned fits: five fresh YOLO, five MobileNet and five DINO;
+at most 450 total epochs. Early stopping may reduce this. Runtime is not yet
 measured; do not promise one overnight completion. The installed local CPU recipe
 is retained; local MPS speed/compatibility was not tested for this protocol.
 Only existing local dependencies and weights are used; networking is blocked.

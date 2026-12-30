@@ -21,7 +21,7 @@ Reuse the exact historical `Y8-UAV-A05-SHADOW10-25-R160` transform:
 - a soft half-plane shadow, hard footprint targeting 10–25% of alpha-valid
   building pixels, subject to discrete pixel rounding;
 - light transmission 0.70–0.85, direction 0–180 degrees, soft-edge radius
-  10/3–20/3 pixels on the 160px image;
+  10/3–20/3 pixels on the 160 px image;
 - fixed deterministic draws from the historical variant/seed/epoch/sample
   namespace; no parameter search;
 - original polygons, boxes, validity masks and class labels unchanged;
@@ -140,7 +140,7 @@ logs and all future models remain ignored.
 
 ## Completed pilot reviewed — 2026-09-28
 
-Five seed17 trainings and five fixed evaluations completed in one invocation:
+Five seed 17 trainings and five fixed evaluations completed in one invocation:
 150 epochs, 160 checkpoint hashes and 6,672 optimizer updates verified.
 Training took 252.38 minutes; the whole invocation took 254.16 minutes.
 The paired evaluation contains the same 3,242 development buildings, including

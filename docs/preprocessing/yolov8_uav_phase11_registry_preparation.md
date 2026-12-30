@@ -215,12 +215,12 @@ previously observed timing underestimation.
 
 | Input or run type | Conservative projection | Gate |
 |---|---:|---|
-| Generic 96px candidate | 82.81 min | Separate time approval required |
+| Generic 96 px candidate | 82.81 min | Separate time approval required |
 | Existing R160 | 120.17 min | Already measured; reuse |
-| 256px | 244.62 min | `BLOCKED` above approximately four hours |
-| 384px | 550.39 min | `BLOCKED` |
-| 512px | 978.46 min | `BLOCKED` |
-| 768px | 2,201.55 min | `BLOCKED` |
+| 256 px | 244.62 min | `BLOCKED` above approximately four hours |
+| 384 px | 550.39 min | `BLOCKED` |
+| 512 px | 978.46 min | `BLOCKED` |
+| 768 px | 2,201.55 min | `BLOCKED` |
 
 The 256-pixel estimate exceeds the four-hour stop by about 4.6 minutes. It is
 therefore not treated as implicitly approved. A controlled reduction or a new

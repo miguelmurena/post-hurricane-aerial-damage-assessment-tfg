@@ -1,0 +1,99 @@
+{
+  "through_review": "2026-10-21",
+  "path_base": "repository root",
+  "decisions": {
+    "UAV-P05-POLYGON-ALIGNMENT-BUFFER": {
+      "scope": "Deterministic 10% buffer for the early classifier",
+      "reviewed_status": "REJECT",
+      "final_record": "reports/preprocessing/uav_p05_polygon_alignment/classifier_summary.json",
+      "record": "reports/preprocessing/uav_p05_polygon_alignment/summary.json",
+      "review": "docs/preprocessing/uav_p05_polygon_alignment_buffer.md"
+    },
+    "Y8-UAV-P03-MEDIAN3": {
+      "scope": "Median 3×3 smoothing in the development pipeline",
+      "reviewed_status": "REJECT",
+      "scientific_result": "NEEDS FULL DATA — INCONCLUSIVE",
+      "record": "reports/yolov8_uav/Y8-UAV-P03-MEDIAN3/summary.json",
+      "review": "docs/preprocessing/yolov8_uav_phase11_p03_median3.md"
+    },
+    "Y8-UAV-P04-MASK": {
+      "scope": "Exact building mask in the development pipeline",
+      "reviewed_status": "REJECT",
+      "scientific_result": "NEEDS FULL DATA — INCONCLUSIVE",
+      "record": "reports/yolov8_uav/Y8-UAV-P04-MASK/summary.json",
+      "review": "docs/preprocessing/yolov8_uav_phase11_p04_mask.md"
+    },
+    "Y8-UAV-P09-ATTENUATED": {
+      "scope": "Attenuated exterior in the development pipeline",
+      "reviewed_status": "REJECT",
+      "scientific_result": "NEEDS FULL DATA — INCONCLUSIVE",
+      "record": "reports/yolov8_uav/Y8-UAV-P09-ATTENUATED/summary.json",
+      "review": "docs/preprocessing/yolov8_uav_phase11_p09_attenuated.md"
+    },
+    "Y8-UAV-A03-CROP90-R160": {
+      "scope": "Adaptive crop in the overnight within-source screen",
+      "reviewed_status": "REJECT",
+      "record": "reports/yolov8_uav/Y8-UAV-OVERNIGHT-R160/screen_review_pending_owner.json",
+      "review": "docs/preprocessing/yolov8_uav_overnight_r160.md"
+    },
+    "Y8-UAV-A06-BALANCED-R160": {
+      "scope": "Class-source sampling in the overnight within-source screen",
+      "reviewed_status": "REJECT",
+      "scientific_result": "NEEDS FULL DATA — INCONCLUSIVE",
+      "record": "reports/yolov8_uav/Y8-UAV-OVERNIGHT-R160/screen_review_pending_owner.json",
+      "review": "docs/preprocessing/yolov8_uav_overnight_r160.md"
+    },
+    "Y8-UAV-A05-SHADOW10-25-R160": {
+      "scope": "Soft shadows in the overnight within-source screen",
+      "reviewed_status": "NEEDS FULL DATA",
+      "scientific_result": "NEEDS FULL DATA — INCONCLUSIVE",
+      "record": "reports/yolov8_uav/Y8-UAV-OVERNIGHT-R160/screen_review_pending_owner.json",
+      "review": "docs/preprocessing/yolov8_uav_overnight_r160.md"
+    },
+    "Y8-UAV-A07-GAUSSIAN-R160": {
+      "scope": "Gaussian noise in the development pipeline",
+      "reviewed_status": "REJECT",
+      "scientific_result": "NEEDS FULL DATA — LARGE DETERIORATION",
+      "record": "reports/yolov8_uav/Y8-UAV-A07-GAUSSIAN-R160/summary.json",
+      "review": "docs/preprocessing/yolov8_uav_advisor_augmentations.md"
+    },
+    "Y8-UAV-R160": {
+      "scope": "160 pixels versus 96 across five seeds within known sources",
+      "reviewed_status": "KEEP",
+      "final_record": "reports/yolov8_uav/Y8-UAV-R160/five_seed_confirmation.json",
+      "record": "reports/yolov8_uav/Y8-UAV-R160/seed59/summary.json",
+      "review": "docs/preprocessing/yolov8_uav_r160_flips_five_seed_confirmation.md"
+    },
+    "Y8-UAV-A01-FLIPS-HV-R160": {
+      "scope": "H/V flips versus ordinary R160 across five seeds within known sources",
+      "reviewed_status": "REJECT",
+      "final_record": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/five_seed_confirmation.json",
+      "record": "reports/yolov8_uav/Y8-UAV-A01-FLIPS-HV-R160/four_seed_interim.json",
+      "review": "docs/preprocessing/yolov8_uav_r160_flips_five_seed_confirmation.md"
+    },
+    "Y8-UAV-ORTHO-FLIPS-S17": {
+      "scope": "H/V flips on held-out sources at seed 17",
+      "reviewed_status": "PENDING",
+      "record": "reports/comparisons/strict-source-flips.json",
+      "review": "docs/preprocessing/yolov8_uav_orthomosaic_flips_seed17.md"
+    },
+    "UAV-HYBRID-SELECTIVE-MARGIN020-R160-S17": {
+      "scope": "Fixed 0.20 selective correction at seed 17",
+      "reviewed_status": "REJECT",
+      "record": "reports/comparisons/selective-margin.json",
+      "review": "docs/preprocessing/uav_hybrid_selective_margin_seed17_results.md"
+    },
+    "UAV-HYBRID-SEVERE-UNION-R160-S17": {
+      "scope": "Severe-class union at seed 17",
+      "reviewed_status": "PENDING",
+      "record": "reports/comparisons/severe-union.json",
+      "review": "docs/preprocessing/uav_hybrid_severe_union_seed17_results.md"
+    },
+    "UAV-RTMDET-FIVE-ORTHO-R160-S17": {
+      "scope": "RTMDet on five held-out sources at seed 17",
+      "reviewed_status": "PENDING",
+      "record": "reports/comparisons/rtmdet-five-sources.json",
+      "review": "docs/preprocessing/uav_rtmdet_split_seed17_results.md"
+    }
+  }
+}

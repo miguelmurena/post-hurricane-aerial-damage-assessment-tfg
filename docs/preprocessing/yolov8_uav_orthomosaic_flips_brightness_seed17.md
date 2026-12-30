@@ -1,4 +1,4 @@
-# R160 + flips + mild brightness: strict-source seed17 screen
+# R160 + flips + mild brightness: strict-source seed 17 screen
 
 Date: 2026-09-28. Experiment: `Y8-UAV-ORTHO-FLIPS-BRIGHTNESS-S17`.
 Scientific decision: **PENDING**. Preparation does not establish efficacy.
@@ -12,7 +12,7 @@ brightness adds severe-damage sensitivity to flips under whole-orthomosaic isola
 It is a plausible next candidate, not an established best augmentation.
 
 Miguel accepted this proposed combination and requested a terminal command. This
-narrow authorization covers exactly five new seed17 models and their five fixed
+narrow authorization covers exactly five new seed 17 models and their five fixed
 evaluations, manually launched by Miguel. Preparation starts no models or inference.
 It does not authorize later seeds, other candidates, external access, or final-event
 access. Historical photometric/flip rejections remain unchanged; this new conditional
@@ -21,9 +21,9 @@ attributable to split leakage. Global auto-contrast and median denoising stay re
 
 ## Frozen treatment and pairing
 
-- Reuse the five existing R160 controls and five R160 + flips controls at seed17.
+- Reuse the five existing R160 controls and five R160 + flips controls at seed 17.
 - Train only five R160 + flips + brightness models, 30 epochs each, YOLOv8n-seg,
-  CPU, batch16/workers0, existing alpha-aware model/loss and native ordinary sampling.
+  CPU, batch 16/workers 0, existing alpha-aware model/loss and native ordinary sampling.
 - Leave one entire development orthomosaic out per fold: same 3,242 out-of-fold
   buildings, same manifests, targets, initialization, loss, optimizer, sample order,
   and evaluation as the frozen controls. No repeat sampling or replacement.
@@ -35,9 +35,9 @@ attributable to split leakage. Global auto-contrast and median denoising stay re
   no global random stream. Clip to `[0,255]`, round to nearest integer, cast to uint8.
   Restore alpha-invalid RGB to black; preserve targets and alpha masks after flips.
 - Add no contrast, saturation, gamma, shadow, normalization change or rotation.
-- Validation images receive neither flips nor brightness. Evaluate fixed epoch30,
-  confidence0.50 and mask-IoU0.50; do not select a threshold or best epoch.
-- Preserve `alpha > 0`, IGNORE255 and the existing polygon-invalid rejection rule
+- Validation images receive neither flips nor brightness. Evaluate fixed epoch 30,
+  confidence 0.50 and mask-IoU 0.50; do not select a threshold or best epoch.
+- Preserve `alpha > 0`, IGNORE 255 and the existing polygon-invalid rejection rule
   (>50%). Laura remains sealed. Source/flight/duplicate isolation follows the
   frozen audited split, not an assumption derived from augmentation effectiveness.
 
@@ -142,7 +142,7 @@ local continuity records were synchronized; all generated evidence stays ignored
 
 **PENDING — both registered comparisons FAIL; KEEP false.** Recommendation:
 do not add this exact brightness profile to flips or prioritize another seed.
-Five seed17 trainings and fixed evaluations completed and were verified on
+Five seed 17 trainings and fixed evaluations completed and were verified on
 3,242 paired OOF buildings, including 757 severe cases. No new training or
 inference occurred during review.
 
@@ -170,7 +170,7 @@ Training losses decrease and remain finite; flips and flips+brightness training
 curves are very similar. Validation segmentation plateaus above training, with
 mixed differences between treatments. Validation classification is volatile in
 Ida and rises late in Kennedy. No validation-to-zero claim or retrospective
-checkpoint selection; fixed epoch30/confidence0.50 retained.
+checkpoint selection; fixed epoch 30/confidence 0.50 retained.
 
 Verification PASS: 160 frozen implementation/evidence hashes; 9,726 input files;
 3,242 original target masks and bit-identical held-out tensors; 160 candidate

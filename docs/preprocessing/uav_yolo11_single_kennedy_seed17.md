@@ -25,7 +25,7 @@ Use the same preregistered Kennedy Green fold: 2,254 TRAIN crops from the other
 four sources, 988 VALIDATION crops from Kennedy Green, Hurricane Ian. Validation
 contains 365 no damage, 403 minor, 196 major and 24 destroyed buildings. Reuse
 the exact sample IDs, original source/building/duplicate-group boundaries,
-Pillow9 target masks and four preregistered representative samples. No split
+Pillow 9 target masks and four preregistered representative samples. No split
 rebuild. Parent registration checks all frozen input/reference artifacts; the
 completed YOLO26 receipt and its 1,032 artifacts are also verified without a model.
 
@@ -49,10 +49,10 @@ Native mask assignment and alpha-masked instance loss are retained. YOLO11 uses
 the standard segmentation head and DFL; inference uses `end2end=False` and NMS
 IoU 0.70, as specified before outcomes in the parent native model config.
 
-CPU/fp32/four threads, batch16/workers0, seed17, AdamW through the registered
+CPU/fp32/four threads, batch 16/workers 0, seed 17, AdamW through the registered
 auto rule, 30 epochs, no early stopping and no wall-time limit. Save all 30
-checkpoints. Evaluate fixed epoch30, confidence0.50, mask match IoU0.50, proposal
-floor0.001, max300 and retina masks. `best.pt` is not selected or evaluated as
+checkpoints. Evaluate fixed epoch 30, confidence 0.50, mask match IoU 0.50, proposal
+floor 0.001, max 300 and retina masks. `best.pt` is not selected or evaluated as
 another endpoint. The other models' outcomes do not select a different epoch.
 
 Native box/seg/cls/DFL train/validation losses and their sum are plotted.
@@ -70,7 +70,7 @@ The launcher asks for the exact manual input `DESCARGAR` before one download of:
 
 `https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11n-seg.pt`
 
-Published size approximately5.90 MiB; hard acquisition bound10,000,000 bytes.
+Published size approximately 5.90 MiB; hard acquisition bound 10,000,000 bytes.
 Full pinned SHA-256:
 `55ed65c56c91713d23e8402371c6c49a6fd84f257f7dce452e8d70e41dcbe152`.
 Weight location: ignored
@@ -124,8 +124,8 @@ bash scripts/run_uav_yolo11_single.sh
 ```
 
 At `Autorización:`, type `DESCARGAR` and press Return to permit only the specified
-weight download. The same command then checks compatibility, trains epochs1/30
-through30/30 and evaluates988 cases. Keep Terminal open and the Mac powered.
+weight download. The same command then checks compatibility, trains epochs 1/30
+through 30/30 and evaluates 988 cases. Keep Terminal open and the Mac powered.
 `caffeinate` prevents idle sleep. Completion prints
 `TERMINADO: un entrenamiento YOLO11 de 30 épocas` and the absolute report path.
 
@@ -247,7 +247,7 @@ classification-head shape changes for four classes; no random backbone fallback.
 This completed download/check permission does not authorize another acquisition.
 
 YOLO11 training wall time including epoch validation is 5,464.313 s (91.07 min,
-about 1h31). Epoch validation callbacks sum to 555.083 s (9.25 min), already
+about 1 h 31 min). Epoch validation callbacks sum to 555.083 s (9.25 min), already
 included. Separately unlogged final inference is additional. Sampled process
 RSS peak is 701,644,800 bytes (701.6 MB), not whole-machine memory.
 
@@ -256,8 +256,8 @@ reviewed. The minor example is classified as destroyed; the major example also
 uses the destroyed class. Boundary discrepancies and correct no-damage/destroyed
 examples are descriptive only. Historical YOLOv8 raw masks were not archived,
 so paired visual boundary comparison with that reference remains unavailable.
-Validation instance loss rises from its epoch4 minimum 2.46554 to 5.60804 while
-training reaches 0.23953; validation classification loss rises from epoch5
+Validation instance loss rises from its epoch 4 minimum 2.46554 to 5.60804 while
+training reaches 0.23953; validation classification loss rises from epoch 5
 minimum 1.11435 to 2.19968 while training reaches 0.06039. This suggests overfitting
 under the fixed recipe, without selecting an earlier checkpoint or threshold.
 The standard YOLO11 head has no auxiliary semantic loss; logged semantic zeros

@@ -3,15 +3,15 @@
 ## Controlled question
 
 This phase-11 row tests whether adding a 10% context margin to the provisional
-160px UAV input improves building-level damage assessment. Its direct control
+160 px UAV input improves building-level damage assessment. Its direct control
 is `Y8-UAV-R160`: the dataset population, TRAIN/VALIDATION roles, initial
-weights, 160px canvas, optimizer, training schedule, alpha-validity policy and
+weights, 160 px canvas, optimizer, training schedule, alpha-validity policy and
 evaluation are identical. The only direct treatment change is the source crop,
 which expands the released building polygon by 10% on every side before
 aspect-preserving resize and symmetric black padding.
 
-Dataset-specific hypothesis: at 96px, the 10% margin may have lost fine
-building detail while adding useful context. A 160px canvas could restore that
+Dataset-specific hypothesis: at 96 px, the 10% margin may have lost fine
+building detail while adding useful context. A 160 px canvas could restore that
 detail and preserve the context benefit. The registered risk was a trade-off
 between source-balanced performance, minority classes, building coverage and
 severe-damage safety.
@@ -144,7 +144,7 @@ is 0.25875.
 ## Margin-by-resolution interaction
 
 The mean 2x2 interaction is -0.01941 for equal-source macro F1. This suggests
-that increasing the canvas to 160px did not strengthen the margin effect on
+that increasing the canvas to 160 px did not strengthen the margin effect on
 the primary source-balanced metric. The interaction is unstable across seeds
 (-0.05444, -0.03408 and +0.03028) and has no registered decision boundary.
 
@@ -182,7 +182,7 @@ diagnostic trade-off, not evidence for selecting the combined treatment.
 
 Miguel reviewed and closed this row on 2026-08-21. The formal scientific
 result remains **`NEEDS FULL DATA — INCONCLUSIVE`**, and the pipeline decision
-is **do not select the 10% margin at 160px; retain zero-margin R160**. Seeds 59
+is **do not select the 10% margin at 160 px; retain zero-margin R160**. Seeds 59
 and 71, five-seed confirmation and repeats are not authorized. The small
 severe-class gains do not compensate for the lack of stable equal-source
 improvement, the 1/3 paired-seed record and the negative, unstable interaction

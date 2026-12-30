@@ -1,4 +1,4 @@
-# Fixed Kennedy 4+1 hybrid repeat — seed17
+# Fixed Kennedy 4+1 hybrid repeat — seed 17
 
 Experiment: `UAV-HYBRID-FIXED-KENNEDY-R160-S17`. Prepared 2026-10-11; scientific
 decision **PENDING**, no new scientific execution during preparation.
@@ -17,33 +17,33 @@ its launch gate is closed. Cancelled historical DINO folds remain closed.
 | Evaluation | Kennedy Green | 988 |
 
 There is no INNER split and no early stopping. Full MobileNet and DINOv3-S each
-train for **30 fixed epochs**, seed17, using **epoch30** regardless of logged
+train for **30 fixed epochs**, seed 17, using **epoch 30** regardless of logged
 evaluation loss. The fifth source never contributes gradients or checkpoint,
 hyperparameter or threshold selection. Per-epoch evaluation loss is logging
 only, as in the historical implementation. There is no live architecture choice
 or retrospective earlier-checkpoint selection.
 
-The existing four-source YOLOv8n-seg epoch30/seed17 checkpoint and its complete
+The existing four-source YOLOv8n-seg epoch 30/seed 17 checkpoint and its complete
 Kennedy/TRAIN mask cache are verified and reused. Zero new YOLO fits or forwards.
 The two classifiers start from their original local pretrained weights; previous
 UAV classifier checkpoints are evidence, not initialization or continuation.
 Budget: **two new classifier fits / 60 classifier epochs**, no other fold/seed.
 
-The complete TRAIN population is2,254 buildings. As in the historical recipe,
+The complete TRAIN population is 2,254 buildings. As in the historical recipe,
 only TRAIN buildings with an eligible associated predicted mask enter classifier
-updates. In this verified Kennedy cache, all2,254 are retained; the preserved
+updates. In this verified Kennedy cache, all 2,254 are retained; the preserved
 association/attrition audit reports coverage by source/event/class. Evaluation
-always includes all988.
+always includes all 988.
 
 The pinned historical full-training configuration supplies all architecture,
 optimizer, preprocessing, matching and metric settings. The new config is a
 strict scope overlay; no historical code/config/result is edited. Local
-CPU/fp32/four threads is retained, along with batch16, AdamW LR0.0003, cosine LR,
-plain R160, no augmentation, the predicted-mask bounding-box ROI and fixed0.50
+CPU/fp32/four threads is retained, along with batch 16, AdamW LR 0.0003, cosine LR,
+plain R160, no augmentation, the predicted-mask bounding-box ROI and fixed 0.50
 localization/mask-matching thresholds. Class prediction is four-class argmax.
 Alpha validity remains `alpha>0`, invalid RGB black, invalid target `IGNORE255`,
 reject only if >50% of the original polygon is alpha-invalid. Rejected dark-RGB,
-global auto-contrast and median3x3 steps remain excluded.
+global auto-contrast and median 3x3 steps remain excluded.
 
 ## Evaluation and limitations
 
@@ -81,7 +81,7 @@ bash "/path/to/research-workspace/scripts/run_uav_hybrid_fixed_kennedy.sh" all
 ```
 
 3. Keep the Terminal open and the Mac connected to power. Expect MobileNet
-   epochs1–30 followed by DINO epochs1–30. `caffeinate` prevents idle sleep while
+   epochs 1–30 followed by DINO epochs 1–30. `caffeinate` prevents idle sleep while
    the process runs; leave the lid open. No confirmation word is requested.
 4. Successful completion prints `TERMINADO: comparación 4+1` and the report
    path. If `DETENIDO` appears, preserve files and share the message; do not
@@ -90,7 +90,7 @@ bash "/path/to/research-workspace/scripts/run_uav_hybrid_fixed_kennedy.sh" all
 All output stays ignored under
 `outputs/local_context/uav_hybrid_fixed_kennedy_seed17/`. The report is
 `resultado_es.md`, with metrics in `comparison.json` and per-model artifacts.
-Historical observed classifier times were approximately2h47m and1h44m;
+Historical observed classifier times were approximately 2 h 47 min and 1 h 44 min;
 these are context, not a duration guarantee. Actual new runtime is unknown.
 
 Preparation/saved-result verification prohibit model construction and forwards.

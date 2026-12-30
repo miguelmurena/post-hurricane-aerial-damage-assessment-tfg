@@ -1,6 +1,6 @@
 # Native pretrained instance segmentation and damage comparison
 
-**Owner scope correction2026-10-04:** Miguel requests one manually launched
+**Owner scope correction 2026-10-04:** Miguel requests one manually launched
 YOLO26 training against the historical YOLOv8 control for the same source fold.
 The [single-fold protocol](uav_yolo26_single_kennedy_seed17.md) is the current
 executable scope. The five-fold proposal below is preserved as historical
@@ -67,8 +67,8 @@ Original tight polygon crop, zero context margin, R160, native YOLO RGB/255,
 black alpha-invalid fill, `alpha > 0`, `IGNORE=255`, reject only when native
 building-polygon invalid fraction is **strictly greater than 0.50**. No
 augmentations, auto-contrast, denoising, masking, DSM, resampling or loss search.
-Reuse exact historical Pillow9 evaluation masks by SHA-256; do not re-rasterize
-with the current Pillow12. The unchanged dataset/targets and representative IDs
+Reuse exact historical Pillow 9 evaluation masks by SHA-256; do not re-rasterize
+with the current Pillow 12. The unchanged dataset/targets and representative IDs
 are shared evidence, not new preprocessing candidates requiring subset screens.
 
 These are annotation-centered building crops. At prediction time only RGB is
@@ -77,7 +77,7 @@ This does not evaluate discovery of every building in a complete orthomosaic.
 
 ## YOLO training and validity integration
 
-CPU/fp32, seed17, batch16, workers0, four threads; 30 epochs, fixed final epoch30,
+CPU/fp32, seed 17, batch 16, workers 0, four threads; 30 epochs, fixed final epoch 30,
 save every epoch, no early stopping or retrospective best-checkpoint selection.
 Reuse the historical training arguments and `optimizer=auto` rule. On the
 registered four-class/fold workload this resolves to AdamW, not the public
@@ -101,15 +101,15 @@ of every compatible tensor; reject missing backbone/mask weights or topology
 changes. Never fall back to a random backbone. Real-weight transfer and finite
 R160 synthetic outputs must pass before timing or training.
 
-Freeze the installed Ultralytics8.4.104 implementation. **YOLO26 prediction uses
+Freeze the installed Ultralytics 8.4.104 implementation. **YOLO26 prediction uses
 `end2end=True`**, the native one-to-one path; YOLO11 uses `end2end=False` and NMS
-IoU0.70. In this installed version `nms` is an export option and is not a
+IoU 0.70. In this installed version `nms` is an export option and is not a
 substitute for the predictor's `end2end` switch. Do not choose a head after
 seeing outcomes. Native architecture differences are part of the system.
 
 ## Common evaluation and decision
 
-Confidence0.50, mask match IoU0.50, proposal floor0.001, max300,
+Confidence 0.50, mask match IoU 0.50, proposal floor 0.001, max 300,
 full R160 masks (`retina_masks=True`). Predictions precede loading targets.
 Keep all predicted instances and save their binary masks, class and confidence.
 Reuse the common historical evaluator: wrong damage, missed buildings and extra
@@ -125,17 +125,17 @@ Loss curves, training wall time, peak memory and identical representative
 RGB/GT/predicted-mask samples accompany each result.
 
 Reuse the registered screen safeguards: severe recall strictly improves,
-severe FN do not rise, equal-source macro F1 drop at most0.01, and every
-source/major-or-destroyed cell with support>=20 has recall drop at most0.05.
+severe FN do not rise, equal-source macro F1 drop at most 0.01, and every
+source/major-or-destroyed cell with support>=20 has recall drop at most 0.05.
 Show all segmentation/false-alert/cost tradeoffs. No automatic winner or KEEP;
 only the strongest eligible systems should be proposed for separately approved
-seeds29/43. If advantages trade off, report the tradeoff rather than claiming
+seeds 29/43. If advantages trade off, report the tradeoff rather than claiming
 one model is best in everything. Fixed diagnostic thresholds do not tune the
 primary endpoint. One seed and these known development events limit claims.
 
 The historical endpoint verified for this preparation is macro F1 0.42358,
-severe recall0.64069, severe FN272, severe FP total597, coverage0.97872,
-foreground IoU0.79400 and Dice0.87292. There are no candidate results yet.
+severe recall 0.64069, severe FN 272, severe FP total 597, coverage 0.97872,
+foreground IoU 0.79400 and Dice 0.87292. There are no candidate results yet.
 
 ## RTMDet feasibility specification
 
@@ -161,11 +161,11 @@ path is advertised today; `run rtmdet_ins_tiny` refuses execution.
 
 Proposed screen: five folds per model, 15 scientific trainings/evaluations and
 450 epochs total, conditional on RTMDet feasibility. Zero new YOLOv8 controls.
-The five historical YOLO control trainings took267.5 minutes, excluding final
+The five historical YOLO control trainings took 267.5 minutes, excluding final
 inference/preparation. On 2026-10-04 the separately authorized YOLO26 first-fold
-technical epoch completed:2,254 TRAIN crops/141 batches,260.223067 seconds,
-sampled process peak RSS747.9MB. Its30-epoch first-fold projection is130.11min.
-Scaling by registered fold batches141/167/156/182/167 gives12.5036h for all
+technical epoch completed:2,254 TRAIN crops/141 batches, 260.223067 seconds,
+sampled process peak RSS 747.9 MB. Its 30-epoch first-fold projection is 130.11 min.
+Scaling by registered fold batches 141/167/156/182/167 gives 12.5036 h for all
 five training folds. This cold-start extrapolation includes initialization and
 checkpoint writing repeated in the arithmetic; later epochs may be faster.
 Validation/final inference and workload/thermal variations remain unmeasured.
@@ -225,10 +225,10 @@ recorded in the ignored preparation report. Artificial fixtures establish
 technical behavior, not pretrained accuracy or a scientific timing result.
 
 The acquisition/synthetic check and one first-fold technical timing epoch
-were completed on2026-10-04; both authorizations are consumed. Next exact
+were completed on 2026-10-04; both authorizations are consumed. Next exact
 authorization: **assistant execution of five YOLO26n-seg scientific folds**,
-each30epochs/seed17 (150 total), starting afresh from the official checkpoint,
-with all frozen input/evaluation safeguards. Estimated12.5h training only;
+each 30 epochs/seed 17 (150 total), starting afresh from the official checkpoint,
+with all frozen input/evaluation safeguards. Estimated 12.5 h training only;
 validation/final inference add unmeasured cost. No automatic elapsed-time
 cutoff, other model/seed, installation/download, retry/resume or final-event
 access is included. No scientific fold has run. RTMDet remains blocked.

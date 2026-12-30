@@ -2,7 +2,7 @@
 
 Current update, 2026-09-29: Miguel selected **four-class damage category only per
 building crop** and authorized the first MobileNetV3 Small block: plain R160 and
-frozen H/V flips, five whole-source folds, seed17, thirty epochs, ten trainings.
+frozen H/V flips, five whole-source folds, seed 17, thirty epochs, ten trainings.
 The executable protocol is [uav_mobilenet_v3_small_seed17.md](uav_mobilenet_v3_small_seed17.md).
 Only this first model is authorized; the remaining shortlist is prospective.
 The exact weight download requires separate explicit consent in the manual
@@ -92,7 +92,7 @@ establish actual latency, memory consumption or training time on Miguel's Mac.
 ShuffleNetV2 x1.0 is a reserve, not a fourth scheduled model. EfficientNetV2-S is
 not in the first proposed block: its standard head model has 21,458,488 parameters;
 its nominal Small label does not make it equivalent in size to the first three.
-Local FLOP metadata use reference resolutions (224 or384) and must not be presented
+Local FLOP metadata use reference resolutions (224 or 384) and must not be presented
 as R160 measurements. No superiority claim follows from these metadata.
 
 If route B is selected, the local package also offers LR-ASPP/MobileNetV3 Large
@@ -119,7 +119,7 @@ specified compatible decoder; installing another library is not currently approv
 - Black alpha-invalid RGB is defined before model-input normalization; it can map
   to a nonzero normalized tensor value. Do not infer validity from tensor darkness.
   Retain the validity map and audited exclusions. A crop classifier has no pixel
-  segmentation loss, so IGNORE255 must not be described as masking its class loss.
+  segmentation loss, so IGNORE 255 must not be described as masking its class loss.
 - R160 is a controlled input choice, not a claim of each architecture's optimum.
   Any resolution change belongs to a separately registered later comparison.
 - Laura stays sealed through selection, hyperparameters, loss and threshold work.
@@ -127,7 +127,7 @@ specified compatible decoder; installing another library is not currently approv
 ## Proposed comparison order and compute scope
 
 The classification route would compare three models × two augmentation arms ×
-five folds × seed17 = **30 training runs**, each proposed at 30 epochs. These are
+five folds × seed 17 = **30 training runs**, each proposed at 30 epochs. These are
 planned counts only: **zero runs are authorized**. Use a staged launch: first the
 MobileNetV3 Small pair across all five folds (ten runs), review validity and cost,
 then consider the other two architectures. Do not select a convenient single fold

@@ -7,11 +7,11 @@ limited to this one saved-prediction comparison; no model training or inference.
 
 ## Hypothesis and frozen rule
 
-The five-source MobileNet hybrid improves macro F1 (0.51657 versus YOLO0.42358)
-but recognizes fewer severely damaged buildings (59.58% versus64.07%). The two
+The five-source MobileNet hybrid improves macro F1 (0.51657 versus YOLO 0.42358)
+but recognizes fewer severely damaged buildings (59.58% versus 64.07%). The two
 classifiers may make complementary errors on identical proposals. Preserve
-MobileNet's prediction except when MobileNet predicts class0/1 and the original
-YOLO proposal predicts class2/3; then use that YOLO class. When both predict
+MobileNet's prediction except when MobileNet predicts class 0/1 and the original
+YOLO proposal predicts class 2/3; then use that YOLO class. When both predict
 severe damage, keep MobileNet's class. This is a four-class prediction override,
 not a separate binary crop alert or a new segmentation method.
 
@@ -30,12 +30,12 @@ four-class calibration claim.
 
 ## Controlled comparison and population
 
-Use all3,242 paired buildings in the five original4+1 source holdouts, with
+Use all 3,242 paired buildings in the five original 4+1 source holdouts, with
 each building evaluated once by models trained on the other four complete
-orthomosaics. Seed17/fixed epoch30. Reuse the completed
+orthomosaics. Seed 17/fixed epoch 30. Reuse the completed
 [five-source results](uav_hybrid_five_orthomosaics_seed17_results.md), masks and
 native verified receipts. Original outputs and old consumed gates remain intact.
-All8,467 saved proposals pair exactly;3,576 pass confidence0.50, with no eligible
+All 8,467 saved proposals pair exactly;3,576 pass confidence 0.50, with no eligible
 confidence ties. The whole-set score includes misses and extra detections.
 
 Report pooled and equal-source macro F1, weighted F1, balanced accuracy,
@@ -43,7 +43,7 @@ per-class precision/recall/F1, confusion, severe recall/FN/false alerts, coverag
 mean/foreground/per-class IoU, Dice, mask AP and diagnostic calibration, split
 by source/event/modality. Reconstruct both baselines before scoring the rule.
 Show exact differences from each constituent and unchanged mask geometry.
-Use the same20 representatives selected before this candidate, across all five
+Use the same 20 representatives selected before this candidate, across all five
 sources, for paired YOLO/MobileNet/fused mask-label panels.
 
 The desired tradeoff is higher severe recall than YOLO while retaining as much
@@ -61,7 +61,7 @@ building/group/hash isolation and full coverage; models/forwards and network
 are blocked during evaluation. No repair inference or fallback when inputs
 change. Preserve partial/completed outputs; no automatic retry or extra rule.
 
-Ten synthetic behavioral tests cover all16 class pairs, subclass preference,
+Ten synthetic behavioral tests cover all 16 class pairs, subclass preference,
 unchanged inputs/geometry/confidence, probability semantics, target/source
 independence, reordered proposals, identity/count mismatches, mislabeled/
 duplicate buildings and unchanged confidence eligibility.

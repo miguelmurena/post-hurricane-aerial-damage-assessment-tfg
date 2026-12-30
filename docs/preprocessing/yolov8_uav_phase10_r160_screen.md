@@ -26,7 +26,7 @@ The registered rule selected epoch 30 and confidence threshold 0.65 for
 were made independently by the same frozen selection rule; Ultralytics'
 `best.pt` was not used as the authoritative checkpoint.
 
-| Metric | 96px baseline | 160px seed 17 | Change |
+| Metric | 96 px baseline | 160 px seed 17 | Change |
 |---|---:|---:|---:|
 | Pooled macro F1 | 0.62635 | 0.64250 | +0.01615 |
 | Pooled weighted F1 | 0.64523 | 0.65575 | +0.01052 |
@@ -52,7 +52,7 @@ when missed severe damage is the safety concern.
 
 ## Minority classes and source effects
 
-| Damage class | Baseline F1 / recall | 160px F1 / recall | Interpretation |
+| Damage class | Baseline F1 / recall | 160 px F1 / recall | Interpretation |
 |---|---:|---:|---|
 | `no damage` | 0.75219 / 0.75385 | 0.76310 / 0.80000 | Better |
 | `minor damage` | 0.52174 / 0.51903 | 0.52397 / 0.52941 | Essentially stable |
@@ -61,7 +61,7 @@ when missed severe damage is the safety concern.
 
 The source slices are heterogeneous:
 
-| Source | Baseline macro F1 | 160px macro F1 | Severe recall change | Dangerous-FN change |
+| Source | Baseline macro F1 | 160 px macro F1 | Severe recall change | Dangerous-FN change |
 |---|---:|---:|---:|---:|
 | Kennedy Green | 0.47080 | 0.48970 | 0.53030 to 0.34848 | 31 to 43 |
 | San Carlos Island | 0.51384 | 0.62399 | 0.56410 to 0.58974 | 17 to 16 |

@@ -142,7 +142,7 @@ Completion verification: 100 runtime/input hashes registered; all 89 historical
 bootstrap hashes unchanged. The final real-loader preflight passed again after
 registration. All 16 new tests pass. The expanded suite ran 52 tests: 50 pass;
 two pre-existing historical advisor assertions require the obsolete global
-B00-seed71 status and already failed against the completed-bootstrap state before
+B00-seed 71 status and already failed against the completed-bootstrap state before
 this handoff. These frozen tests were not rewritten. Details and exact names
 are saved in the ignored `completion_validation.json`. Python/shell syntax and
 whitespace checks pass; all generated artifacts remain ignored. No scientific
@@ -181,12 +181,12 @@ within-source flips decisions are unchanged. One seed does not establish
 stability or unseen-event generalization.
 
 Paired diagnosis: 90 new severe failures versus 88 rescues. Severe
-underclassifications decrease 242→213, but severe unmatched targets rise
-30→61. Kennedy contributes 80 of the 113 additional unmatched targets of all
-classes (20→100). A valid match requires confidence≥0.50 and ignore-aware
+underclassifications decrease 242 → 213, but severe unmatched targets rise
+30 → 61. Kennedy contributes 80 of the 113 additional unmatched targets of all
+classes (20 → 100). A valid match requires confidence≥0.50 and ignore-aware
 mask-IoU≥0.50; these counts alone do not distinguish confidence, geometry or
 complete absence of a proposal. Nonsevere targets flagged severe by the
-selected matched prediction decrease 426→274; this is not the detector's total
+selected matched prediction decrease 426 → 274; this is not the detector's total
 false-positive count. These findings are descriptive, not causal proof.
 
 The numerical review leaves future prediction-panel visual review PENDING.
@@ -201,25 +201,25 @@ publishing. Local detailed evidence: `yolov8_uav_orthomosaic_flips_seed17/postru
 Saved-prediction numerical and visual review is complete. The ordinary control
 is R160 with the fixed margin-zero crop/alpha treatment, no augmentation and
 ordinary sampling without replacement. All original paired evaluations remain
-at epoch30/confidence0.50/mask-IoU0.50.
+at epoch 30/confidence 0.50/mask-IoU 0.50.
 
-All-class new misses163 minus recovered matches50 explain the net increase113.
-Of163 new misses,155 retain a geometry-qualified proposal below confidence0.50;
+All-class new misses 163 minus recovered matches 50 explain the net increase 113.
+Of 163 new misses, 155 retain a geometry-qualified proposal below confidence 0.50;
 seven fail geometry with a confident proposal and one fails both criteria.
-Among45 new severe misses,40 have a geometry-qualified low-confidence proposal,
+Among 45 new severe misses, 40 have a geometry-qualified low-confidence proposal,
 four fail geometry alone and one fails both. The best geometric proposal in
-those40 predicts a severe class in21 and a nonsevere class in19. Lowering a
+those 40 predicts a severe class in 21 and a nonsevere class in 19. Lowering a
 threshold therefore does not automatically recover severe recognition.
-Kennedy contributes80 net all-class misses (97 new,17 recovered).
+Kennedy contributes 80 net all-class misses (97 new, 17 recovered).
 
-The assistant inspected56 paired examples across10 sheets: all45 new severe
+The assistant inspected 56 paired examples across 10 sheets: all 45 new severe
 misses, three deterministic recovered severe examples and eight Kennedy
 nonsevere losses. Original images/targets are verified. Displays show original
 target contours and saved prediction boxes; predicted mask pixels were not
 cached, so pixel-level predicted-mask review remains unavailable. Selection is
 outcome-stratified, not blinded; no labels or training method changed.
 
-Eight diagnostic tests pass; all100 frozen hashes and original results remain
+Eight diagnostic tests pass; all 100 frozen hashes and original results remain
 unchanged, ten prediction caches and strict source/group isolation rechecked.
 No model, training, inference, final-event source read or external action.
 Scientific decision remains **PENDING**, screen `FAIL_REGISTERED_CRITERIA`,

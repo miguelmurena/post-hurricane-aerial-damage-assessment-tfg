@@ -67,7 +67,8 @@ with its matching configuration and local inputs.
 
 ## Code layout
 
-Start in [uavdamage](uavdamage/). The file names are unchanged. Use the
+[Follow a fold from configuration to report](docs/code-guide.md) for a worked
+example with the corresponding tests. Start in [uavdamage](uavdamage/). Use the
 folder matching the task, then search for the experiment or model name.
 
 | Task | Where to look |
