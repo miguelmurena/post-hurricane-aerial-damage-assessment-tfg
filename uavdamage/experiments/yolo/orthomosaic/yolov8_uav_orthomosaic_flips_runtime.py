@@ -18,7 +18,10 @@ from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_trainer
 
 
 def validate_profile(config):
-    require(config["profile"] == read_json(ROOT / config["profile_source"])["profile"], "Historical exact flip profile changed")
+    require(
+        config["profile"] == read_json(ROOT / config["profile_source"])["profile"],
+        "Historical exact flip profile changed",
+    )
 
 
 validate_visual = runtime.validate_flips_visual

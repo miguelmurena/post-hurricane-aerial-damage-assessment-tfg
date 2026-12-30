@@ -46,10 +46,13 @@ def denied(*args, **kwargs):
 
 
 def verify_components(environment):
-    require(Path(sys.prefix).resolve() == (environment / "venv").resolve(),
-            "Run with the candidate's isolated virtual environment")
-    require(platform.machine() == "arm64" and sys.version_info[:2] == (3, 11),
-            "Native arm64 Python3.11 required")
+    require(
+        Path(sys.prefix).resolve() == (environment / "venv").resolve(),
+        "Run with the candidate's isolated virtual environment",
+    )
+    require(
+        platform.machine() == "arm64" and sys.version_info[:2] == (3, 11), "Native arm64 Python3.11 required"
+    )
     versions = {name: importlib.metadata.version(name) for name in EXPECTED}
     require(versions == EXPECTED, "Direct package versions differ from approved constraints")
     try:
@@ -78,66 +81,101 @@ def verify_components(environment):
         origins = {}
         for module in (np, torch, torchvision, mmcv, mmengine, mmdet):
             path = Path(module.__file__).resolve()
-            require(path.is_relative_to(environment.resolve()), f"Package escapes isolated environment: {module.__name__}")
+            require(
+                path.is_relative_to(environment.resolve()),
+                f"Package escapes isolated environment: {module.__name__}",
+            )
             origins[module.__name__] = str(path)
         torch.set_num_threads(2)
         torch.manual_seed(17)
         checks = {}
-        a = np.array([[0., 1.], [2., 3.]], dtype=np.float32)
+        a = np.array([[0.0, 1.0], [2.0, 3.0]], dtype=np.float32)
         require(np.array_equal(torch.from_numpy(a).numpy(), a), "PyTorch/NumPy bridge failed")
         checks["torch_numpy_bridge"] = True
-        boxes = torch.tensor([[0., 0., 10., 10.], [1., 1., 9., 9.], [20., 20., 30., 30.]])
-        scores = torch.tensor([.9, .8, .7])
-        _, keep = nms(boxes, scores, .5)
+        boxes = torch.tensor([[0.0, 0.0, 10.0, 10.0], [1.0, 1.0, 9.0, 9.0], [20.0, 20.0, 30.0, 30.0]])
+        scores = torch.tensor([0.9, 0.8, 0.7])
+        _, keep = nms(boxes, scores, 0.5)
         require(keep.tolist() == [0, 2], "Compiled CPU NMS result differs")
         checks["compiled_mmcv_cpu_nms"] = True
-        _, keep = batched_nms(boxes, scores, torch.zeros(3, dtype=torch.long), dict(type="nms", iou_threshold=.5))
+        _, keep = batched_nms(
+            boxes, scores, torch.zeros(3, dtype=torch.long), dict(type="nms", iou_threshold=0.5)
+        )
         require(keep.tolist() == [0, 2], "Batched CPU NMS result differs")
         checks["compiled_mmcv_cpu_batched_nms"] = True
-        require(torchvision.ops.nms(boxes, scores, .5).tolist() == [0, 2], "Torchvision CPU operators failed")
+        require(torchvision.ops.nms(boxes, scores, 0.5).tolist() == [0, 2], "Torchvision CPU operators failed")
         checks["torchvision_cpu_nms"] = True
 
         component = ConvModule(3, 8, 3, padding=1, norm_cfg=dict(type="BN"), act_cfg=dict(type="SiLU"))
         artificial = torch.randn(2, 3, 16, 16, requires_grad=True)
         result = component(artificial)
         result.square().mean().backward()
-        require(result.shape == (2, 8, 16, 16) and torch.isfinite(result).all().item()
-                and artificial.grad is not None and torch.isfinite(artificial.grad).all().item(),
-                "Native convolution/BatchNorm backward failed")
+        require(
+            result.shape == (2, 8, 16, 16)
+            and torch.isfinite(result).all().item()
+            and artificial.grad is not None
+            and torch.isfinite(artificial.grad).all().item(),
+            "Native convolution/BatchNorm backward failed",
+        )
         checks["mmcv_conv_bn_forward_backward"] = True
         logits = torch.randn(2, 8, 8, requires_grad=True)
         targets = torch.zeros(2, 8, 8)
         targets[:, 2:6, 2:6] = 1
         loss = DiceLoss(use_sigmoid=True)(logits, targets)
         loss.backward()
-        require(torch.isfinite(loss).item() and logits.grad is not None
-                and torch.isfinite(logits.grad).all().item(), "Native Dice backward failed")
+        require(
+            torch.isfinite(loss).item()
+            and logits.grad is not None
+            and torch.isfinite(logits.grad).all().item(),
+            "Native Dice backward failed",
+        )
         checks["native_dice_finite_backward"] = True
         artificial_mask = np.asfortranarray(targets[0].numpy().astype(np.uint8))
-        require(np.array_equal(coco_mask.decode(coco_mask.encode(artificial_mask)), artificial_mask),
-                "COCO mask binary extension failed")
+        require(
+            np.array_equal(coco_mask.decode(coco_mask.encode(artificial_mask)), artificial_mask),
+            "COCO mask binary extension failed",
+        )
         checks["pycocotools_artificial_mask_roundtrip"] = True
 
-        native = Path(mmdet.__file__).resolve().parent / ".mim/configs/rtmdet/rtmdet-ins_tiny_8xb32-300e_coco.py"
+        native = (
+            Path(mmdet.__file__).resolve().parent / ".mim/configs/rtmdet/rtmdet-ins_tiny_8xb32-300e_coco.py"
+        )
         require(native.is_file(), "Packaged upstream tiny configuration is missing")
         cfg = Config.fromfile(native)
-        require(cfg.model.type == "RTMDet" and cfg.model.bbox_head.type == "RTMDetInsSepBNHead",
-                "Unexpected native instance architecture")
+        require(
+            cfg.model.type == "RTMDet" and cfg.model.bbox_head.type == "RTMDetInsSepBNHead",
+            "Unexpected native instance architecture",
+        )
         checks["upstream_config_resolves_without_download_or_model"] = True
-        native_recipe = {"configuration": str(native),
-                         "configuration_sha256": hashlib.sha256(native.read_bytes()).hexdigest(),
-                         "normalization": dict(cfg.model.data_preprocessor),
-                         "backbone_norm": dict(cfg.model.backbone.norm_cfg),
-                         "head": cfg.model.bbox_head.type,
-                         "adapted_for_uav": False, "full_detector_constructed": False}
+        native_recipe = {
+            "configuration": str(native),
+            "configuration_sha256": hashlib.sha256(native.read_bytes()).hexdigest(),
+            "normalization": dict(cfg.model.data_preprocessor),
+            "backbone_norm": dict(cfg.model.backbone.norm_cfg),
+            "head": cfg.model.bbox_head.type,
+            "adapted_for_uav": False,
+            "full_detector_constructed": False,
+        }
 
-    return {"status": "PASS_COMPONENTS_ONLY", "python": platform.python_version(),
-            "architecture": platform.machine(), "versions": versions, "package_origins": origins,
-            "checks": checks, "native_recipe": native_recipe,
-            "full_detector_constructions": 0, "pretrained_weights": 0,
-            "uav_asset_reads": 0, "final_event_asset_reads": 0, "scientific_trainings": 0,
-            "timing_runs": 0, "network_disabled_during_checks": True,
-            "limit": "Components pass only; four-class pretrained transfer, alpha-safe assignment/loss, UAV adapter, timing and scientific results are untested."}
+    return {
+        "status": "PASS_COMPONENTS_ONLY",
+        "python": platform.python_version(),
+        "architecture": platform.machine(),
+        "versions": versions,
+        "package_origins": origins,
+        "checks": checks,
+        "native_recipe": native_recipe,
+        "full_detector_constructions": 0,
+        "pretrained_weights": 0,
+        "uav_asset_reads": 0,
+        "final_event_asset_reads": 0,
+        "scientific_trainings": 0,
+        "timing_runs": 0,
+        "network_disabled_during_checks": True,
+        "limit": (
+            "Components pass only; four-class pretrained transfer, alpha-safe assignment/loss, UAV "
+            "adapter, timing and scientific results are untested."
+        ),
+    }
 
 
 def main():
@@ -154,8 +192,8 @@ def main():
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     except (RuntimeError, ImportError, KeyError, OSError, ValueError) as exc:
-        parser.exit(1, f"DETENIDO: {exc}\n")
-    print(f"Componentes CPU verificados: {len(result['checks'])} comprobaciones artificiales. Sin pesos ni entrenamiento UAV.")
+        parser.exit(1, f"STOPPED: {exc}\n")
+    print(f"CPU components verified: {len(result['checks'])} synthetic checks. No weights or UAV training.")
 
 
 if __name__ == "__main__":

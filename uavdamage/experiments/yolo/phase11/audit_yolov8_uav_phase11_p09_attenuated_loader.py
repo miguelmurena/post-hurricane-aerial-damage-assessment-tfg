@@ -218,29 +218,60 @@ def main() -> None:
     validate_profile(config["profile"])
     state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
     require(state["current_candidate"]["logical_id"] == VARIANT_ID, "P09 is not current")
-    require(ultralytics.__version__ == config["environment"]["required_ultralytics_version"], "Ultralytics version changed")
+    require(
+        ultralytics.__version__ == config["environment"]["required_ultralytics_version"],
+        "Ultralytics version changed",
+    )
     require(PILLOW_VERSION == config["environment"]["required_pillow_version"], "Pillow version changed")
     manifest_path = project_path(config["dataset"]["materialized_manifest"])
-    require(sha256_file(manifest_path) == config["dataset"]["expected_materialized_manifest_sha256"], "P09 loader manifest changed")
+    require(
+        sha256_file(manifest_path) == config["dataset"]["expected_materialized_manifest_sha256"],
+        "P09 loader manifest changed",
+    )
     static_path = project_path(config["audit"]["sanitized_report"])
     require(static_path.is_file(), "Run the P09 static audit first")
     static = json.loads(static_path.read_text(encoding="utf-8"))
     require(static["candidate_id"] == VARIANT_ID, "P09 static candidate changed")
-    require(static["status"] == "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION", "P09 static gate failed")
-    require(static["transform_protocol_version"] == config["transform_protocol_version"], "P09 static protocol changed")
-    legacy_config = json.loads(project_path(config["shared_evidence"]["legacy_frozen_config"]).read_text(encoding="utf-8"))
+    require(
+        static["status"] == "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION", "P09 static gate failed"
+    )
+    require(
+        static["transform_protocol_version"] == config["transform_protocol_version"],
+        "P09 static protocol changed",
+    )
+    legacy_config = json.loads(
+        project_path(config["shared_evidence"]["legacy_frozen_config"]).read_text(encoding="utf-8")
+    )
     legacy_profile = legacy_config["profiles"][VARIANT_ID]
     kwargs, train_path, validation_path = dataset_kwargs(config)
     ids = selected_ids(config)
     results = {
         "TRAIN": audit_role("TRAIN", train_path, ids["TRAIN"], config["profile"], legacy_profile, kwargs),
-        "VALIDATION": audit_role("VALIDATION", validation_path, ids["VALIDATION"], config["profile"], legacy_profile, kwargs),
+        "VALIDATION": audit_role(
+            "VALIDATION", validation_path, ids["VALIDATION"], config["profile"], legacy_profile, kwargs
+        ),
     }
     expected_legacy = config["legacy_loader_boundary_diagnostic"]
-    require(results["TRAIN"]["legacy_float32_resampled_geometry_mismatch_samples"] == expected_legacy["train_mismatch_samples"], "Legacy TRAIN mismatch count changed")
-    require(results["TRAIN"]["legacy_float32_resampled_geometry_mismatch_pixels"] == expected_legacy["train_mismatch_pixels_total"], "Legacy TRAIN mismatch pixels changed")
-    require(results["VALIDATION"]["legacy_float32_resampled_geometry_mismatch_samples"] == expected_legacy["validation_mismatch_samples"], "Legacy VALIDATION mismatch count changed")
-    require(results["VALIDATION"]["legacy_float32_resampled_geometry_mismatch_pixels"] == expected_legacy["validation_mismatch_pixels_total"], "Legacy VALIDATION mismatch pixels changed")
+    require(
+        results["TRAIN"]["legacy_float32_resampled_geometry_mismatch_samples"]
+        == expected_legacy["train_mismatch_samples"],
+        "Legacy TRAIN mismatch count changed",
+    )
+    require(
+        results["TRAIN"]["legacy_float32_resampled_geometry_mismatch_pixels"]
+        == expected_legacy["train_mismatch_pixels_total"],
+        "Legacy TRAIN mismatch pixels changed",
+    )
+    require(
+        results["VALIDATION"]["legacy_float32_resampled_geometry_mismatch_samples"]
+        == expected_legacy["validation_mismatch_samples"],
+        "Legacy VALIDATION mismatch count changed",
+    )
+    require(
+        results["VALIDATION"]["legacy_float32_resampled_geometry_mismatch_pixels"]
+        == expected_legacy["validation_mismatch_pixels_total"],
+        "Legacy VALIDATION mismatch pixels changed",
+    )
     report = {
         "audit_id": config["audit_id"],
         "candidate_id": VARIANT_ID,

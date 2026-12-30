@@ -20,13 +20,23 @@ def now():
 def state_gate(c, *, running=False):
     state = experiment.read_json(experiment.STATE)
     gate = state.get(experiment.NAMESPACE, {})
-    experiment.require(state["current_candidate"]["candidate_id"] == c["experiment_id"]
-                       and gate.get("preparation_authorized") is True, "Este no es el bloque preparado actual.")
-    experiment.require(gate.get("assistant_scientific_execution_authorized") is False
-                       and gate.get("final_event_access_authorized") is False, "Manual/final-event scope changed")
-    experiment.require(gate.get("config_sha256") == experiment.sha256(experiment.CONFIG), "Launch configuration changed")
-    experiment.require(gate.get("status") == ("RUNNING_MANUAL" if running else "PREPARED_NOT_STARTED"),
-                       "Lanzamiento previo o parcial; conserva archivos para revisión.")
+    experiment.require(
+        state["current_candidate"]["candidate_id"] == c["experiment_id"]
+        and gate.get("preparation_authorized") is True,
+        "This is not the current prepared block.",
+    )
+    experiment.require(
+        gate.get("assistant_scientific_execution_authorized") is False
+        and gate.get("final_event_access_authorized") is False,
+        "Manual/final-event scope changed",
+    )
+    experiment.require(
+        gate.get("config_sha256") == experiment.sha256(experiment.CONFIG), "Launch configuration changed"
+    )
+    experiment.require(
+        gate.get("status") == ("RUNNING_MANUAL" if running else "PREPARED_NOT_STARTED"),
+        "Previous or partial launch found. Keep the files for review.",
+    )
     if not running:
         experiment.require(gate.get("manual_launch_available") is True, "Manual launch consumed")
     return state
@@ -37,9 +47,13 @@ def progress(status, **details):
     gate = state[experiment.NAMESPACE]
     gate.update(status=status, updated_on=now(), manual_launch_available=False)
     gate.setdefault("progress", []).append({"status": status, "updated_on": now(), **details})
-    next_action = ("Review saved fixed Kennedy results; no further seed/model/fold is authorized."
-                   if status == "COMPLETED_REVIEW_PENDING" else "Review partial outputs; no automatic retry/resume."
-                   if status == "PARTIAL_REQUIRES_REVIEW" else "Continue only this manual two-classifier fixed30 batch.")
+    next_action = (
+        "Review saved fixed Kennedy results; no further seed/model/fold is authorized."
+        if status == "COMPLETED_REVIEW_PENDING"
+        else "Review partial outputs; no automatic retry/resume."
+        if status == "PARTIAL_REQUIRES_REVIEW"
+        else "Continue only this manual two-classifier fixed30 batch."
+    )
     gate["next_action"] = next_action
     state["status"] = "HYBRID_FIXED_KENNEDY_" + status
     state["current_candidate"]["status"] = state["current_review_gate"]["status"] = status
@@ -48,7 +62,10 @@ def progress(status, **details):
     experiment.write_json(experiment.OUT / "status.json", {"status": status, "updated_on": now(), **details})
     for name in ("yolov8_uav_execution_plan.md", "yolov8_uav_phase11_individual_candidate_workflow.md"):
         path = experiment.STATE.parent / name
-        path.write_text(f"## Fixed Kennedy 4+1 progress — {now()}\n\n{status}: {details}\n{next_action} Decision PENDING; Laura sealed.\n\n" + path.read_text())
+        path.write_text(
+            f"## Fixed Kennedy 4+1 progress — {now()}\n\n{status}: {details}\n{next_action} Decision PENDING; Laura sealed.\n\n"
+            + path.read_text()
+        )
 
 
 def preflight(c, folds):
@@ -64,13 +81,20 @@ def preflight(c, folds):
 
 def verify_completed(c, folds, targets):
     receipt = experiment.read_json(experiment.OUT / "batch_complete.json")
-    experiment.require(receipt["config_sha256"] == experiment.sha256(experiment.CONFIG), "Completed config changed")
+    experiment.require(
+        receipt["config_sha256"] == experiment.sha256(experiment.CONFIG), "Completed config changed"
+    )
     fid = folds[0]["info"]["fold_id"]
     for model in experiment.ft.MODELS:
         path = experiment.OUT / "models" / model / fid / "complete.json"
-        experiment.require(receipt["model_receipts"][model] == experiment.sha256(path), "Completed model receipt changed")
-    experiment.require(receipt["segmentation_receipt_sha256"] == experiment.sha256(experiment.OUT / "segmentation_complete.json"),
-                       "Shared segmentation receipt changed")
+        experiment.require(
+            receipt["model_receipts"][model] == experiment.sha256(path), "Completed model receipt changed"
+        )
+    experiment.require(
+        receipt["segmentation_receipt_sha256"]
+        == experiment.sha256(experiment.OUT / "segmentation_complete.json"),
+        "Shared segmentation receipt changed",
+    )
     with experiment.historical_runtime(), experiment.no_model_execution():
         experiment.ft.verify_all_caches(c, folds, targets)
     return experiment.comparison(c, folds, targets)
@@ -78,19 +102,32 @@ def verify_completed(c, folds, targets):
 
 def run_all(c, folds, targets):
     preflight(c, folds)
-    experiment.write_json(experiment.OUT / "launch_all.json", {
-        "launched_on": now(), "config_sha256": experiment.sha256(experiment.CONFIG),
-        "authorization_evidence": c["authorization"]["evidence"], "method": "MANUAL_COMMAND_NO_CONFIRMATION",
-        "assistant_execution": False, "protocol": experiment.PROTOCOL})
+    experiment.write_json(
+        experiment.OUT / "launch_all.json",
+        {
+            "launched_on": now(),
+            "config_sha256": experiment.sha256(experiment.CONFIG),
+            "authorization_evidence": c["authorization"]["evidence"],
+            "method": "MANUAL_COMMAND_NO_CONFIRMATION",
+            "assistant_execution": False,
+            "protocol": experiment.PROTOCOL,
+        },
+    )
     from uavdamage.experiments.classification.run_uav_pretrained_model_screen import Tee
-    logs = experiment.OUT / "logs"; logs.mkdir(exist_ok=True)
+
+    logs = experiment.OUT / "logs"
+    logs.mkdir(exist_ok=True)
     started = time.perf_counter()
     with (logs / "all.log").open("x") as log:
         previous = sys.stdout, sys.stderr
         sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
         try:
             progress("RUNNING_MANUAL", stage="verify_shared_masks")
-            print("4+1 fijo: 2.254 edificios TRAIN / 988 Kennedy evaluación. MobileNet → DINO, 30 épocas cada uno; siempre última época. YOLO y máscaras guardadas se reutilizan.", flush=True)
+            print(
+                "Fixed 4+1: 2,254 training buildings and 988 Kennedy evaluation buildings. MobileNet → "
+                "DINO, 30 epochs each, final epoch only. Reusing saved YOLO outputs and masks.",
+                flush=True,
+            )
             fid = folds[0]["info"]["fold_id"]
             with experiment.historical_runtime(), experiment.no_model_execution():
                 experiment.ft.segment(c, folds, targets, lambda *args, **kwargs: None)
@@ -101,53 +138,70 @@ def run_all(c, folds, targets):
                 with experiment.historical_runtime():
                     experiment.ft.run_fold(c, model, folds[0], targets, lambda: state_gate(c, running=True))
             report = experiment.comparison(c, folds, targets)
-            experiment.write_json(experiment.OUT / "batch_complete.json", {
-                "completed_on": now(), "config_sha256": experiment.sha256(experiment.CONFIG),
-                "model_receipts": {m: experiment.sha256(experiment.OUT / "models" / m / fid / "complete.json") for m in experiment.ft.MODELS},
-                "segmentation_receipt_sha256": experiment.sha256(experiment.OUT / "segmentation_complete.json"),
-                "new_classifier_trainings": 2, "classifier_epochs": 60, "new_yolo_training_or_inference": 0,
-                "wall_seconds": time.perf_counter() - started, "report": str(report), "scientific_decision": "PENDING"})
+            experiment.write_json(
+                experiment.OUT / "batch_complete.json",
+                {
+                    "completed_on": now(),
+                    "config_sha256": experiment.sha256(experiment.CONFIG),
+                    "model_receipts": {
+                        m: experiment.sha256(experiment.OUT / "models" / m / fid / "complete.json")
+                        for m in experiment.ft.MODELS
+                    },
+                    "segmentation_receipt_sha256": experiment.sha256(
+                        experiment.OUT / "segmentation_complete.json"
+                    ),
+                    "new_classifier_trainings": 2,
+                    "classifier_epochs": 60,
+                    "new_yolo_training_or_inference": 0,
+                    "wall_seconds": time.perf_counter() - started,
+                    "report": str(report),
+                    "scientific_decision": "PENDING",
+                },
+            )
             verify_completed(c, folds, targets)
             progress("COMPLETED_REVIEW_PENDING", report=str(report), wall_seconds=time.perf_counter() - started)
-            print(f"TERMINADO: comparación 4+1. Informe: {report}", flush=True)
+            print(f"COMPLETE: 4+1 comparison. Report: {report}", flush=True)
         except BaseException as error:
             progress("PARTIAL_REQUIRES_REVIEW", error=f"{type(error).__name__}: {error}")
-            print(f"DETENIDO: {error}. Conserva archivos y comparte el mensaje; no repitas el comando.", flush=True)
+            print(
+                f"STOPPED: {error}. Keep the files and share the message. Do not repeat the command.",
+                flush=True,
+            )
             raise
         finally:
             sys.stdout, sys.stderr = previous
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Cuatro ortomosaicos TRAIN, Kennedy fijo para evaluación; época30")
+    parser = argparse.ArgumentParser(description="Train on four orthomosaics and evaluate on Kennedy at epoch 30")
     parser.add_argument("action", choices=("prepare", "verify", "all"))
     action = parser.parse_args(argv).action
-    c = experiment.load_config()
+    experiment_config = experiment.load_config()
     experiment.ft.classifier.branch_check()
     experiment.OUT.mkdir(parents=True, exist_ok=True)
     with (experiment.OUT / "execution.lock").open("a+") as lock, offline_execution():
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise RuntimeError("El experimento ya está en marcha.") from None
+            raise RuntimeError("The experiment is already running.") from None
         if action == "prepare":
-            experiment.prepare(c)
-            print("PREPARADO: 4+1 fijo; cero entrenamiento/inferencia; resultados anteriores conservados.")
+            experiment.prepare(experiment_config)
+            print("READY: fixed 4+1. No training or inference. Previous results preserved.")
             return
-        folds, targets, _ = experiment.registration_check(c)
+        folds, targets, _ = experiment.registration_check(experiment_config)
         if (experiment.OUT / "batch_complete.json").exists():
-            report = verify_completed(c, folds, targets)
-            print(f"YA COMPLETO: solo revisión offline; ningún entrenamiento repetido. Informe: {report}")
+            report = verify_completed(experiment_config, folds, targets)
+            print(f"ALREADY COMPLETE: offline review only. No retraining. Report: {report}")
         elif action == "all":
-            run_all(c, folds, targets)
+            run_all(experiment_config, folds, targets)
         else:
-            print("VERIFICADO: preparación 4+1 y máscaras históricas. Cero modelos ejecutados.")
+            print("VERIFIED: 4+1 setup and historical masks. No models run.")
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt("Interrumpido; conserva archivos")))
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt("Interrupted. Keep the files.")))
     try:
         main()
     except (Exception, KeyboardInterrupt) as error:
-        print(f"DETENIDO: {error}\nConserva archivos para revisión.", file=sys.stderr)
+        print(f"STOPPED: {error}\nKeep the files for review.", file=sys.stderr)
         sys.exit(1)

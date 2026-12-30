@@ -12,7 +12,9 @@ from typing import Any
 
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11 import audit_yolov8_uav_phase11_p06_combo_m10_r160 as audit
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_combo_m10_r160.json"
@@ -89,9 +91,9 @@ def build_timing_config(config: dict[str, Any]) -> dict[str, Any]:
 
 def validate_only(config: dict[str, Any]) -> dict[str, Any]:
     run = build_timing_config(config)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full population not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Final event entered")
@@ -124,12 +126,12 @@ def run_timing(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
     input_audit = validated["input_audit"]
     environment = validated["environment"]
     TIMING_ROOT.mkdir(parents=True, exist_ok=True)
-    shared.write_json(TIMING_ROOT / "resolved_timing_config.json", run)
-    shared.write_json(TIMING_ROOT / "input_audit.json", input_audit)
-    shared.write_json(TIMING_ROOT / "environment.json", environment)
-    shared.write_json(TIMING_ROOT / "authorization_snapshot.json", config["authorization"])
+    yolo_baseline.write_json(TIMING_ROOT / "resolved_timing_config.json", run)
+    yolo_baseline.write_json(TIMING_ROOT / "input_audit.json", input_audit)
+    yolo_baseline.write_json(TIMING_ROOT / "environment.json", environment)
+    yolo_baseline.write_json(TIMING_ROOT / "authorization_snapshot.json", config["authorization"])
 
-    training = shared.run_training(run, TIMING_ROOT, input_audit)
+    training = yolo_baseline.run_training(run, TIMING_ROOT, input_audit)
     epoch_seconds = read_epoch_seconds(Path(training["results_csv"]))
     projected = epoch_seconds * 30.0 / 60.0
     result = {
@@ -168,8 +170,8 @@ def run_timing(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
         ),
     }
     require(all(result["checks"].values()), "A timing safety check failed")
-    shared.write_json(TIMING_ROOT / "result.json", {**result, "training_completion": training})
-    shared.write_json(SANITIZED_REPORT, result)
+    yolo_baseline.write_json(TIMING_ROOT / "result.json", {**result, "training_completion": training})
+    yolo_baseline.write_json(SANITIZED_REPORT, result)
     config["timing_epoch_completed"] = True
     config["timing_authorization_consumed"] = True
     config["status"] = "TIMING_EPOCH_COMPLETE_CONDITIONAL_AUTHORIZATION_PENDING_REGISTRATION"
@@ -189,7 +191,18 @@ def main() -> None:
     config = load_candidate(args.config)
     if args.stage == "validate":
         validated = validate_only(config)
-        print(json.dumps({"status": "PASS", "candidate_id": CANDIDATE_ID, "samples": validated["input_audit"]["total"], "epochs_started": 0, "next_gate": "RUN_ONE_TIMING_EPOCH"}, indent=2))
+        print(
+            json.dumps(
+                {
+                    "status": "PASS",
+                    "candidate_id": CANDIDATE_ID,
+                    "samples": validated["input_audit"]["total"],
+                    "epochs_started": 0,
+                    "next_gate": "RUN_ONE_TIMING_EPOCH",
+                },
+                indent=2,
+            )
+        )
         return
     result = run_timing(args.config, config)
     print("M10_R160_TIMING_HANDOFF_BEGIN")

@@ -90,6 +90,7 @@ class RestoreInvalidPixels(BaseTransform):
     def apply_image(
         self, labels: dict[str, Any], params: dict[str, Any] | None = None
     ) -> dict[str, Any]:
+        """Restore black fill at pixels marked invalid by the transformed mask."""
         mask = labels.get("semantic_mask")
         if mask is None:
             raise KeyError("Missing augmentation-aligned validity mask")
@@ -108,6 +109,7 @@ class ValidOnlyContrast(BaseTransform):
         self.maximum_fraction = float(maximum_fraction)
 
     def get_params(self, labels: dict[str, Any]) -> dict[str, float]:
+        """Sample a contrast factor within the configured range around one."""
         return {
             "factor": random.uniform(
                 1.0 - self.maximum_fraction, 1.0 + self.maximum_fraction
@@ -117,6 +119,7 @@ class ValidOnlyContrast(BaseTransform):
     def apply_image(
         self, labels: dict[str, Any], params: dict[str, float]
     ) -> dict[str, Any]:
+        """Scale contrast about each valid channel mean while preserving invalid pixels."""
         mask = labels.get("semantic_mask")
         if mask is None:
             raise KeyError("Missing augmentation-aligned validity mask")
@@ -140,6 +143,7 @@ class ValidOnlyBrightness(BaseTransform):
         self.maximum_fraction = float(maximum_fraction)
 
     def get_params(self, labels: dict[str, Any]) -> dict[str, float]:
+        """Sample a brightness multiplier within the configured range around one."""
         return {
             "factor": random.uniform(
                 1.0 - self.maximum_fraction, 1.0 + self.maximum_fraction
@@ -149,6 +153,7 @@ class ValidOnlyBrightness(BaseTransform):
     def apply_image(
         self, labels: dict[str, Any], params: dict[str, float]
     ) -> dict[str, Any]:
+        """Scale only valid pixels and clip the result to the 8-bit image range."""
         mask = labels.get("semantic_mask")
         if mask is None:
             raise KeyError("Missing augmentation-aligned validity mask")
@@ -163,6 +168,7 @@ class RandomRightAngleRotation(BaseTransform):
     """Rotate a square crop by a uniformly sampled multiple of 90 degrees."""
 
     def get_params(self, labels: dict[str, Any]) -> dict[str, int]:
+        """Require a square canvas and draw a rotation in quarter turns."""
         height, width = labels["img"].shape[:2]
         if height != width:
             raise ValueError("Exact right-angle rotation requires a square model canvas")
@@ -171,6 +177,7 @@ class RandomRightAngleRotation(BaseTransform):
     def apply_image(
         self, labels: dict[str, Any], params: dict[str, int]
     ) -> dict[str, Any]:
+        """Rotate the image by the same quarter turns used for instances and the semantic mask."""
         labels["img"] = np.ascontiguousarray(
             np.rot90(labels["img"], params["quarter_turns"])
         )
@@ -179,6 +186,7 @@ class RandomRightAngleRotation(BaseTransform):
     def apply_instances(
         self, labels: dict[str, Any], params: dict[str, int]
     ) -> dict[str, Any]:
+        """Rotate the instance geometry consistently with the image."""
         turns = params["quarter_turns"]
         if turns == 0:
             return labels
@@ -215,6 +223,7 @@ class RandomRightAngleRotation(BaseTransform):
     def apply_semantic(
         self, labels: dict[str, Any], params: dict[str, int]
     ) -> dict[str, Any]:
+        """Apply the image rotation to the semantic mask."""
         mask = labels.get("semantic_mask")
         if mask is not None:
             labels["semantic_mask"] = np.ascontiguousarray(
@@ -256,6 +265,7 @@ class ValidityYOLODataset(YOLODataset):
         self.phase11_epoch = int(epoch)
 
     def get_image_and_label(self, index: int) -> dict[str, Any]:
+        """Load a sample and attach the corresponding validity information."""
         labels = super().get_image_and_label(index)
         if self.phase11_source_renderer is None:
             return labels
@@ -264,51 +274,39 @@ class ValidityYOLODataset(YOLODataset):
             sample_id_from_labels,
         )
 
-        rendered = self.phase11_source_renderer.render(
-            sample_id_from_labels(labels), self.phase11_epoch
-        )
+        rendered = self.phase11_source_renderer.render(sample_id_from_labels(labels), self.phase11_epoch)
         labels["img"] = rendered["image"]
         labels["ori_shape"] = rendered["image"].shape[:2]
         labels["resized_shape"] = rendered["image"].shape[:2]
         labels["ratio_pad"] = (1.0, 1.0)
-        labels["_phase11_semantic_mask"] = np.where(
-            rendered["valid"], 0, 255
-        ).astype(np.uint8)
+        labels["_phase11_semantic_mask"] = np.where(rendered["valid"], 0, 255).astype(np.uint8)
         labels["_phase11_parameters"] = rendered["parameters"]
         replace_instances_with_polygon(labels, rendered["normalized_polygon"])
         return labels
 
     def build_transforms(self, hyp: Any = None):
+        """Assemble dataset transforms in the order required by the validity mask."""
         transforms = super().build_transforms(hyp)
-        profile_scope = (
-            self.phase11_profile.get("application_scope")
-            if self.phase11_profile
-            else None
-        )
-        apply_profile = bool(
-            self.phase11_profile
-            and (self.augment or profile_scope == "train_and_validation")
-        )
+        profile_scope = self.phase11_profile.get("application_scope") if self.phase11_profile else None
+        apply_profile = bool(self.phase11_profile and (self.augment or profile_scope == "train_and_validation"))
         if apply_profile:
             family = self.phase11_profile["family"]
             format_transform = transforms.transforms.pop()
             if family == "right_angle_rotations":
                 transforms.append(RandomRightAngleRotation())
             elif family == "contrast":
-                transforms.append(
-                    ValidOnlyContrast(self.phase11_profile["maximum_fraction"])
-                )
+                transforms.append(ValidOnlyContrast(self.phase11_profile["maximum_fraction"]))
             elif family == "brightness":
-                transforms.append(
-                    ValidOnlyBrightness(self.phase11_profile["maximum_fraction"])
-                )
+                transforms.append(ValidOnlyBrightness(self.phase11_profile["maximum_fraction"]))
             elif family in {
                 "p09_exterior_blur",
                 "p09_exterior_attenuation",
                 "a03_adaptive_source_crop",
                 "a05_cast_shadow",
             }:
-                from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import transform_for_profile
+                from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
+                    transform_for_profile,
+                )
 
                 frozen_transform = transform_for_profile(self.phase11_profile)
                 if frozen_transform is not None:
@@ -367,17 +365,13 @@ class ValidityYOLODataset(YOLODataset):
             None,
         )
         if labels["semantic_mask"] is None:
-            labels["semantic_mask"] = load_validity_semantic_mask(
-                labels["im_file"], shape
-            )
+            labels["semantic_mask"] = load_validity_semantic_mask(labels["im_file"], shape)
         labels["_phase11_epoch"] = self.phase11_epoch
         sample = self.transforms(labels)
         sample.pop("_phase11_epoch", None)
         sample.pop("_phase11_parameters", None)
         semantic_mask = sample.pop("semantic_mask")
-        sample["validity_masks"] = validity_tensor_from_semantic_mask(
-            semantic_mask
-        )
+        sample["validity_masks"] = validity_tensor_from_semantic_mask(semantic_mask)
         transformed_shape = tuple(int(value) for value in sample["img"].shape[-2:])
         if tuple(sample["validity_masks"].shape) != transformed_shape:
             raise ValueError(
@@ -388,6 +382,7 @@ class ValidityYOLODataset(YOLODataset):
 
     @staticmethod
     def collate_fn(batch: list[dict]) -> dict:
+        """Batch images and targets while keeping the validity masks aligned."""
         validity = torch.stack([sample.pop("validity_masks") for sample in batch], dim=0)
         collated = YOLODataset.collate_fn(batch)
         collated["validity_masks"] = validity
@@ -433,6 +428,7 @@ class MaskedV8SegmentationLoss(v8SegmentationLoss):
     def loss(
         self, preds: dict[str, torch.Tensor], batch: dict[str, torch.Tensor]
     ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
+        """Compute the training loss using the validity information in the batch."""
         if "validity_masks" not in batch:
             raise KeyError("Batch is missing required validity_masks")
         self._validity_masks = batch["validity_masks"].to(self.device).float()
@@ -452,6 +448,7 @@ class MaskedV8SegmentationLoss(v8SegmentationLoss):
         pred_masks: torch.Tensor,
         imgsz: torch.Tensor,
     ) -> torch.Tensor:
+        """Compute mask loss over valid pixels for the matched instances."""
         if not hasattr(self, "_validity_masks"):
             raise RuntimeError("Validity masks were not attached before segmentation loss")
 
@@ -498,6 +495,7 @@ class ValiditySegmentationModel(SegmentationModel):
     """Segmentation model whose criterion enforces UAV-P01 validity."""
 
     def init_criterion(self):
+        """Create the segmentation loss that respects invalid image regions."""
         if getattr(self, "end2end", False):
             raise RuntimeError("The registered YOLOv8n-seg model must not use an end-to-end head")
         return MaskedV8SegmentationLoss(self)
@@ -542,6 +540,7 @@ class ValiditySegmentationTrainer(SegmentationTrainer):
         return super().get_dataloader(dataset_path, batch_size, rank, mode)
 
     def build_dataset(self, img_path: str, mode: str = "train", batch: int | None = None):
+        """Build a validity-aware split for the requested training or evaluation mode."""
         stride = max(int(unwrap_model(self.model).stride.max()), 32)
         fraction = self.args.fraction if mode == "train" else 1.0
         phase11_profile = None
@@ -569,6 +568,7 @@ class ValiditySegmentationTrainer(SegmentationTrainer):
         )
 
     def get_model(self, cfg: dict | str | None = None, weights: str | Path | None = None, verbose: bool = True):
+        """Construct the segmentation model and load optional initial weights."""
         model = self.set_model_names_for_load(
             ValiditySegmentationModel(
                 cfg,

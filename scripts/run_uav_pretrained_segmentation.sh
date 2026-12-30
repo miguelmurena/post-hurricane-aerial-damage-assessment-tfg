@@ -3,7 +3,7 @@ set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$TASK_ROOT"
 if [[ ! -x .venv/bin/python ]]; then
-  echo "Falta .venv/bin/python. Detente y comparte este mensaje."
+  echo "Local Python is missing. Stop and share this message."
   exit 1
 fi
 export PYTHONUNBUFFERED=1

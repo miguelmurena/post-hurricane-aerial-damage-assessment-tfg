@@ -18,6 +18,7 @@ def parse_bool(value):
 
 
 def _parse_validation_args():
+    """Read the dataset location and validation options from the command line."""
     parser = argparse.ArgumentParser(
         description="Validate a generated segmentation dataset for leakage, file integrity, masks, and split quality."
     )

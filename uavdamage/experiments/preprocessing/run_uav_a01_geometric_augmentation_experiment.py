@@ -1466,6 +1466,7 @@ def plot_confusions(
 def _validate_artifacts(
     validation_payloads, args, screen_aggregates, screen_paired, confusion_groups, audit,
 ):
+    """Check saved evidence against the experiment protocol before reporting a decision."""
     recomputed = [recompute_payload(payload) for payload in validation_payloads]
     initialization: dict[int, set[str]] = defaultdict(set)
     for payload in validation_payloads:
@@ -1521,6 +1522,7 @@ def _write_summary(
     decision, exact_handoff, combined_selection, screen_aggregates, final_comparison, audit,
     rejected_continuous, validation, continuous_handoff, args,
 ):
+    """Persist the experiment decision together with the evidence needed to interpret it."""
     summary = {
         "experiment_id": EXPERIMENT_ID,
         "status": "complete",

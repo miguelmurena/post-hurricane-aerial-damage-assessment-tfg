@@ -89,7 +89,7 @@ class ManualLaunchTests(unittest.TestCase):
             c, path = self.fixture(Path(td))
             state = experiment.read_json(path); state["current_candidate"]["candidate_id"] = "UAV-HYBRID-NESTED-ORTHO-R160-S17"
             experiment.write_json(path, state)
-            with patch.object(experiment, "STATE", path), self.assertRaisesRegex(RuntimeError, "bloque preparado actual"):
+            with patch.object(experiment, "STATE", path), self.assertRaisesRegex(RuntimeError, "current prepared block"):
                 runner.state_gate(c)
 
     def test_partial_run_or_consumed_launch_cannot_restart(self):

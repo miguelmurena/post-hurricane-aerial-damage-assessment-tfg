@@ -340,6 +340,7 @@ def save_pair(image, mask, output_root, split, sample_id):
 
 
 def _export_segmentation_samples(records, rgb_image, args, counters, geotiff_metadata, output_rows):
+    """Write the selected image and mask pairs and append their manifest entries."""
     for record in records:
         split = record["split"]
 

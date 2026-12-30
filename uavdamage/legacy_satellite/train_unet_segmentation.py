@@ -327,6 +327,7 @@ def save_metrics_csv(metrics_rows, output_csv):
 
 
 def _parse_training_args():
+    """Read dataset paths, model options and training parameters from the command line."""
     parser = argparse.ArgumentParser(description="Train a baseline U-Net segmentation model.")
 
     parser.add_argument("--dataset-root", required=True, type=Path)
@@ -345,6 +346,7 @@ def _parse_training_args():
 
 
 def _build_data_loaders(manifest_csv, args, device):
+    """Return test, training and validation loaders with their configured sampling policies."""
     train_dataset = SegmentationDataset(manifest_csv, split="train")
     val_dataset = SegmentationDataset(manifest_csv, split="val")
     test_dataset = SegmentationDataset(manifest_csv, split="test")
@@ -380,6 +382,7 @@ def _build_data_loaders(manifest_csv, args, device):
 
 
 def _configure_model(args, device, manifest_csv):
+    """Set up the model, loss and optimizer for this training configuration."""
     model = UNet(
         in_channels=3,
         num_classes=NUM_CLASSES,

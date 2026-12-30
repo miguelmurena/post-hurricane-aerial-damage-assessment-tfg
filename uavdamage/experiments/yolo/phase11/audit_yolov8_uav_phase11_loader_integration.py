@@ -122,9 +122,7 @@ def main() -> None:
             **kwargs,
         )
         index = next(
-            index
-            for index, image_path in enumerate(dataset.im_files)
-            if Path(image_path).stem == SAMPLE_ID
+            index for index, image_path in enumerate(dataset.im_files) if Path(image_path).stem == SAMPLE_ID
         )
         dataset.set_phase11_epoch(0)
         train_results[variant_id] = {"status": "PASS", **sample_checks(dataset[index])}
@@ -146,7 +144,9 @@ def main() -> None:
             **kwargs,
         )[0]
         for key in ("img", "validity_masks", "bboxes", "masks"):
-            require(torch.equal(candidate[key], baseline_validation[key]), f"{variant_id} changed validation {key}")
+            require(
+                torch.equal(candidate[key], baseline_validation[key]), f"{variant_id} changed validation {key}"
+            )
         validation_identity[variant_id] = "PASS_BIT_EXACT_TO_B00"
 
     validation_p09: dict[str, Any] = {}
@@ -159,8 +159,13 @@ def main() -> None:
             **kwargs,
         )[0]
         for key in ("validity_masks", "bboxes", "masks"):
-            require(torch.equal(candidate[key], baseline_validation[key]), f"{variant_id} changed validation {key}")
-        require(not torch.equal(candidate["img"], baseline_validation["img"]), f"{variant_id} did not preprocess validation RGB")
+            require(
+                torch.equal(candidate[key], baseline_validation[key]), f"{variant_id} changed validation {key}"
+            )
+        require(
+            not torch.equal(candidate["img"], baseline_validation["img"]),
+            f"{variant_id} did not preprocess validation RGB",
+        )
         validation_p09[variant_id] = "PASS_TARGETS_UNCHANGED_RGB_PREPROCESSED"
 
     report = {

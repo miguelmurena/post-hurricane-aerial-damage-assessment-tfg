@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
     CONDITIONS,
     NEW_SEEDS,
@@ -22,6 +22,8 @@ from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirma
     paired_t_interval_95,
     validate_preparation,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_r160_flips_five_seed_scientific.json"
@@ -98,7 +100,10 @@ def run_record(config: Mapping[str, Any], condition: str, seed: int) -> dict[str
 def load_authorization(path: Path = DEFAULT_CONFIG) -> tuple[dict[str, Any], dict[str, Any]]:
     config = read_json(path)
     require(active_branch() == "miguel/uav-preprocessing", "Wrong active Git branch")
-    require(config["authorization_id"] == "Y8-UAV-R160-FLIPS-FIVE-SEED-SCIENTIFIC-AUTH-v1", "Authorization ID changed")
+    require(
+        config["authorization_id"] == "Y8-UAV-R160-FLIPS-FIVE-SEED-SCIENTIFIC-AUTH-v1",
+        "Authorization ID changed",
+    )
     require(config["authorization_date"] == "2026-08-30", "Authorization date changed")
     require(config["authorized_by"] == "Miguel", "Scientific approver changed")
     require(config["status"] in {AUTHORIZED, IN_PROGRESS}, "Scientific sequence status changed")
@@ -109,7 +114,11 @@ def load_authorization(path: Path = DEFAULT_CONFIG) -> tuple[dict[str, Any], dic
     require(config["split_rebuild_or_remap_authorized"] is False, "Frozen split changed")
     require(config["external_service_access_authorized"] is False, "External service entered scope")
     require(config["final_event_access_authorized"] is False, "Final event entered scope")
-    require(tuple(config["execution_order"]) == tuple(expected_run_id(condition, seed) for seed, condition in SEQUENCE), "Execution order changed")
+    require(
+        tuple(config["execution_order"])
+        == tuple(expected_run_id(condition, seed) for seed, condition in SEQUENCE),
+        "Execution order changed",
+    )
     design = config["scientific_design"]
     require(design["total_runs"] == 6 and design["total_epochs"] == 180, "Scientific run budget changed")
     require(design["epochs_per_run"] == 30, "Epoch budget changed")
@@ -118,7 +127,9 @@ def load_authorization(path: Path = DEFAULT_CONFIG) -> tuple[dict[str, Any], dic
     require(design["amp"] is False and design["deterministic"] is True, "Determinism configuration changed")
 
     parent_path = project_path(config["parent_preparation_config"])
-    require(sha256_file(parent_path) == config["expected_parent_preparation_sha256"], "Parent preparation changed")
+    require(
+        sha256_file(parent_path) == config["expected_parent_preparation_sha256"], "Parent preparation changed"
+    )
     timing_path = project_path(config["timing_report"])
     require(sha256_file(timing_path) == config["expected_timing_report_sha256"], "Timing evidence changed")
     parent = load_preparation_config(parent_path)
@@ -126,7 +137,10 @@ def load_authorization(path: Path = DEFAULT_CONFIG) -> tuple[dict[str, Any], dic
     require(tuple(parent["conditions"]) == CONDITIONS, "Prepared conditions changed")
 
     state = read_json(STATE_PATH)
-    require(state["current_candidate"]["logical_id"] == "Y8-UAV-R160-FLIPS-FIVE-SEED-CONFIRMATION", "Confirmation is not current")
+    require(
+        state["current_candidate"]["logical_id"] == "Y8-UAV-R160-FLIPS-FIVE-SEED-CONFIRMATION",
+        "Confirmation is not current",
+    )
     require(state["final_event_must_remain_sealed"] is True, "Final-event seal changed")
     if config["status"] == AUTHORIZED:
         require(config["scientific_training_authorized"] is True, "Scientific sequence is not authorized")
@@ -157,9 +171,11 @@ def runtime_run(parent: Mapping[str, Any], condition: str, seed: int) -> dict[st
     run["phase11_candidate"] = {
         "purpose": "PHASE12_FIVE_SEED_CONFIRMATION",
         "control": (
-            "Y8-UAV-B00" if condition == "Y8-UAV-R160" else
-            "Y8-UAV-R160" if condition == "Y8-UAV-A01-FLIPS-HV-R160" else
-            "PAIRED_REFERENCE"
+            "Y8-UAV-B00"
+            if condition == "Y8-UAV-R160"
+            else "Y8-UAV-R160"
+            if condition == "Y8-UAV-A01-FLIPS-HV-R160"
+            else "PAIRED_REFERENCE"
         ),
         "model_metrics_prohibited": False,
         "scientific_training_authorized": True,
@@ -179,14 +195,25 @@ def runtime_run(parent: Mapping[str, Any], condition: str, seed: int) -> dict[st
     training = run["training"]
     require(training["epochs"] == 30 and training["seed"] == seed, "Training budget changed")
     require(training["batch"] == 16 and training["amp"] is False, "Training configuration changed")
-    require(training["deterministic"] is True and training["patience"] == 0, "Determinism or early stopping changed")
+    require(
+        training["deterministic"] is True and training["patience"] == 0, "Determinism or early stopping changed"
+    )
     require(training["save_period"] == 1, "Checkpoint schedule changed")
-    require(all(float(value) == 0.0 for value in training["augmentation"].values()), "Ultralytics augmentation entered science")
+    require(
+        all(float(value) == 0.0 for value in training["augmentation"].values()),
+        "Ultralytics augmentation entered science",
+    )
     require(training["imgsz"] == (96 if condition == "Y8-UAV-B00" else 160), "Input size changed")
     if condition == "Y8-UAV-A01-FLIPS-HV-R160":
         require(run["phase11_augmentation"]["seed"] == seed, "Flips seed changed")
-        require(shared.augmentation_profile(run) == run["phase11_augmentation"], "Shared runner rejected flips")
-        require(shared.trainer_class_for_config(run).augmentation_profile == run["phase11_augmentation"], "Trainer did not bind flips")
+        require(
+            yolo_baseline.augmentation_profile(run) == run["phase11_augmentation"],
+            "Shared runner rejected flips",
+        )
+        require(
+            yolo_baseline.trainer_class_for_config(run).augmentation_profile == run["phase11_augmentation"],
+            "Trainer did not bind flips",
+        )
     else:
         require("phase11_augmentation" not in run, "Custom augmentation entered a control")
     return run
@@ -194,9 +221,9 @@ def runtime_run(parent: Mapping[str, Any], condition: str, seed: int) -> dict[st
 
 def validate_runtime_run(parent: Mapping[str, Any], condition: str, seed: int) -> dict[str, Any]:
     run = runtime_run(parent, condition, seed)
-    rows, audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full frozen population was not selected")
     require(audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Frozen roles changed")
     require(audit["final_event_audit"]["sealed_references"] == 0, "Final event entered science")
@@ -277,7 +304,9 @@ def update_operational_state(status: str, completed_runs: int, current_run: str 
             ),
         }
     )
-    state["next_family_after_current_if_separately_authorized"] = "NO NEXT CANDIDATE IS AUTHORIZED; COMPLETE AND REVIEW THE R160/FLIPS FIVE-SEED CONFIRMATION"
+    state["next_family_after_current_if_separately_authorized"] = (
+        "NO NEXT CANDIDATE IS AUTHORIZED; COMPLETE AND REVIEW THE R160/FLIPS FIVE-SEED CONFIRMATION"
+    )
     write_json(STATE_PATH, state)
 
 
@@ -388,7 +417,9 @@ def paired_comparison(candidate: Mapping[str, Any], control: Mapping[str, Any]) 
             source: candidate["source_macro_f1"][source] - control["source_macro_f1"][source]
             for source in candidate["source_macro_f1"]
         },
-        "all_scientific_checks_pass": bool(candidate["all_scientific_checks_pass"] and control["all_scientific_checks_pass"]),
+        "all_scientific_checks_pass": bool(
+            candidate["all_scientific_checks_pass"] and control["all_scientific_checks_pass"]
+        ),
         "laura_references": 0,
         "laura_source_reads": 0,
     }
@@ -421,7 +452,10 @@ def run_one(
     require(not output_root.exists(), "Scientific output already exists; retry is not authorized")
     require(not report_root.exists(), "Scientific report already exists; retry is not authorized")
     output_root.mkdir(parents=True, exist_ok=False)
-    write_json(output_root / "authorization_snapshot.json", {"authorization_id": config["authorization_id"], "condition": condition, "seed": seed})
+    write_json(
+        output_root / "authorization_snapshot.json",
+        {"authorization_id": config["authorization_id"], "condition": condition, "seed": seed},
+    )
     write_json(output_root / "input_audit.json", audit)
     write_json(output_root / "resolved_phase12_config.json", run)
     write_json(output_root / "environment.json", environment)
@@ -429,17 +463,17 @@ def run_one(
     config["current_run"] = run["run_id"]
     save_authorization(authorization_path, config)
 
-    training = shared.run_training(run, output_root, audit)
+    training = yolo_baseline.run_training(run, output_root, audit)
     require(training["epochs_completed"] == 30, "Scientific run did not complete 30 epochs")
     require(training["epoch_checkpoint_count"] == 30, "Scientific run lacks 30 checkpoints")
     require(training["model_metrics_extracted"] is True, "Scientific metrics remained locked")
-    summary = shared.run_evaluation(run, output_root, rows, audit, training)
+    summary = yolo_baseline.run_evaluation(run, output_root, rows, audit, training)
     require(summary["status"] == "COMPLETE", "Scientific evaluation did not complete")
     require(all(summary["checks"].values()), "A scientific exit check failed")
     summary["phase12_confirmation"] = copy.deepcopy(run["phase12_confirmation"])
     summary["phase12_confirmation"]["run_completed"] = True
     write_json(output_root / "summary.json", summary)
-    sanitized = shared.sanitized_summary(summary)
+    sanitized = yolo_baseline.sanitized_summary(summary)
     write_json(report_root / "summary.json", sanitized)
 
     if condition != "Y8-UAV-B00":
@@ -481,13 +515,19 @@ def run_one(
         },
     )
     print("PHASE12_RUN_HANDOFF_BEGIN", flush=True)
-    print(json.dumps({"status": "PASS", "completed_runs": completed, "run": record}, indent=2, sort_keys=True), flush=True)
+    print(
+        json.dumps({"status": "PASS", "completed_runs": completed, "run": record}, indent=2, sort_keys=True),
+        flush=True,
+    )
     print("PHASE12_RUN_HANDOFF_END", flush=True)
     return record
 
 
 def leave_one_out_means(values: Sequence[float]) -> list[float]:
-    return [statistics.fmean(value for index, value in enumerate(values) if index != omitted) for omitted in range(len(values))]
+    return [
+        statistics.fmean(value for index, value in enumerate(values) if index != omitted)
+        for omitted in range(len(values))
+    ]
 
 
 def five_seed_confirmation(
@@ -525,12 +565,17 @@ def five_seed_confirmation(
     checks = {
         "mean_primary_delta_at_least_0p01": interval["mean"] >= float(rule["minimum_mean_primary_delta"]),
         "paired_95_percent_interval_above_zero": interval["ci95_low"] > 0.0,
-        "no_source_mean_drop_below_minus_0p02": min(source_means.values()) >= -float(rule["maximum_mean_source_macro_f1_drop"]),
-        "mean_major_recall_drop_within_0p05": statistics.fmean(major) >= -float(rule["maximum_major_recall_drop"]),
-        "mean_destroyed_recall_drop_within_0p05": statistics.fmean(destroyed) >= -float(rule["maximum_destroyed_recall_drop"]),
+        "no_source_mean_drop_below_minus_0p02": min(source_means.values())
+        >= -float(rule["maximum_mean_source_macro_f1_drop"]),
+        "mean_major_recall_drop_within_0p05": statistics.fmean(major)
+        >= -float(rule["maximum_major_recall_drop"]),
+        "mean_destroyed_recall_drop_within_0p05": statistics.fmean(destroyed)
+        >= -float(rule["maximum_destroyed_recall_drop"]),
         "positive_after_removing_each_seed": min(seed_leave_one_out) > 0.0,
         "positive_after_removing_each_source": min(source_leave_one_out) > 0.0,
-        "all_scientific_checks_pass": all(row["all_scientific_checks_pass"] for row in (*candidate_rows, *control_rows)),
+        "all_scientific_checks_pass": all(
+            row["all_scientific_checks_pass"] for row in (*candidate_rows, *control_rows)
+        ),
     }
     decision = "KEEP" if all(checks.values()) else "REJECT"
     mean_metric_names = (
@@ -559,12 +604,20 @@ def five_seed_confirmation(
         "mean_primary_delta": interval["mean"],
         "mean_major_recall_delta": statistics.fmean(major),
         "mean_destroyed_recall_delta": statistics.fmean(destroyed),
-        "mean_dangerous_false_negative_delta": statistics.fmean(row["metrics"]["dangerous_false_negative_count"]["delta"] for row in paired),
+        "mean_dangerous_false_negative_delta": statistics.fmean(
+            row["metrics"]["dangerous_false_negative_count"]["delta"] for row in paired
+        ),
         "mean_source_macro_f1_delta": source_means,
-        "leave_one_seed_out_primary_means": dict(zip((str(seed) for seed in SEEDS), seed_leave_one_out, strict=True)),
+        "leave_one_seed_out_primary_means": dict(
+            zip((str(seed) for seed in SEEDS), seed_leave_one_out, strict=True)
+        ),
         "leave_one_source_out_primary_means": dict(zip(sources, source_leave_one_out, strict=True)),
-        "candidate_mean_metrics": {name: statistics.fmean(float(row[name]) for row in candidate_rows) for name in mean_metric_names},
-        "control_mean_metrics": {name: statistics.fmean(float(row[name]) for row in control_rows) for name in mean_metric_names},
+        "candidate_mean_metrics": {
+            name: statistics.fmean(float(row[name]) for row in candidate_rows) for name in mean_metric_names
+        },
+        "control_mean_metrics": {
+            name: statistics.fmean(float(row[name]) for row in control_rows) for name in mean_metric_names
+        },
         "confirmation_checks": checks,
         "claim_boundary": parent["datasets"]["interpretation_boundary"],
         "laura_references": 0,

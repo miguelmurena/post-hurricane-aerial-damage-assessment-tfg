@@ -88,43 +88,85 @@ def select_visual_rows(rows):
 
 def contact_sheets(selected, base, base_root):
     from PIL import Image, ImageDraw, ImageFont
+
     font_path = '/System/Library/Fonts/Supplemental/Arial.ttf'
     font = ImageFont.truetype(font_path, 16)
     heading = ImageFont.truetype(font_path, 22)
     sheets, image_evidence = [], []
-    colors = {'new_failure': '#a33125', 'rescued': '#196751',
-              'persistent_failure': '#926a13', 'both_flag_severe': '#24496c'}
+    colors = {
+        'new_failure': '#a33125',
+        'rescued': '#196751',
+        'persistent_failure': '#926a13',
+        'both_flag_severe': '#24496c',
+    }
     for fold in sorted({r['fold_id'] for r in selected}):
         records = [r for r in selected if r['fold_id'] == fold]
-        sheet = Image.new('RGB', (1200, 96 + 386 * ((len(records)+3)//4)), '#f5f3ed')
+        sheet = Image.new('RGB', (1200, 96 + 386 * ((len(records) + 3) // 4)), '#f5f3ed')
         draw = ImageDraw.Draw(sheet)
         draw.text((18, 14), fold.replace('_', ' '), fill='#16232a', font=heading)
-        draw.text((18, 47), 'Same R160 input | C: ordinary control | R: resampling | annotation is not re-adjudicated', fill='#35434b', font=font)
-        draw.text((18, 69), 'Deterministic examples by class and transition; not a prevalence sample. Image enlarged with nearest pixels.', fill='#35434b', font=font)
+        draw.text(
+            (18, 47),
+            'Same R160 input | C: ordinary control | R: resampling | annotation is not re-adjudicated',
+            fill='#35434b',
+            font=font,
+        )
+        draw.text(
+            (18, 69),
+            'Deterministic examples by class and transition; not a prevalence sample. Image enlarged '
+            'with nearest pixels.',
+            fill='#35434b',
+            font=font,
+        )
         for i, row in enumerate(records):
             meta = base[row['sample_id']]
             path = (base_root / meta['image_path']).resolve()
-            qa.require(path.is_relative_to(ROOT / 'outputs/local_context/yolov8_uav_phase10/resolution_160'), 'Image outside approved R160 inputs')
+            qa.require(
+                path.is_relative_to(ROOT / 'outputs/local_context/yolov8_uav_phase10/resolution_160'),
+                'Image outside approved R160 inputs',
+            )
             qa.require(qa.sha256_file(path) == meta['image_file_sha256'], 'Image hash changed')
             im = Image.open(path)
-            qa.require(im.mode == 'RGB' and im.size == (160,160), 'R160 format changed')
-            x,y = (i%4)*300 + 10, 96+(i//4)*386
-            draw.rectangle((x,y,x+280,y+377),fill='white')
-            draw.text((x+7,y+4), row['category'], fill=colors[row['category']],font=font)
-            draw.text((x+7,y+26), f"Label: {SHORT[row['true_class_id']]}",fill='#16232a',font=font)
-            sheet.paste(im.resize((240,240), Image.Resampling.NEAREST), (x+20,y+51))
-            for j, (prefix, name) in enumerate([('C','control'),('R','candidate')]):
-                conf=row[f'{name}_confidence']
-                label=f"{prefix}: {SHORT[row[f'{name}_class']]}" + (f' ({conf:.3f})' if conf is not None else '')
-                draw.text((x+7,y+299+j*23),label,fill='#16232a',font=font)
-            draw.text((x+7,y+347),row['sample_id'][:16],fill='#637078',font=font)
-            image_evidence.append({'sample_id': row['sample_id'], 'sha256': meta['image_file_sha256'],
-                                   'fold_id':fold,'category':row['category'], 'true_class_id':row['true_class_id']})
-        target=OUT/f'{fold}_examples.png';sheet.save(target)
+            qa.require(im.mode == 'RGB' and im.size == (160, 160), 'R160 format changed')
+            x, y = (i % 4) * 300 + 10, 96 + (i // 4) * 386
+            draw.rectangle((x, y, x + 280, y + 377), fill='white')
+            draw.text((x + 7, y + 4), row['category'], fill=colors[row['category']], font=font)
+            draw.text((x + 7, y + 26), f"Label: {SHORT[row['true_class_id']]}", fill='#16232a', font=font)
+            sheet.paste(im.resize((240, 240), Image.Resampling.NEAREST), (x + 20, y + 51))
+            for j, (prefix, name) in enumerate([('C', 'control'), ('R', 'candidate')]):
+                conf = row[f'{name}_confidence']
+                label = f"{prefix}: {SHORT[row[f'{name}_class']]}" + (
+                    f' ({conf:.3f})' if conf is not None else ''
+                )
+                draw.text((x + 7, y + 299 + j * 23), label, fill='#16232a', font=font)
+            draw.text((x + 7, y + 347), row['sample_id'][:16], fill='#637078', font=font)
+            image_evidence.append(
+                {
+                    'sample_id': row['sample_id'],
+                    'sha256': meta['image_file_sha256'],
+                    'fold_id': fold,
+                    'category': row['category'],
+                    'true_class_id': row['true_class_id'],
+                }
+            )
+        target = OUT / f'{fold}_examples.png'
+        sheet.save(target)
         sheets.append(str(target.relative_to(ROOT)))
-    write_json(OUT/'visual_selection.json', {'selection_rule':'First sample hashes within fold x true severe class x paired transition. Quota: two new failures, one rescued, one persistent failure and one stable severe flag per stratum.',
-               'review_limit':'Illustrative, outcome-stratified, not blinded, not an estimate of visual-pattern prevalence; no label correction.',
-               'count':len(selected),'images':image_evidence,'sheets':sheets})
+    write_json(
+        OUT / 'visual_selection.json',
+        {
+            'selection_rule': (
+                'First sample hashes within fold x true severe class x paired transition. Quota: two new '
+                'failures, one rescued, one persistent failure and one stable severe flag per stratum.'
+            ),
+            'review_limit': (
+                'Illustrative, outcome-stratified, not blinded, not an estimate of visual-pattern '
+                'prevalence; no label correction.'
+            ),
+            'count': len(selected),
+            'images': image_evidence,
+            'sheets': sheets,
+        },
+    )
     return sheets
 
 
@@ -220,11 +262,17 @@ def main():
             'comparison':{'seed':17,'checkpoint_epoch':30,'confidence_threshold':.5,'mask_iou':.5,'new_inference':False},
             'total':total,'by_fold':by_fold,'by_class':by_class,'by_event':by_event,
             'diagnostics':diagnostic,'geometry_descriptive_only':geometry,'sampling_audit':sampling,
-            'sampling_limit':'Saved deterministic schedule audit; not an observed per-batch training trace. Per-epoch unique counts do not establish poor cumulative coverage or causal memorization.',
+            'sampling_limit':(
+                'Saved deterministic schedule audit; not an observed per-batch training trace. Per-epoch '
+                'unique counts do not establish poor cumulative coverage or causal memorization.'
+            ),
             'leakage':split_profile,'models_loaded':0,'epochs_started':0,'external_accesses':0,'final_event_source_reads':0,
             'methodology_conflict':original['methodology_wording_conflict'],'visual_sheets':sheets,'provenance':provenance,
             'source_hashes':{str(p.relative_to(ROOT)):qa.sha256_file(p) for p in (qa.CONFIG_PATH,qa.REPORT_PATH,qa.VALIDATION_PATH,base_path,local/'preparation_summary.json')},
-            'decision_unchanged':original['decision'],'next_action':'Miguel reviews diagnosis and resolves metric wording before authorizing any new experiment.'}
+            'decision_unchanged':original['decision'],'next_action':(
+                'Miguel reviews diagnosis and resolves metric wording before authorizing any new '
+                'experiment.'
+            )}
     write_json(OUT/'diagnosis.json',result)
     print(json.dumps({k:result[k] for k in ('total','by_fold','by_class','diagnostics','geometry_descriptive_only','sampling_audit','visual_sheets')},indent=2))
 

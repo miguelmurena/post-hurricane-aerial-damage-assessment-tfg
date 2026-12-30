@@ -17,7 +17,9 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_r256.json"
@@ -135,7 +137,7 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
 
 
 def build_run_config(candidate: dict[str, Any]) -> dict[str, Any]:
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     run.pop("completion", None)
     expected = candidate["dataset"]["expected_counts"]
@@ -200,17 +202,17 @@ def validate_run_config(run: dict[str, Any], baseline: dict[str, Any]) -> None:
     require(run["training"]["deterministic"] is True, "Determinism changed")
     require(run["training"]["patience"] == 0, "Early stopping entered science")
     require(run["training"]["save_period"] == 1, "Checkpoint schedule changed")
-    require(shared.augmentation_profile(run) is None, "A phase-11 transform entered R256")
-    require(shared.training_uses_zero_augmentation(run), "Augmentation entered R256")
+    require(yolo_baseline.augmentation_profile(run) is None, "A phase-11 transform entered R256")
+    require(yolo_baseline.training_uses_zero_augmentation(run), "Augmentation entered R256")
     require(run["phase11_screen"]["keep_allowed"] is False, "One seed could produce KEEP")
     require(run["phase11_screen"]["seeds_29_and_43_authorized"] is False, "Later seeds entered science")
 
 
 def validate_inputs(candidate: dict[str, Any]) -> dict[str, Any]:
     run = build_run_config(candidate)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(input_audit["total"] == 3242, "Full R256 population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["zero_augmentation"] is True, "Augmentation entered science")
@@ -449,21 +451,21 @@ def run_scientific(config_path: Path, candidate: dict[str, Any]) -> dict[str, An
     consume_authorization(config_path, candidate)
 
     OUTPUT_ROOT.mkdir(parents=True)
-    shared.write_json(OUTPUT_ROOT / "authorization_snapshot.json", candidate["scientific_authorization"])
-    shared.write_json(OUTPUT_ROOT / "input_audit.json", input_audit)
-    shared.write_json(OUTPUT_ROOT / "resolved_scientific_config.json", run)
-    shared.write_json(OUTPUT_ROOT / "environment.json", environment)
-    training = shared.run_training(run, OUTPUT_ROOT, input_audit)
-    summary = shared.run_evaluation(run, OUTPUT_ROOT, rows, input_audit, training)
+    yolo_baseline.write_json(OUTPUT_ROOT / "authorization_snapshot.json", candidate["scientific_authorization"])
+    yolo_baseline.write_json(OUTPUT_ROOT / "input_audit.json", input_audit)
+    yolo_baseline.write_json(OUTPUT_ROOT / "resolved_scientific_config.json", run)
+    yolo_baseline.write_json(OUTPUT_ROOT / "environment.json", environment)
+    training = yolo_baseline.run_training(run, OUTPUT_ROOT, input_audit)
+    summary = yolo_baseline.run_evaluation(run, OUTPUT_ROOT, rows, input_audit, training)
     summary["phase11_screen"] = copy.deepcopy(run["phase11_screen"])
-    shared.write_json(OUTPUT_ROOT / "summary.json", summary)
-    shared.write_json(REPORT_ROOT / "summary.json", shared.sanitized_summary(summary))
+    yolo_baseline.write_json(OUTPUT_ROOT / "summary.json", summary)
+    yolo_baseline.write_json(REPORT_ROOT / "summary.json", yolo_baseline.sanitized_summary(summary))
 
     primary, secondary = compare_controls(summary)
-    shared.write_json(OUTPUT_ROOT / "comparison_to_b00_seed17.json", primary)
-    shared.write_json(OUTPUT_ROOT / "comparison_to_r160_seed17.json", secondary)
-    shared.write_json(REPORT_ROOT / "comparison_to_b00_seed17.json", primary)
-    shared.write_json(REPORT_ROOT / "comparison_to_r160_seed17.json", secondary)
+    yolo_baseline.write_json(OUTPUT_ROOT / "comparison_to_b00_seed17.json", primary)
+    yolo_baseline.write_json(OUTPUT_ROOT / "comparison_to_r160_seed17.json", secondary)
+    yolo_baseline.write_json(REPORT_ROOT / "comparison_to_b00_seed17.json", primary)
+    yolo_baseline.write_json(REPORT_ROOT / "comparison_to_r160_seed17.json", secondary)
 
     b00_deltas = primary["candidate_minus_control"]
     r160_deltas = secondary["candidate_minus_control"]

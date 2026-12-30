@@ -1439,6 +1439,7 @@ def _validate_artifacts(
     recomputed, initialization, leakage, validation_payloads, args, screen_aggregates,
     screen_paired, confusion_groups,
 ):
+    """Check saved evidence against the experiment protocol before reporting a decision."""
     checks = {
         "all_raw_probabilities_and_metrics_recomputed": all(row[0] for row in recomputed),
         "maximum_metric_difference_within_tolerance": max(row[1] for row in recomputed)
@@ -1479,6 +1480,7 @@ def _write_summary(
     decision, screen_handoff, selection, screen_aggregates, final_comparison, audit,
     validation, args,
 ):
+    """Persist the experiment decision together with the evidence needed to interpret it."""
     summary = {
         "experiment_id": EXPERIMENT_ID,
         "status": "complete",
@@ -1501,7 +1503,8 @@ def _write_summary(
             "The approved protocol uses TRAIN-30% only, so no TRAIN-10%/20% learning-curve evidence exists.",
             "The fixed development boundary covers four orthomosaics from Ian and Ida, not the untouched final event.",
             "The SmallDamageCNN is a controlled augmentation probe, not the final architecture.",
-            "The registered variants are cumulative, so the experiment selects a package rather than estimating every isolated interaction.",
+            "The registered variants are cumulative, so the experiment selects a package rather than "
+            "estimating every isolated interaction.",
             "Only one screen leader can receive five-seed confirmation.",
         ],
     }
@@ -1515,21 +1518,15 @@ def _write_summary(
 def run_finalize(args: argparse.Namespace) -> None:
     screen_variants = tuple(map(parse_variant, VARIANT_IDS))
     screen_payloads = collect_payloads(args, "screen", screen_variants, SCREEN_SEEDS)
-    screen_handoff = json.loads(
-        (args.output_dir / "handoff_screen.json").read_text(encoding="utf-8")
-    )
-    audit = json.loads(
-        (args.output_dir / "audit_summary.json").read_text(encoding="utf-8")
-    )
+    screen_handoff = json.loads((args.output_dir / "handoff_screen.json").read_text(encoding="utf-8"))
+    audit = json.loads((args.output_dir / "audit_summary.json").read_text(encoding="utf-8"))
     screen_runs = [payload["run"] for payload in screen_payloads]
     screen_aggregates = aggregate_runs(screen_runs, screen_variants)
     screen_paired = paired_comparisons(screen_runs, screen_variants)
     selection = screen_selection(screen_variants, screen_paired)
     expected_finalist = selection["selected_variant"]
     if args.finalist and args.finalist != expected_finalist:
-        raise ValueError(
-            f"Preregistered screen selects {expected_finalist}, not {args.finalist}."
-        )
+        raise ValueError(f"Preregistered screen selects {expected_finalist}, not {args.finalist}.")
     validation_payloads = list(screen_payloads)
     final_comparison = None
     if expected_finalist == BASELINE_ID:
@@ -1544,11 +1541,7 @@ def run_finalize(args: argparse.Namespace) -> None:
         confusion_groups = [
             (
                 f"{variant.display_name} (3 seeds)",
-                [
-                    payload
-                    for payload in screen_payloads
-                    if payload["run"]["variant"] == variant.variant_id
-                ],
+                [payload for payload in screen_payloads if payload["run"]["variant"] == variant.variant_id],
             )
             for variant in screen_variants
         ]
@@ -1568,12 +1561,8 @@ def run_finalize(args: argparse.Namespace) -> None:
         final_runs = [payload["run"] for payload in final_payloads]
         final_aggregates = aggregate_runs(final_runs, extension_variants)
         final_paired = paired_comparisons(final_runs, extension_variants)
-        final_events = p06.aggregate_events(
-            [row for payload in final_payloads for row in payload["events"]]
-        )
-        decision = confirmation_decision(
-            finalist, final_runs, final_paired, final_events
-        )
+        final_events = p06.aggregate_events([row for payload in final_payloads for row in payload["events"]])
+        decision = confirmation_decision(finalist, final_runs, final_paired, final_events)
         final_comparison = {
             "variant_comparison": final_aggregates,
             "paired_differences": final_paired,
@@ -1589,23 +1578,24 @@ def run_finalize(args: argparse.Namespace) -> None:
             ),
             (
                 f"{finalist.display_name} (5 seeds)",
-                [
-                    p
-                    for p in final_payloads
-                    if p["run"]["variant"] == finalist.variant_id
-                ],
+                [p for p in final_payloads if p["run"]["variant"] == finalist.variant_id],
             ),
         ]
 
     recomputed = [a01.recompute_payload(payload) for payload in validation_payloads]
     initialization: dict[int, set[str]] = defaultdict(set)
     for payload in validation_payloads:
-        initialization[int(payload["run"]["seed"])].add(
-            str(payload["run"]["initialization_hash"])
-        )
+        initialization[int(payload["run"]["seed"])].add(str(payload["run"]["initialization_hash"]))
     leakage = json.loads(args.leakage_audit.read_text(encoding="utf-8"))
     validation = _validate_artifacts(
-        recomputed, initialization, leakage, validation_payloads, args, screen_aggregates, screen_paired, confusion_groups
+        recomputed,
+        initialization,
+        leakage,
+        validation_payloads,
+        args,
+        screen_aggregates,
+        screen_paired,
+        confusion_groups,
     )
     training_config = {
         "experiment_id": EXPERIMENT_ID,
@@ -1632,8 +1622,14 @@ def run_finalize(args: argparse.Namespace) -> None:
     }
     a01.atomic_json(args.output_dir / "training_config.json", training_config)
     _write_summary(
-        decision, screen_handoff, selection, screen_aggregates, final_comparison, audit,
-        validation, args,
+        decision,
+        screen_handoff,
+        selection,
+        screen_aggregates,
+        final_comparison,
+        audit,
+        validation,
+        args,
     )
 
 

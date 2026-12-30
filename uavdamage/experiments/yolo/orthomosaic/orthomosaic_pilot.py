@@ -28,35 +28,52 @@ class Pilot:
 
     @property
     def experiment_id(self):
+        """Return the registered experiment identifier for the selected treatment."""
         if self.name == "bootstrap":
             return "Y8-UAV-BOOTSTRAP-PILOT-S17"
         return f"Y8-UAV-ORTHO-{self.name.upper().replace('_', '-')}-S17"
 
     @property
     def stem(self):
+        """Return the file stem shared by the configuration and run directory."""
         if self.name == "bootstrap":
             return "yolov8_uav_bootstrap_pilot_seed17"
         return f"yolov8_uav_orthomosaic_{self.name}_seed17"
 
     @property
     def output(self):
+        """Locate the pilot's local artifacts under the repository root."""
         return ROOT / "outputs/local_context" / self.stem
 
     @property
     def config_path(self):
+        """Locate the execution configuration, including the bootstrap-specific suffix."""
         suffix = "_execution" if self.name == "bootstrap" else ""
         return ROOT / "configs" / f"{self.stem}{suffix}.json"
 
     @property
     def title(self):
+        """Return the display title used in Spanish progress reports."""
         return "Piloto" if self.name == "bootstrap" else f"R160 + {self.label}"
 
     @property
+    def console_label(self):
+        """Use English in the terminal while retaining Spanish report labels."""
+        return {"shadow": "shadows", "flips_brightness": "flips + brightness"}.get(self.name, self.name)
+
+    @property
     def scope(self):
-        return "del piloto" if self.name == "bootstrap" else f"de {self.title}"
+        """Describe the current pilot in English for terminal output."""
+        return "for the pilot" if self.name == "bootstrap" else f"for R160 + {self.console_label}"
+
+    @property
+    def next_runs(self):
+        """Name the work excluded from this invocation for the completion message."""
+        return "the other twenty runs" if self.name == "bootstrap" else "other candidates or seeds"
 
     @property
     def pending(self):
+        """Name the deferred work in the Spanish status file."""
         return "los otros veinte entrenamientos" if self.name == "bootstrap" else "otros candidatos ni semillas"
 
 
@@ -82,13 +99,16 @@ class Deadline:
         self.expires_at, self.clock = expires_at, clock
 
     def remaining(self):
+        """Return the time left in seconds according to the injected clock."""
         return max(0., self.expires_at - self.clock())
 
     def check(self):
+        """Raise BlockWindowEnd when the current invocation runs out of time."""
         if self.remaining() <= 0:
-            raise BlockWindowEnd("Se ha alcanzado el límite de este bloque; no se iniciará trabajo adicional.")
+            raise BlockWindowEnd("Block time limit reached. No additional work will start.")
 
     def can_start(self, seconds):
+        """Check whether the estimated duration fits in the remaining window."""
         return self.remaining() >= seconds
 
 
@@ -104,10 +124,12 @@ def next_run_action(status, completion_exists):
     """Reuse a completed run or start a fresh one. Reject ambiguous partial runs."""
     if completion_exists:
         if status not in {"TRAINING", "TRAINED", "EVALUATING", "COMPLETE"}:
-            raise ValueError("Existe un entrenamiento completo sin estado registrado; se requiere revisión.")
+            raise ValueError("Completed training found without a state record. Review required.")
         return "REUSE_TRAINING"
     if status != "NOT_STARTED":
-        raise ValueError("Hay un entrenamiento iniciado sin finalización verificada. No se reanudará ni repetirá automáticamente; comparte el estado para revisarlo.")
+        raise ValueError(
+            "Training started without verified completion. No automatic resume or retry. Share the status for review."
+        )
     return "TRAIN"
 
 
@@ -131,7 +153,7 @@ def synchronize_local_state(pilot, root, state_path, state, *, update_handoff=No
     path = root / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json"
     current = json.loads(path.read_text())
     if current["current_review_gate"]["candidate"] != pilot.experiment_id:
-        raise ValueError("Ha cambiado el candidato activo; no se sobreescribirá su estado.")
+        raise ValueError("The active candidate changed. Its state will not be overwritten.")
     statuses = list(state["runs"].values())
     trained = sum(s in {"TRAINED", "EVALUATING", "COMPLETE"} for s in statuses)
     evaluated = statuses.count("COMPLETE")
@@ -186,7 +208,7 @@ def synchronize_local_state(pilot, root, state_path, state, *, update_handoff=No
         document = path.parent / name
         original = document.read_text()
         if start not in original or end not in original:
-            raise ValueError(f"Faltan los marcadores de continuidad {pilot.scope}")
+            raise ValueError(f"Missing continuity markers {pilot.scope}")
         before, rest = original.split(start, 1)
         _, after = rest.split(end, 1)
         document.write_text(before + note + after)
@@ -208,16 +230,27 @@ def write_progress(pilot, output, state):
     trained = sum(s in {"TRAINED", "EVALUATING", "COMPLETE"} for s in statuses)
     evaluated = statuses.count("COMPLETE")
     block = "primer bloque bootstrap" if pilot == BOOTSTRAP else f"bloque {pilot.title}"
-    rows = [f"# Estado del {block}", "",
-            f"Estado: **{state['status']}**. Entrenamientos verificados: **{trained}/5**. Evaluaciones: **{evaluated}/5**.", "",
-            "| Partición | Estado |", "|---|---|"]
+    rows = [
+        f"# Estado del {block}",
+        "",
+        f"Estado: **{state['status']}**. Entrenamientos verificados: **{trained}/5**. Evaluaciones: **{evaluated}/5**.",
+        "",
+        "| Partición | Estado |",
+        "|---|---|",
+    ]
     rows.extend(f"| {fid} | {status} |" for fid, status in state["runs"].items())
     pending = pilot.pending if pilot == BOOTSTRAP else "más candidatos ni semillas"
     rows.extend(["", f"Los modelos completos se conservan. Este comando no empieza {pending}.", ""])
     if "TRAINING" in statuses:
-        rows.append("Un entrenamiento empezó sin finalización verificada. Comparte este archivo para revisarlo; no se reintentará automáticamente.")
+        rows.append(
+            "Un entrenamiento empezó sin finalización verificada. Comparte este archivo para revisarlo; "
+            "no se reintentará automáticamente."
+        )
     elif state["status"] != "COMPLETE":
-        rows.append("Puedes volver a lanzar el mismo comando para completar solo lo pendiente, con una nueva ventana máxima de cinco horas.")
+        rows.append(
+            "Puedes volver a lanzar el mismo comando para completar solo lo pendiente, con una nueva "
+            "ventana máxima de cinco horas."
+        )
     if state.get("error"):
         rows.extend(["", "Detalle: " + state["error"]])
     (output / "estado_es.md").write_text("\n".join(rows) + "\n")
@@ -241,6 +274,7 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
     state.pop("error", None)
 
     def persist():
+        """Save the current fold states through the pilot's persistence callback."""
         save_state(state)
 
     try:
@@ -262,13 +296,13 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
                         * config["block_budget"]["training_admission_multiplier"]
                         + config["block_budget"]["training_admission_extra_seconds"])
             if not deadline.can_start(estimate):
-                print("Queda poco tiempo para otro entrenamiento completo; evaluaré los modelos ya terminados.", flush=True)
+                print("Too little time for another full run. Evaluating completed models.", flush=True)
                 break
             state["active_fold"], state["runs"][fid] = fid, "TRAINING"
             persist()
             output.mkdir(parents=True, exist_ok=True)
             rt.write_json(output / "resolved_config.json", resolved)
-            print(f"\nENTRENAMIENTO {index}/5 — {fold['held_out_source']}; quedan {deadline.remaining()/60:.1f} min en el bloque.", flush=True)
+            print(f"\nTRAINING {index}/5 — {fold['held_out_source']}. {deadline.remaining()/60:.1f} minutes left in this block.", flush=True)
             rt.run_training(resolved, schedules[fid], references[fid], checked, deadline.check)
             state["runs"][fid] = "TRAINED"
             persist()
@@ -278,31 +312,36 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
             if state["runs"][fid] == "NOT_STARTED":
                 continue
             if not deadline.can_start(config["block_budget"]["minimum_seconds_before_evaluation"]):
-                raise BlockWindowEnd("Las evaluaciones pendientes quedan guardadas para la siguiente invocación.")
+                raise BlockWindowEnd("Pending evaluations saved for the next invocation.")
             resolved = rt.resolved_config(config, fold)
             training = rt.verify_training(resolved, schedules[fid])
             cached_only = state["runs"][fid] == "COMPLETE"
             state["active_fold"], state["runs"][fid] = fid, "EVALUATING"
             persist()
-            print(f"\nEVALUACIÓN {index}/5 — época 30 y confianza 0,50.", flush=True)
+            print(f"\nEVALUATION {index}/5 — epoch 30, confidence 0.50.", flush=True)
             rt.evaluate_run(config, fold, resolved, training, cached_only=cached_only)
             state["runs"][fid] = "COMPLETE"
             persist()
         if not all(v == "COMPLETE" for v in state["runs"].values()):
-            raise BlockWindowEnd("No cabían los cinco entrenamientos completos; se conservan los terminados.")
+            raise BlockWindowEnd("Not enough time for all five runs. Completed runs are preserved.")
         if not deadline.can_start(config["block_budget"]["minimum_seconds_before_report"]):
-            raise BlockWindowEnd("Entrenamientos y evaluaciones completos; falta generar el informe.")
+            raise BlockWindowEnd("Training and evaluation complete. Report generation pending.")
         result = aggregate(config, prep, audit, schedules, references, deadline.check)
         state.update(status="COMPLETE", active_fold=None, actual_optimizer_updates=result["actual_optimizer_updates"],
                      scientific_epochs_completed=150, fixed_evaluations_completed=5,
                      pilot_screen=result["pilot_screen"], scientific_decision="PENDING")
         persist()
-        print(f"\nCOMPLETADO: cinco entrenamientos y cinco evaluaciones {pilot.scope}.\nInforme: {state_path.parent / 'resultado_es.md'}\nNo se iniciarán {pilot.pending}.", flush=True)
+        print(
+            f"\nCOMPLETE: five training runs and five evaluations {pilot.scope}."
+            f"\nReport: {state_path.parent / 'resultado_es.md'}"
+            f"\nThis command will not start {pilot.next_runs}.",
+            flush=True,
+        )
         return 0
     except BlockWindowEnd as exc:
         state.update(status="PAUSED_BUDGET", error=str(exc))
         persist()
-        print(f"\nBLOQUE PAUSADO POR TIEMPO. Estado: {state_path.parent / 'estado_es.md'}", flush=True)
+        print(f"\nBLOCK PAUSED AT TIME LIMIT. Status: {state_path.parent / 'estado_es.md'}", flush=True)
         return 75
     except BaseException as exc:
         state.update(status="STOPPED", error=f"{type(exc).__name__}: {exc}")
@@ -355,15 +394,21 @@ def main(pilot, description, load_runtime, execute, save_state):
     group.add_argument("--execute", action="store_true")
     group.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip() != "miguel/uav-preprocessing":
-        raise SystemExit("La rama activa no es miguel/uav-preprocessing. No se ha cambiado de rama.")
+    if (
+        subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip()
+        != "miguel/uav-preprocessing"
+    ):
+        raise SystemExit("The active branch is not miguel/uav-preprocessing. No branch change made.")
     output.mkdir(parents=True, exist_ok=True)
     if args.worker:
         expires = float(os.environ.get(deadline_key, "0"))
-        if not 0 < expires-time.time() <= HARD_LIMIT_SECONDS:
-            raise SystemExit("El trabajador necesita el supervisor con límite de cinco horas.")
+        if not 0 < expires - time.time() <= HARD_LIMIT_SECONDS:
+            raise SystemExit("The worker requires the five-hour supervisor.")
         deadline = Deadline(expires)
-        signal.signal(signal.SIGTERM, lambda signum, frame: (_ for _ in ()).throw(BlockWindowEnd("Límite del supervisor alcanzado.")))
+        signal.signal(
+            signal.SIGTERM,
+            lambda signum, frame: (_ for _ in ()).throw(BlockWindowEnd("Supervisor time limit reached.")),
+        )
         rt = load_runtime()
         deadline.check()
         config = rt.read_json(config_path)
@@ -373,33 +418,47 @@ def main(pilot, description, load_runtime, execute, save_state):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            subject = "El piloto" if pilot == BOOTSTRAP else "Este experimento"
-            raise SystemExit(f"{subject} ya se está ejecutando en otra terminal.")
+            subject = "The pilot" if pilot == BOOTSTRAP else "This experiment"
+            raise SystemExit(f"{subject} is already running in another terminal.")
         if not args.execute:
             rt = load_runtime()
             rt.preflight(rt.read_json(config_path))
-            print(f"PASS: preflight {pilot.scope}; cero modelos, entrenamientos o inferencias nuevos.", flush=True)
+            print(f"PASS: preflight {pilot.scope}. No new models, training or inference.", flush=True)
             return 0
         started = time.time()
         env = os.environ.copy()
         env[deadline_key] = str(started + HARD_LIMIT_SECONDS - STOP_RESERVE_SECONDS)
         try:
             prefix = "" if pilot.name == "bootstrap" else "orthomosaic."
-            result = supervise([sys.executable, "-m", f"uavdamage.experiments.yolo.{prefix}run_{pilot.stem}", "--worker"], env)
+            result = supervise(
+                [sys.executable, "-m", f"uavdamage.experiments.yolo.{prefix}run_{pilot.stem}", "--worker"], env
+            )
         except KeyboardInterrupt:
             result = 130
-        write_json(output / "last_invocation.json", {"started_at_unix": started, "elapsed_seconds": time.time()-started,
-                   "maximum_wall_seconds": HARD_LIMIT_SECONDS, "exit_code": result, "next_block_started": False})
+        write_json(
+            output / "last_invocation.json",
+            {
+                "started_at_unix": started,
+                "elapsed_seconds": time.time() - started,
+                "maximum_wall_seconds": HARD_LIMIT_SECONDS,
+                "exit_code": result,
+                "next_block_started": False,
+            },
+        )
         if result != 0 and state_path.exists():
             state = json.loads(state_path.read_text())
             if state["status"] == "IN_PROGRESS":
-                state.update(status="PAUSED_BUDGET" if result == 75 else "STOPPED",
-                             error="El supervisor detuvo el proceso. Se conservan sus artefactos; los entrenamientos parciales no se reintentan.")
+                state.update(
+                    status="PAUSED_BUDGET" if result == 75 else "STOPPED",
+                    error="The supervisor stopped the process. Artifacts preserved. Partial runs will not be retried.",
+                )
                 save_state(state)
-            print(f"Consulta lo completado y pendiente: {output / 'estado_es.md'}", flush=True)
+            print(f"Review completed and pending work: {output / 'estado_es.md'}", flush=True)
         elif result != 0:
-            (output / "estado_es.md").write_text(f"# {pilot.title} sin iniciar\n\nLas comprobaciones previas no terminaron. No se inició ningún entrenamiento. Revisa el registro de la terminal.\n")
-            print(f"No se inició entrenamiento. Estado: {output / 'estado_es.md'}", flush=True)
+            (output / "estado_es.md").write_text(
+                f"# {pilot.title} sin iniciar\n\nLas comprobaciones previas no terminaron. No se inició ningún entrenamiento. Revisa el registro de la terminal.\n"
+            )
+            print(f"Training did not start. Status: {output / 'estado_es.md'}", flush=True)
         return result
 
 
@@ -418,21 +477,26 @@ class PilotCommand:
     update_handoff: Callable | None = None
 
     def load_runtime(self):
+        """Import the treatment-specific runtime only when a command needs it."""
         return import_module(self.runtime_module)
 
     def synchronize_local_state(self, state):
+        """Update the local handoff for this pilot without granting new permissions."""
         synchronize_local_state(self.pilot, self.driver.ROOT, self.driver.STATE, state,
                                 update_handoff=self.update_handoff)
 
     def write_progress(self, state):
+        """Write the Spanish progress report for the current fold states."""
         write_progress(self.pilot, self.driver.OUTPUT, state)
 
     def save_state(self, state):
+        """Save the execution record before updating the handoff and progress report."""
         write_json(self.driver.STATE, state)
         self.driver.synchronize_local_state(state)
         self.driver.write_progress(state)
 
     def execute(self, config, prep, audit, schedules, references, checked, deadline):
+        """Bind the pilot runtime and report builder to the shared fold loop."""
         runtime = self.load_runtime()
         report = import_module(f"uavdamage.reporting.report_{self.pilot.stem}")
         return execute(
@@ -443,4 +507,5 @@ class PilotCommand:
         )
 
     def main(self):
+        """Dispatch the driver's command line through the shared supervisor."""
         return main(self.pilot, self.driver.__doc__, self.load_runtime, self.execute, self.save_state)

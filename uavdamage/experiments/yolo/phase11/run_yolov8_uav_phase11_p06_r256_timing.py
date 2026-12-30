@@ -17,7 +17,9 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_r256.json"
@@ -72,7 +74,7 @@ def load_candidate(path: Path) -> dict[str, Any]:
 
 
 def build_timing_config(config: dict[str, Any]) -> dict[str, Any]:
-    baseline = shared.load_config(project_path(config["baseline_config"]))
+    baseline = yolo_baseline.load_config(project_path(config["baseline_config"]))
     run = json.loads(json.dumps(baseline))
     run.pop("completion", None)
     expected = config["dataset"]["expected_counts"]
@@ -131,8 +133,8 @@ def validate_timing_config(run: dict[str, Any], baseline: dict[str, Any]) -> Non
     require(run["training"]["deterministic"] is True, "Determinism changed")
     require(run["training"]["patience"] == 0, "Early stopping entered timing")
     require(run["training"]["save_period"] == 1, "Checkpoint policy changed")
-    require(shared.augmentation_profile(run) is None, "A phase-11 transform entered R256")
-    require(shared.training_uses_zero_augmentation(run), "Augmentation entered R256")
+    require(yolo_baseline.augmentation_profile(run) is None, "A phase-11 transform entered R256")
+    require(yolo_baseline.training_uses_zero_augmentation(run), "Augmentation entered R256")
 
 
 def validate_r256_dataset(config: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
@@ -144,12 +146,22 @@ def validate_r256_dataset(config: dict[str, Any], run: dict[str, Any]) -> dict[s
     require(summary["variant"]["input_size"] == 256, "Materialized canvas is not 256px")
     require(summary["variant"]["context_margin_fraction"] == 0.0, "Materialized R256 has a margin")
     require(summary["variant"]["geometry"] == "original_polygon_0pct", "Materialized geometry changed")
-    require(summary["core_dataset_fingerprint_sha256"] == config["dataset"]["expected_dataset_sha256"], "Dataset fingerprint changed")
-    require(summary["effective_assignment_fingerprint_sha256"] == config["dataset"]["expected_effective_assignment_sha256"], "Effective assignment changed")
-    require(sha256_file(manifest_path) == config["dataset"]["expected_materialized_manifest_sha256"], "Manifest fingerprint changed")
+    require(
+        summary["core_dataset_fingerprint_sha256"] == config["dataset"]["expected_dataset_sha256"],
+        "Dataset fingerprint changed",
+    )
+    require(
+        summary["effective_assignment_fingerprint_sha256"]
+        == config["dataset"]["expected_effective_assignment_sha256"],
+        "Effective assignment changed",
+    )
+    require(
+        sha256_file(manifest_path) == config["dataset"]["expected_materialized_manifest_sha256"],
+        "Manifest fingerprint changed",
+    )
     require(all(summary["checks"].values()), "An R256 materialization check is no longer passing")
 
-    rows, input_audit = shared.validate_inputs(run)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
     require(len(rows) == 3242, "R256 did not select the full population")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "R256 split changed")
     require(input_audit["zero_augmentation"] is True, "Augmentation entered R256")
@@ -169,8 +181,8 @@ def validate_r256_dataset(config: dict[str, Any], run: dict[str, Any]) -> dict[s
 def validate_only(config: dict[str, Any]) -> dict[str, Any]:
     run = build_timing_config(config)
     input_audit = validate_r256_dataset(config, run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     return {"run_config": run, "input_audit": input_audit, "environment": environment}
 
 
@@ -218,7 +230,7 @@ def run_timing(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
     input_audit = validated["input_audit"]
     environment = validated["environment"]
     TIMING_ROOT.mkdir(parents=True, exist_ok=True)
-    shared.write_json(
+    yolo_baseline.write_json(
         TIMING_ROOT / "authorization_snapshot.json",
         {
             "approved_by": config["authorization"]["approved_by"],
@@ -232,11 +244,11 @@ def run_timing(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
             "next_candidate_preparation_authorized": False,
         },
     )
-    shared.write_json(TIMING_ROOT / "input_audit.json", input_audit)
-    shared.write_json(TIMING_ROOT / "resolved_timing_config.json", run)
-    shared.write_json(TIMING_ROOT / "environment.json", environment)
+    yolo_baseline.write_json(TIMING_ROOT / "input_audit.json", input_audit)
+    yolo_baseline.write_json(TIMING_ROOT / "resolved_timing_config.json", run)
+    yolo_baseline.write_json(TIMING_ROOT / "environment.json", environment)
 
-    training = shared.run_training(run, TIMING_ROOT, input_audit)
+    training = yolo_baseline.run_training(run, TIMING_ROOT, input_audit)
     epoch_seconds = read_epoch_seconds(Path(training["results_csv"]))
     projected_minutes = epoch_seconds * 30.0 / 60.0
     band = timing_band(projected_minutes, config)
@@ -286,9 +298,9 @@ def run_timing(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
         "next_gate": next_gate,
     }
     require(all(result["checks"].values()), "An R256 timing safety check failed")
-    shared.write_json(TIMING_ROOT / "result.json", result)
+    yolo_baseline.write_json(TIMING_ROOT / "result.json", result)
     sanitized = {key: value for key, value in result.items() if key != "training_completion"}
-    shared.write_json(SANITIZED_REPORT, sanitized)
+    yolo_baseline.write_json(SANITIZED_REPORT, sanitized)
 
     config["timing_epoch_completed"] = True
     config["timing_authorization_consumed"] = True

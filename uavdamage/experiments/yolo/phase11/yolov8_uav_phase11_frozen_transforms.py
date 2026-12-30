@@ -397,7 +397,10 @@ def validate_profile(profile: Mapping[str, Any]) -> dict[str, Any]:
         require(result.get("directions") == [list(value) for value in DIRECTIONS], "UAV-A03 directions changed")
         require(
             result.get("geometry_safety")
-            == "largest integer prefix from zero for which every selectable step produces one valid non-self-intersecting polygon",
+            == (
+                "largest integer prefix from zero for which every selectable step produces one valid "
+                "non-self-intersecting polygon"
+            ),
             "UAV-A03 single-polygon safety rule changed",
         )
     elif variant_id in {

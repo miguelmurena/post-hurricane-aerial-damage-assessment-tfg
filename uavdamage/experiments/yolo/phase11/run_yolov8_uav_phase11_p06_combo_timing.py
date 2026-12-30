@@ -17,8 +17,10 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11 import audit_yolov8_uav_phase11_p06_combo as combo_audit
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_combo_m125_r160.json"
@@ -135,9 +137,9 @@ def read_epoch_seconds(path: Path) -> float:
 
 def validate_only(config: dict[str, Any]) -> dict[str, Any]:
     run = build_timing_config(config)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "The full combo population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Final event entered timing")
@@ -175,7 +177,7 @@ def run_timing(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
     environment = validated["environment"]
 
     TIMING_ROOT.mkdir(parents=True, exist_ok=True)
-    shared.write_json(
+    yolo_baseline.write_json(
         TIMING_ROOT / "authorization_snapshot.json",
         {
             "approved_by": config["authorization"]["approved_by"],
@@ -190,11 +192,11 @@ def run_timing(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
             "next_candidate_preparation_authorized": False,
         },
     )
-    shared.write_json(TIMING_ROOT / "input_audit.json", input_audit)
-    shared.write_json(TIMING_ROOT / "resolved_timing_config.json", run)
-    shared.write_json(TIMING_ROOT / "environment.json", environment)
+    yolo_baseline.write_json(TIMING_ROOT / "input_audit.json", input_audit)
+    yolo_baseline.write_json(TIMING_ROOT / "resolved_timing_config.json", run)
+    yolo_baseline.write_json(TIMING_ROOT / "environment.json", environment)
 
-    training = shared.run_training(run, TIMING_ROOT, input_audit)
+    training = yolo_baseline.run_training(run, TIMING_ROOT, input_audit)
     epoch_seconds = read_epoch_seconds(Path(training["results_csv"]))
     projected_minutes = epoch_seconds * 30.0 / 60.0
 
@@ -242,9 +244,9 @@ def run_timing(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
     }
     require(all(full_result["checks"].values()), "A combo timing safety check failed")
 
-    shared.write_json(TIMING_ROOT / "result.json", full_result)
+    yolo_baseline.write_json(TIMING_ROOT / "result.json", full_result)
     sanitized = {key: value for key, value in full_result.items() if key != "training_completion"}
-    shared.write_json(SANITIZED_REPORT, sanitized)
+    yolo_baseline.write_json(SANITIZED_REPORT, sanitized)
 
     config["timing_epoch_completed"] = True
     config["timing_authorization_consumed"] = True

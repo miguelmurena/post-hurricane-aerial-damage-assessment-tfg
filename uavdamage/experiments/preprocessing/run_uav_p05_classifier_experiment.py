@@ -879,6 +879,7 @@ def validate_artifacts(
 
 
 def _load_original_samples(args):
+    """Read the original sample assignments and check that all source images exist."""
     manifest_rows = geometry.load_manifest(args.manifest)
     leakage_audit = geometry.validate_manifest_leakage(manifest_rows)
     train_10_ids = nested_train_10_ids(args.source_manifest)
@@ -897,6 +898,7 @@ def _load_original_samples(args):
 
 
 def _configure_training(source_metadata, args):
+    """Build the model settings and persist the protocol used to interpret the results."""
     config = base.ExperimentConfig(
         input_size=96,
         epochs=25,
@@ -1116,6 +1118,7 @@ def _assess_confirmation(ran_confirmation, buffer_30_assessment, corrected_10_as
 
 
 def _plot_results(args, aggregate_rows, paired_rows, phases, ran_confirmation, results):
+    """Save the comparison and confusion plots for the phases actually run."""
     create_result_figure(
         args.local_output_dir / "UAV-P05_classifier_results.png",
         aggregate_rows,

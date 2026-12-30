@@ -3,11 +3,11 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 if [[ "$(git branch --show-current)" != "miguel/uav-preprocessing" ]]; then
-  echo "La rama activa no es miguel/uav-preprocessing. No se ha cambiado de rama." >&2
+  echo "The active branch must be miguel/uav-preprocessing. No branch change made." >&2
   exit 1
 fi
 if [[ ! -x .venv/bin/python ]]; then
-  echo "No se encuentra el entorno local .venv. No se instalará nada automáticamente." >&2
+  echo "Local .venv missing. Nothing will be installed automatically." >&2
   exit 1
 fi
 log_dir="outputs/local_context/yolov8_uav_bootstrap_pilot_seed17/logs"
@@ -16,11 +16,11 @@ log_path="$log_dir/terminal_$(date +%Y%m%d_%H%M%S)_$$.log"
 export PYTHONUNBUFFERED=1
 export YOLO_OFFLINE=true
 export YOLO_AUTOINSTALL=false
-echo "Primer bloque: cinco modelos bootstrap individuales, seed17, y evaluación fija."
-echo "Límite: cinco horas incluyendo comprobaciones y evaluación; puede quedar trabajo pendiente."
-echo "No empezará el siguiente bloque ni repetirá entrenamientos parciales."
-echo "Deja el Mac conectado a la corriente, con la tapa y esta terminal abiertas."
-echo "Registro: $PWD/$log_path"
+echo "First block: five individual bootstrap models, seed 17, fixed evaluation."
+echo "Five-hour limit including checks and evaluation. Some work may remain pending."
+echo "The next block will not start. Partial training runs will not repeat."
+echo "Keep this terminal open and the Mac plugged in with its lid open."
+echo "Log: $PWD/$log_path"
 if [[ -x /usr/bin/caffeinate ]]; then
   /usr/bin/caffeinate -i .venv/bin/python -m scripts.run_yolov8_uav_bootstrap_pilot_seed17 --execute 2>&1 | tee "$log_path"
 else

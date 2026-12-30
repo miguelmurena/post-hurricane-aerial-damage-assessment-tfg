@@ -18,6 +18,7 @@ VERSION = "Y8-UAV-ORTHO-RFS-v1"
 
 
 def validate_preparation_config(config):
+    """Verify the fixed sampling recipe and limits before preparing a fold."""
     require(config['protocol_version'] == VERSION, 'Proposal protocol changed')
     require(config['experiment_id'] == 'Y8-UAV-ORTHO-RFS-S17', 'Candidate changed')
     require(config['status'] == 'PREPARATION_ONLY', 'Only preparation is supported')
@@ -46,11 +47,13 @@ def validate_preparation_config(config):
 
 
 def require(condition, message):
+    """Raise an error with the supplied message when a sampling invariant fails."""
     if not condition:
         raise ValueError(message)
 
 
 def sequence_hash(values):
+    """Return an order-sensitive digest of the supplied sample sequence."""
     h = hashlib.sha256()
     for value in values:
         h.update((str(value) + "\n").encode())
@@ -58,6 +61,7 @@ def sequence_hash(values):
 
 
 def validate_training_rows(rows, held_out_source):
+    """Reject held-out rows and return the training count for each damage class."""
     require(bool(rows), "Empty training population")
     require(bool(held_out_source), "Held-out source required")
     require(all(r["future_split"] == "TRAIN" for r in rows), "Non-TRAIN row in sampler")
@@ -88,6 +92,7 @@ class Schedule:
 
 
 def build_schedule(rows, held_out_source, *, seed=17, epochs=30):
+    """Return a seeded draw schedule partitioned into equal training budgets."""
     require(type(seed) is int and seed >= 0, "Invalid seed")
     require(type(epochs) is int and epochs > 0, "Invalid epoch budget")
     counts = validate_training_rows(rows, held_out_source)
@@ -125,6 +130,7 @@ def build_schedule(rows, held_out_source, *, seed=17, epochs=30):
 
 
 def summarize_schedule(schedule, rows):
+    """Report exposure and repetition statistics for the scheduled training rows."""
     by_id = {r['sample_id']: r for r in rows}
     n = len(schedule.sample_ids)
     counts = Counter(chain.from_iterable(schedule.epochs))

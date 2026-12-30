@@ -27,7 +27,7 @@ def check_registration():
         rt.require(rt.sha256(rt.ROOT / name) == digest, f"Frozen source changed: {name}")
     gate = rt.read_json(rt.STATE)["current_review_gate"]
     rt.require(gate["candidate"] == rt.EXPERIMENT and gate["training_authorized"] and gate["new_inference_authorized"],
-               "Este bloque no está autorizado en el estado local actual.")
+               "The current local state does not authorize this block.")
 
 
 def verified_download_context():
@@ -66,20 +66,27 @@ def ensure_weights(config, ask=input):
         # A failed TLS attempt does not revoke explicit consent for this artifact.
         # Reuse it only for the exact URL, destination and bounded download size.
         if has_matching_download_consent(spec, approval_path):
-            print("Se reutiliza tu autorización para completar la misma descarga de pesos.", flush=True)
+            print("Reusing your authorization to finish downloading the same weights.", flush=True)
         else:
-            print("\nFaltan los pesos preentrenados de ImageNet (aproximadamente 10 MB).")
-            print("Se descargarán del servidor oficial de PyTorch:")
+            print("\nThe pretrained ImageNet weights are missing (about 10 MB).")
+            print("The weights will be downloaded from the official PyTorch server:")
             print(spec["url"])
-            print(f"Se guardarán solo en: {path}")
-            print("No se instalarán dependencias ni se enviarán imágenes del proyecto.")
-            print("AGENTS.md exige autorización explícita antes de acceder a servicios externos.")
-            answer = ask("Para autorizar únicamente esta descarga, escribe DESCARGAR y pulsa Enter: ").strip()
-            rt.require(answer == "DESCARGAR", "Descarga no autorizada. No ha comenzado ningún entrenamiento.")
-            rt.write_json(approval_path, {"url": spec["url"], "maximum_bytes": spec["maximum_bytes"],
-                                         "destination": spec["local_path"], "consent": answer,
-                                         "scope": "one official pretrained checkpoint download; no other external access",
-                                         "unix_time": time.time()})
+            print(f"The only destination is: {path}")
+            print("No dependencies will be installed and no project images will be uploaded.")
+            print("AGENTS.md requires explicit authorization before accessing external services.")
+            answer = ask("To authorize this download only, type DESCARGAR and press Enter: ").strip()
+            rt.require(answer == "DESCARGAR", "Download not authorized. No training has started.")
+            rt.write_json(
+                approval_path,
+                {
+                    "url": spec["url"],
+                    "maximum_bytes": spec["maximum_bytes"],
+                    "destination": spec["local_path"],
+                    "consent": answer,
+                    "scope": "one official pretrained checkpoint download; no other external access",
+                    "unix_time": time.time(),
+                },
+            )
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".download")
 
@@ -88,17 +95,22 @@ def ensure_weights(config, ask=input):
                 return None
 
         opener = urllib.request.build_opener(
-            NoRedirect(), urllib.request.HTTPSHandler(context=verified_download_context()))
+            NoRedirect(), urllib.request.HTTPSHandler(context=verified_download_context())
+        )
         count, start = 0, time.monotonic()
         try:
             with opener.open(spec["url"], timeout=30) as response, temporary.open("wb") as target:
                 rt.require(response.status == 200, "Download failed")
                 while chunk := response.read(1024 * 1024):
                     count += len(chunk)
-                    rt.require(count <= spec["maximum_bytes"] and time.monotonic() - start < 120,
-                               "Download size/time limit exceeded")
+                    rt.require(
+                        count <= spec["maximum_bytes"] and time.monotonic() - start < 120,
+                        "Download size/time limit exceeded",
+                    )
                     target.write(chunk)
-            rt.require(rt.sha256(temporary).startswith(spec["sha256_prefix"]), "Official checkpoint hash mismatch")
+            rt.require(
+                rt.sha256(temporary).startswith(spec["sha256_prefix"]), "Official checkpoint hash mismatch"
+            )
             temporary.replace(path)
         finally:
             temporary.unlink(missing_ok=True)
@@ -107,18 +119,34 @@ def ensure_weights(config, ask=input):
     if pin_path.exists():
         rt.require(rt.read_json(pin_path)["sha256"] == digest, "Pinned initialization changed")
     else:
-        rt.write_json(pin_path, {"sha256": digest, "size_bytes": path.stat().st_size,
-                                 "url": spec["url"], "official_hash_prefix": spec["sha256_prefix"]})
+        rt.write_json(
+            pin_path,
+            {
+                "sha256": digest,
+                "size_bytes": path.stat().st_size,
+                "url": spec["url"],
+                "official_hash_prefix": spec["sha256_prefix"],
+            },
+        )
     # Validate strict loading and all classifier outputs before any scientific run.
     model = rt.build_model(config, path)
     model.eval()
     with rt.torch.inference_mode():
         logits = model(rt.torch.zeros(2, 3, 160, 160))
-    rt.require(logits.shape == (2, 4) and rt.torch.isfinite(logits).all().item(), "Invalid pretrained classifier")
-    rt.write_json(rt.OUT / "pretrained_model_check.json", {
-        "status": "PASS", "weight_sha256": digest, "initial_state_sha256": rt.state_hash(model),
-        "parameter_count": sum(p.numel() for p in model.parameters()), "synthetic_input_only": True,
-        "scientific_epochs_started": 0})
+    rt.require(
+        logits.shape == (2, 4) and rt.torch.isfinite(logits).all().item(), "Invalid pretrained classifier"
+    )
+    rt.write_json(
+        rt.OUT / "pretrained_model_check.json",
+        {
+            "status": "PASS",
+            "weight_sha256": digest,
+            "initial_state_sha256": rt.state_hash(model),
+            "parameter_count": sum(p.numel() for p in model.parameters()),
+            "synthetic_input_only": True,
+            "scientific_epochs_started": 0,
+        },
+    )
     del model
     gc.collect()
 
@@ -128,7 +156,7 @@ def next_action(progress, output):
         rt.require(progress.get("started", False), "Completed output without registered launch")
         return "VERIFY_AND_EVALUATE"
     rt.require(not progress.get("started", False) and not output.exists(),
-               "Hay un entrenamiento parcial. No se reanudará ni repetirá automáticamente; revisa estado_es.md.")
+               "A partial training run exists. It will not resume or repeat automatically. Check estado_es.md.")
     return "TRAIN"
 
 
@@ -158,9 +186,9 @@ def run_block(config, guard=lambda: None):
             gc.collect()
         rt.report(config, prep, guard)
         rt.update_progress("COMPLETED", progress)
-        print("\nCOMPLETADO: diez entrenamientos y diez evaluaciones de MobileNetV3 Small.")
-        print(f"Informe: {rt.OUT / 'resultado_es.md'}")
-        print("No se iniciarán otros modelos, candidatos ni semillas.")
+        print("\nCOMPLETE: ten MobileNetV3 Small training runs and ten evaluations.")
+        print(f"Report: {rt.OUT / 'resultado_es.md'}")
+        print("No other models, candidates or seeds will start.")
         return 0
     except BaseException as exc:
         rt.update_progress("INTERRUPTED" if isinstance(exc, KeyboardInterrupt) else "BLOCKED", progress, str(exc))
@@ -183,7 +211,9 @@ def supervise(command, grace=10):
             process.wait()
         if (rt.OUT / "block_status.json").exists():
             progress = rt.read_json(rt.OUT / "block_status.json")["runs"]
-            rt.update_progress("INTERRUPTED", progress, "Interrupción manual. No se repiten entrenamientos parciales.")
+            rt.update_progress(
+                "INTERRUPTED", progress, "Interrupted by user. Partial training runs will not be repeated."
+            )
         return 75
 
 
@@ -196,31 +226,42 @@ def main():
     args = parser.parse_args()
     config = rt.read_json(rt.CONFIG)
     check_registration()
-    rt.require(config["block_budget"] == {"maximum_wall_seconds": None, "termination_grace_seconds": 10},
-               "El bloque debe finalizar sin límite de horas; no amplía sus diez entrenamientos.")
+    rt.require(
+        config["block_budget"] == {"maximum_wall_seconds": None, "termination_grace_seconds": 10},
+        "This block must run without a time limit and remains limited to ten training runs.",
+    )
     if args.check:
         rt.preflight(config)
-        print("PASS: datos y separación comprobados; cero entrenamientos, cero descargas.")
+        print("PASS: data and splits verified. No training or downloads.")
         return 0
     if args.worker:
-        rt.require(os.environ.get("UAV_MNV3_PARENT_PID") == str(os.getppid()),
-                   "El proceso de trabajo solo puede iniciarse desde el comando principal.")
+        rt.require(
+            os.environ.get("UAV_MNV3_PARENT_PID") == str(os.getppid()),
+            "Only the main command can start the worker.",
+        )
         return run_block(config)
     with (rt.OUT / "execution.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise RuntimeError("Este bloque ya está ejecutándose en otra terminal.") from None
+            raise RuntimeError("This block is already running in another terminal.") from None
         ensure_weights(config)
         budget = config["block_budget"]
         os.environ["UAV_MNV3_PARENT_PID"] = str(os.getpid())
-        return supervise([sys.executable, "-m", "uavdamage.experiments.classification.run_uav_mobilenet_v3_small_seed17",
-                          "--worker"], grace=budget["termination_grace_seconds"])
+        return supervise(
+            [
+                sys.executable,
+                "-m",
+                "uavdamage.experiments.classification.run_uav_mobilenet_v3_small_seed17",
+                "--worker",
+            ],
+            grace=budget["termination_grace_seconds"],
+        )
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except (RuntimeError, OSError, ValueError) as error:
-        print(f"DETENIDO: {error}", file=sys.stderr)
+        print(f"STOPPED: {error}", file=sys.stderr)
         raise SystemExit(1) from error

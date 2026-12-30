@@ -12,12 +12,14 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import (
     PROTOCOL_VERSION,
     VARIANT_ID,
     validate_profile,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p09_attenuated.json"
@@ -83,7 +85,11 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     require(authorization["other_candidate_authorized"] is False, "Another candidate was authorized")
     require(authorization["final_event_access_authorized"] is False, "Final-event access was authorized")
     require(current["logical_id"] == VARIANT_ID, "P09 attenuated is not current")
-    require(state["status"] == "P09_ATTENUATED_V2_TIMING_AUTHORIZED_NOT_STARTED_PARALLEL_M10_R160_PENDING_EXTERNAL_HANDOFF", "P09 timing state changed")
+    require(
+        state["status"]
+        == "P09_ATTENUATED_V2_TIMING_AUTHORIZED_NOT_STARTED_PARALLEL_M10_R160_PENDING_EXTERNAL_HANDOFF",
+        "P09 timing state changed",
+    )
     require(current["transform_protocol_version"] == PROTOCOL_VERSION, "State does not select P09 v2")
     require(current["timing_epoch_authorized"] is True, "State does not authorize timing")
     require(current["timing_epoch_completed"] is False, "State says timing is complete")
@@ -102,11 +108,19 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     static_report = project_path(candidate["audit"]["sanitized_report"])
     loader_report = project_path(candidate["audit"]["sanitized_loader_report"])
     require(static_report.is_file() and loader_report.is_file(), "P09 no-training evidence is missing")
-    require(sha256_file(static_report) == candidate["no_training_result"]["report_sha256"], "P09 static report changed")
-    require(sha256_file(loader_report) == candidate["no_training_result"]["loader_report_sha256"], "P09 loader report changed")
+    require(
+        sha256_file(static_report) == candidate["no_training_result"]["report_sha256"],
+        "P09 static report changed",
+    )
+    require(
+        sha256_file(loader_report) == candidate["no_training_result"]["loader_report_sha256"],
+        "P09 loader report changed",
+    )
     static = json.loads(static_report.read_text(encoding="utf-8"))
     loader = json.loads(loader_report.read_text(encoding="utf-8"))
-    require(static["status"] == "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION", "P09 static gate changed")
+    require(
+        static["status"] == "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION", "P09 static gate changed"
+    )
     require(loader["status"] == "PASS", "P09 loader gate changed")
     require(static["transform_protocol_version"] == PROTOCOL_VERSION, "P09 static evidence is not v2")
     require(loader["transform_protocol_version"] == PROTOCOL_VERSION, "P09 loader evidence is not v2")
@@ -114,7 +128,7 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
 
 
 def build_timing_config(candidate: dict[str, Any]) -> dict[str, Any]:
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     run.pop("completion", None)
     run.update(
@@ -175,18 +189,24 @@ def validate_timing_config(candidate: dict[str, Any], baseline: dict[str, Any], 
     require(training["deterministic"] is True, "Determinism changed")
     require(training["patience"] == 0, "Early stopping entered timing")
     require(training["save_period"] == 1, "Checkpoint policy changed")
-    require(all(float(value) == 0.0 for value in training["augmentation"].values()), "Random augmentation entered timing")
+    require(
+        all(float(value) == 0.0 for value in training["augmentation"].values()),
+        "Random augmentation entered timing",
+    )
     require(run["phase11_augmentation"] == candidate["profile"], "P09 profile changed")
-    require(shared.augmentation_profile(run) == candidate["profile"], "Shared trainer did not register P09 v2")
+    require(
+        yolo_baseline.augmentation_profile(run) == candidate["profile"],
+        "Shared trainer did not register P09 v2",
+    )
     require(run["phase11_candidate"]["model_metrics_prohibited"] is True, "Model metrics were unlocked")
     require(run["phase11_candidate"]["scientific_training_authorized"] is False, "Science was unlocked")
 
 
 def validate_only(candidate: dict[str, Any]) -> dict[str, Any]:
     run = build_timing_config(candidate)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full P09 population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Final event entered timing")
@@ -231,9 +251,17 @@ def run_timing(config_path: Path, candidate: dict[str, Any]) -> dict[str, Any]:
     require(not SANITIZED_REPORT.exists(), f"Refusing to overwrite or repeat timing report: {SANITIZED_REPORT}")
     require(not FAILURE_REPORT.exists(), f"A prior timing attempt already exists: {FAILURE_REPORT}")
     if TIMING_ROOT.exists():
-        allowed = {"authorization_snapshot.json", "environment.json", "input_audit.json", "resolved_timing_config.json"}
+        allowed = {
+            "authorization_snapshot.json",
+            "environment.json",
+            "input_audit.json",
+            "resolved_timing_config.json",
+        }
         existing = {str(path.relative_to(TIMING_ROOT)) for path in TIMING_ROOT.rglob("*") if path.is_file()}
-        require(existing <= allowed and not (TIMING_ROOT / "training").exists(), f"Refusing to overwrite or repeat timing: {TIMING_ROOT}")
+        require(
+            existing <= allowed and not (TIMING_ROOT / "training").exists(),
+            f"Refusing to overwrite or repeat timing: {TIMING_ROOT}",
+        )
 
     validated = validate_only(candidate)
     run = validated["run_config"]
@@ -264,7 +292,7 @@ def run_timing(config_path: Path, candidate: dict[str, Any]) -> dict[str, Any]:
 
     # Consume the one-shot permission immediately before model loading.
     update_authorization_state(config_path, candidate, "TIMING_ATTEMPT_IN_PROGRESS", False)
-    training = shared.run_training(run, TIMING_ROOT, input_audit)
+    training = yolo_baseline.run_training(run, TIMING_ROOT, input_audit)
     require(training["model_metrics_extracted"] is False, "Shared runner extracted prohibited metrics")
     epoch_seconds = read_epoch_seconds_without_model_metrics(Path(training["results_csv"]))
     projected_minutes = epoch_seconds * 30.0 / 60.0
@@ -305,7 +333,8 @@ def run_timing(config_path: Path, candidate: dict[str, Any]) -> dict[str, Any]:
             "same_train_validation_roles": input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972},
             "one_epoch_only": training["epochs_completed"] == 1,
             "one_checkpoint_written": training["epoch_checkpoint_count"] == 1,
-            "registered_p09_v2_profile_used": training["registered_augmentation_profile"] == candidate["profile"],
+            "registered_p09_v2_profile_used": training["registered_augmentation_profile"]
+            == candidate["profile"],
             "model_metrics_not_extracted": training["model_metrics_extracted"] is False,
             "metrics_not_used_for_selection": True,
             "zero_final_event_references": input_audit["final_event_audit"]["sealed_references"] == 0,

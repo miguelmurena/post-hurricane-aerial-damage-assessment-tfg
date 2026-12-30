@@ -39,6 +39,7 @@ def audit_profile(rt, config, out, transform_class, parameters):
             valid = np.array(im.convert("L")) > 0
         rt.require(rgb.shape == (160, 160, 3) and valid.shape == (160, 160), "Wrong R160 geometry")
         def labels():
+            """Build a fresh input for each transform so trials cannot mutate one another."""
             return {"img": rgb.copy(), "im_file": str(assets["image_path"]),
                     "semantic_mask": np.where(valid, 0, 255).astype(np.uint8),
                     "instances": Instances(bboxes=np.zeros((1, 4), dtype=np.float32),
@@ -85,7 +86,7 @@ def audit_profile(rt, config, out, transform_class, parameters):
         if sid in selected:
             tiles[sid] = row, [Image.fromarray(a) for a in rendered]
         if (index + 1) % 500 == 0:
-            print(f"Sombras auditadas: {index + 1}/{len(rows)} edificios", flush=True)
+            print(f"Shadows audited: {index + 1}/{len(rows)} buildings", flush=True)
     rt.require(len(rows) == 3242 and checked == 9726 and draws == 97260 and len(tiles) == 50, "Incomplete audit")
     out.mkdir(parents=True, exist_ok=True)
     font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 13)
@@ -114,6 +115,12 @@ def audit_profile(rt, config, out, transform_class, parameters):
         "models_loaded": 0, "epochs_started": 0, "new_inference_calls": 0,
         "same_representative_samples": 50, "selection_sha256": rt.sha256(selection_path), "sheets": sheets,
         "human_visual_review": "PENDING", "profile": config["profile"],
-        "scope": "All possible TRAIN inputs. Fixed historical parameters; no parameter selection. Validation remains clean in each fold.",
-        "limitations": "50 previously selected error-review examples are not a prevalence estimate. Synthetic shadow may obscure real damage."
+        "scope": (
+            "All possible TRAIN inputs. Fixed historical parameters; no parameter selection. Validation "
+            "remains clean in each fold."
+        ),
+        "limitations": (
+            "50 previously selected error-review examples are not a prevalence estimate. Synthetic "
+            "shadow may obscure real damage."
+        )
     }

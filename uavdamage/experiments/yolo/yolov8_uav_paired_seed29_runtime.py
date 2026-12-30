@@ -27,28 +27,70 @@ def validate_config(config):
     original = read_json(ROOT / "configs/yolov8_uav_orthomosaic_flips_seed17.json")
     expected_training = dict(original["training"], seed=29)
     require(config["training"] == expected_training, "Only the scientific seed may change")
-    for key in ("reference_config", "reference_config_sha256", "reference_preparation", "reference_preparation_sha256",
-                "evaluation", "environment", "weights", "sampling", "decision_rule", "block_budget", "profile_source"):
+    for key in (
+        "reference_config",
+        "reference_config_sha256",
+        "reference_preparation",
+        "reference_preparation_sha256",
+        "evaluation",
+        "environment",
+        "weights",
+        "sampling",
+        "decision_rule",
+        "block_budget",
+        "profile_source",
+    ):
         require(config[key] == original[key], f"Frozen {key} changed")
     require(config["profile"] == dict(original["profile"], seed=29), "Flip treatment changed")
     require(config["local_output_root"] == str(OUTPUT.relative_to(ROOT)), "Unexpected output root")
     require(config["manual_blocks"] == ["control", "flips_hv"], "Two paired blocks required")
     auth = config["authorization"]
-    require(auth["seed_this_command"] == 29 and auth["authorized_candidate_runs_this_command"] == 5
-            and auth["authorized_control_runs_this_command"] == 5, "Exactly ten new runs required")
-    for key in ("scientific_training_authorized", "new_inference_authorized", "complete_pending_fixed_evaluation_authorized"):
+    require(
+        auth["seed_this_command"] == 29
+        and auth["authorized_candidate_runs_this_command"] == 5
+        and auth["authorized_control_runs_this_command"] == 5,
+        "Exactly ten new runs required",
+    )
+    for key in (
+        "scientific_training_authorized",
+        "new_inference_authorized",
+        "complete_pending_fixed_evaluation_authorized",
+    ):
         require(auth[key] is True, f"Missing authorization: {key}")
-    for key in ("advance_to_next_block_automatically", "retry_partial_training_authorized", "resume_partial_training_authorized",
-                "external_access_authorized", "final_event_access_authorized"):
+    for key in (
+        "advance_to_next_block_automatically",
+        "retry_partial_training_authorized",
+        "resume_partial_training_authorized",
+        "external_access_authorized",
+        "final_event_access_authorized",
+    ):
         require(auth[key] is False, f"Not authorized: {key}")
-    require(config["alert_rule"] == {"classes": [2, 3], "confidence_threshold": .5, "operator": "OR",
-            "decision_uses_ground_truth": False, "decision_uses_mask_iou": False,
-            "false_alarm_budget": None, "keep_allowed": False}, "Fixed crop-alert endpoint changed")
-    gate = read_json(ROOT / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json")["current_review_gate"]
-    require(gate["candidate"] == config["experiment_id"] and gate["authorized_seed"] == 29
-            and gate["authorized_new_runs"] == 10, "Active owner authorization differs")
-    require(gate["external_access_authorized"] is False and gate["final_event_access_authorized"] is False,
-            "Local development scope changed")
+    require(
+        config["alert_rule"]
+        == {
+            "classes": [2, 3],
+            "confidence_threshold": 0.5,
+            "operator": "OR",
+            "decision_uses_ground_truth": False,
+            "decision_uses_mask_iou": False,
+            "false_alarm_budget": None,
+            "keep_allowed": False,
+        },
+        "Fixed crop-alert endpoint changed",
+    )
+    gate = read_json(ROOT / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json")[
+        "current_review_gate"
+    ]
+    require(
+        gate["candidate"] == config["experiment_id"]
+        and gate["authorized_seed"] == 29
+        and gate["authorized_new_runs"] == 10,
+        "Active owner authorization differs",
+    )
+    require(
+        gate["external_access_authorized"] is False and gate["final_event_access_authorized"] is False,
+        "Local development scope changed",
+    )
 
 
 def resolved_config(config, fold, condition="flips_hv"):

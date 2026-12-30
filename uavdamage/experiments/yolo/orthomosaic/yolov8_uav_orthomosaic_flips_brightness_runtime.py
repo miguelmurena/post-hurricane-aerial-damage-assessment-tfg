@@ -6,7 +6,12 @@ from functools import partial
 from pathlib import Path
 
 from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_flips_runtime as _frozen_flips_runtime
-from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import BRIGHTNESS as PILOT, ROOT, configure_offline, write_json
+from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import (
+    BRIGHTNESS as PILOT,
+    ROOT,
+    configure_offline,
+    write_json,
+)
 
 OUTPUT = PILOT.output
 CONFIG = PILOT.config_path
@@ -17,13 +22,22 @@ from uavdamage.experiments.yolo.orthomosaic import orthomosaic_runtime as runtim
 from uavdamage.experiments.yolo.orthomosaic.orthomosaic_runtime import (
     VERSION, legacy, qa, read_json, reference_summary, require, sha256, shared, validate_records,
 )
-from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import loader_audit, trainer_class
+from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import (
+    loader_audit,
+    trainer_class,
+)
 
 
 def validate_profile(config):
-    require(sha256(ROOT / config["profile_source"]) == config["profile_source_sha256"], "Historical profile source changed")
+    require(
+        sha256(ROOT / config["profile_source"]) == config["profile_source_sha256"],
+        "Historical profile source changed",
+    )
     source = read_json(ROOT / config["profile_source"])
-    from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import validate_profile
+    from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import (
+        validate_profile,
+    )
+
     validate_profile(config["profile"])
     require(config["profile"]["flips"] == source["profile"], "Historical exact flip profile changed")
 

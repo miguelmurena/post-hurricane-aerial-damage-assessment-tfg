@@ -13,11 +13,13 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
     build_run_config,
     load_preparation_config,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_r160_confirmation_timing.json"
@@ -203,9 +205,9 @@ def validate_timing_run(
 
 def validate_only(authorization: Mapping[str, Any]) -> dict[str, Any]:
     run = build_timing_run(authorization)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full frozen population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Frozen roles changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Final event entered timing")
@@ -294,7 +296,7 @@ def run_timing(config_path: Path, authorization: dict[str, Any]) -> dict[str, An
         "R160_CONFIRMATION_TIMING_SEED59_ATTEMPT_IN_PROGRESS",
         False,
     )
-    training = shared.run_training(run, output_root, input_audit)
+    training = yolo_baseline.run_training(run, output_root, input_audit)
     require(training["model_metrics_extracted"] is False, "Prohibited metrics were extracted")
     epoch_seconds = read_epoch_seconds_without_metrics(Path(training["results_csv"]))
     projected_r160_minutes = epoch_seconds * 30.0 / 60.0

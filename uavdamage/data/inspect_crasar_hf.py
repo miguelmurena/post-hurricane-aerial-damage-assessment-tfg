@@ -203,7 +203,10 @@ def main():
 
     print("\nInterpretation hint")
     print("-------------------")
-    print("If repeated building IDs appear with multiple view IDs, then CRASAR supports building-level redundancy analysis.")
+    print(
+        "If repeated building IDs appear with multiple view IDs, then CRASAR supports building-level "
+        "redundancy analysis."
+    )
     print("The key fields to look for are building_id, view_id, label, pixels, EPSG:4326, and boundary.")
 
 

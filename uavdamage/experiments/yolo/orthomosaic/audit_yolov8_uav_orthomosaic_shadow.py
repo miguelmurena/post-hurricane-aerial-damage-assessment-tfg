@@ -8,10 +8,14 @@ from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_shadow
 
 def main():
     from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
-        FrozenA05ShadowTransform, a05_parameters,
+        FrozenA05ShadowTransform,
+        a05_parameters,
     )
 
-    rt.require(not (rt.OUTPUT / "execution_state.json").exists(), "Do not regenerate preparation after execution starts")
+    rt.require(
+        not (rt.OUTPUT / "execution_state.json").exists(),
+        "Do not regenerate preparation after execution starts",
+    )
     config = rt.read_json(rt.CONFIG)
     rt.validate_config(config)
     out = rt.OUTPUT / "visual_preparation"

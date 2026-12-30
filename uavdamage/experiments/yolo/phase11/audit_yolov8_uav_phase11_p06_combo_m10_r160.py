@@ -13,8 +13,10 @@ from typing import Any
 import yaml
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_combo_m10_r160.json"
@@ -122,8 +124,8 @@ def static_audit(config: dict[str, Any]) -> dict[str, Any]:
         "Candidate is byte-identical to R160; margin was not applied",
     )
 
-    rows = shared.read_csv(manifest_path)
-    control_rows = shared.read_csv(CONTROL_MANIFEST)
+    rows = yolo_baseline.read_csv(manifest_path)
+    control_rows = yolo_baseline.read_csv(CONTROL_MANIFEST)
     control_by_id = {row["sample_id"]: row for row in control_rows}
     expected = config["dataset"]["expected_counts"]
     counts = Counter(row["future_split"] for row in rows)
@@ -221,7 +223,7 @@ def portable_dataset_yaml(config: dict[str, Any]) -> Path:
 
 
 def build_training_config(config: dict[str, Any], seed: int, epochs: int) -> dict[str, Any]:
-    baseline = shared.load_config(project_path(config["baseline_config"]))
+    baseline = yolo_baseline.load_config(project_path(config["baseline_config"]))
     run = json.loads(json.dumps(baseline))
     run.pop("completion", None)
     runtime_yaml = portable_dataset_yaml(config)
@@ -251,7 +253,7 @@ def build_training_config(config: dict[str, Any], seed: int, epochs: int) -> dic
 
 
 def validate_training_config(config: dict[str, Any], run: dict[str, Any], seed: int, epochs: int) -> None:
-    baseline = shared.load_config(project_path(config["baseline_config"]))
+    baseline = yolo_baseline.load_config(project_path(config["baseline_config"]))
     for key in ("weights", "environment", "evaluation", "final_event_seal", "protocol_id"):
         require(run[key] == baseline[key], f"Frozen setting changed: {key}")
     require(run["training"]["imgsz"] == 160, "Input size changed")
@@ -267,16 +269,16 @@ def validate_training_config(config: dict[str, Any], run: dict[str, Any], seed: 
         all(float(value) == 0.0 for value in run["training"]["augmentation"].values()),
         "Augmentation entered the run",
     )
-    require(shared.augmentation_profile(run) is None, "A phase-11 transform was bound")
-    require(shared.training_uses_zero_augmentation(run), "Zero augmentation did not resolve")
+    require(yolo_baseline.augmentation_profile(run) is None, "A phase-11 transform was bound")
+    require(yolo_baseline.training_uses_zero_augmentation(run), "Zero augmentation did not resolve")
 
 
 def loader_audit(config: dict[str, Any], static_report_sha256: str) -> dict[str, Any]:
     run = build_training_config(config, seed=17, epochs=1)
     validate_training_config(config, run, seed=17, epochs=1)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Loader did not select the full population")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["zero_augmentation"], "Augmentation entered the loader")
@@ -323,7 +325,7 @@ def main() -> None:
     if args.stage == "static":
         report = static_audit(config)
         path = project_path(config["audit"]["sanitized_report"])
-        shared.write_json(path, report)
+        yolo_baseline.write_json(path, report)
         config["no_training_result"]["status"] = "STATIC_PASS_NEEDS_LOADER"
         config["no_training_result"]["report_sha256"] = sha256_file(path)
         args.config.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -335,7 +337,7 @@ def main() -> None:
     require(sha256_file(static_path) == config["no_training_result"]["report_sha256"], "Static audit changed")
     report = loader_audit(config, sha256_file(static_path))
     path = project_path(config["audit"]["sanitized_loader_report"])
-    shared.write_json(path, report)
+    yolo_baseline.write_json(path, report)
     config["no_training_result"]["status"] = "PASS_NO_TRAINING_GATES_NEEDS_TIMING_EPOCH_AUTHORIZATION"
     config["no_training_result"]["loader_report_sha256"] = sha256_file(path)
     config["status"] = "NO_TRAINING_AUDIT_PASSED_TIMING_EPOCH_AUTHORIZED_NOT_STARTED"

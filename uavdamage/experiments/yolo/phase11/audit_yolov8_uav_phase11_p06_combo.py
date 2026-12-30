@@ -26,8 +26,10 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_combo_m125_r160.json"
@@ -134,7 +136,7 @@ def static_audit(config: dict[str, Any]) -> dict[str, Any]:
         "The combo dataset is byte-identical to its control, so the margin was not applied",
     )
 
-    rows = shared.read_csv(manifest_path)
+    rows = yolo_baseline.read_csv(manifest_path)
     expected = config["dataset"]["expected_counts"]
     counts = Counter(row["future_split"] for row in rows)
     require(len(rows) == expected["total"], "Unexpected combo row count")
@@ -147,7 +149,7 @@ def static_audit(config: dict[str, Any]) -> dict[str, Any]:
         "Unexpected combo source count",
     )
 
-    control_rows = shared.read_csv(
+    control_rows = yolo_baseline.read_csv(
         project_path("outputs/local_context/yolov8_uav_phase10/resolution_160/materialized_manifest.csv")
     )
     require(
@@ -231,7 +233,7 @@ def static_audit(config: dict[str, Any]) -> dict[str, Any]:
 def build_training_config(config: dict[str, Any], seed: int, epochs: int) -> dict[str, Any]:
     """Build exactly the configuration the trainer would consume."""
 
-    baseline = shared.load_config(project_path(config["baseline_config"]))
+    baseline = yolo_baseline.load_config(project_path(config["baseline_config"]))
     run = json.loads(json.dumps(baseline))
     run.pop("completion", None)
     run.update(
@@ -268,7 +270,7 @@ def build_training_config(config: dict[str, Any], seed: int, epochs: int) -> dic
 
 
 def validate_training_config(config: dict[str, Any], run: dict[str, Any], seed: int, epochs: int) -> None:
-    baseline = shared.load_config(project_path(config["baseline_config"]))
+    baseline = yolo_baseline.load_config(project_path(config["baseline_config"]))
     for key in ("weights", "environment", "evaluation", "final_event_seal", "protocol_id"):
         require(run[key] == baseline[key], f"Control changed: {key}")
     require(run["training"]["imgsz"] == 160, "Combo input size is not 160")
@@ -285,11 +287,11 @@ def validate_training_config(config: dict[str, Any], run: dict[str, Any], seed: 
         "Unregistered augmentation entered the combo",
     )
     require(
-        shared.augmentation_profile(run) is None,
+        yolo_baseline.augmentation_profile(run) is None,
         "The combo is a dataset-level candidate and must bind no phase-11 transform",
     )
     require(
-        shared.training_uses_zero_augmentation(run),
+        yolo_baseline.training_uses_zero_augmentation(run),
         "The combo run does not resolve to zero augmentation",
     )
 
@@ -297,9 +299,9 @@ def validate_training_config(config: dict[str, Any], run: dict[str, Any], seed: 
 def loader_audit(config: dict[str, Any], static_report_sha256: str) -> dict[str, Any]:
     run = build_training_config(config, seed=17, epochs=1)
     validate_training_config(config, run, seed=17, epochs=1)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
 
     require(len(rows) == 3242, "The combo loader did not select the full population")
     require(
@@ -375,7 +377,7 @@ def main() -> None:
     if args.stage == "static":
         report = static_audit(config)
         path = project_path(config["audit"]["sanitized_report"])
-        shared.write_json(path, report)
+        yolo_baseline.write_json(path, report)
         register_static(args.config, config, path)
         print(json.dumps(report, indent=2, sort_keys=True))
         return
@@ -392,7 +394,7 @@ def main() -> None:
     )
     report = loader_audit(config, sha256_file(static_path))
     path = project_path(config["audit"]["sanitized_loader_report"])
-    shared.write_json(path, report)
+    yolo_baseline.write_json(path, report)
     register_loader(args.config, config, path)
     print(json.dumps(report, indent=2, sort_keys=True))
 

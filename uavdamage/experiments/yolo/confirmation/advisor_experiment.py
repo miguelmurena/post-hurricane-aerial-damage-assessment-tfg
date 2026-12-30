@@ -8,10 +8,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from uavdamage.experiments.experiment_files import ROOT, active_branch, project_path, read_json, require, sha256_file, write_json
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.experiment_files import (
+    ROOT,
+    active_branch,
+    project_path,
+    read_json,
+    require,
+    sha256_file,
+    write_json,
+)
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.run_yolov8_uav_overnight_r160 import compare_to_r160, summary_for_comparison
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import PROTOCOL_VERSION
+
+shared = yolo_baseline  # Historical module alias.
 
 BASELINE_CONFIG = ROOT / "configs/yolov8_uav_phase9_baseline.json"
 EPOCHS = 30
@@ -61,9 +71,9 @@ def timing_band(projected_minutes: float, candidate: dict[str, Any]) -> str:
 
 def validate_inputs(run, *, timing):
     """Check the same population and seal before either execution path."""
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full R160 population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     phase = "timing" if timing else "science"
@@ -83,6 +93,7 @@ class ScientificRun:
     timing_minutes: float
 
     def load_candidate(self, path, state_path, authorized_state, validate_profile) -> dict[str, Any]:
+        """Load the registered configuration and check its branch, profile and seed."""
         config = json.loads(path.read_text(encoding="utf-8"))
         seed = scientific_seed(config)
         require(active_branch() == "miguel/uav-preprocessing", "Wrong active Git branch")
@@ -97,6 +108,7 @@ class ScientificRun:
         return config
 
     def command(self, args, load_candidate, validate_only, run_scientific, mark_failed):
+        """Dispatch a validation or execution request using the supplied stage callbacks."""
         config_path = args.config.resolve()
         config = load_candidate(config_path)
         if args.stage == "validate":
@@ -116,13 +128,19 @@ class ScientificRun:
                 "other_seed_authorized": False,
                 "repeat_authorized": False,
                 "other_candidate_authorized": False,
-                **({"rot3_candidate_authorized": True, "flips_candidate_authorized": False}
-                   if self.treatment == "ROT3" else {"rotation_candidate_authorized": False}),
+                **(
+                    {"rot3_candidate_authorized": True, "flips_candidate_authorized": False}
+                    if self.treatment == "ROT3"
+                    else {"rotation_candidate_authorized": False}
+                ),
                 "gaussian_candidate_authorized": False,
                 "laura_references": 0,
                 "laura_source_reads": 0,
-                "next_gate": ("RUN_EXACTLY_ONCE_ROT3_SCIENTIFIC_SEED17_WITH_STAGE_ALL_AND_RETURN_HANDOFF"
-                              if self.treatment == "ROT3" else "RUN_EXACTLY_ONCE_WITH_STAGE_ALL"),
+                "next_gate": (
+                    "RUN_EXACTLY_ONCE_ROT3_SCIENTIFIC_SEED17_WITH_STAGE_ALL_AND_RETURN_HANDOFF"
+                    if self.treatment == "ROT3"
+                    else "RUN_EXACTLY_ONCE_WITH_STAGE_ALL"
+                ),
             }
             print(f"ADVISOR_{self.treatment}_SCIENTIFIC_PREFLIGHT_BEGIN")
             print(json.dumps(result, indent=2, sort_keys=True))
@@ -161,6 +179,7 @@ class ScientificRun:
         return state
 
     def validate_authorization(self, config, seed):
+        """Check the permitted seed, model access and run budget before execution."""
         flips = self.treatment == "FLIPS_HV"
         name = "Flips" if flips else "ROT3"
         require(config["candidate_id"] == self.candidate_id, "Scientific candidate changed")
@@ -226,6 +245,7 @@ class ScientificRun:
         require(config["decision_gates"]["one_seed_keep_allowed"] is False, "One seed could KEEP")
 
     def validate_state(self, state, expected_state, path, seed):
+        """Check the requested stage against the saved candidate and review gate."""
         name = "Flips" if self.treatment == "FLIPS_HV" else "ROT3"
         current = state["current_candidate"]
         require(state["status"] == expected_state, "Operational scientific state changed")
@@ -274,6 +294,7 @@ class ScientificRun:
         require(state["next_candidate_locked_until_miguel_review"] is True, "Owner review lock is missing")
 
     def mark_failed(self, config_path: Path, error: Exception, write_state) -> None:
+        """Record a failed attempt without restoring spent training authorization."""
         config = json.loads(config_path.read_text(encoding="utf-8"))
         seed = scientific_seed(config)
         if config.get("scientific_authorization_consumed") is not True:
@@ -310,6 +331,7 @@ class ScientificRun:
         result: dict[str, Any],
         write_state,
     ) -> None:
+        """Store the completed result and the next review gate with training disabled."""
         seed = scientific_seed(config)
         config["scientific_training_authorized"] = False
         config["scientific_authorization_consumed"] = True
@@ -332,6 +354,7 @@ class ScientificRun:
         )
 
     def consume_authorization(self, config_path: Path, config: dict[str, Any], write_state) -> None:
+        """Record the start and consume the one-use permission before training."""
         seed = scientific_seed(config)
         config["scientific_training_authorized"] = False
         config["scientific_authorization_consumed"] = True
@@ -344,6 +367,7 @@ class ScientificRun:
         )
 
     def validate_existing_output_state(self, config: dict[str, Any]) -> None:
+        """Reject conflicting artifacts before a new scientific run."""
         label = "flips" if self.treatment == "FLIPS_HV" else "ROT3"
         output_root, report_root, failure_report = artifact_paths(config)
         require(
@@ -364,6 +388,7 @@ class ScientificRun:
         )
 
     def validate_evidence(self, config: dict[str, Any]) -> None:
+        """Check the registered preparation and timing evidence for the candidate."""
         seed = scientific_seed(config)
         label = "flips" if self.treatment == "FLIPS_HV" else "ROT3"
         timing_config_path = project_path(config["timing_config"])
@@ -415,8 +440,7 @@ class ScientificRun:
 
         dataset = config["dataset"]
         require(
-            sha256_file(project_path(dataset["dataset_yaml"]))
-            == dataset["expected_dataset_yaml_sha256"],
+            sha256_file(project_path(dataset["dataset_yaml"])) == dataset["expected_dataset_yaml_sha256"],
             "R160 dataset YAML changed",
         )
         control = config["control"]
@@ -447,12 +471,14 @@ class ScientificRun:
         )
 
     def run_id(self, config):
+        """Build the identifier used to associate this candidate with its scientific seed."""
         return f"{self.candidate_id}__{self.treatment.lower()}__seed{scientific_seed(config)}"
 
     def build_run_config(self, config: dict[str, Any]) -> dict[str, Any]:
+        """Derive the scientific run settings from the frozen baseline and candidate profile."""
         seed = scientific_seed(config)
         identifier = self.run_id(config)
-        baseline = shared.load_config(BASELINE_CONFIG)
+        baseline = yolo_baseline.load_config(BASELINE_CONFIG)
         run = copy.deepcopy(baseline)
         run.pop("completion", None)
         dataset = config["dataset"]
@@ -468,12 +494,8 @@ class ScientificRun:
                 "materialized_manifest": dataset["materialized_manifest"],
                 "dataset_yaml": dataset["dataset_yaml"],
                 "expected_dataset_sha256": dataset["expected_dataset_sha256"],
-                "expected_effective_assignment_sha256": dataset[
-                    "expected_effective_assignment_sha256"
-                ],
-                "expected_materialized_manifest_sha256": dataset[
-                    "expected_materialized_manifest_sha256"
-                ],
+                "expected_effective_assignment_sha256": dataset["expected_effective_assignment_sha256"],
+                "expected_materialized_manifest_sha256": dataset["expected_materialized_manifest_sha256"],
                 "expected_counts": copy.deepcopy(dataset["expected_counts"]),
                 "output_root": str(output_root),
                 "sanitized_report_root": str(report_root),
@@ -515,6 +537,7 @@ class ScientificRun:
     def validate_run_config(
         self, config: dict[str, Any], baseline: dict[str, Any], run: dict[str, Any]
     ) -> None:
+        """Check that only the permitted treatment differs from the baseline."""
         seed = scientific_seed(config)
         label = "flips" if self.treatment == "FLIPS_HV" else self.treatment
         require(run["experiment_id"] == self.candidate_id, "Unexpected scientific candidate")
@@ -537,9 +560,9 @@ class ScientificRun:
             "An unregistered Ultralytics augmentation entered science",
         )
         require(run["phase11_augmentation"] == config["profile"], f"{label} profile changed")
-        require(shared.augmentation_profile(run) == config["profile"], f"Shared runner rejected {label}")
+        require(yolo_baseline.augmentation_profile(run) == config["profile"], f"Shared runner rejected {label}")
         require(
-            shared.trainer_class_for_config(run).augmentation_profile == config["profile"],
+            yolo_baseline.trainer_class_for_config(run).augmentation_profile == config["profile"],
             f"Trainer did not bind the {label} profile",
         )
         require(run["phase11_candidate"]["model_metrics_prohibited"] is False, "Scientific metrics are locked")
@@ -548,7 +571,10 @@ class ScientificRun:
         require(run["phase11_screen"]["later_seed_authorized"] is False, "Another seed entered science")
         require(run["phase11_screen"]["repeat_authorized"] is False, "A repeat entered science")
 
-    def run_scientific(self, config_path, config, validate_only, consume_authorization, complete_authorization) -> dict[str, Any]:
+    def run_scientific(
+        self, config_path, config, validate_only, consume_authorization, complete_authorization
+    ) -> dict[str, Any]:
+        """Execute the authorized training and evaluation and record the comparison."""
         seed = scientific_seed(config)
         comparison_name = comparison_filename(config)
         validated = validate_only(config)
@@ -565,16 +591,16 @@ class ScientificRun:
 
         # Consume the one-shot scientific permission immediately before model loading.
         consume_authorization(config_path, config)
-        training = shared.run_training(run, output_root, input_audit)
+        training = yolo_baseline.run_training(run, output_root, input_audit)
         require(training["model_metrics_extracted"] is True, "Scientific metrics remained locked")
         require(training["epochs_completed"] == EPOCHS, "Scientific training did not complete 30 epochs")
         require(training["epoch_checkpoint_count"] == EPOCHS, "Scientific training lacks 30 checkpoints")
         require(training["registered_augmentation_profile"] == config["profile"], "Completed profile changed")
 
-        summary = shared.run_evaluation(run, output_root, rows, input_audit, training)
+        summary = yolo_baseline.run_evaluation(run, output_root, rows, input_audit, training)
         require(summary["status"] == "COMPLETE", "Scientific evaluation did not complete")
         require(all(summary["checks"].values()), "A scientific evaluation check failed")
-        candidate_summary = summary_for_comparison(summary, shared.sanitized_summary)
+        candidate_summary = summary_for_comparison(summary, yolo_baseline.sanitized_summary)
         comparison = compare_to_r160(config, self.candidate_id, candidate_summary)
         comparison["seed"] = seed
         comparison["profile"] = copy.deepcopy(config["profile"])
@@ -608,17 +634,13 @@ class ScientificRun:
             "decision": comparison["scientific_decision"],
             "keep_allowed": False,
             "selected_epoch": comparison["selected_checkpoint"]["epoch"],
-            "selected_confidence_threshold": comparison["selected_checkpoint"][
-                "confidence_threshold"
-            ],
+            "selected_confidence_threshold": comparison["selected_checkpoint"]["confidence_threshold"],
             "equal_source_macro_f1": comparison["equal_source_macro_f1"]["candidate"],
             "equal_source_macro_f1_delta": comparison["equal_source_macro_f1"]["delta"],
             "pooled_macro_f1": comparison["pooled_macro_f1"]["candidate"],
             "major_recall": comparison["major_recall"]["candidate"],
             "destroyed_recall": comparison["destroyed_recall"]["candidate"],
-            "dangerous_false_negative_count": comparison[
-                "dangerous_false_negative_count"
-            ]["candidate"],
+            "dangerous_false_negative_count": comparison["dangerous_false_negative_count"]["candidate"],
             "all_scientific_checks_pass": all(summary["checks"].values()),
             "scientific_authorization_consumed": True,
             "other_seed_authorized": False,
@@ -628,12 +650,8 @@ class ScientificRun:
             "laura_source_reads": 0,
             "summary_report": str((report_root / "summary.json").relative_to(ROOT)),
             "summary_report_sha256": sha256_file(report_root / "summary.json"),
-            "comparison_report": str(
-                (report_root / comparison_name).relative_to(ROOT)
-            ),
-            "comparison_report_sha256": sha256_file(
-                report_root / comparison_name
-            ),
+            "comparison_report": str((report_root / comparison_name).relative_to(ROOT)),
+            "comparison_report_sha256": sha256_file(report_root / comparison_name),
             "claim_boundary": config["dataset"]["interpretation_boundary"],
             "next_gate": comparison["next_gate"],
         }

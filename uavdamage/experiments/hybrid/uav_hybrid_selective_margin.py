@@ -14,9 +14,13 @@ STATE = ROOT / 'outputs/local_context/yolov8_uav_phase11_individual_candidate_st
 OUT = ROOT / 'outputs/local_context/uav_hybrid_selective_margin_seed17'
 EXPERIMENT = 'UAV-HYBRID-SELECTIVE-MARGIN020-R160-S17'
 NAMESPACE = 'hybrid_selective_margin_seed17'
-SOURCE_FILES = ['configs/uav_hybrid_selective_margin_seed17.json', 'uavdamage/experiments/hybrid/uav_hybrid_selective_margin.py',
-                'tests/test_uav_hybrid_selective_margin.py', 'docs/preprocessing/uav_hybrid_selective_margin_seed17.md',
-                'uavdamage/experiments/hybrid/hybrid_evaluation.py']
+SOURCE_FILES = [
+    'configs/uav_hybrid_selective_margin_seed17.json',
+    'uavdamage/experiments/hybrid/uav_hybrid_selective_margin.py',
+    'tests/test_uav_hybrid_selective_margin.py',
+    'docs/preprocessing/uav_hybrid_selective_margin_seed17.md',
+    'uavdamage/experiments/hybrid/hybrid_evaluation.py',
+]
 
 
 def validate_rule(spec):
@@ -37,8 +41,11 @@ def decide(yolo, mobile, probabilities):
 
 def objectives(candidate, summaries):
     success = {
-        'macro_f1_exceeds_both': candidate['macro_f1'] > max(summaries[n]['pooled']['macro_f1'] for n in ['yolov8n', 'mobilenet']),
-        'severe_recall_exceeds_both': candidate['combined_major_destroyed_recall'] > max(summaries[n]['pooled']['combined_major_destroyed_recall'] for n in ['yolov8n', 'mobilenet'])}
+        'macro_f1_exceeds_both': candidate['macro_f1']
+        > max(summaries[n]['pooled']['macro_f1'] for n in ['yolov8n', 'mobilenet']),
+        'severe_recall_exceeds_both': candidate['combined_major_destroyed_recall']
+        > max(summaries[n]['pooled']['combined_major_destroyed_recall'] for n in ['yolov8n', 'mobilenet']),
+    }
     success['both_objectives_met'] = all(success.values())
     return success
 
@@ -47,7 +54,10 @@ RULE = CachedEvaluation(
     name="selective_margin", experiment=EXPERIMENT, config=CONFIG, state=STATE, output=OUT,
     namespace=NAMESPACE, sources=SOURCE_FILES, evidence='vale, prueba eso',
     label="Selective margin 0.20", title='# Combinación selectiva YOLO + MobileNet, margen 0,20',
-    description='Solo corregir daño leve de MobileNet con grave/destruido de YOLO si p(leve) − p(clase de YOLO) ≤ 0,20.',
+    description=(
+        'Solo corregir daño leve de MobileNet con grave/destruido de YOLO si p(leve) − p(clase de YOLO) '
+        '≤ 0,20.'
+    ),
     limitation='Margen 0,20 congelado antes de evaluar; ningún otro margen calculado. Laura aislado.',
     validate_rule=validate_rule, decide=decide, objectives=objectives,
 )
@@ -63,7 +73,7 @@ if __name__ == '__main__':
     action = parser.parse_args().action
     try:
         path = evaluate() if action == 'evaluate' else verify_outputs()
-        print(f'COMPLETADO: combinación selectiva 0,20, cinco ortomosaicos,3.242 edificios. Informe: {path}')
+        print(f'COMPLETE: selective combination at 0.20, five orthomosaics, 3,242 buildings. Report: {path}')
     except BaseException:
         if action == 'evaluate' and (OUT / 'launch.json').exists() and not (OUT / 'complete.json').exists():
             state = read(STATE)

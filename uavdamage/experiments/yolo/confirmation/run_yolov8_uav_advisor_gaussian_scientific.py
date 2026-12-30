@@ -16,11 +16,13 @@ from uavdamage.experiments.yolo.confirmation.advisor_experiment import (
     validate_inputs,
 )
 
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
     PROTOCOL_VERSION,
     validate_profile,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_advisor_gaussian_scientific.json"
@@ -213,7 +215,7 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
 
 
 def build_run_config(config: dict[str, Any]) -> dict[str, Any]:
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     run.pop("completion", None)
     dataset = config["dataset"]
@@ -250,7 +252,10 @@ def build_run_config(config: dict[str, Any]) -> dict[str, Any]:
                 "candidate_id": CANDIDATE_ID,
                 "family": "UAV-A07",
                 "control": "Y8-UAV-R160",
-                "changed_variable": "TRAIN-only p=0.5 independent zero-mean Gaussian RGB noise at sigma 2/255 on alpha-valid pixels",
+                "changed_variable": (
+                    "TRAIN-only p=0.5 independent zero-mean Gaussian RGB noise at sigma 2/255 on "
+                    "alpha-valid pixels"
+                ),
                 "hypothesis": config["profile"]["hypothesis"],
                 "seed": 17,
                 "decision_label": "PENDING_SCIENTIFIC_EVALUATION",
@@ -293,9 +298,9 @@ def validate_run_config(
         "An unregistered Ultralytics augmentation entered science",
     )
     require(run["phase11_augmentation"] == config["profile"], "Gaussian profile changed")
-    require(shared.augmentation_profile(run) == config["profile"], "Shared runner rejected Gaussian")
+    require(yolo_baseline.augmentation_profile(run) == config["profile"], "Shared runner rejected Gaussian")
     require(
-        shared.trainer_class_for_config(run).augmentation_profile == config["profile"],
+        yolo_baseline.trainer_class_for_config(run).augmentation_profile == config["profile"],
         "Trainer did not bind the Gaussian profile",
     )
     require(run["phase11_candidate"]["model_metrics_prohibited"] is False, "Scientific metrics are locked")
@@ -459,16 +464,16 @@ def run_scientific(config_path: Path, config: dict[str, Any]) -> dict[str, Any]:
 
     # Consume the one-shot permission immediately before model loading.
     consume_authorization(config_path, config)
-    training = shared.run_training(run, output_root, input_audit)
+    training = yolo_baseline.run_training(run, output_root, input_audit)
     require(training["model_metrics_extracted"] is True, "Scientific metrics remained locked")
     require(training["epochs_completed"] == EPOCHS, "Scientific training did not complete 30 epochs")
     require(training["epoch_checkpoint_count"] == EPOCHS, "Scientific training lacks 30 checkpoints")
     require(training["registered_augmentation_profile"] == config["profile"], "Completed profile changed")
 
-    summary = shared.run_evaluation(run, output_root, rows, input_audit, training)
+    summary = yolo_baseline.run_evaluation(run, output_root, rows, input_audit, training)
     require(summary["status"] == "COMPLETE", "Scientific evaluation did not complete")
     require(all(summary["checks"].values()), "A scientific evaluation check failed")
-    candidate_summary = summary_for_comparison(summary, shared.sanitized_summary)
+    candidate_summary = summary_for_comparison(summary, yolo_baseline.sanitized_summary)
     comparison = compare_to_r160(config, CANDIDATE_ID, candidate_summary)
     comparison["seed"] = 17
     comparison["profile"] = copy.deepcopy(config["profile"])

@@ -5,7 +5,10 @@ import hashlib
 from pathlib import Path
 
 import numpy as np
-from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_trainer import trainer_class as flips_trainer_class, ordinary_schedule
+from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_trainer import (
+    trainer_class as flips_trainer_class,
+    ordinary_schedule,
+)
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import FrozenFlipHVTransform
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import require
 
@@ -76,7 +79,9 @@ def loader_audit(config, fold, reference):
     from ultralytics.cfg import get_cfg
     from ultralytics.utils.torch_utils import init_seeds
     from uavdamage.experiments.yolo.orthomosaic import run_yolov8_uav_orthomosaic_resampling_seed17 as legacy
-    from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_trainer import loader_audit as flips_loader_audit
+    from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_trainer import (
+        loader_audit as flips_loader_audit,
+    )
     from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
     from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer import assert_control_arguments
 
@@ -88,10 +93,13 @@ def loader_audit(config, fold, reference):
     arguments.update(task="segment", mode="train", model=str(legacy.ROOT / config["weights"]["local_path"]))
     args = get_cfg(overrides=arguments)
     refargs = reference["training"]["resolved_training_arguments"]
-    assert_control_arguments(dict(vars(args), warmup_bias_lr=0.), refargs)
+    assert_control_arguments(dict(vars(args), warmup_bias_lr=0.0), refargs)
     data = yaml.safe_load((legacy.ROOT / fold["dataset_yaml"]).read_text())
     data.update(nc=4, channels=3)
-    classes = (flips_trainer_class(config["profile"]["flips"], refargs), trainer_class(config["profile"], refargs))
+    classes = (
+        flips_trainer_class(config["profile"]["flips"], refargs),
+        trainer_class(config["profile"], refargs),
+    )
     instances = []
     for cls in classes:
         require(cls.get_model is ValiditySegmentationTrainer.get_model, "Model factory changed")
@@ -122,24 +130,32 @@ def loader_audit(config, fold, reference):
                     if mode == "train" and key == "img":
                         continue
                     a, b = original[key], candidate[key]
-                    require(torch.equal(a, b) if isinstance(a, torch.Tensor) else a == b,
-                            f"Non-RGB target or validation field changed: {key}")
+                    require(
+                        torch.equal(a, b) if isinstance(a, torch.Tensor) else a == b,
+                        f"Non-RGB target or validation field changed: {key}",
+                    )
                 if mode == "val":
                     checked += len(original["im_file"])
                     continue
                 for i, path in enumerate(original["im_file"]):
                     factor = brightness_factor(config["profile"], Path(path).stem, 0)
-                    expected = torch.round(torch.clamp(original["img"][i].double()*factor, 0, 255)).to(torch.uint8)
+                    expected = torch.round(torch.clamp(original["img"][i].double() * factor, 0, 255)).to(
+                        torch.uint8
+                    )
                     require(torch.equal(expected, candidate["img"][i]), "Unexpected brightness RGB")
                     changed += int(not torch.equal(original["img"][i], candidate["img"][i]))
                 raw = candidate["img"].clone()
                 processed = instances[1].preprocess_batch(candidate)
-                require(torch.equal(processed["img"], raw.float()/255), "RGB normalization changed")
+                require(torch.equal(processed["img"], raw.float() / 255), "RGB normalization changed")
                 require(instances[1].flips_trace.batch_count == 1, "Trace hook not exercised")
         finally:
             for loader in loaders:
                 loader.close()
     require(checked == fold["validation_rows"] and changed > 0, "Incomplete real-loader audit")
-    return schedule, {**original_check, "brightness_vs_flips_validation_images_bit_exact": checked,
-                      "brightness_vs_flips_targets_bit_exact": True, "first_batch_brightness_pixels_exact": True,
-                      "flip_decisions_unchanged": True}
+    return schedule, {
+        **original_check,
+        "brightness_vs_flips_validation_images_bit_exact": checked,
+        "brightness_vs_flips_targets_bit_exact": True,
+        "first_batch_brightness_pixels_exact": True,
+        "flip_decisions_unchanged": True,
+    }

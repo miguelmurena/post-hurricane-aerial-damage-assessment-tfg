@@ -175,7 +175,9 @@ def predict_rgb(model, rgb):
         batch = model.data_preprocessor(dict(inputs=[image], data_samples=[sample]), training=False)
         prediction = model.predict(batch["inputs"], batch["data_samples"], rescale=True)[0].pred_instances
     instances = []
-    for mask, score, label in zip(prediction.masks.cpu().numpy(), prediction.scores.tolist(), prediction.labels.tolist()):
+    for mask, score, label in zip(
+        prediction.masks.cpu().numpy(), prediction.scores.tolist(), prediction.labels.tolist()
+    ):
         if mask.any():
             require(mask.shape == (160, 160), "Predicted mask geometry changed")
             instances.append(dict(mask=mask.astype(bool), confidence=float(score), class_id=int(label)))

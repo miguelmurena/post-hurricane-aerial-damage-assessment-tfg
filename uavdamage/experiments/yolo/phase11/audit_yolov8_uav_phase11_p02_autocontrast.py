@@ -432,6 +432,7 @@ def _write_audit_report(
     config, records, visual_rows, pillow_parity_failures, determinism_failures,
     registry_path, registry_hash, severe, elapsed, apply_seconds,
 ):
+    """Save the transform audit, including repeatability checks and per-sample evidence."""
     report = {
         "audit_id": config["audit_id"],
         "candidate_id": VARIANT_ID,

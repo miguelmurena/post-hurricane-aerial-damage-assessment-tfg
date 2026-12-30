@@ -387,23 +387,34 @@ def write_visual_comparison(
 ) -> Path:
     visual_rows = read_csv(project_path(config["baseline_visual_manifest"]))
     sample_ids = [row["sample_id"] for row in visual_rows]
-    baseline_rows = {row["sample_id"]: row for row in read_csv(project_path(config["baseline_materialized_manifest"]))}
+    baseline_rows = {
+        row["sample_id"]: row for row in read_csv(project_path(config["baseline_materialized_manifest"]))
+    }
     variant_rows = {str(row["sample_id"]): row for row in rows}
-    require(set(sample_ids) <= baseline_rows.keys() and set(sample_ids) <= variant_rows.keys(), "Visual sample changed")
+    require(
+        set(sample_ids) <= baseline_rows.keys() and set(sample_ids) <= variant_rows.keys(),
+        "Visual sample changed",
+    )
     tile = 180
     header = 78
     label_width = 260
     canvas = Image.new("RGB", (label_width + tile * 2, header + tile * len(sample_ids)), "white")
     draw = ImageDraw.Draw(canvas)
     font = ImageFont.load_default()
-    draw.text((10, 10), f"Phase 10 - same 20 validation buildings - {variant['variant_id']}", fill="black", font=font)
+    draw.text(
+        (10, 10), f"Phase 10 - same 20 validation buildings - {variant['variant_id']}", fill="black", font=font
+    )
     draw.text((label_width + 55, 42), "Baseline 96 / 0%", fill="black", font=font)
     draw.text((label_width + tile + 55, 42), "Candidate", fill="black", font=font)
     baseline_root = project_path(config["baseline_materialized_manifest"]).parent
     for index, sample_id in enumerate(sample_ids):
         top = header + index * tile
-        base = overlay_sample(baseline_root, baseline_rows[sample_id], CLASS_COLORS, scale=1).resize((tile, tile), PIL_BILINEAR)
-        candidate = overlay_sample(output_root, variant_rows[sample_id], CLASS_COLORS, scale=1).resize((tile, tile), PIL_BILINEAR)
+        base = overlay_sample(baseline_root, baseline_rows[sample_id], CLASS_COLORS, scale=1).resize(
+            (tile, tile), PIL_BILINEAR
+        )
+        candidate = overlay_sample(output_root, variant_rows[sample_id], CLASS_COLORS, scale=1).resize(
+            (tile, tile), PIL_BILINEAR
+        )
         canvas.paste(base, (label_width, top))
         canvas.paste(candidate, (label_width + tile, top))
         vr = visual_rows[index]
@@ -417,19 +428,43 @@ def write_visual_comparison(
     return path
 
 
-def validate_frozen_inputs(config: Mapping[str, Any]) -> tuple[list[dict[str, str]], dict[str, dict[str, str]], dict[str, Any]]:
+def validate_frozen_inputs(
+    config: Mapping[str, Any],
+) -> tuple[list[dict[str, str]], dict[str, dict[str, str]], dict[str, Any]]:
     baseline_path = project_path(config["baseline_materialized_manifest"])
-    require(sha256_file(baseline_path) == config["expected_baseline_manifest_sha256"], "Baseline manifest changed")
+    require(
+        sha256_file(baseline_path) == config["expected_baseline_manifest_sha256"], "Baseline manifest changed"
+    )
     baseline_rows = read_csv(baseline_path)
     expected = config["expected_counts"]
     require(len(baseline_rows) == expected["total"], "Effective row count changed")
-    require(Counter(row["future_split"] for row in baseline_rows) == {"TRAIN": expected["train"], "VALIDATION": expected["validation"]}, "Split counts changed")
+    require(
+        Counter(row["future_split"] for row in baseline_rows)
+        == {"TRAIN": expected["train"], "VALIDATION": expected["validation"]},
+        "Split counts changed",
+    )
     require(len({row["source_file"] for row in baseline_rows}) == expected["sources"], "Source count changed")
-    require(len({(row["source_file"], row["class_id"]) for row in baseline_rows if row["future_split"] == "VALIDATION"}) == expected["validation_source_class_cells"], "Validation cells changed")
+    require(
+        len(
+            {
+                (row["source_file"], row["class_id"])
+                for row in baseline_rows
+                if row["future_split"] == "VALIDATION"
+            }
+        )
+        == expected["validation_source_class_cells"],
+        "Validation cells changed",
+    )
     master_rows = {row["sample_id"]: row for row in read_csv(project_path(config["master_manifest"]))}
-    require(set(row["sample_id"] for row in baseline_rows) <= master_rows.keys(), "Baseline identity is absent from master manifest")
+    require(
+        set(row["sample_id"] for row in baseline_rows) <= master_rows.keys(),
+        "Baseline identity is absent from master manifest",
+    )
     summary = json.loads(project_path(config["baseline_dataset_summary"]).read_text(encoding="utf-8"))
-    require(summary["effective_assignment_fingerprint_sha256"] == config["expected_effective_assignment_sha256"], "Effective split fingerprint changed")
+    require(
+        summary["effective_assignment_fingerprint_sha256"] == config["expected_effective_assignment_sha256"],
+        "Effective split fingerprint changed",
+    )
     return baseline_rows, master_rows, summary
 
 
@@ -559,7 +594,8 @@ def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]
                 "Validation remains within five known sources.",
                 "Centered one-building crops do not demonstrate free orthomosaic detection.",
                 "Hurricane Laura remained sealed and was not read.",
-                "The partial Oracle is unavailable for two of five sources and cannot become an automatic production KEEP.",
+                "The partial Oracle is unavailable for two of five sources and cannot become an "
+                "automatic production KEEP.",
             ],
         }
         require(all(summary["checks"].values()), "A phase-10 dataset check failed")

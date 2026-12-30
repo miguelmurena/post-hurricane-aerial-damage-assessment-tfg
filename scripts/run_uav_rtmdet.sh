@@ -3,7 +3,7 @@ set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$TASK_ROOT"
 if [[ "$(git branch --show-current)" != "miguel/uav-preprocessing" ]]; then
-  echo "DETENIDO: rama incorrecta. No cambies de rama sin autorización."
+  echo "STOPPED: wrong branch. Do not switch branches without authorization."
   exit 1
 fi
 unset PYTHONPATH PYTHONHOME
@@ -13,7 +13,7 @@ export MPLCONFIGDIR="$TASK_ROOT/outputs/local_context/uav_rtmdet_five_orthomosai
 export XDG_CACHE_HOME="$TASK_ROOT/outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/cache"
 TASK_PYTHON="$TASK_ROOT/outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/environment/venv/bin/python"
 if [[ ! -x "$TASK_PYTHON" ]]; then
-  echo "DETENIDO: falta el entorno aislado de RTMDet."
+  echo "STOPPED: the isolated RTMDet environment is missing."
   exit 1
 fi
 if [[ $# -eq 0 ]]; then

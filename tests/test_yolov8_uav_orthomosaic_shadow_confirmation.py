@@ -43,7 +43,7 @@ class ProtocolTests(unittest.TestCase):
     def test_current_gate_blocks_every_execution_path(self):
         h=rt.read_json(rt.HANDOFF)
         for block in rt.BLOCKS:
-            with self.assertRaisesRegex(ValueError,"autorización explícita"):
+            with self.assertRaisesRegex(ValueError,"explicit authorization"):
                 rt.require_execution(block,h)
 
     def test_exact_named_block_consent_cannot_expand(self):
@@ -61,7 +61,7 @@ class ProtocolTests(unittest.TestCase):
 
     def test_shadow43_requires_actual_completed_controls(self):
         state={"blocks":{"control43":"NOT_STARTED"}}
-        with self.assertRaisesRegex(ValueError,"controles reales"):
+        with self.assertRaisesRegex(ValueError,"actual controls"):
             driver.validate_dependency("shadow43",state)
         state["blocks"]["control43"]="COMPLETE"
         driver.validate_dependency("shadow43",state)
@@ -70,7 +70,7 @@ class ProtocolTests(unittest.TestCase):
     def test_main_denies_before_preflight_or_worker_spawn(self):
         for args in (["tool","--execute","--block","shadow29"],["tool","--worker","--block","shadow43"]):
             with patch("sys.argv",args),patch.object(rt,"preflight") as pre,patch.object(driver,"supervise") as supervise:
-                with self.assertRaisesRegex(ValueError,"autorización explícita"): driver.main()
+                with self.assertRaisesRegex(ValueError,"explicit authorization"): driver.main()
                 pre.assert_not_called(); supervise.assert_not_called()
 
     def test_template_only_changes_seed_and_cannot_be_used_as_control43(self):
@@ -92,7 +92,7 @@ class ProtocolTests(unittest.TestCase):
     def test_training_and_new_evaluation_deny_before_model_or_inference(self):
         fold=rt.read_json(rt.ROOT/self.config["reference_preparation"])["folds"][0]
         resolved=rt.resolved_config(self.config,fold,"shadow29")
-        with self.assertRaisesRegex(ValueError,"autorización explícita"):
+        with self.assertRaisesRegex(ValueError,"explicit authorization"):
             rt.run_training(resolved,None,None,None)
         with tempfile.TemporaryDirectory() as temp,patch.object(rt,"ROOT",Path(temp)):
             training={"checkpoint_hashes":{"epoch29.pt":"fixture"}}
@@ -101,7 +101,7 @@ class ProtocolTests(unittest.TestCase):
             # provides the manifest so denial is verified before infer_checkpoint.
             manifest=Path(temp)/fold["materialized_manifest"];manifest.parent.mkdir(parents=True,exist_ok=True);manifest.write_text("fixture")
             with patch.object(rt.legacy,"evaluate_fixed_run") as evaluate:
-                with self.assertRaisesRegex(ValueError,"autorización explícita"):
+                with self.assertRaisesRegex(ValueError,"explicit authorization"):
                     rt.evaluate_run(self.config,fold,resolved,training)
                 evaluate.assert_not_called()
 
@@ -258,7 +258,7 @@ class OrchestrationTests(unittest.TestCase):
                 if scenario=='partial':
                     with self.assertRaisesRegex(RuntimeError,'interruption'):
                         driver.execute(*args,'shadow29',driver.Deadline(10000,clock=lambda:0))
-                    with self.assertRaisesRegex(ValueError,'No se reanudará'):
+                    with self.assertRaisesRegex(ValueError,'No automatic resume'):
                         driver.execute(*args,'shadow29',driver.Deadline(10000,clock=lambda:0))
                     self.assertEqual(len([x for x in events if x[0]=='train']),1)
                     self.assertFalse(block_report.called)

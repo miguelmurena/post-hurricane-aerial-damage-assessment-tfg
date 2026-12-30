@@ -15,22 +15,37 @@ import numpy as np
 from PIL import Image, ImageDraw
 import torch
 
-from uavdamage.experiments.classification import uav_pretrained_segmentation as common
+from uavdamage.experiments.classification import uav_pretrained_segmentation as segmentation
 from uavdamage.experiments.rtmdet import prepare_uav_rtmdet_five_orthomosaics as metadata_audit
 
-ROOT = common.ROOT
+common = segmentation  # Historical module alias.
+
+ROOT = segmentation.ROOT
 CONFIG = ROOT / "configs/uav_rtmdet_execution_seed17.json"
 OUT = ROOT / "outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/execution_20261018"
-STATE = common.STATE
+STATE = segmentation.STATE
 ENV = ROOT / "outputs/local_context/uav_rtmdet_five_orthomosaics_seed17/environment/venv"
-read_json, write_json, sha256, require = common.read_json, common.write_json, common.sha256, common.require
-SOURCES = ("configs/uav_rtmdet_execution_seed17.json", "uavdamage/experiments/rtmdet/uav_rtmdet_adapter.py",
-           "uavdamage/experiments/rtmdet/uav_rtmdet_experiment.py", "uavdamage/experiments/rtmdet/run_uav_rtmdet.py", "scripts/run_uav_rtmdet.sh",
-           "tests/test_uav_rtmdet_adapter.py", "docs/preprocessing/uav_rtmdet_execution_seed17.md",
-           "uavdamage/experiments/classification/uav_pretrained_segmentation.py", "uavdamage/experiments/classification/uav_pretrained_model_screen.py",
-           "uavdamage/experiments/classification/uav_mobilenet_classifier.py", "uavdamage/reporting/yolov8_uav_phase9_metrics.py",
-           "uavdamage/experiments/yolo/orthomosaic/validate_yolov8_uav_orthomosaic_resampling_seed17_results.py",
-           "requirements-rtmdet-feasibility-lock.txt")
+read_json, write_json, sha256, require = (
+    segmentation.read_json,
+    segmentation.write_json,
+    segmentation.sha256,
+    segmentation.require,
+)
+SOURCES = (
+    "configs/uav_rtmdet_execution_seed17.json",
+    "uavdamage/experiments/rtmdet/uav_rtmdet_adapter.py",
+    "uavdamage/experiments/rtmdet/uav_rtmdet_experiment.py",
+    "uavdamage/experiments/rtmdet/run_uav_rtmdet.py",
+    "scripts/run_uav_rtmdet.sh",
+    "tests/test_uav_rtmdet_adapter.py",
+    "docs/preprocessing/uav_rtmdet_execution_seed17.md",
+    "uavdamage/experiments/classification/uav_pretrained_segmentation.py",
+    "uavdamage/experiments/classification/uav_pretrained_model_screen.py",
+    "uavdamage/experiments/classification/uav_mobilenet_classifier.py",
+    "uavdamage/reporting/yolov8_uav_phase9_metrics.py",
+    "uavdamage/experiments/yolo/orthomosaic/validate_yolov8_uav_orthomosaic_resampling_seed17_results.py",
+    "requirements-rtmdet-feasibility-lock.txt",
+)
 
 
 @contextmanager
@@ -43,17 +58,31 @@ def offline():
 
 
 def load_config():
-    c = read_json(CONFIG)
-    require(c["protocol"]["source_folds"] == 5 and c["protocol"]["evaluation_buildings"] == 3242,
-            "Five full source rounds required")
-    require(c["training"]["epochs"] == c["training"]["checkpoint_epoch"] == 30
-            and c["training"]["seed"] == 17 and c["training"]["device"] == "cpu",
-            "Only fixed epoch30/seed17/CPU is prepared")
-    require(c["evaluation"]["confidence_threshold"] == c["evaluation"]["instance_match_mask_iou"] == .5,
-            "Frozen evaluation thresholds differ")
-    require(c["authorization"]["manual_terminal_only"] and not c["authorization"]["assistant_scientific_execution"]
-            and not c["authorization"]["final_event"], "Manual-only/no-final-event scope required")
-    return c
+    experiment_config = read_json(CONFIG)
+    require(
+        experiment_config["protocol"]["source_folds"] == 5
+        and experiment_config["protocol"]["evaluation_buildings"] == 3242,
+        "Five full source rounds required",
+    )
+    require(
+        experiment_config["training"]["epochs"] == experiment_config["training"]["checkpoint_epoch"] == 30
+        and experiment_config["training"]["seed"] == 17
+        and experiment_config["training"]["device"] == "cpu",
+        "Only fixed epoch30/seed17/CPU is prepared",
+    )
+    require(
+        experiment_config["evaluation"]["confidence_threshold"]
+        == experiment_config["evaluation"]["instance_match_mask_iou"]
+        == 0.5,
+        "Frozen evaluation thresholds differ",
+    )
+    require(
+        experiment_config["authorization"]["manual_terminal_only"]
+        and not experiment_config["authorization"]["assistant_scientific_execution"]
+        and not experiment_config["authorization"]["final_event"],
+        "Manual-only/no-final-event scope required",
+    )
+    return experiment_config
 
 
 def environment_check():
@@ -79,7 +108,7 @@ def source_pins():
 
 
 def data(c, *, assets=False):
-    return common.data_and_targets(c, assets=assets)
+    return segmentation.data_and_targets(c, assets=assets)
 
 
 def weight(c):
@@ -91,11 +120,11 @@ def weight(c):
 
 
 def prepare(c):
-    common.shared.metrics.branch_check()
+    segmentation.shared.metrics.branch_check()
     environment_check()
     folds, targets, audit, target_pins = data(c, assets=True)
-    reference, pins = common.historical_yolo(c, folds, verify_checkpoints=True)
-    metrics = common.grouped_metrics(reference, c)
+    reference, pins = segmentation.historical_yolo(c, folds, verify_checkpoints=True)
+    metrics = segmentation.grouped_metrics(reference, c)
     require(abs(metrics["pooled"]["macro_f1"] - .42357982120034654) < 1e-12,
             "Global YOLO reference differs")
     pins.update(target_pins)
@@ -123,10 +152,13 @@ def prepare(c):
 
 
 def verify(c, *, assets=True):
-    common.shared.metrics.branch_check()
+    segmentation.shared.metrics.branch_check()
     environment_check()
     r = read_json(OUT / "registration.json")
-    require(r["source_pins"] == source_pins() and r["config_sha256"] == sha256(CONFIG), "Prepared source/config changed")
+    require(
+        r["source_pins"] == source_pins() and r["config_sha256"] == sha256(CONFIG),
+        "Prepared source/config changed",
+    )
     for name, digest in r["input_reference_pins"].items():
         require(sha256(ROOT / name) == digest, f"Registered input/reference differs: {name}")
     return data(c, assets=assets)
@@ -149,7 +181,7 @@ class BuildingDataset(torch.utils.data.Dataset):
     def __getitem__(self, index):
         from uavdamage.experiments.rtmdet.uav_rtmdet_adapter import training_item
         row = self.rows[index]
-        _, building, valid = common.load_supervision(row, self.manifest, self.targets[row["sample_id"]])
+        _, building, valid = segmentation.load_supervision(row, self.manifest, self.targets[row["sample_id"]])
         points = [float(x) for x in (self.manifest.parent / row["label_path"]).read_text().split()[1:]]
         x, y = points[::2], points[1::2]
         box = [min(x) * 160, min(y) * 160, max(x) * 160, max(y) * 160]
@@ -173,8 +205,8 @@ def evaluate(c, model, rows, fold, targets, folder, representatives):
         image = rgb(row, fold["manifest"])
         # Annotation/alpha enter scoring only after predictions are complete.
         instances = predict_rgb(model, image)
-        _, target, valid = common.load_supervision(row, fold["manifest"], targets[row["sample_id"]])
-        records.append(common.evaluate_instances(row, instances, target, valid))
+        _, target, valid = segmentation.load_supervision(row, fold["manifest"], targets[row["sample_id"]])
+        records.append(segmentation.evaluate_instances(row, instances, target, valid))
         path = mask_dir / f"{row['sample_id']}.npz"
         masks = np.stack([i["mask"] for i in instances]) if instances else np.zeros((0, 160, 160), dtype=bool)
         np.savez_compressed(path, masks=np.packbits(masks, axis=-1), count=len(masks),
@@ -194,47 +226,95 @@ def evaluate(c, model, rows, fold, targets, folder, representatives):
                 sheet.paste(Image.fromarray(picture), (i * 160, 20))
             sheet.save(folder / f"representative_{row['sample_id']}.png")
         if (index + 1) % 100 == 0:
-            print(f"Evaluación: {index + 1}/{len(rows)}", flush=True)
+            print(f"Evaluation: {index + 1}/{len(rows)}", flush=True)
     write_json(folder / "predictions.json", records)
     write_json(folder / "mask_hashes.json", mask_pins)
     return records
 
 
 def report(c, records, timings):
-    common.validate_records(records, data(c, assets=False)[0][0]["rows"])
-    result = common.grouped_metrics(records, c)
+    segmentation.validate_records(records, data(c, assets=False)[0][0]["rows"])
+    result = segmentation.grouped_metrics(records, c)
     ref = read_json(OUT / "reference_metrics.json")
     a, b = ref["pooled"], result["pooled"]
     cells = []
     for source in ref["source_file"]:
         for name in ("major damage", "destroyed"):
-            x, y = ref["source_file"][source]["class_metrics"][name], result["source_file"][source]["class_metrics"][name]
+            x, y = (
+                ref["source_file"][source]["class_metrics"][name],
+                result["source_file"][source]["class_metrics"][name],
+            )
             if x["support"] >= 20:
-                cells.append({"source": source, "class": name, "support": x["support"], "delta_recall": y["recall"] - x["recall"]})
-    safeguards = {"global_macro_f1_improves": b["macro_f1"] > a["macro_f1"],
-                  "severe_recall_improves": b["combined_major_destroyed_recall"] > a["combined_major_destroyed_recall"],
-                  "severe_misses_not_increased": b["severe_false_negatives"] <= a["severe_false_negatives"],
-                  "equal_source_macro_f1_floor": result["equal_source_macro_f1"] - ref["equal_source_macro_f1"] >= -.01,
-                  "supported_minority_cells": all(x["delta_recall"] >= -.05 for x in cells)}
-    comparison = {"yolov8n": ref, "rtmdet": result, "safeguards": safeguards, "supported_cells": cells,
-                  "timings": timings, "scientific_decision": "PENDING", "claim_boundary": c["claim_boundary"]}
-    comparison['cost']={'historical_yolo_training_seconds':c['cost']['historical_training_seconds'],
-                        'rtmdet_training_validation_seconds':sum(t['training_seconds']+t['validation_seconds'] for t in timings),
-                        'rtmdet_inference_scoring_saving_seconds':sum(t['inference_scoring_saving_seconds'] for t in timings),
-                        'framework_hardware_timing_comparison_is_approximate':True}
-    comparison['cost']['observed_training_ratio']=comparison['cost']['rtmdet_training_validation_seconds']/c['cost']['historical_training_seconds']
+                cells.append(
+                    {
+                        "source": source,
+                        "class": name,
+                        "support": x["support"],
+                        "delta_recall": y["recall"] - x["recall"],
+                    }
+                )
+    safeguards = {
+        "global_macro_f1_improves": b["macro_f1"] > a["macro_f1"],
+        "severe_recall_improves": b["combined_major_destroyed_recall"] > a["combined_major_destroyed_recall"],
+        "severe_misses_not_increased": b["severe_false_negatives"] <= a["severe_false_negatives"],
+        "equal_source_macro_f1_floor": result["equal_source_macro_f1"] - ref["equal_source_macro_f1"] >= -0.01,
+        "supported_minority_cells": all(x["delta_recall"] >= -0.05 for x in cells),
+    }
+    comparison = {
+        "yolov8n": ref,
+        "rtmdet": result,
+        "safeguards": safeguards,
+        "supported_cells": cells,
+        "timings": timings,
+        "scientific_decision": "PENDING",
+        "claim_boundary": c["claim_boundary"],
+    }
+    comparison['cost'] = {
+        'historical_yolo_training_seconds': c['cost']['historical_training_seconds'],
+        'rtmdet_training_validation_seconds': sum(
+            t['training_seconds'] + t['validation_seconds'] for t in timings
+        ),
+        'rtmdet_inference_scoring_saving_seconds': sum(t['inference_scoring_saving_seconds'] for t in timings),
+        'framework_hardware_timing_comparison_is_approximate': True,
+    }
+    comparison['cost']['observed_training_ratio'] = (
+        comparison['cost']['rtmdet_training_validation_seconds'] / c['cost']['historical_training_seconds']
+    )
     write_json(OUT / "comparison.json", comparison)
-    lines = ["# RTMDet frente a YOLOv8 nano", "", "Cinco rondas 4+1; 3.242 edificios evaluados una vez. Época30, semilla17.", "",
-             "| Sistema | Macro F1 global | F1 ponderado | Exactitud equilibrada | Recall grave | Graves omitidos | Falsas alertas graves | IoU foreground | Dice |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines = [
+        "# RTMDet frente a YOLOv8 nano",
+        "",
+        "Cinco rondas 4+1; 3.242 edificios evaluados una vez. Época30, semilla17.",
+        "",
+        "| Sistema | Macro F1 global | F1 ponderado | Exactitud equilibrada | Recall grave | Graves "
+        "omitidos | Falsas alertas graves | IoU foreground | Dice |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
     for name, p in (("YOLOv8 nano", a), ("RTMDet", b)):
-        lines.append(f"| {name} | {p['macro_f1']:.5f} | {p['weighted_f1']:.5f} | {p['balanced_accuracy']:.5f} | {p['combined_major_destroyed_recall']:.5f} | {p['severe_false_negatives']} | {p['severe_false_positive_alerts_total']} | {p['ignore_aware_foreground_mean_iou']:.5f} | {p['ignore_aware_dice']:.5f} |")
-    lines += ["", f"Controles satisfechos: {sum(safeguards.values())}/{len(safeguards)}. Decisión científica: PENDING.",
-              '',f"Cambio de macro F1 global: {b['macro_f1']-a['macro_f1']:+.5f}. Tiempo observado de entrenamiento/validación: {comparison['cost']['rtmdet_training_validation_seconds']/3600:.2f} h; razón aproximada frente al histórico YOLO: {comparison['cost']['observed_training_ratio']:.2f}.",
-              '', 'La medida previa de tiempo fue una estimación. El informe separa entrenamiento e inferencia; no selecciona épocas ni umbrales por el resultado.',
-              "", "El JSON conserva las matrices de confusión, métricas por clase/fuente/evento/modalidad, calibración y segmentación.",
-              '', 'Revisar especialmente major damage y destroyed por fuente: Idalia solo contiene un destroyed. El informe conserva también las celdas pequeñas; el control de caída de recall solo se aplica con soporte >=20.',
-              '', 'Cambian arquitectura, pérdidas, optimizador y versiones del software; la comparación evalúa sistemas completos. Una mejor cifra COCO no garantiza una mejora aquí.',
-              "", "Una semilla y fuentes de desarrollo conocidas; no es una evaluación de Laura ni prueba de generalización a eventos nuevos."]
+        lines.append(
+            f"| {name} | {p['macro_f1']:.5f} | {p['weighted_f1']:.5f} | {p['balanced_accuracy']:.5f} | {p['combined_major_destroyed_recall']:.5f} | {p['severe_false_negatives']} | {p['severe_false_positive_alerts_total']} | {p['ignore_aware_foreground_mean_iou']:.5f} | {p['ignore_aware_dice']:.5f} |"
+        )
+    lines += [
+        "",
+        f"Controles satisfechos: {sum(safeguards.values())}/{len(safeguards)}. Decisión científica: PENDING.",
+        '',
+        f"Cambio de macro F1 global: {b['macro_f1'] - a['macro_f1']:+.5f}. Tiempo observado de entrenamiento/validación: {comparison['cost']['rtmdet_training_validation_seconds'] / 3600:.2f} h; razón aproximada frente al histórico YOLO: {comparison['cost']['observed_training_ratio']:.2f}.",
+        '',
+        'La medida previa de tiempo fue una estimación. El informe separa entrenamiento e inferencia; no '
+        'selecciona épocas ni umbrales por el resultado.',
+        "",
+        "El JSON conserva las matrices de confusión, métricas por clase/fuente/evento/modalidad, "
+        "calibración y segmentación.",
+        '',
+        'Revisar especialmente major damage y destroyed por fuente: Idalia solo contiene un destroyed. '
+        'El informe conserva también las celdas pequeñas; el control de caída de recall solo se aplica '
+        'con soporte >=20.',
+        '',
+        'Cambian arquitectura, pérdidas, optimizador y versiones del software; la comparación evalúa '
+        'sistemas completos. Una mejor cifra COCO no garantiza una mejora aquí.',
+        "",
+        "Una semilla y fuentes de desarrollo conocidas; no es una evaluación de Laura ni prueba de "
+        "generalización a eventos nuevos.",
+    ]
     (OUT / "resultado_es.md").write_text("\n".join(lines) + "\n")
     return comparison

@@ -13,7 +13,7 @@ from uavdamage.experiments.yolo.confirmation.seed_confirmation import (
     Confirmation, active_branch, project_path, read_json, require, sha256_file, write_json,
 )
 
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
     load_preparation_config,
     validate_frozen_evidence,
@@ -24,6 +24,8 @@ from uavdamage.experiments.yolo.run_yolov8_uav_r160_flips_five_seed_scientific i
     runtime_run,
     summary_row,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_flips_seed71_scientific.json"
@@ -249,9 +251,9 @@ def validate_only(
     validate_required_prior_artifacts(config)
     validate_r160_control(config)
     run = build_run_config(parent)
-    rows, audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full frozen population was not selected")
     require(audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Frozen roles changed")
     require(audit["final_event_audit"]["sealed_references"] == 0, "Final event entered science")
@@ -290,7 +292,10 @@ def update_operational_state(
         {
             "authorization_date": "2026-09-01",
             "authorization_id": AUTHORIZATION_ID,
-            "authorized_scope": "exactly R160 horizontal/vertical flips seed 71, 30 epochs, sixth and final confirmation run",
+            "authorized_scope": (
+                "exactly R160 horizontal/vertical flips seed 71, 30 epochs, sixth and final confirmation "
+                "run"
+            ),
             "candidate_type": "PHASE12_SINGLE_SCIENTIFIC_CANDIDATE_RUN",
             "scientific_config": relative_config,
             "authorized_scientific_runs": [RUN_ID],
@@ -488,8 +493,12 @@ def main() -> None:
             "validation": validated["audit"]["counts"]["VALIDATION"],
             "scientific_epochs_authorized": EPOCHS,
             "checkpoint_threshold_pairs_authorized": 570,
-            "projected_training_minutes": config["scientific_design"]["projected_training_minutes_mean_seeds17_29_43"],
-            "projected_total_minutes_including_fresh_checkpoint_evaluation": config["scientific_design"]["projected_total_minutes_including_fresh_checkpoint_evaluation"],
+            "projected_training_minutes": config["scientific_design"][
+                "projected_training_minutes_mean_seeds17_29_43"
+            ],
+            "projected_total_minutes_including_fresh_checkpoint_evaluation": config["scientific_design"][
+                "projected_total_minutes_including_fresh_checkpoint_evaluation"
+            ],
             "models_loaded": 0,
             "epochs_started": 0,
             "scientific_metrics_authorized": True,

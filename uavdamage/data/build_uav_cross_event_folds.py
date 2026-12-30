@@ -242,6 +242,7 @@ def slug(value: str) -> str:
 
 
 def _find_invalid_rows(checked_rows, approved_overrides):
+    """Identify label mismatches and records that lack a development override."""
     invalid_label_rows = [
         row["sample_id"]
         for row in checked_rows

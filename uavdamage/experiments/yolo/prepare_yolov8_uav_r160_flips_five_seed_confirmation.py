@@ -14,11 +14,13 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
     PROTOCOL_VERSION,
     validate_profile,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_r160_flips_five_seed_confirmation.json"
@@ -71,9 +73,17 @@ def load_preparation_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     require(config["model_loading_authorized"] is False, "Model loading entered preparation scope")
     require(config["final_event_access_authorized"] is False, "Final event entered preparation scope")
     require(config["split_rebuild_or_remap_authorized"] is False, "Frozen split changed")
-    require(config["training_if_separately_authorized"]["current_block_epochs"] == 0, "Preparation contains epochs")
-    require(config["training_if_separately_authorized"]["current_block_models_loaded"] == 0, "Preparation contains a model load")
-    require(config["confirmation_rule"]["paired_interval"].startswith("two-sided 95% Student t"), "Paired interval changed")
+    require(
+        config["training_if_separately_authorized"]["current_block_epochs"] == 0, "Preparation contains epochs"
+    )
+    require(
+        config["training_if_separately_authorized"]["current_block_models_loaded"] == 0,
+        "Preparation contains a model load",
+    )
+    require(
+        config["confirmation_rule"]["paired_interval"].startswith("two-sided 95% Student t"),
+        "Paired interval changed",
+    )
     return config
 
 
@@ -130,12 +140,10 @@ def _apply_common_confirmation_fields(
     }
 
 
-def build_run_config(
-    config: Mapping[str, Any], condition: str, seed: int
-) -> dict[str, Any]:
+def build_run_config(config: Mapping[str, Any], condition: str, seed: int) -> dict[str, Any]:
     require(condition in CONDITIONS, f"Unregistered confirmation condition: {condition}")
     require(seed in NEW_SEEDS, f"Unregistered confirmation seed: {seed}")
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     artifacts = config["future_artifacts"][str(seed)]
     counts = copy.deepcopy(config["datasets"]["expected_counts"])
@@ -149,7 +157,9 @@ def build_run_config(
         run["dataset_yaml"] = config["datasets"]["b00"]["dataset_yaml"]
         run["expected_dataset_yaml_sha256"] = config["datasets"]["b00"]["expected_dataset_yaml_sha256"]
         run["materialized_manifest"] = config["datasets"]["b00"]["materialized_manifest"]
-        run["expected_materialized_manifest_sha256"] = config["datasets"]["b00"]["expected_materialized_manifest_sha256"]
+        run["expected_materialized_manifest_sha256"] = config["datasets"]["b00"][
+            "expected_materialized_manifest_sha256"
+        ]
         run["expected_effective_assignment_sha256"] = config["datasets"]["expected_effective_assignment_sha256"]
         run["expected_counts"] = counts
         run["output_root"] = artifacts["b00_output"]
@@ -207,7 +217,10 @@ def validate_run_config(
     require(training["deterministic"] is True, "Determinism changed")
     require(training["patience"] == 0, "Early stopping entered confirmation")
     require(training["save_period"] == 1, "Checkpoint schedule changed")
-    require(all(float(value) == 0.0 for value in training["augmentation"].values()), "Default augmentation entered confirmation")
+    require(
+        all(float(value) == 0.0 for value in training["augmentation"].values()),
+        "Default augmentation entered confirmation",
+    )
     require(training["imgsz"] == (96 if condition == "Y8-UAV-B00" else 160), "Input size changed")
     require(run["expected_counts"] == config["datasets"]["expected_counts"], "Population changed")
     gate = run["phase12_confirmation"]
@@ -218,8 +231,7 @@ def validate_run_config(
     if condition == "Y8-UAV-A01-FLIPS-HV-R160":
         require(run["phase11_augmentation"]["seed"] == seed, "Flips seed changed")
         require(
-            validate_confirmation_flips_profile(run["phase11_augmentation"])
-            == run["phase11_augmentation"],
+            validate_confirmation_flips_profile(run["phase11_augmentation"]) == run["phase11_augmentation"],
             "Confirmation flips profile changed",
         )
     else:
@@ -244,9 +256,9 @@ def validate_preparation(config: Mapping[str, Any]) -> dict[str, Any]:
     for seed in NEW_SEEDS:
         for condition in CONDITIONS:
             run = build_run_config(config, condition, seed)
-            rows, audit = shared.validate_inputs(run)
-            environment = shared.environment_record(run)
-            shared.validate_environment(run, environment)
+            rows, audit = yolo_baseline.validate_inputs(run)
+            environment = yolo_baseline.environment_record(run)
+            yolo_baseline.validate_environment(run, environment)
             require(len(rows) == 3242, "Full frozen population was not selected")
             require(audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Frozen roles changed")
             dataset_key = "b00" if condition == "Y8-UAV-B00" else "r160"

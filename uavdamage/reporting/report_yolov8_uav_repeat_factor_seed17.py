@@ -20,13 +20,23 @@ def damage(metrics):
 
 def compare_conditions(control, candidate, rule):
     a, b = damage(control), damage(candidate)
-    deltas = {k: b[k] - a[k] for k in ("macro_f1", "weighted_f1", "balanced_accuracy",
-                                                  "combined_major_destroyed_recall")}
-    deltas["exact_severe_macro_recall"] = sum(
-        b["class_metrics"][c]["recall"] - a["class_metrics"][c]["recall"]
-        for c in ("major damage", "destroyed")) / 2
-    deltas["equal_orthomosaic_mean_macro_f1"] = candidate["equal_orthomosaic_mean_macro_f1"] - control["equal_orthomosaic_mean_macro_f1"]
-    deltas["dangerous_false_negative_count"] = candidate["dangerous_false_negative_count"] - control["dangerous_false_negative_count"]
+    deltas = {
+        k: b[k] - a[k]
+        for k in ("macro_f1", "weighted_f1", "balanced_accuracy", "combined_major_destroyed_recall")
+    }
+    deltas["exact_severe_macro_recall"] = (
+        sum(
+            b["class_metrics"][c]["recall"] - a["class_metrics"][c]["recall"]
+            for c in ("major damage", "destroyed")
+        )
+        / 2
+    )
+    deltas["equal_orthomosaic_mean_macro_f1"] = (
+        candidate["equal_orthomosaic_mean_macro_f1"] - control["equal_orthomosaic_mean_macro_f1"]
+    )
+    deltas["dangerous_false_negative_count"] = (
+        candidate["dangerous_false_negative_count"] - control["dangerous_false_negative_count"]
+    )
     guardrails = []
     for source in control["by_source"]:
         ca = control["by_source"][source]["damage_and_ignore_aware_segmentation"]["class_metrics"]
@@ -35,22 +45,41 @@ def compare_conditions(control, candidate, rule):
             require(ca[label]["support"] == cb[label]["support"], "Source/class supports differ")
             supported = ca[label]["support"] >= rule["supported_cell_minimum_n"]
             delta = cb[label]["recall"] - ca[label]["recall"]
-            guardrails.append({"source": source, "class": label, "support": ca[label]["support"],
-                               "supported": supported, "recall_delta": delta,
-                               "pass": not supported or delta >= rule["supported_exact_class_recall_drop_guardrail"]})
+            guardrails.append(
+                {
+                    "source": source,
+                    "class": label,
+                    "support": ca[label]["support"],
+                    "supported": supported,
+                    "recall_delta": delta,
+                    "pass": not supported or delta >= rule["supported_exact_class_recall_drop_guardrail"],
+                }
+            )
     scenarios = []
     for primary in ("combined_major_destroyed_recall", "exact_severe_macro_recall"):
         for macro in ("macro_f1", "equal_orthomosaic_mean_macro_f1"):
-            checks = {"primary_improves": deltas[primary] > 0,
-                      "macro_f1_floor": deltas[macro] >= rule["macro_f1_floor_delta"],
-                      "dangerous_false_negatives_do_not_increase": deltas["dangerous_false_negative_count"] <= 0,
-                      "supported_severe_cells": all(r["pass"] for r in guardrails)}
-            scenarios.append({"primary": primary, "macro_f1_aggregation": macro, "checks": checks,
-                              "conditional_screen": "NEEDS FULL DATA" if all(checks.values()) else "REJECT"})
-    return {"deltas": deltas, "severe_source_class_guardrails": guardrails,
-            "conditional_rule_scenarios": scenarios, "scientific_decision": "PENDING",
-            "decision_reason": "PENDING_OWNER_METRIC_SELECTION; scenarios are diagnostic, not a selected decision rule",
-            "keep_allowed": False}
+            checks = {
+                "primary_improves": deltas[primary] > 0,
+                "macro_f1_floor": deltas[macro] >= rule["macro_f1_floor_delta"],
+                "dangerous_false_negatives_do_not_increase": deltas["dangerous_false_negative_count"] <= 0,
+                "supported_severe_cells": all(r["pass"] for r in guardrails),
+            }
+            scenarios.append(
+                {
+                    "primary": primary,
+                    "macro_f1_aggregation": macro,
+                    "checks": checks,
+                    "conditional_screen": "NEEDS FULL DATA" if all(checks.values()) else "REJECT",
+                }
+            )
+    return {
+        "deltas": deltas,
+        "severe_source_class_guardrails": guardrails,
+        "conditional_rule_scenarios": scenarios,
+        "scientific_decision": "PENDING",
+        "decision_reason": "PENDING_OWNER_METRIC_SELECTION; scenarios are diagnostic, not a selected decision rule",
+        "keep_allowed": False,
+    }
 
 
 def condition_metrics(samples, resolved):
@@ -78,7 +107,9 @@ def condition_metrics(samples, resolved):
 
 def visual_evidence(samples):
     """Use the same 45 frozen R160 images; no new predictions or transforms."""
-    selection = qa.read_json(ROOT / "outputs/local_context/yolov8_uav_resampling_error_review/visual_selection.json")
+    selection = qa.read_json(
+        ROOT / "outputs/local_context/yolov8_uav_resampling_error_review/visual_selection.json"
+    )
     old = qa.read_json(ROOT / "configs/yolov8_uav_orthomosaic_resampling_seed17.json")
     manifest = ROOT / old["base_r160_manifest"]
     rows = {r["sample_id"]: r for r in qa.read_csv(manifest)}
@@ -89,28 +120,45 @@ def visual_evidence(samples):
         sid = item["sample_id"]
         row = rows[sid]
         path = (manifest.parent / row["image_path"]).resolve()
-        require(qa.sha256_file(path) == item["sha256"] == row["image_file_sha256"], "Representative image changed")
+        require(
+            qa.sha256_file(path) == item["sha256"] == row["image_file_sha256"], "Representative image changed"
+        )
         labels = []
         for condition, index in by_condition.items():
-            predictions = sorted((p for p in index[sid]["predictions"] if p["confidence"] >= .5),
-                                 key=lambda p: (-p["confidence"], p["class_id"]))
-            matched = next((p for p in predictions if p["mask_iou_ignore"] >= .5), None)
-            text = "sin edificio emparejado" if matched is None else f"{qa.CLASS_NAMES[matched['class_id']]} ({matched['confidence']:.2f})"
+            predictions = sorted(
+                (p for p in index[sid]["predictions"] if p["confidence"] >= 0.5),
+                key=lambda p: (-p["confidence"], p["class_id"]),
+            )
+            matched = next((p for p in predictions if p["mask_iou_ignore"] >= 0.5), None)
+            text = (
+                "sin edificio emparejado"
+                if matched is None
+                else f"{qa.CLASS_NAMES[matched['class_id']]} ({matched['confidence']:.2f})"
+            )
             labels.append(f"<p>{html.escape(condition)}: {html.escape(text)}</p>")
-        panels.append(f'<article><img src="{html.escape(path.as_uri())}" alt="Muestra R160" width="160" height="160">'
-                      f'<p>Referencia: {html.escape(row["label"])}</p>{"".join(labels)}</article>')
-    document = ('<!doctype html><html lang="es"><meta charset="utf-8"><title>RFS: las mismas 45 muestras</title>'
-                '<style>body{font:16px system-ui;margin:32px;background:#f4f5f7;color:#172033}'
-                'main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}'
-                'article{background:white;padding:18px;border-radius:12px}img{image-rendering:auto}p{margin:8px 0}</style>'
-                '<h1>RFS: comparación de las mismas 45 muestras</h1>'
-                '<p>Imagen de entrada sin cambios. Etiquetas calculadas en época 30, confianza 0,50 e IoU 0,50. '
-                'Son muestras del diagnóstico anterior, sin selección nueva según el resultado RFS. '
-                'La revisión visual humana del nuevo resultado queda pendiente.</p><main>'
-                + ''.join(panels) + '</main></html>')
+        panels.append(
+            f'<article><img src="{html.escape(path.as_uri())}" alt="Muestra R160" width="160" height="160">'
+            f'<p>Referencia: {html.escape(row["label"])}</p>{"".join(labels)}</article>'
+        )
+    document = (
+        '<!doctype html><html lang="es"><meta charset="utf-8"><title>RFS: las mismas 45 muestras</title>'
+        '<style>body{font:16px system-ui;margin:32px;background:#f4f5f7;color:#172033}'
+        'main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}'
+        'article{background:white;padding:18px;border-radius:12px}img{image-rendering:auto}p{margin:8px 0}</style>'
+        '<h1>RFS: comparación de las mismas 45 muestras</h1>'
+        '<p>Imagen de entrada sin cambios. Etiquetas calculadas en época 30, confianza 0,50 e IoU 0,50. '
+        'Son muestras del diagnóstico anterior, sin selección nueva según el resultado RFS. '
+        'La revisión visual humana del nuevo resultado queda pendiente.</p><main>'
+        + ''.join(panels)
+        + '</main></html>'
+    )
     (OUTPUT / "comparacion_visual.html").write_text(document)
-    return {"same_representative_samples": 45, "R160_pixels_unchanged": True,
-            "human_review_of_new_predictions": "PENDING", "selection_bias": "prior error-review sample, not blinded or representative prevalence"}
+    return {
+        "same_representative_samples": 45,
+        "R160_pixels_unchanged": True,
+        "human_review_of_new_predictions": "PENDING",
+        "selection_bias": "prior error-review sample, not blinded or representative prevalence",
+    }
 
 
 def aggregate(config, preparation, audit):
@@ -179,8 +227,10 @@ def aggregate(config, preparation, audit):
                "claim_boundary": config["claim_boundary"],
                "limitations": ["Single seed; no automatic KEEP or later-seed authorization.",
                                "Five development orthomosaics, three from Ian; no unseen-event evaluation.",
-                               "Idalia destroyed support is one; show results but do not use the supported-cell guardrail.",
-                               "Both metric definitions are shown pending owner resolution; no choice is made from results."]}
+                               "Idalia destroyed support is one; show results but do not use the "
+                               "supported-cell guardrail.",
+                               "Both metric definitions are shown pending owner resolution; no choice is "
+                               "made from results."]}
     legacy.write_json(REPORT / "summary.json", summary)
     legacy.write_json(REPORT / "validation.json", {"status": "PASS", "paired_buildings": 3242,
         "independent_classification_metrics": "PASS", "actual_stream_and_optimizer_budget": "PASS",
@@ -195,7 +245,9 @@ def aggregate(config, preparation, audit):
         lines.append(f"| {title} | {a[key]:.5f} | {b[key]:.5f} |")
     lines.extend([f"| Macro F1 con igual peso por ortomosaico | {metrics['control']['equal_orthomosaic_mean_macro_f1']:.5f} | {metrics['repeat_factor']['equal_orthomosaic_mean_macro_f1']:.5f} |",
                   f"| Falsos negativos peligrosos | {metrics['control']['dangerous_false_negative_count']} | {metrics['repeat_factor']['dangerous_false_negative_count']} |", "",
-                  "Decisión formal: PENDING. Falta resolver las definiciones de las métricas. Se muestran las cuatro combinaciones de reglas en el informe completo; ninguna se escoge según su resultado.", "",
+                  "Decisión formal: PENDING. Falta resolver las definiciones de las métricas. Se "
+                  "muestran las cuatro combinaciones de reglas en el informe completo; ninguna se escoge "
+                  "según su resultado.", "",
                   "Una sola semilla no demuestra una mejora generalizable a otro huracán ni cambia el pipeline.", "",
                   "[Comparación visual: las mismas 45 muestras](comparacion_visual.html)", "",
                   f"Informe completo: {REPORT / 'summary.json'}", ""])
@@ -210,9 +262,11 @@ def record_completion():
     marker = "<!-- RFS-S17-EXECUTION-COMPLETE-2026-09-08 -->"
     original = registry.read_text()
     if marker not in original:
-        registry.write_text(original + f"\n\n{marker}\n## RFS seed-17 execution completion\n\n"
-                            "Five candidate runs completed with 30 epochs each and fixed epoch-30/confidence-0.50 evaluation. "
-                            "The 3,242 paired OOF predictions and 6,672 actual optimizer updates passed verification. "
-                            "Scientific decision: `PENDING` owner metric-definition resolution; no automatic KEEP. "
-                            "See `reports/yolov8_uav/Y8-UAV-ORTHO-RFS-S17/summary.json` and `validation.json`. "
-                            "Final-event source reads and external accesses: zero.\n")
+        registry.write_text(
+            original + f"\n\n{marker}\n## RFS seed-17 execution completion\n\n"
+            "Five candidate runs completed with 30 epochs each and fixed epoch-30/confidence-0.50 evaluation. "
+            "The 3,242 paired OOF predictions and 6,672 actual optimizer updates passed verification. "
+            "Scientific decision: `PENDING` owner metric-definition resolution; no automatic KEEP. "
+            "See `reports/yolov8_uav/Y8-UAV-ORTHO-RFS-S17/summary.json` and `validation.json`. "
+            "Final-event source reads and external accesses: zero.\n"
+        )

@@ -94,7 +94,7 @@ def main():
         if sid in selected:
             tiles[sid] = row, [Image.fromarray(a) for a in rendered]
         if (index+1) % 500 == 0:
-            print(f"Flips + brillo auditados: {index+1}/{len(rows)} edificios", flush=True)
+            print(f"Flips + brightness checks: {index+1}/{len(rows)} buildings", flush=True)
     rt.require(len(rows) == 3242 and checked == 9726 and draws == 97260 and len(tiles) == 50, "Incomplete audit")
     out = rt.OUTPUT / "visual_preparation"
     out.mkdir(parents=True, exist_ok=True)
@@ -127,7 +127,10 @@ def main():
         "same_representative_samples": 50, "selection_sha256": rt.sha256(selection_path), "sheets": sheets,
         "human_visual_review": "PENDING", "profile": config["profile"],
         "scope": "All possible TRAIN inputs; parameters fixed before audit, no tuning using held-out samples.",
-        "limitations": "Previously selected examples are not a prevalence estimate. Brightening can clip highlights; clipping is quantified by class."
+        "limitations": (
+            "Previously selected examples are not a prevalence estimate. Brightening can clip "
+            "highlights; clipping is quantified by class."
+        )
     })
     print(f"PASS: {checked} renders; {draws} draws; no models loaded or training.", flush=True)
 

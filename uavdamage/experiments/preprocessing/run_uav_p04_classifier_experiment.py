@@ -1870,6 +1870,7 @@ def aggregate_confusion_for_plot(
 
 
 def _draw_crop_diagram(axes, ink, gold, muted, blue_light, blue):
+    """Illustrate how a building's bounding box changes with the chosen margin."""
     axis = axes[0, 0]
     axis.set_title("A. ROI treatments (conceptual)", loc="left", color=ink)
     axis.set_xlim(0, 3)
@@ -1923,6 +1924,7 @@ def _plot_paired_scores(
     *,
     axes, ordered_variants, final_rows_30, blue, gold, neutral, variant_by_id, ink, muted,
 ):
+    """Draw the paired margin estimates and their uncertainty intervals."""
     axis = axes[0, 1]
     positions = np.arange(len(ordered_variants))
     means = np.asarray(
@@ -1986,6 +1988,7 @@ def _plot_paired_scores(
 
 
 def _plot_event_scores(axes, event_rows, blue, gold, ink, muted):
+    """Draw the event-level comparison in the summary figure."""
     axis = axes[1, 0]
     event_lookup = {
         (row["variant"], row["direction"]): row
@@ -2146,6 +2149,7 @@ def create_professor_summary_figure(
 
 
 def _plot_margin_comparison(initial_aggregate, final_aggregate, palette, variant_by_id, assets_dir):
+    """Plot the initial and final margin comparisons using the same variant labels."""
     figure, axes = plt.subplots(1, 2, figsize=(15, 6))
     for axis, rows, title in (
         (axes[0], initial_aggregate, "Initial coarse search"),
@@ -2207,6 +2211,7 @@ def _plot_margin_comparison(initial_aggregate, final_aggregate, palette, variant
 
 
 def _plot_final_metrics(final_aggregate, variants, x, variant_by_id, assets_dir):
+    """Plot the final classification scores for each candidate margin."""
     figure, axes = plt.subplots(1, 2, figsize=(14, 5.5), sharey=True)
     final_lookup = {
         row["variant"]: row
@@ -2266,6 +2271,7 @@ def _plot_confusion_and_curves(
     matrix_rows, winner, final_seeds, variant_by_id, assets_dir, curve_rows,
     direction_colors,
 ):
+    """Save normalized confusion matrices and training curves for the selected margin."""
     figure, axes = plt.subplots(1, 2, figsize=(14, 5.5))
     for axis, direction in zip(axes, DIRECTIONS):
         matrix = aggregate_confusion_for_plot(
@@ -2581,6 +2587,7 @@ def validate_completed_artifacts(
 
 
 def _configure_experiment(args):
+    """Validate the requested seed sets and create the experiment settings and output folders."""
     if args.data_root.name != DATASET_NAME:
         raise ValueError(f"--data-root must be the {DATASET_NAME} directory.")
     initial_seeds = parse_seeds(args.initial_seeds)
@@ -2622,6 +2629,7 @@ def _configure_experiment(args):
 
 
 def _load_audited_samples(args, config):
+    """Verify the development split and keep only samples admitted by the leakage audit."""
     rows, legacy_counts = load_development_rows(args.manifest)
     annotations, annotation_paths = load_selected_annotations(rows, args.data_root)
     image_paths = image_paths_from_rows(rows, args.data_root)
@@ -2652,6 +2660,7 @@ def _load_audited_samples(args, config):
 
 
 def _write_training_config(config, legacy_counts, args, image_paths, annotation_paths):
+    """Record the selected training settings and input provenance before running the grid."""
     configuration = {
         "experiment_id": "UAV-P04-CLASSIFIER-LOOO",
         "created_date": "2026-07-31",
@@ -2792,6 +2801,7 @@ def _select_finalists(all_run_rows, initial_variants, initial_seeds, args):
 
 
 def _compare_finalists(all_run_rows, finalist_ids, final_seeds, variant_by_id):
+    """Aggregate the final seeds and compare margins by subset, event and stability."""
     final_seed_rows = equal_direction_seed_rows(
         all_run_rows, finalist_ids, set(final_seeds)
     )
@@ -2866,6 +2876,7 @@ def _export_final_results(
     all_roi_diagnostic_rows, all_run_rows, all_prediction_rows, all_curve_rows,
     all_matrix_rows,
 ):
+    """Save aggregate comparisons and the underlying prediction, curve and matrix rows."""
     write_csv(args.output_dir / "final_equal_direction_seed_metrics.csv", final_seed_rows)
     write_csv(args.output_dir / "final_margin_comparison.csv", final_aggregate)
     write_csv(args.output_dir / "event_metrics.csv", event_rows)
@@ -3009,7 +3020,8 @@ def main() -> None:
             "Ida TRAIN subsets contain only 11, 22, and 33 buildings.",
             "The Ida evaluation fold contains only 22 buildings.",
             "The reference CNN is trained from scratch because no local pretrained weights are available.",
-            "Native flight/sequence identifiers are unavailable; orthomosaic is used as a conservative surrogate group.",
+            "Native flight/sequence identifiers are unavailable; orthomosaic is used as a conservative "
+            "surrogate group.",
             "Calibration for the 22-building Ida evaluation fold is not statistically viable.",
             "The selected result is the best among tested margins, not a continuous mathematical optimum.",
         ],

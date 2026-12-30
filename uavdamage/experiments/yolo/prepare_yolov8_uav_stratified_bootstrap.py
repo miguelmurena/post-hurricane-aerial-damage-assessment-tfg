@@ -158,7 +158,10 @@ def audit_image_loader(config, fold, reference, schedule):
             "validation_population": len(control_population), "validation_sampler_exact": True,
             "original_model_factory_unchanged": True, "models_loaded": 0,
             "scientific_epochs_started": 0, "optimizer_steps_executed": 0,
-            "limitation": "First image batch only; full image stream and optimizer hook must be observed during authorized training."}
+            "limitation": (
+                "First image batch only; full image stream and optimizer hook must be observed during "
+                "authorized training."
+            )}
 
 
 def write_visual_report(base_path, schedules):
@@ -184,7 +187,18 @@ def write_visual_report(base_path, schedules):
             cells.append(f"<tr><td>{html.escape(fid)}</td><td>{'Evaluación: excluido' if held_out else ' / '.join(map(str, values))}</td></tr>")
         records.append({"sample_id": sid, "image_sha256": row["image_file_sha256"], "memberships": membership})
         panels.append(f'<article><img src="{html.escape(image.as_uri(), quote=True)}" width="160" height="160" alt="Recorte R160 original"><div><b>{html.escape(row["label"])}</b><table><tr><th>Partición</th><th>Repeticiones: 17 / 29 / 43</th></tr>{"".join(cells)}</table></div></article>')
-    page = '<!doctype html><html lang="es"><meta charset="utf-8"><title>Bootstrap: muestras de entrenamiento</title><style>body{font:16px system-ui;max-width:1000px;margin:32px auto;background:#fafafa;color:#17212b}article{display:flex;gap:24px;padding:20px;margin:16px 0;background:white;border:1px solid #ccd4da;break-inside:avoid}img{image-rendering:auto}td,th{padding:4px 12px;text-align:left}p{line-height:1.6}</style><h1>Bootstrap: las mismas 50 imágenes</h1><p>Se conservan los recortes, las etiquetas y el tratamiento de alfa. Los números indican cuántas veces entra cada edificio en la muestra fija de cada modelo. Las cantidades se mantienen durante sus 30 épocas. Cero significa que no se seleccionó; los edificios de evaluación quedan excluidos. No hay predicciones nuevas ni resultados de entrenamiento.</p>' + ''.join(panels) + '</html>'
+    page = (
+        '<!doctype html><html lang="es"><meta charset="utf-8"><title>Bootstrap: muestras de '
+        'entrenamiento</title><style>body{font:16px system-ui;max-width:1000px;margin:32px '
+        'auto;background:#fafafa;color:#17212b}article{display:flex;gap:24px;padding:20px;margin:16px '
+        '0;background:white;border:1px solid '
+        '#ccd4da;break-inside:avoid}img{image-rendering:auto}td,th{padding:4px '
+        '12px;text-align:left}p{line-height:1.6}</style><h1>Bootstrap: las mismas 50 imágenes</h1><p>Se '
+        'conservan los recortes, las etiquetas y el tratamiento de alfa. Los números indican cuántas '
+        'veces entra cada edificio en la muestra fija de cada modelo. Las cantidades se mantienen '
+        'durante sus 30 épocas. Cero significa que no se seleccionó; los edificios de evaluación quedan '
+        'excluidos. No hay predicciones nuevas ni resultados de entrenamiento.</p>'
+    ) + ''.join(panels) + '</html>'
     (OUT / "muestras_bootstrap.html").write_text(page)
     evidence = {"selection_sha256": qa.sha256_file(selection_path), "same_representative_samples": 50,
                 "image_hashes_unchanged": True, "new_predictions": False, "records": records}
@@ -198,9 +212,9 @@ def main():
     config = qa.read_json(CONFIG)
     old = validate_config(config)
     configure_offline()
-    from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+    from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
     from uavdamage.experiments.yolo.prepare_yolov8_uav_repeat_factor_seed17 import check_budget_against_numpy
-    shared.validate_environment(config, shared.environment_record(config))
+    yolo_baseline.validate_environment(config, yolo_baseline.environment_record(config))
     require(qa.sha256_file(ROOT / old["environment"]["lock_file"]) == old["environment"]["lock_file_sha256"], "Lock changed")
     require(qa.sha256_file(ROOT / old["weights"]["local_path"]) == old["weights"]["sha256"], "Pretrained checkpoint changed")
     prep = qa.read_json(ROOT / config["reference_preparation"])
@@ -222,7 +236,7 @@ def main():
     target_count = 0
     for fold in prep["folds"]:
         fid = fold["fold_id"]
-        print(f"Preparando muestras y verificando cargas sin entrenar: {fid}", flush=True)
+        print(f"Preparing samples and checking loading without training: {fid}", flush=True)
         manifest = ROOT / fold["materialized_manifest"]
         all_rows = qa.read_csv(manifest)
         for row in all_rows:
@@ -302,7 +316,10 @@ def main():
               "cost_estimate_training_hours": {"five_run_pilot": five_minutes/60,
                                                "fifteen_bootstrap_runs": five_minutes*3/60,
                                                "matched_ensembles_twenty_five_new_runs": five_minutes*5/60},
-              "cost_limitation": "Historical ordinary training wall time only; evaluation, bootstrap overhead and ensemble overhead not measured.",
+              "cost_limitation": (
+                  "Historical ordinary training wall time only; evaluation, bootstrap overhead and "
+                  "ensemble overhead not measured."
+              ),
               "models_loaded": 0, "scientific_epochs_started": 0, "new_inference_calls": 0,
               "external_accesses": 0, "final_event_source_reads": 0,
               "next_gate": config["required_before_execution"]}

@@ -3,7 +3,12 @@ from __future__ import annotations
 
 from functools import partial
 
-from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import SHADOW as PILOT, ROOT, configure_offline, write_json
+from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import (
+    SHADOW as PILOT,
+    ROOT,
+    configure_offline,
+    write_json,
+)
 
 OUTPUT = PILOT.output
 CONFIG = PILOT.config_path
@@ -18,10 +23,16 @@ from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_shadow_traine
 
 
 def validate_profile(config):
-    require(sha256(ROOT / config["profile_source"]) == config["profile_source_sha256"], "Historical profile source changed")
+    require(
+        sha256(ROOT / config["profile_source"]) == config["profile_source_sha256"],
+        "Historical profile source changed",
+    )
     source = read_json(ROOT / config["profile_source"])
     require(config["profile_source_candidate"] == "Y8-UAV-A05-SHADOW10-25-R160", "Wrong shadow candidate")
-    require(config["profile"] == source["candidates"][config["profile_source_candidate"]]["profile"], "Historical exact shadow profile changed")
+    require(
+        config["profile"] == source["candidates"][config["profile_source_candidate"]]["profile"],
+        "Historical exact shadow profile changed",
+    )
 
 
 def validate_visual(visual, registration):

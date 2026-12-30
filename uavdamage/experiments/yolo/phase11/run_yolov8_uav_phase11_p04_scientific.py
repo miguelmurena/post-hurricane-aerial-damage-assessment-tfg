@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
     PROTOCOL_VERSION,
     VARIANT_ID,
@@ -22,6 +22,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
     building_mask_from_yolo_label,
     validate_profile,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p04_mask.json"
@@ -176,7 +178,7 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
 
 
 def build_run_config(candidate: dict[str, Any]) -> dict[str, Any]:
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     run.pop("completion", None)
     run.update(
@@ -243,7 +245,7 @@ def validate_run_config(
     )
     require(run["phase11_augmentation"] == candidate["profile"], "P04 profile changed")
     require(
-        shared.augmentation_profile(run) == candidate["profile"],
+        yolo_baseline.augmentation_profile(run) == candidate["profile"],
         "Shared trainer did not register the exact P04 v2 profile",
     )
     require(run["phase11_screen"]["timing_bypass_authorized"] is True, "Timing bypass changed")
@@ -255,9 +257,9 @@ def validate_run_config(
 
 def validate_inputs(candidate: dict[str, Any]) -> dict[str, Any]:
     run = build_run_config(candidate)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(input_audit["total"] == 3242, "Full P04 population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Final event entered science")
@@ -346,7 +348,7 @@ def prepare_evaluation_images(
         "final_event_source_reads": 0,
     }
     require(summary["samples"] == 972, "P04 evaluation population changed")
-    shared.write_json(summary_path, summary)
+    yolo_baseline.write_json(summary_path, summary)
     return summary
 
 
@@ -473,7 +475,7 @@ def compare_to_b00(summary: dict[str, Any], evaluation_images: dict[str, Any]) -
         "next_candidate_prepared": False,
         "next_gate": "CLOSE_P04_WITH_MIGUEL_BEFORE_ANY_LATER_SEED_OR_CANDIDATE",
     }
-    shared.write_json(OUTPUT_ROOT / "comparison_to_b00_seed17.json", comparison)
+    yolo_baseline.write_json(OUTPUT_ROOT / "comparison_to_b00_seed17.json", comparison)
     sanitized = copy.deepcopy(comparison)
     sanitized["selected_checkpoint"] = {
         "epoch": comparison["selected_checkpoint"]["epoch"],
@@ -483,7 +485,7 @@ def compare_to_b00(summary: dict[str, Any], evaluation_images: dict[str, Any]) -
             "ultralytics_best_pt_used_for_selection"
         ],
     }
-    shared.write_json(REPORT_ROOT / "comparison_to_b00_seed17.json", sanitized)
+    yolo_baseline.write_json(REPORT_ROOT / "comparison_to_b00_seed17.json", sanitized)
     return comparison
 
 
@@ -496,12 +498,12 @@ def run_scientific(candidate: dict[str, Any]) -> dict[str, Any]:
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     evaluation_images = prepare_evaluation_images(candidate, rows)
     input_audit["p04_evaluation_preprocessing"] = evaluation_images
-    shared.write_json(OUTPUT_ROOT / "authorization_snapshot.json", candidate["scientific_authorization"])
-    shared.write_json(OUTPUT_ROOT / "input_audit.json", input_audit)
-    shared.write_json(OUTPUT_ROOT / "resolved_scientific_config.json", run)
-    shared.write_json(OUTPUT_ROOT / "environment.json", environment)
-    training = shared.run_training(run, OUTPUT_ROOT, input_audit)
-    summary = shared.run_evaluation(run, OUTPUT_ROOT, rows, input_audit, training)
+    yolo_baseline.write_json(OUTPUT_ROOT / "authorization_snapshot.json", candidate["scientific_authorization"])
+    yolo_baseline.write_json(OUTPUT_ROOT / "input_audit.json", input_audit)
+    yolo_baseline.write_json(OUTPUT_ROOT / "resolved_scientific_config.json", run)
+    yolo_baseline.write_json(OUTPUT_ROOT / "environment.json", environment)
+    training = yolo_baseline.run_training(run, OUTPUT_ROOT, input_audit)
+    summary = yolo_baseline.run_evaluation(run, OUTPUT_ROOT, rows, input_audit, training)
     comparison = compare_to_b00(summary, evaluation_images)
     report_summary = REPORT_ROOT / "summary.json"
     report_comparison = REPORT_ROOT / "comparison_to_b00_seed17.json"

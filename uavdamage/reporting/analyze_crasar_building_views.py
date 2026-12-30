@@ -53,6 +53,7 @@ def load_json_from_hf(repo_file: str, cache_dir: Path):
 
 
 def _parse_analysis_args():
+    """Parse the source and output options for the building-view analysis."""
     parser = argparse.ArgumentParser(
         description="Analyze repeated building IDs and view IDs in CRASAR-U-DROIDs."
     )

@@ -9,7 +9,12 @@ from __future__ import annotations
 import gzip
 import json
 
-from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import ROOT, configure_offline, write_json, BOOTSTRAP as PILOT
+from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import (
+    ROOT,
+    configure_offline,
+    write_json,
+    BOOTSTRAP as PILOT,
+)
 
 OUTPUT = PILOT.output
 CONFIG = PILOT.config_path
@@ -34,31 +39,67 @@ def validate_config(config):
     prep_path = ROOT / config["preparation_config"]
     require(sha256(prep_path) == config["preparation_config_sha256"], "Preparation config changed")
     prep = read_json(prep_path)
-    for key in ("training", "evaluation", "sampling", "environment", "weights",
-                "reference_config", "reference_config_sha256", "reference_preparation", "reference_preparation_sha256"):
+    for key in (
+        "training",
+        "evaluation",
+        "sampling",
+        "environment",
+        "weights",
+        "reference_config",
+        "reference_config_sha256",
+        "reference_preparation",
+        "reference_preparation_sha256",
+    ):
         require(config[key] == prep[key], f"Frozen {key} changed")
     require(config["local_output_root"] == str(OUTPUT.relative_to(ROOT)), "Unexpected output root")
     auth = config["authorization"]
-    for key in ("scientific_training_authorized", "new_inference_authorized", "complete_pending_fixed_evaluation_authorized"):
+    for key in (
+        "scientific_training_authorized",
+        "new_inference_authorized",
+        "complete_pending_fixed_evaluation_authorized",
+    ):
         require(auth[key] is True, f"Missing authorization: {key}")
-    for key in ("advance_to_next_block_automatically", "retry_partial_training_authorized",
-                "resume_partial_training_authorized", "external_access_authorized", "final_event_access_authorized"):
+    for key in (
+        "advance_to_next_block_automatically",
+        "retry_partial_training_authorized",
+        "resume_partial_training_authorized",
+        "external_access_authorized",
+        "final_event_access_authorized",
+    ):
         require(auth[key] is False, f"This command cannot authorize {key}")
-    require(auth["authorized_candidate_runs_this_command"] == 5
-            and auth["authorized_control_runs_this_command"] == 0
-            and auth["member_seed_this_command"] == 17, "Only the first five seed17 candidates may run")
-    require(config["overall_plan"]["new_training_total"] == auth["overall_new_training_plan"] == 25,
-            "Overall plan changed")
+    require(
+        auth["authorized_candidate_runs_this_command"] == 5
+        and auth["authorized_control_runs_this_command"] == 0
+        and auth["member_seed_this_command"] == 17,
+        "Only the first five seed17 candidates may run",
+    )
+    require(
+        config["overall_plan"]["new_training_total"] == auth["overall_new_training_plan"] == 25,
+        "Overall plan changed",
+    )
     rule = config["decision_rule"]
-    require(rule["status"] == "OWNER_RECOMMENDATION_ACCEPTED_BEFORE_PILOT"
-            and rule["primary_metric"] == "pooled_binary_severe_safety_recall"
-            and rule["macro_f1_aggregation"] == "equal_orthomosaic_mean", "Registered metric definition changed")
-    for key in ("primary_must_improve", "macro_f1_floor_delta", "dangerous_false_negatives_must_not_increase",
-                "supported_cell_minimum_n", "supported_exact_class_recall_drop_guardrail", "single_seed_result_provisional"):
+    require(
+        rule["status"] == "OWNER_RECOMMENDATION_ACCEPTED_BEFORE_PILOT"
+        and rule["primary_metric"] == "pooled_binary_severe_safety_recall"
+        and rule["macro_f1_aggregation"] == "equal_orthomosaic_mean",
+        "Registered metric definition changed",
+    )
+    for key in (
+        "primary_must_improve",
+        "macro_f1_floor_delta",
+        "dangerous_false_negatives_must_not_increase",
+        "supported_cell_minimum_n",
+        "supported_exact_class_recall_drop_guardrail",
+        "single_seed_result_provisional",
+    ):
         require(rule[key] == prep["decision_rule"][key], f"Scientific safeguard changed: {key}")
     budget = config["block_budget"]
-    require(budget["maximum_wall_seconds"] == 18000 and budget["stop_work_reserve_seconds"] == 30
-            and budget["termination_grace_seconds"] == 10, "Five-hour block limit changed")
+    require(
+        budget["maximum_wall_seconds"] == 18000
+        and budget["stop_work_reserve_seconds"] == 30
+        and budget["termination_grace_seconds"] == 10,
+        "Five-hour block limit changed",
+    )
 
 
 def resolved_config(config, fold):

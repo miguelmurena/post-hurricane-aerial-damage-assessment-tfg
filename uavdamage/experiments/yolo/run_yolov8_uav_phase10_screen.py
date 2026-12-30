@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase10.json"
@@ -62,7 +64,7 @@ def build_run_config(
         f"Variant is neither approved nor complete: {variant_name}",
     )
     run_id = variant.get("run_id") or variant["run_id_pattern"].format(seed=17)
-    baseline = shared.load_config(project_path(screen["baseline_config"]))
+    baseline = yolo_baseline.load_config(project_path(screen["baseline_config"]))
     run_config = copy.deepcopy(baseline)
     run_config.update(
         {
@@ -140,9 +142,9 @@ def validate_variant(
     screen: dict[str, Any], variant_name: str
 ) -> tuple[dict[str, Any], list[dict[str, str]], dict[str, Any], dict[str, Any]]:
     run_config = build_run_config(screen, variant_name)
-    rows, input_audit = shared.validate_inputs(run_config)
-    environment = shared.environment_record(run_config)
-    shared.validate_environment(run_config, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run_config)
+    environment = yolo_baseline.environment_record(run_config)
+    yolo_baseline.validate_environment(run_config, environment)
     require(input_audit["total"] == 3242, "Full effective population was not used")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["zero_augmentation"], "Augmentation entered the screen")
@@ -194,11 +196,11 @@ def run_timing_repeat(
     timing_config["phase10_screen"]["decision_label"] = "TIMING ONLY"
     timing_config["phase10_screen"]["keep_or_definitive_reject_allowed"] = False
     output_root.mkdir(parents=True)
-    shared.write_json(output_root / "input_audit.json", input_audit)
-    shared.write_json(output_root / "resolved_phase10_timing_config.json", timing_config)
-    shared.write_json(output_root / "environment.json", environment)
-    training = shared.run_training(timing_config, output_root, input_audit)
-    result_rows = shared.normalized_results(
+    yolo_baseline.write_json(output_root / "input_audit.json", input_audit)
+    yolo_baseline.write_json(output_root / "resolved_phase10_timing_config.json", timing_config)
+    yolo_baseline.write_json(output_root / "environment.json", environment)
+    training = yolo_baseline.run_training(timing_config, output_root, input_audit)
+    result_rows = yolo_baseline.normalized_results(
         Path(training["results_csv"]), expected_epochs=1
     )
     measured_seconds = float(result_rows[0]["time"])
@@ -235,7 +237,7 @@ def run_timing_repeat(
         },
     }
     require(all(result["checks"].values()), "A full-conditions timing check failed")
-    shared.write_json(output_root / "result.json", result)
+    yolo_baseline.write_json(output_root / "result.json", result)
     print(
         json.dumps(
             {
@@ -277,10 +279,10 @@ def run_variant(
     run_config, rows, input_audit, environment = validate_variant(screen, variant_name)
     output_root = project_path(run_config["output_root"])
     output_root.mkdir(parents=True, exist_ok=True)
-    shared.write_json(output_root / "input_audit.json", input_audit)
-    shared.write_json(output_root / "resolved_phase10_config.json", run_config)
-    shared.write_json(output_root / "phase10_screen_snapshot.json", screen)
-    shared.write_json(output_root / "environment.json", environment)
+    yolo_baseline.write_json(output_root / "input_audit.json", input_audit)
+    yolo_baseline.write_json(output_root / "resolved_phase10_config.json", run_config)
+    yolo_baseline.write_json(output_root / "phase10_screen_snapshot.json", screen)
+    yolo_baseline.write_json(output_root / "environment.json", environment)
     if stage == "validate":
         return {
             "status": "PASS",
@@ -290,10 +292,10 @@ def run_variant(
             "input_audit": input_audit,
             "environment": environment,
         }
-    training = shared.run_training(run_config, output_root, input_audit)
+    training = yolo_baseline.run_training(run_config, output_root, input_audit)
     if stage == "train":
         return training
-    summary = shared.run_evaluation(
+    summary = yolo_baseline.run_evaluation(
         run_config, output_root, rows, input_audit, training
     )
     summary["phase10_screen"] = copy.deepcopy(run_config["phase10_screen"])
@@ -302,9 +304,9 @@ def run_variant(
         "Review with Miguel and decide whether to authorize Y8-UAV-M10 seed 17; "
         "do not run seeds 29/43 or phase 11"
     )
-    shared.write_json(output_root / "summary.json", summary)
+    yolo_baseline.write_json(output_root / "summary.json", summary)
     report_root = project_path(run_config["sanitized_report_root"])
-    shared.write_json(report_root / "summary.json", shared.sanitized_summary(summary))
+    yolo_baseline.write_json(report_root / "summary.json", yolo_baseline.sanitized_summary(summary))
     return summary
 
 

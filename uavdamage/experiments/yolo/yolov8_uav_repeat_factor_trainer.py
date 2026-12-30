@@ -21,6 +21,7 @@ def assert_control_arguments(actual, reference):
 
 class RuntimeTrace:
     """Validate each actual training batch, including partial epoch-end batches."""
+
     def __init__(self, schedule):
         self.schedule = schedule
         self.budget = planned_budget(len(schedule.sample_ids))
@@ -33,7 +34,7 @@ class RuntimeTrace:
         nb = self.budget["batches_per_epoch"]
         expected_epoch, batch_index = divmod(self.batch_count, nb)
         require(expected_epoch < 30 and epoch == expected_epoch, "Epoch replay or extra epoch detected")
-        expected = self.schedule.epochs[epoch][batch_index * 16:(batch_index + 1) * 16]
+        expected = self.schedule.epochs[epoch][batch_index * 16 : (batch_index + 1) * 16]
         actual = tuple(Path(p).stem for p in paths)
         require(actual == expected, "Actual training batch differs from the frozen RFS identities/order")
         for sid in actual:
@@ -43,23 +44,37 @@ class RuntimeTrace:
 
     def observe_optimizer_step(self):
         index = self.batch_count - 1
-        require(index >= 0 and (not self.optimizer_indices or index > self.optimizer_indices[-1]),
-                "Unexpected or duplicate optimizer step")
+        require(
+            index >= 0 and (not self.optimizer_indices or index > self.optimizer_indices[-1]),
+            "Unexpected or duplicate optimizer step",
+        )
         self.optimizer_indices.append(index)
 
     def finish(self):
         require(self.batch_count == self.budget["total_batches"], "Actual batch budget differs")
         require(self.draw_count == self.budget["total_presentations"], "Actual presentation budget differs")
-        require(len(self.optimizer_indices) == self.budget["planned_optimizer_updates"], "Optimizer update count differs")
-        require(sequence_hash(self.optimizer_indices) == self.budget["optimizer_step_indices_sha256"],
-                "Actual optimizer update positions differ from the control schedule")
-        require(self.digest.hexdigest() == sequence_hash(s for e in self.schedule.epochs for s in e),
-                "Actual sample stream hash differs")
-        return {"status": "PASS", "epochs": 30, "batches": self.batch_count,
-                "presentations": self.draw_count, "optimizer_updates": len(self.optimizer_indices),
-                "optimizer_step_indices_sha256": sequence_hash(self.optimizer_indices),
-                "sample_stream_sha256": self.digest.hexdigest(),
-                "budget": {**self.budget, "actual_optimizer_steps_observed": True}}
+        require(
+            len(self.optimizer_indices) == self.budget["planned_optimizer_updates"],
+            "Optimizer update count differs",
+        )
+        require(
+            sequence_hash(self.optimizer_indices) == self.budget["optimizer_step_indices_sha256"],
+            "Actual optimizer update positions differ from the control schedule",
+        )
+        require(
+            self.digest.hexdigest() == sequence_hash(s for e in self.schedule.epochs for s in e),
+            "Actual sample stream hash differs",
+        )
+        return {
+            "status": "PASS",
+            "epochs": 30,
+            "batches": self.batch_count,
+            "presentations": self.draw_count,
+            "optimizer_updates": len(self.optimizer_indices),
+            "optimizer_step_indices_sha256": sequence_hash(self.optimizer_indices),
+            "sample_stream_sha256": self.digest.hexdigest(),
+            "budget": {**self.budget, "actual_optimizer_steps_observed": True},
+        }
 
 
 def trainer_class(schedule, reference_arguments):

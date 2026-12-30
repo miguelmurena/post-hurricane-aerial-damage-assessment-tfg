@@ -371,8 +371,8 @@ class HybridTests(unittest.TestCase):
                 launcher.main([action])
                 fit.assert_called_once_with(self.c, action, {}, {}, {}, launcher.progress)
                 segment.assert_not_called()
-                self.assertIn(f"TERMINADO: {action}", output.getvalue())
-                self.assertNotIn("Autorización:", output.getvalue())
+                self.assertIn(f"COMPLETE: {action}", output.getvalue())
+                self.assertNotIn("Authorization:", output.getvalue())
                 self.assertNotIn("EJECUTAR_", output.getvalue())
 
     def test_command_mode_requires_exact_prepared_config_and_explicit_saved_preference(self):
@@ -394,7 +394,7 @@ class HybridTests(unittest.TestCase):
             launcher.main(["mobilenet"])
             verify_seg.assert_called_once(); verify_classifier.assert_called_once_with(self.c, "mobilenet", {}, {})
             launch.assert_not_called(); fit.assert_not_called()
-            self.assertIn("RESULTADO COMPLETO VERIFICADO", output.getvalue())
+            self.assertIn("VERIFIED COMPLETE", output.getvalue())
 
     def test_network_is_blocked_and_no_implicit_install_or_download(self):
         import socket
@@ -531,7 +531,7 @@ class HybridTests(unittest.TestCase):
                 from ultralytics.nn.tasks import check_requirements
                 check_requirements("missing_synthetic_module")
             with patch("ultralytics.YOLO", side_effect=fake), patch("ultralytics.utils.checks.subprocess.run") as install:
-                with self.assertRaisesRegex(RuntimeError, "No se instala"): hybrid.load_segmenter(c)
+                with self.assertRaisesRegex(RuntimeError, "No dependencies will be installed"): hybrid.load_segmenter(c)
                 install.assert_not_called()
 
     def retry_fixture(self, root):
@@ -641,7 +641,7 @@ class HybridTests(unittest.TestCase):
                 patch.object(launcher, "progress") as progress, \
                 patch.object(hybrid, "segment", side_effect=RuntimeError("synthetic path failure")):
             with self.assertRaises(RuntimeError): launcher.main(["segment"])
-            self.assertIn("DETENIDO: RuntimeError: synthetic path failure", (Path(tmp) / "logs/segment.log").read_text())
+            self.assertIn("STOPPED: RuntimeError: synthetic path failure", (Path(tmp) / "logs/segment.log").read_text())
             progress.assert_called_once_with("segment", "PARTIAL_REQUIRES_REVIEW")
 
 

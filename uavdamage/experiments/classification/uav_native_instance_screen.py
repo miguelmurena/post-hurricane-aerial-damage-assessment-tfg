@@ -6,37 +6,73 @@ import json
 import platform
 from pathlib import Path
 
-from uavdamage.experiments.classification import uav_pretrained_segmentation as common
-from uavdamage.experiments.classification import uav_pretrained_model_screen as shared
+from uavdamage.experiments.classification import uav_pretrained_segmentation as segmentation
+from uavdamage.experiments.classification import uav_pretrained_model_screen as model_screen
 
-ROOT = common.ROOT
+common = segmentation  # Historical module alias.
+shared = model_screen  # Historical module alias.
+
+ROOT = segmentation.ROOT
 CONFIG = ROOT / "configs/uav_native_instance_screen_seed17.json"
 OUT = ROOT / "outputs/local_context/uav_native_instance_screen_seed17"
-STATE = common.STATE
+STATE = segmentation.STATE
 MODELS = ("yolo26n", "yolo11n", "rtmdet_ins_tiny")
 YOLO_MODELS = MODELS[:2]
-read_json, write_json, sha256, require = common.read_json, common.write_json, common.sha256, common.require
+read_json, write_json, sha256, require = (
+    segmentation.read_json,
+    segmentation.write_json,
+    segmentation.sha256,
+    segmentation.require,
+)
 
 
 def load_config():
-    c = read_json(CONFIG)
-    require(tuple(c["models"]) == MODELS, "Candidate order changed")
-    require(c["training"]["seed"] == 17 and c["training"]["epochs"] == c["training"]["checkpoint_epoch"] == 30,
-            "Only seed17 / fixed epoch30 prepared")
-    require(c["training"]["full_fine_tuning"] and c["training"]["freeze"] is None, "Full model adaptation required")
-    require(c["input"]["size"] == c["training"]["imgsz"] == 160 and c["input"]["augmentation"] == "none",
-            "Frozen R160 input required")
-    require(all(v == 0 for v in c["training"]["augmentation"].values()), "Augmentation is outside this screen")
-    require(c["input"]["reject_if_polygon_invalid_fraction_gt"] == .5 and c["input"]["ignore_id"] == 255,
-            "Alpha policy changed")
-    require(c["evaluation"]["confidence_threshold"] == c["evaluation"]["instance_match_mask_iou"] == .5,
-            "Historical evaluation changed")
-    require(not c["evaluation"]["ground_truth_in_prediction"] and not c["authorization"]["final_event"],
-            "Ground-truth prediction/final event forbidden")
-    require(c["models"]["yolo26n"]["inference_end2end"] is True and
-            c["models"]["yolo11n"]["inference_end2end"] is False, "Inference heads changed")
-    require(c["models"]["rtmdet_ins_tiny"]["decision"] == "BLOCKED", "RTMDet needs isolated feasibility review")
-    return c
+    experiment_config = read_json(CONFIG)
+    require(tuple(experiment_config["models"]) == MODELS, "Candidate order changed")
+    require(
+        experiment_config["training"]["seed"] == 17
+        and experiment_config["training"]["epochs"] == experiment_config["training"]["checkpoint_epoch"] == 30,
+        "Only seed17 / fixed epoch30 prepared",
+    )
+    require(
+        experiment_config["training"]["full_fine_tuning"] and experiment_config["training"]["freeze"] is None,
+        "Full model adaptation required",
+    )
+    require(
+        experiment_config["input"]["size"] == experiment_config["training"]["imgsz"] == 160
+        and experiment_config["input"]["augmentation"] == "none",
+        "Frozen R160 input required",
+    )
+    require(
+        all(v == 0 for v in experiment_config["training"]["augmentation"].values()),
+        "Augmentation is outside this screen",
+    )
+    require(
+        experiment_config["input"]["reject_if_polygon_invalid_fraction_gt"] == 0.5
+        and experiment_config["input"]["ignore_id"] == 255,
+        "Alpha policy changed",
+    )
+    require(
+        experiment_config["evaluation"]["confidence_threshold"]
+        == experiment_config["evaluation"]["instance_match_mask_iou"]
+        == 0.5,
+        "Historical evaluation changed",
+    )
+    require(
+        not experiment_config["evaluation"]["ground_truth_in_prediction"]
+        and not experiment_config["authorization"]["final_event"],
+        "Ground-truth prediction/final event forbidden",
+    )
+    require(
+        experiment_config["models"]["yolo26n"]["inference_end2end"] is True
+        and experiment_config["models"]["yolo11n"]["inference_end2end"] is False,
+        "Inference heads changed",
+    )
+    require(
+        experiment_config["models"]["rtmdet_ins_tiny"]["decision"] == "BLOCKED",
+        "RTMDet needs isolated feasibility review",
+    )
+    return experiment_config
 
 
 def environment_check(c):
@@ -47,21 +83,42 @@ def environment_check(c):
 
 
 def source_pins():
-    names = ["configs/uav_native_instance_screen_seed17.json",
-             "uavdamage/experiments/classification/uav_native_instance_screen.py", "uavdamage/validity/uav_native_instance_validity.py",
-             "uavdamage/experiments/classification/run_uav_native_instance_screen.py", "scripts/run_uav_native_instance_screen.sh",
-             "uavdamage/experiments/classification/uav_pretrained_segmentation.py", "uavdamage/experiments/classification/uav_pretrained_model_screen.py",
-             "uavdamage/experiments/classification/uav_mobilenet_classifier.py", "uavdamage/validity/yolov8_uav_validity.py",
-             "uavdamage/reporting/yolov8_uav_phase9_metrics.py", "uavdamage/experiments/yolo/run_yolov8_uav_phase9_baseline.py",
-             "uavdamage/experiments/yolo/orthomosaic/validate_yolov8_uav_orthomosaic_resampling_seed17_results.py",
-             "uavdamage/validity/validate_yolov8_uav_final_event_seal.py", "requirements-yolov8-lock.txt"]
+    names = [
+        "configs/uav_native_instance_screen_seed17.json",
+        "uavdamage/experiments/classification/uav_native_instance_screen.py",
+        "uavdamage/validity/uav_native_instance_validity.py",
+        "uavdamage/experiments/classification/run_uav_native_instance_screen.py",
+        "scripts/run_uav_native_instance_screen.sh",
+        "uavdamage/experiments/classification/uav_pretrained_segmentation.py",
+        "uavdamage/experiments/classification/uav_pretrained_model_screen.py",
+        "uavdamage/experiments/classification/uav_mobilenet_classifier.py",
+        "uavdamage/validity/yolov8_uav_validity.py",
+        "uavdamage/reporting/yolov8_uav_phase9_metrics.py",
+        "uavdamage/experiments/yolo/run_yolov8_uav_phase9_baseline.py",
+        "uavdamage/experiments/yolo/orthomosaic/validate_yolov8_uav_orthomosaic_resampling_seed17_results.py",
+        "uavdamage/validity/validate_yolov8_uav_final_event_seal.py",
+        "requirements-yolov8-lock.txt",
+    ]
     import ultralytics
+
     package = Path(ultralytics.__file__).parent
-    names.extend(str((package / p).relative_to(ROOT)) for p in (
-        "utils/loss.py", "nn/tasks.py", "nn/modules/head.py", "nn/modules/block.py",
-        "engine/trainer.py", "engine/predictor.py", "models/yolo/segment/train.py",
-        "models/yolo/segment/predict.py", "data/augment.py", "cfg/default.yaml",
-        "cfg/models/26/yolo26-seg.yaml", "cfg/models/11/yolo11-seg.yaml"))
+    names.extend(
+        str((package / p).relative_to(ROOT))
+        for p in (
+            "utils/loss.py",
+            "nn/tasks.py",
+            "nn/modules/head.py",
+            "nn/modules/block.py",
+            "engine/trainer.py",
+            "engine/predictor.py",
+            "models/yolo/segment/train.py",
+            "models/yolo/segment/predict.py",
+            "data/augment.py",
+            "cfg/default.yaml",
+            "cfg/models/26/yolo26-seg.yaml",
+            "cfg/models/11/yolo11-seg.yaml",
+        )
+    )
     return {p: sha256(ROOT / p) for p in names}
 
 
@@ -85,32 +142,45 @@ def authorization(c, model_id, action, state=None):
     gate = s.get("native_instance_screen_seed17", {})
     require(s["current_candidate"]["candidate_id"] == c["experiment_id"], "Another candidate is current")
     require(gate.get("final_event_access_authorized") is False, "Final event guard missing")
-    require(gate.get("status") not in {"PARTIAL_REQUIRES_REVIEW", "TIMING_PARTIAL_REQUIRES_REVIEW"},
-            "A partial block must be reviewed before retry, resume or another model")
-    require(gate.get("authorized_action") == action and gate.get("authorized_model") == model_id,
-            f"Miguel must separately authorize {action} for {model_id}")
-    require(gate.get("authorization_evidence") and gate.get("authorization_date"), "Missing explicit owner consent record")
-    require(model_id not in gate.get("consumed_manual_models", []) or action == "compare", "Model scope already consumed")
+    require(
+        gate.get("status") not in {"PARTIAL_REQUIRES_REVIEW", "TIMING_PARTIAL_REQUIRES_REVIEW"},
+        "A partial block must be reviewed before retry, resume or another model",
+    )
+    require(
+        gate.get("authorized_action") == action and gate.get("authorized_model") == model_id,
+        f"Miguel must separately authorize {action} for {model_id}",
+    )
+    require(
+        gate.get("authorization_evidence") and gate.get("authorization_date"),
+        "Missing explicit owner consent record",
+    )
+    require(
+        model_id not in gate.get("consumed_manual_models", []) or action == "compare",
+        "Model scope already consumed",
+    )
     return gate
 
 
 def registration_check(c):
-    shared.metrics.branch_check()
+    model_screen.metrics.branch_check()
     environment_check(c)
     r = read_json(OUT / "registration.json")
     require(r["sources"] == source_pins(), "Prepared code/config/environment changed")
-    require(sha256(OUT / "reference_metrics.json") == r["reference_metrics_sha256"], "Recomputed reference metrics changed")
+    require(
+        sha256(OUT / "reference_metrics.json") == r["reference_metrics_sha256"],
+        "Recomputed reference metrics changed",
+    )
     for name, digest in r["reference_artifacts"].items():
         require(sha256(ROOT / name) == digest, f"Frozen reference changed: {name}")
     return r
 
 
 def prepare(c):
-    shared.metrics.branch_check()
+    model_screen.metrics.branch_check()
     environment_check(c)
-    folds, targets, audit, target_pins = common.data_and_targets(c, assets=True)
-    records, control_pins = common.historical_yolo(c, folds, verify_checkpoints=True)
-    reference = common.grouped_metrics(records, c)
+    folds, targets, audit, target_pins = segmentation.data_and_targets(c, assets=True)
+    records, control_pins = segmentation.historical_yolo(c, folds, verify_checkpoints=True)
+    reference = segmentation.grouped_metrics(records, c)
     # The unchanged development population and exact targets are shared evidence.
     OUT.mkdir(parents=True, exist_ok=True)
     pins = {**target_pins, **control_pins}
@@ -157,14 +227,24 @@ def transfer_report(model, weights):
     require(set(source) == set(target), "Checkpoint topology differs from the prepared native architecture")
     skipped = [k for k in target if source[k].shape != target[k].shape]
     class_prefixes = ("model.23.cv3.", "model.23.one2one_cv3.", "model.23.proto.semseg.2.")
-    require(all(k.startswith(class_prefixes) for k in skipped), "Non-classification pretrained weights would be lost")
+    require(
+        all(k.startswith(class_prefixes) for k in skipped),
+        "Non-classification pretrained weights would be lost",
+    )
     require(skipped, "Expected adaptation from 80 COCO to four damage classes")
     model.load(weights, verbose=False)
     restored = model.state_dict()
     transferred = [k for k in target if k not in skipped]
-    require(all(__import__("torch").equal(restored[k], source[k]) for k in transferred), "Pretrained transfer incomplete")
-    return {"transferred_tensors": len(transferred), "class_head_shape_changes": skipped,
-            "all_compatible_weights_exact": True, "random_backbone_fallback": False}
+    require(
+        all(__import__("torch").equal(restored[k], source[k]) for k in transferred),
+        "Pretrained transfer incomplete",
+    )
+    return {
+        "transferred_tensors": len(transferred),
+        "class_head_shape_changes": skipped,
+        "all_compatible_weights_exact": True,
+        "random_backbone_fallback": False,
+    }
 
 
 def check_weights(c, model_id):
@@ -214,28 +294,48 @@ def evaluate_yolo(c, model, rows, fold, targets, folder, representatives, model_
     for row in rows:
         image_path = (fold["manifest"].parent / row["image_path"]).resolve()
         # Target masks/labels are loaded only AFTER prediction.
-        result = model.predict(str(image_path), imgsz=160, device="cpu", conf=.001,
-                               iou=.7, max_det=300, retina_masks=True, save=False,
-                               end2end=c["models"][model_id]["inference_end2end"], verbose=False)[0]
+        result = model.predict(
+            str(image_path),
+            imgsz=160,
+            device="cpu",
+            conf=0.001,
+            iou=0.7,
+            max_det=300,
+            retina_masks=True,
+            save=False,
+            end2end=c["models"][model_id]["inference_end2end"],
+            verbose=False,
+        )[0]
         instances = []
         if len(result.boxes):
-            require(result.masks is not None and len(result.masks.data) == len(result.boxes), "Missing native masks")
-            masks = result.masks.data.cpu().numpy() > .5
+            require(
+                result.masks is not None and len(result.masks.data) == len(result.boxes), "Missing native masks"
+            )
+            masks = result.masks.data.cpu().numpy() > 0.5
             require(masks.shape[1:] == (160, 160), "Mask geometry changed")
-            for mask, cls, score, box in zip(masks, result.boxes.cls.tolist(), result.boxes.conf.tolist(),
-                                            result.boxes.xyxy.tolist(), strict=True):
-                instances.append({"mask": mask, "class_id": int(cls), "confidence": float(score), "native_box": box})
+            for mask, cls, score, box in zip(
+                masks,
+                result.boxes.cls.tolist(),
+                result.boxes.conf.tolist(),
+                result.boxes.xyxy.tolist(),
+                strict=True,
+            ):
+                instances.append(
+                    {"mask": mask, "class_id": int(cls), "confidence": float(score), "native_box": box}
+                )
         instances.sort(key=lambda i: (-i["confidence"], i["class_id"]))
-        _, target, valid = common.load_supervision(row, fold["manifest"], targets[row["sample_id"]])
-        record = common.evaluate_instances(row, instances, target, valid)
+        _, target, valid = segmentation.load_supervision(row, fold["manifest"], targets[row["sample_id"]])
+        record = segmentation.evaluate_instances(row, instances, target, valid)
         # Preserve actual predicted-box IoU as a diagnostic too.
         for p, instance in zip(record["predictions"], instances, strict=True):
-            p["native_box_iou"] = common.box_iou(instance["native_box"], common.mask_box(target))
+            p["native_box_iou"] = segmentation.box_iou(instance["native_box"], segmentation.mask_box(target))
         records.append(record)
-        common.save_instances(folder / "masks" / f"{row['sample_id']}.npz", instances)
+        segmentation.save_instances(folder / "masks" / f"{row['sample_id']}.npz", instances)
         if row["sample_id"] in representatives:
-            common.save_visual(row, fold["manifest"], target, instances, folder / "visuals" / f"{row['sample_id']}.png")
-    common.validate_records(records, rows)
+            segmentation.save_visual(
+                row, fold["manifest"], target, instances, folder / "visuals" / f"{row['sample_id']}.png"
+            )
+    segmentation.validate_records(records, rows)
     write_json(folder / "predictions.json", records)
     return records
 
@@ -243,23 +343,31 @@ def evaluate_yolo(c, model, rows, fold, targets, folder, representatives, model_
 def verify_result(c, model_id):
     folder = OUT / "models" / model_id
     receipt = read_json(folder / "complete.json")
-    require(receipt["config_sha256"] == sha256(CONFIG) and receipt["sources"] == source_pins(), "Result provenance changed")
+    require(
+        receipt["config_sha256"] == sha256(CONFIG) and receipt["sources"] == source_pins(),
+        "Result provenance changed",
+    )
     for name, digest in receipt["artifacts"].items():
         require(sha256(folder / name) == digest, f"Result artifact changed: {name}")
-    folds, targets, _, _ = common.data_and_targets(c, assets=True)
+    folds, targets, _, _ = segmentation.data_and_targets(c, assets=True)
     stored = read_json(folder / "predictions.json")
     recomputed = []
     for fold in folds:
         fid = fold["info"]["fold_id"]
         for row in fold["val"]:
-            instances = common.load_instances(folder / fid / "masks" / f"{row['sample_id']}.npz")
-            _, target, valid = common.load_supervision(row, fold["manifest"], targets[row["sample_id"]])
-            recomputed.append(common.evaluate_instances(row, instances, target, valid))
-    common.validate_records(recomputed, folds[0]["rows"])
+            instances = segmentation.load_instances(folder / fid / "masks" / f"{row['sample_id']}.npz")
+            _, target, valid = segmentation.load_supervision(row, fold["manifest"], targets[row["sample_id"]])
+            recomputed.append(segmentation.evaluate_instances(row, instances, target, valid))
+    segmentation.validate_records(recomputed, folds[0]["rows"])
     # Ignore the optional native-box diagnostic when checking common geometry.
-    cleaned = [{**r, "predictions": [{k:v for k,v in p.items() if k != "native_box_iou"} for p in r["predictions"]]} for r in stored]
+    cleaned = [
+        {**r, "predictions": [{k: v for k, v in p.items() if k != "native_box_iou"} for p in r["predictions"]]}
+        for r in stored
+    ]
     require(recomputed == cleaned, "Saved masks fail to reproduce common evaluation")
-    require(common.grouped_metrics(recomputed, c) == read_json(folder / "metrics.json"), "Metrics changed")
+    require(
+        segmentation.grouped_metrics(recomputed, c) == read_json(folder / "metrics.json"), "Metrics changed"
+    )
     return read_json(folder / "metrics.json")
 
 
@@ -268,20 +376,37 @@ def comparison(c):
     for model_id in YOLO_MODELS:
         if (OUT / "models" / model_id / "complete.json").is_file():
             metrics[model_id] = verify_result(c, model_id)
-    rules = {k: common.safeguards(metrics["yolov8n"], v, c) for k,v in metrics.items() if k != "yolov8n"}
-    report = {"models": metrics, "guardrails": rules, "scientific_decision": "PENDING",
-              "rtmdet": "BLOCKED: isolated feasibility, validity integration and weight pin pending",
-              "claim_boundary": c["claim_boundary"], "automatically_selected_winner": None}
+    rules = {k: segmentation.safeguards(metrics["yolov8n"], v, c) for k, v in metrics.items() if k != "yolov8n"}
+    report = {
+        "models": metrics,
+        "guardrails": rules,
+        "scientific_decision": "PENDING",
+        "rtmdet": "BLOCKED: isolated feasibility, validity integration and weight pin pending",
+        "claim_boundary": c["claim_boundary"],
+        "automatically_selected_winner": None,
+    }
     write_json(OUT / "comparison.json", report)
-    lines = ["# Comparación de segmentación y daño", "", "Mismos edificios, fuentes y evaluación; prioridad: daños graves.", "",
-             "| Modelo | Macro F1 | Recall grave | Graves omitidos | Falsas alertas | Cobertura | IoU edificio | Dice |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    lines = [
+        "# Comparación de segmentación y daño",
+        "",
+        "Mismos edificios, fuentes y evaluación; prioridad: daños graves.",
+        "",
+        "| Modelo | Macro F1 | Recall grave | Graves omitidos | Falsas alertas | Cobertura | IoU edificio | Dice |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
     for key, value in metrics.items():
         p = value["pooled"]
-        lines.append(f"| {key} | {p['macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} | {p['ignore_aware_foreground_mean_iou']:.4f} | {p['ignore_aware_dice']:.4f} |")
-    lines += ["", f"Resultados nuevos completos: {len(metrics)-1}/3. RTMDet permanece bloqueado.",
-              "Sin ganador automático. Una semilla es una comparación preliminar; Laura sigue sellado.",
-              "Las máscaras se predicen dentro de recortes centrados en edificios; no se evalúa descubrimiento en imágenes completas.",
-              "comparison.json contiene clases, fuentes/eventos/modalidad, AP, calibración y salvaguardas.", ""]
+        lines.append(
+            f"| {key} | {p['macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} | {p['ignore_aware_foreground_mean_iou']:.4f} | {p['ignore_aware_dice']:.4f} |"
+        )
+    lines += [
+        "",
+        f"Resultados nuevos completos: {len(metrics) - 1}/3. RTMDet permanece bloqueado.",
+        "Sin ganador automático. Una semilla es una comparación preliminar; Laura sigue sellado.",
+        "Las máscaras se predicen dentro de recortes centrados en edificios; no se evalúa descubrimiento "
+        "en imágenes completas.",
+        "comparison.json contiene clases, fuentes/eventos/modalidad, AP, calibración y salvaguardas.",
+        "",
+    ]
     (OUT / "comparison_es.md").write_text("\n".join(lines))
     return OUT / "comparison_es.md"

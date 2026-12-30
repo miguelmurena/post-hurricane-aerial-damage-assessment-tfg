@@ -16,11 +16,13 @@ from uavdamage.experiments.yolo.confirmation.advisor_experiment import (
     validate_inputs,
 )
 
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
     PROTOCOL_VERSION,
     validate_profile,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_advisor_flips_timing.json"
@@ -172,7 +174,7 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
 
 
 def build_timing_config(candidate: dict[str, Any]) -> dict[str, Any]:
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     run.pop("completion", None)
     dataset = candidate["dataset"]
@@ -241,9 +243,9 @@ def validate_timing_config(
         "An unregistered Ultralytics augmentation entered timing",
     )
     require(run["phase11_augmentation"] == candidate["profile"], "Flips profile changed")
-    require(shared.augmentation_profile(run) == candidate["profile"], "Shared runner rejected flips")
+    require(yolo_baseline.augmentation_profile(run) == candidate["profile"], "Shared runner rejected flips")
     require(
-        shared.trainer_class_for_config(run).augmentation_profile == candidate["profile"],
+        yolo_baseline.trainer_class_for_config(run).augmentation_profile == candidate["profile"],
         "Trainer did not bind the flips profile",
     )
     require(run["phase11_candidate"]["model_metrics_prohibited"] is True, "Metrics were unlocked")
@@ -316,7 +318,7 @@ def run_timing(config_path: Path, candidate: dict[str, Any]) -> dict[str, Any]:
 
     # Consume the one-shot permission immediately before model loading.
     update_authorization_state(config_path, candidate, "TIMING_ATTEMPT_IN_PROGRESS", False)
-    training = shared.run_training(run, TIMING_ROOT, input_audit)
+    training = yolo_baseline.run_training(run, TIMING_ROOT, input_audit)
     require(training["model_metrics_extracted"] is False, "Shared runner extracted prohibited metrics")
     epoch_seconds = read_epoch_seconds_without_model_metrics(Path(training["results_csv"]))
     projected_minutes = epoch_seconds * 30.0 / 60.0

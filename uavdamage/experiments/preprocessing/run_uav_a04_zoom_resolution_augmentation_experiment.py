@@ -399,35 +399,34 @@ def screen_selection(
         if variant.variant_id == BASELINE_ID:
             continue
         primary = paired_row(paired, variant.variant_id, PRIMARY_METRIC)
-        major = paired_row(
-            paired, variant.variant_id, "equal_event_recall_major_damage"
-        )
-        destroyed = paired_row(
-            paired, variant.variant_id, "equal_event_recall_destroyed"
-        )
+        major = paired_row(paired, variant.variant_id, "equal_event_recall_major_damage")
+        destroyed = paired_row(paired, variant.variant_id, "equal_event_recall_destroyed")
         variant_checks = {
             "audit_passed": True,
             "positive_mean_macro_f1_difference": float(primary["mean"]) > 0,
             "wins_at_least_two_of_three_seeds": int(primary["paired_seed_wins"]) >= 2,
-            "major_recall_drop_within_5_points": float(major["mean"])
-            >= -RELEVANT_RECALL_DROP,
-            "destroyed_recall_drop_within_5_points": float(destroyed["mean"])
-            >= -RELEVANT_RECALL_DROP,
+            "major_recall_drop_within_5_points": float(major["mean"]) >= -RELEVANT_RECALL_DROP,
+            "destroyed_recall_drop_within_5_points": float(destroyed["mean"]) >= -RELEVANT_RECALL_DROP,
         }
         checks[variant.variant_id] = variant_checks
         if all(variant_checks.values()):
             eligible.append((variant.variant_id, float(primary["mean"])))
-    order = [*STANDALONE_IDS, "combined_zoom_5_resolution", "combined_zoom_10_resolution", "combined_zoom_20_resolution"]
+    order = [
+        *STANDALONE_IDS,
+        "combined_zoom_5_resolution",
+        "combined_zoom_10_resolution",
+        "combined_zoom_20_resolution",
+    ]
     eligible.sort(key=lambda item: (-item[1], order.index(item[0])))
     selected = eligible[0][0] if eligible else BASELINE_ID
     eligible_zoom = [
-        item for item in eligible if parse_variant(item[0]).uses_zoom and not parse_variant(item[0]).uses_resolution_degradation
+        item
+        for item in eligible
+        if parse_variant(item[0]).uses_zoom and not parse_variant(item[0]).uses_resolution_degradation
     ]
     resolution_eligible = any(item[0] == "resolution_75_100" for item in eligible)
     combined_variant = (
-        f"combined_{eligible_zoom[0][0]}_resolution"
-        if eligible_zoom and resolution_eligible
-        else None
+        f"combined_{eligible_zoom[0][0]}_resolution" if eligible_zoom and resolution_eligible else None
     )
     return {
         "decision": "CONTINUE" if eligible else "NO_AUGMENTATION_PROMOTION",
@@ -1023,6 +1022,7 @@ def _collect_predictions(
     evaluation_samples, predicted, probabilities, run_id, phase, variant, seed, args,
     evaluation_labels,
 ):
+    """Pair each evaluation sample with its predicted class and probabilities for reporting."""
     predictions: list[dict[str, Any]] = []
     for sample, prediction, probability in zip(
         evaluation_samples, predicted, probabilities
@@ -1926,15 +1926,19 @@ def plot_confusions(
 
 
 def _validate_artifacts(recomputed, initialization, leakage, payloads, args, state):
+    """Check saved evidence against the experiment protocol before reporting a decision."""
     checks = {
         "all_raw_probabilities_and_metrics_recomputed": all(row[0] for row in recomputed),
-        "maximum_metric_difference_within_tolerance": max(row[1] for row in recomputed) <= RECOMPUTATION_TOLERANCE,
+        "maximum_metric_difference_within_tolerance": max(row[1] for row in recomputed)
+        <= RECOMPUTATION_TOLERANCE,
         "paired_initialization": all(len(values) == 1 for values in initialization.values()),
         "leakage_audit_passed": leakage["status"] == "pass",
         "no_prohibited_group_overlap": all(int(value) == 0 for value in leakage["overlap_counts"].values()),
         "train_30_only": True,
         "evaluation_unaugmented": True,
-        "invalid_pixels_preserved": all(str(payload["run"]["invalid_pixels_preserved"]).lower() in {"true", "1"} for payload in payloads),
+        "invalid_pixels_preserved": all(
+            str(payload["run"]["invalid_pixels_preserved"]).lower() in {"true", "1"} for payload in payloads
+        ),
         "geometry_and_resolution_gates_enforced": True,
         "no_internal_test_official_test_or_final_event_reads": True,
     }
@@ -2085,7 +2089,8 @@ def run_finalize(args: argparse.Namespace) -> None:
             "The fixed development boundary covers four orthomosaics from Ian and Ida, not the untouched final event.",
             "The SmallDamageCNN is a controlled augmentation probe, not the final architecture.",
             "The released polygon is a safety proxy and not a perfect visible-building mask.",
-            "The fixed evaluation set occupies a narrow GSD range, so GSD evidence is source-level diagnostic rather than a broad operational stress test.",
+            "The fixed evaluation set occupies a narrow GSD range, so GSD evidence is source-level "
+            "diagnostic rather than a broad operational stress test.",
         ],
     }
     a01.atomic_json(args.output_dir / "summary.json", summary)

@@ -161,26 +161,34 @@ def validate_inputs(config: dict[str, Any]) -> tuple[list[dict[str, str]], dict[
     manifest_path = project_path(config["materialized_manifest"])
     dataset_yaml_path = project_path(config["dataset_yaml"])
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
-    require(summary["core_dataset_fingerprint_sha256"] == config["expected_dataset_sha256"], "Dataset fingerprint changed")
     require(
-        summary["effective_assignment_fingerprint_sha256"]
-        == config["expected_effective_assignment_sha256"],
+        summary["core_dataset_fingerprint_sha256"] == config["expected_dataset_sha256"],
+        "Dataset fingerprint changed",
+    )
+    require(
+        summary["effective_assignment_fingerprint_sha256"] == config["expected_effective_assignment_sha256"],
         "Effective assignment fingerprint changed",
     )
-    require(sha256_file(manifest_path) == config["expected_materialized_manifest_sha256"], "Materialized manifest changed")
+    require(
+        sha256_file(manifest_path) == config["expected_materialized_manifest_sha256"],
+        "Materialized manifest changed",
+    )
     require(all(summary["checks"].values()), "A phase-7 dataset check is no longer passing")
     rows = read_csv(manifest_path)
     counts = Counter(row["future_split"] for row in rows)
     expected = config["expected_counts"]
     require(len(rows) == expected["total"], "Unexpected materialized row count")
-    require(counts == {"TRAIN": expected["train"], "VALIDATION": expected["validation"]}, "Unexpected split counts")
+    require(
+        counts == {"TRAIN": expected["train"], "VALIDATION": expected["validation"]}, "Unexpected split counts"
+    )
     require(len({row["source_file"] for row in rows}) == expected["sources"], "Unexpected source count")
     validation_cells = {
-        (row["source_file"], row["class_id"])
-        for row in rows
-        if row["future_split"] == "VALIDATION"
+        (row["source_file"], row["class_id"]) for row in rows if row["future_split"] == "VALIDATION"
     }
-    require(len(validation_cells) == expected["validation_source_class_cells"], "Validation source/class cells changed")
+    require(
+        len(validation_cells) == expected["validation_source_class_cells"],
+        "Validation source/class cells changed",
+    )
     for row in rows:
         require(row["augmentation_applied"] == "False", "Augmented sample entered phase 9")
         require(row["dark_rgb_validity_used"] == "False", "Dark-RGB validity heuristic reappeared")
@@ -196,7 +204,9 @@ def validate_inputs(config: dict[str, Any]) -> tuple[list[dict[str, str]], dict[
     seal, rules = load_seal(project_path(config["final_event_seal"]))
     final_event_audit = audit_manifest(manifest_path, rules)
     dataset_yaml = yaml.safe_load(dataset_yaml_path.read_text(encoding="utf-8"))
-    require(Path(dataset_yaml["path"]).resolve() == dataset_yaml_path.parent.resolve(), "Dataset YAML root changed")
+    require(
+        Path(dataset_yaml["path"]).resolve() == dataset_yaml_path.parent.resolve(), "Dataset YAML root changed"
+    )
     require(dataset_yaml["names"] == CLASS_NAMES, "Dataset class map changed")
     require((dataset_yaml_path.parent / dataset_yaml["train"]).is_dir(), "Training image directory is missing")
     require((dataset_yaml_path.parent / dataset_yaml["val"]).is_dir(), "Validation image directory is missing")
@@ -433,23 +443,23 @@ def expected_checkpoints(run_dir: Path, epochs: int) -> list[Path]:
 def run_training(config: dict[str, Any], output_root: Path, input_audit: dict[str, Any]) -> dict[str, Any]:
     run_dir = output_root / "training" / config["training"]["run_name"]
     completion_path = output_root / "training_complete.json"
-    model_metrics_prohibited = bool(
-        config.get("phase11_candidate", {}).get("model_metrics_prohibited", False)
-    )
+    model_metrics_prohibited = bool(config.get("phase11_candidate", {}).get("model_metrics_prohibited", False))
     if completion_path.is_file():
         completion = json.loads(completion_path.read_text(encoding="utf-8"))
         require(completion["status"] == "PASS", "Existing training completion record did not pass")
-        require(Path(completion["run_directory"]).resolve() == run_dir.resolve(), "Existing run directory changed")
+        require(
+            Path(completion["run_directory"]).resolve() == run_dir.resolve(), "Existing run directory changed"
+        )
         if model_metrics_prohibited:
-            result_epoch_count_without_model_metrics(
-                run_dir / "results.csv", config["training"]["epochs"]
-            )
+            result_epoch_count_without_model_metrics(run_dir / "results.csv", config["training"]["epochs"])
         else:
             normalized_results(run_dir / "results.csv", config["training"]["epochs"])
-        require(all(path.is_file() for path in expected_checkpoints(run_dir, config["training"]["epochs"])), "An epoch checkpoint is missing")
+        require(
+            all(path.is_file() for path in expected_checkpoints(run_dir, config["training"]["epochs"])),
+            "An epoch checkpoint is missing",
+        )
         print(
-            f"REUSE completed phase-{config['phase']} training for "
-            f"{config['experiment_id']}",
+            f"REUSE completed phase-{config['phase']} training for {config['experiment_id']}",
             flush=True,
         )
         return completion
@@ -484,13 +494,9 @@ def run_training(config: dict[str, Any], output_root: Path, input_audit: dict[st
     require(actual_run_dir.resolve() == run_dir.resolve(), "Unexpected Ultralytics output directory")
     results_path = run_dir / "results.csv"
     if model_metrics_prohibited:
-        epochs_completed = result_epoch_count_without_model_metrics(
-            results_path, config["training"]["epochs"]
-        )
+        epochs_completed = result_epoch_count_without_model_metrics(results_path, config["training"]["epochs"])
     else:
-        epochs_completed = len(
-            normalized_results(results_path, config["training"]["epochs"])
-        )
+        epochs_completed = len(normalized_results(results_path, config["training"]["epochs"]))
     epoch_checkpoints = expected_checkpoints(run_dir, config["training"]["epochs"])
     require(all(path.is_file() for path in epoch_checkpoints), "Every-epoch checkpoint requirement failed")
     require((run_dir / "weights" / "last.pt").is_file(), "Missing last.pt")
@@ -561,9 +567,7 @@ def parse_yolo_polygon(path: Path, input_size: int) -> tuple[int, np.ndarray]:
     return class_id, np.asarray(image, dtype=bool)
 
 
-def prepare_evaluation_targets(
-    config: dict[str, Any], output_root: Path
-) -> tuple[Path, dict[str, Any]]:
+def prepare_evaluation_targets(config: dict[str, Any], output_root: Path) -> tuple[Path, dict[str, Any]]:
     target_config = config["evaluation"]["target_rasterization"]
     reference_root_value = target_config.get("reference_root")
     if reference_root_value is not None:
@@ -573,7 +577,10 @@ def prepare_evaluation_targets(
         summary = json.loads(reference_summary_path.read_text(encoding="utf-8"))
         expected_count = int(target_config["expected_validation_masks"])
         require(summary["status"] == "PASS", "Reference target rasterization did not pass")
-        require(summary["pillow"] == target_config["required_pillow_version"], "Reference target Pillow version changed")
+        require(
+            summary["pillow"] == target_config["required_pillow_version"],
+            "Reference target Pillow version changed",
+        )
         require(summary["mask_count"] == expected_count, "Reference target mask count changed")
         require(summary["exact_manifest_pixel_counts"] is True, "Reference target pixel counts were not exact")
         require(
@@ -663,7 +670,11 @@ def box_iou(first: Iterable[float], second: Iterable[float]) -> float:
     intersection = intersection_width * intersection_height
     first_area = max(0.0, left[2] - left[0]) * max(0.0, left[3] - left[1])
     second_area = max(0.0, right[2] - right[0]) * max(0.0, right[3] - right[1])
-    return float(intersection / (first_area + second_area - intersection)) if first_area + second_area - intersection else 0.0
+    return (
+        float(intersection / (first_area + second_area - intersection))
+        if first_area + second_area - intersection
+        else 0.0
+    )
 
 
 def mask_statistics(predicted: np.ndarray, target: np.ndarray, validity: np.ndarray) -> dict[str, float | int]:
@@ -1107,7 +1118,9 @@ def sanitized_summary(full: dict[str, Any]) -> dict[str, Any]:
             key: {
                 "target_count": value["target_count"],
                 "macro_f1": value["damage_and_ignore_aware_segmentation"]["macro_f1"],
-                "combined_major_destroyed_recall": value["damage_and_ignore_aware_segmentation"]["combined_major_destroyed_recall"],
+                "combined_major_destroyed_recall": value["damage_and_ignore_aware_segmentation"][
+                    "combined_major_destroyed_recall"
+                ],
                 "building_coverage": value["damage_and_ignore_aware_segmentation"]["building_coverage"],
                 "ignore_aware_mask_map50_95": value["ignore_aware_mask_detection"]["map50_95"],
             }
@@ -1117,7 +1130,9 @@ def sanitized_summary(full: dict[str, Any]) -> dict[str, Any]:
             key: {
                 "target_count": value["target_count"],
                 "macro_f1": value["damage_and_ignore_aware_segmentation"]["macro_f1"],
-                "combined_major_destroyed_recall": value["damage_and_ignore_aware_segmentation"]["combined_major_destroyed_recall"],
+                "combined_major_destroyed_recall": value["damage_and_ignore_aware_segmentation"][
+                    "combined_major_destroyed_recall"
+                ],
                 "building_coverage": value["damage_and_ignore_aware_segmentation"]["building_coverage"],
                 "ignore_aware_mask_map50_95": value["ignore_aware_mask_detection"]["map50_95"],
             }
@@ -1136,6 +1151,7 @@ def sanitized_summary(full: dict[str, Any]) -> dict[str, Any]:
 
 
 def _load_validation_images(all_rows, config, output_root):
+    """Resolve validation images and write the list used for checkpoint evaluation."""
     validation_rows = sorted(
         (row for row in all_rows if row["future_split"] == "VALIDATION"),
         key=lambda row: row["sample_id"],
@@ -1211,6 +1227,7 @@ def _export_evaluation_metrics(
     output_root, selection_rows, epoch_ap_rows, samples, dangerous_rows, damage_metrics,
     results, config,
 ):
+    """Save selection, error and confusion tables alongside the evaluation plots."""
     local_selection_path = output_root / "checkpoint_threshold_selection.csv"
     local_ap_path = output_root / "epoch_ap_metrics.csv"
     write_csv(local_selection_path, selection_rows)
@@ -1250,6 +1267,7 @@ def _export_evaluation_metrics(
 
 
 def _describe_augmentation(run_dir, selected_epoch, results, config, training):
+    """Extract the selected checkpoint and the evidence for its training augmentation settings."""
     selected_checkpoint = run_dir / "weights" / f"epoch{selected_epoch - 1}.pt"
     selected_ultralytics = results[selected_epoch - 1]
     phase11_profile = augmentation_profile(config)
@@ -1297,6 +1315,7 @@ def _write_evaluation_report(
     config, full_summary, selection_rows, epoch_ap_rows, confusion_rows, dangerous_rows,
     selected_epoch, selected_threshold,
 ):
+    """Write the selected checkpoint's metrics and severe error summaries to the report directory."""
     report_root = project_path(config["sanitized_report_root"])
     report_root.mkdir(parents=True, exist_ok=True)
     write_json(report_root / "summary.json", sanitized_summary(full_summary))
@@ -1458,11 +1477,15 @@ def run_evaluation(
             "Validation is within the five known sources; different buildings from the same orthomosaic deliberately occur in train and validation.",
             "Centered one-building crops do not demonstrate free detection over a complete orthomosaic.",
             f"Hurricane Laura remained sealed and was not read; definitive cross-hurricane generalization is not evaluated in phase {config['phase']}.",
-            "Hurricane Idalia has one destroyed validation building and no destroyed training building, so its destroyed-class estimate is unstable.",
-            "Checkpoint and threshold selection use development validation, so the selected validation metrics are optimistic and not a final unbiased estimate.",
+            "Hurricane Idalia has one destroyed validation building and no destroyed training building, "
+            "so its destroyed-class estimate is unstable.",
+            "Checkpoint and threshold selection use development validation, so the selected validation "
+            "metrics are optimistic and not a final unbiased estimate.",
             "The calibration result is a detection-confidence diagnostic, not full four-class probability calibration.",
-            "The reported component-sum curves are sums of Ultralytics' four reported loss components, not a separately optimized loss scalar.",
-            "Evaluation target masks use the exact Pillow 9.0.1 polygon rasterizer from phase 7 because Pillow 12.3.0 changes 18 polygon boundaries by one to four pixels.",
+            "The reported component-sum curves are sums of Ultralytics' four reported loss components, "
+            "not a separately optimized loss scalar.",
+            "Evaluation target masks use the exact Pillow 9.0.1 polygon rasterizer from phase 7 because "
+            "Pillow 12.3.0 changes 18 polygon boundaries by one to four pixels.",
         ],
     }
     if "phase11_screen" in config:

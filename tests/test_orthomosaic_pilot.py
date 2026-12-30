@@ -13,6 +13,18 @@ from uavdamage.experiments.yolo.orthomosaic.orthomosaic_trainer import ValidityS
 
 
 class PilotIsolationTests(unittest.TestCase):
+    def test_console_labels_preserve_registered_identifiers_and_spanish_progress(self):
+        self.assertEqual(pilot.BRIGHTNESS.scope, "for R160 + flips + brightness")
+        self.assertEqual(pilot.SHADOW.scope, "for R160 + shadows")
+        self.assertEqual(pilot.SHADOW.condition, "shadow10_25")
+        self.assertEqual(pilot.BOOTSTRAP.next_runs, "the other twenty runs")
+        state = {"status": "PAUSED_BUDGET", "runs": {"fold_01": "COMPLETE"}}
+        with tempfile.TemporaryDirectory() as folder:
+            pilot.write_progress(pilot.SHADOW, Path(folder), state)
+            report = (Path(folder) / "estado_es.md").read_text(encoding="utf-8")
+        self.assertIn("R160 + sombras", report)
+        self.assertIn("| fold_01 | COMPLETE |", report)
+
     def test_other_pilot_cannot_overwrite_active_handoff(self):
         for active, other in ((flips, shadow), (shadow, flips)):
             with self.subTest(active=active.CONDITION), tempfile.TemporaryDirectory() as folder:
@@ -20,7 +32,7 @@ class PilotIsolationTests(unittest.TestCase):
                 path = root / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json"
                 pilot.write_json(path, {"current_review_gate": {"candidate": active.PILOT.experiment_id}})
                 original = path.read_bytes()
-                with self.assertRaisesRegex(ValueError, "candidato activo"):
+                with self.assertRaisesRegex(ValueError, "active candidate"):
                     pilot.synchronize_local_state(other.PILOT, root, root / "state.json", {"status": "READY"})
                 self.assertEqual(path.read_bytes(), original)
 

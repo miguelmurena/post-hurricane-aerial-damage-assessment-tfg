@@ -14,7 +14,9 @@ STATE = OUTPUT / "execution_state.json"
 
 
 def check_authorization(rt, config, state):
-    gate = rt.read_json(ROOT / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json")["current_review_gate"]
+    gate = rt.read_json(ROOT / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json")[
+        "current_review_gate"
+    ]
     rt.require(gate["candidate"] == config["experiment_id"], "Active authorization changed")
     if any(s == "NOT_STARTED" for s in state["runs"].values()):
         rt.require(gate["training_authorized"] is True, "Training authorization is not active")
@@ -30,8 +32,13 @@ def update_brightness_state(current, progress, statuses):
     progress["next_action"] = current["current_review_gate"]["required_action"]
 
 
-command = PilotCommand(sys.modules[__name__], PILOT, "uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_runtime", check_authorization,
-                       update_handoff=update_brightness_state)
+command = PilotCommand(
+    sys.modules[__name__],
+    PILOT,
+    "uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_runtime",
+    check_authorization,
+    update_handoff=update_brightness_state,
+)
 load_runtime = command.load_runtime
 synchronize_local_state = command.synchronize_local_state
 write_progress = command.write_progress

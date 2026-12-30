@@ -130,7 +130,13 @@ def run_repeat(config_path: Path, audit_root: Path, repeat_number: int) -> dict[
     print(f"START CPU repeat {repeat_number}/2", flush=True)
     with log_path.open("w", encoding="utf-8") as log_handle:
         completed = subprocess.run(
-            [sys.executable, "-m", "uavdamage.experiments.yolo.run_yolov8_uav_phase8_smoke_test", "--config", str(config_path)],
+            [
+                sys.executable,
+                "-m",
+                "uavdamage.experiments.yolo.run_yolov8_uav_phase8_smoke_test",
+                "--config",
+                str(config_path),
+            ],
             cwd=ROOT,
             env=environment,
             stdout=log_handle,
@@ -285,8 +291,10 @@ def main() -> None:
             "repeat_2_log": str(audit_root / "repeat_2.log"),
         },
         "limitations": [
-            "Two identical one-epoch subset runs provide direct local evidence but do not prove repeatability for every future machine or software version.",
-            "The 30-epoch timing projection scales batch times from the 115-building technical subset and remains approximate.",
+            "Two identical one-epoch subset runs provide direct local evidence but do not prove "
+            "repeatability for every future machine or software version.",
+            "The 30-epoch timing projection scales batch times from the 115-building technical subset "
+            "and remains approximate.",
             "No model-quality conclusion or model-selection decision may use these one-epoch metrics.",
         ],
     }

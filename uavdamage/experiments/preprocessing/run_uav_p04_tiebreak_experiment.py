@@ -1121,6 +1121,7 @@ def validate_artifacts(
 
 
 def _validate_inputs(args):
+    """Check that the expected source files and annotations are present and match the protocol."""
     torch.set_num_threads(max(1, min(4, torch.get_num_threads())))
 
     image_paths = {
@@ -1169,6 +1170,7 @@ def _validate_inputs(args):
 
 
 def _select_eligible_samples(args, image_paths):
+    """Apply the validity criteria and retain the selection evidence for the leakage audit."""
     train_samples, _ = load_fixed_training_samples(args.source_manifest, args.data_root)
     evaluation_candidates = load_evaluation_candidates(args.data_root)
     all_alpha_fractions = calculate_alpha_invalid_fractions(
@@ -1212,6 +1214,7 @@ def _configure_training(
     args, seeds, train_samples, train_counts, evaluation_candidates,
     rejected_evaluation_candidates, evaluation_samples, evaluation_counts, image_paths,
 ):
+    """Build the model settings and persist the protocol used to interpret the results."""
     config = base.ExperimentConfig(
         input_size=args.input_size,
         epochs=1 if args.smoke_test else args.epochs,

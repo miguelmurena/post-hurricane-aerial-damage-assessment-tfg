@@ -52,10 +52,16 @@ def aggregate(config, prep, audit, schedules, references, guard=lambda: None):
         lines.append(f"| {title} | {a['class_metrics'][label]['recall']:.5f} | {b['class_metrics'][label]['recall']:.5f} |")
     verdict = "Cumple" if comparison["pilot_screen"].startswith("PASS") else "No cumple"
     lines.extend(["", f"**{verdict} los criterios del piloto individual.** Decisión del experimento completo: PENDING.", "",
-                  "Se aplica la regla fijada antes del piloto: mejora de recall binario grave, macro F1 medio por zona con caída máxima de 0,01 absoluto y salvaguardas de recall por categoría/zona.", "",
-                  "Este piloto no mide todavía el beneficio de combinar tres modelos. No permite aceptar ni rechazar por sí solo esa hipótesis. No se cambiarán las muestras, los miembros o la fusión según estos resultados.", "",
-                  "Quedan veinte entrenamientos del plan, que se lanzarán en bloques separados. Este comando no los inicia.", "",
-                  "[Informe completo y métricas por zona/evento](summary.json). [Validación](validation.json). [Las mismas 50 imágenes](comparacion_visual.html).", ""])
+                  "Se aplica la regla fijada antes del piloto: mejora de recall binario grave, macro F1 "
+                  "medio por zona con caída máxima de 0,01 absoluto y salvaguardas de recall por "
+                  "categoría/zona.", "",
+                  "Este piloto no mide todavía el beneficio de combinar tres modelos. No permite aceptar "
+                  "ni rechazar por sí solo esa hipótesis. No se cambiarán las muestras, los miembros o "
+                  "la fusión según estos resultados.", "",
+                  "Quedan veinte entrenamientos del plan, que se lanzarán en bloques separados. Este "
+                  "comando no los inicia.", "",
+                  "[Informe completo y métricas por zona/evento](summary.json). "
+                  "[Validación](validation.json). [Las mismas 50 imágenes](comparacion_visual.html).", ""])
     (OUTPUT / "resultado_es.md").write_text("\n".join(lines))
     record_completion(result)
     return result
@@ -66,7 +72,10 @@ def record_completion(result):
     marker = rt.PILOT.completion_marker
     original = registry.read_text()
     if marker not in original:
-        registry.write_text(original + f"\n\n{marker}\n## Bootstrap individual seed17 pilot completion\n\n"
-                            f"Five trainings and fixed evaluations completed; 3,242 paired OOF buildings and 6,672 optimizer updates verified. Individual pilot screen: `{result['pilot_screen']}`. "
-                            "Overall scientific decision remains PENDING: the three-member ensembles and remaining twenty trainings have not been evaluated by this block. "
-                            "See the ignored local bootstrap pilot summary and execution state. No external or final-event access.\n")
+        registry.write_text(
+            original + f"\n\n{marker}\n## Bootstrap individual seed17 pilot completion\n\n"
+            f"Five trainings and fixed evaluations completed; 3,242 paired OOF buildings and 6,672 optimizer updates verified. Individual pilot screen: `{result['pilot_screen']}`. "
+            "Overall scientific decision remains PENDING: the three-member ensembles and remaining "
+            "twenty trainings have not been evaluated by this block. "
+            "See the ignored local bootstrap pilot summary and execution state. No external or final-event access.\n"
+        )

@@ -12,7 +12,9 @@ from typing import Any, Mapping, Sequence
 
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11 import audit_yolov8_uav_phase11_p06_combo_m10_r160 as audit
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_combo_m10_r160.json"
@@ -135,9 +137,9 @@ def build_run_config(config: dict[str, Any], seed: int) -> dict[str, Any]:
 
 def validate_run(config: dict[str, Any], seed: int):
     run = build_run_config(config, seed)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(input_audit["total"] == 3242, "Full population not used")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["zero_augmentation"], "Augmentation entered the run")
@@ -349,7 +351,7 @@ def aggregate_three_seeds() -> dict[str, Any]:
         "final_event": {"name": "Hurricane Laura", "status": "SEALED", "references": 0, "source_reads": 0},
         "next_gate": "RETURN_THE_RESULTS_PACKAGE_TO_MIGUEL_FOR_REVIEW",
     }
-    shared.write_json(REPORT_ROOT / "three_seed_comparison_and_interaction.json", result)
+    yolo_baseline.write_json(REPORT_ROOT / "three_seed_comparison_and_interaction.json", result)
     return result
 
 
@@ -386,10 +388,10 @@ def run_seed(config_path: Path, config: dict[str, Any], seed: int, stage: str) -
 
     output_root = project_path(run["output_root"])
     output_root.mkdir(parents=True, exist_ok=True)
-    shared.write_json(output_root / "resolved_combo_config.json", run)
-    shared.write_json(output_root / "input_audit.json", input_audit)
-    shared.write_json(output_root / "environment.json", environment)
-    shared.write_json(output_root / "authorization_snapshot.json", config["authorization"])
+    yolo_baseline.write_json(output_root / "resolved_combo_config.json", run)
+    yolo_baseline.write_json(output_root / "input_audit.json", input_audit)
+    yolo_baseline.write_json(output_root / "environment.json", environment)
+    yolo_baseline.write_json(output_root / "authorization_snapshot.json", config["authorization"])
     existing_summary = output_root / "summary.json"
     if existing_summary.is_file():
         summary = json.loads(existing_summary.read_text(encoding="utf-8"))
@@ -397,20 +399,20 @@ def run_seed(config_path: Path, config: dict[str, Any], seed: int, stage: str) -
     else:
         training = completed_training(output_root)
         if training is None:
-            training = shared.run_training(run, output_root, input_audit)
+            training = yolo_baseline.run_training(run, output_root, input_audit)
         if stage == "train":
             return training
-        summary = shared.run_evaluation(run, output_root, rows, input_audit, training)
+        summary = yolo_baseline.run_evaluation(run, output_root, rows, input_audit, training)
         summary["phase11_candidate"] = copy.deepcopy(run["phase11_candidate"])
-        shared.write_json(output_root / "summary.json", summary)
+        yolo_baseline.write_json(output_root / "summary.json", summary)
 
     if stage == "train":
         return completed_training(output_root) or {"status": "PASS"}
     report_root = project_path(run["sanitized_report_root"])
-    sanitized = shared.sanitized_summary(summary)
-    shared.write_json(report_root / "summary.json", sanitized)
+    sanitized = yolo_baseline.sanitized_summary(summary)
+    yolo_baseline.write_json(report_root / "summary.json", sanitized)
     comparison = seed_comparison(seed, sanitized)
-    shared.write_json(report_root / f"comparison_to_r160_seed{seed}.json", comparison)
+    yolo_baseline.write_json(report_root / f"comparison_to_r160_seed{seed}.json", comparison)
     record_completed_seed(config_path, config, seed)
     if seed == 43:
         return aggregate_three_seeds()
@@ -434,7 +436,20 @@ def main() -> None:
         require(args.seed is not None, "A seed is required: --seed 17, 29 or 43")
         result = run_seed(args.config, config, args.seed, args.stage)
     print("M10_R160_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps({"status": result.get("status", "PASS"), "candidate_id": CANDIDATE_ID, "stage": args.stage, "seed": args.seed, "keep_allowed": False, "next_gate": result.get("next_gate", "CONTINUE_AUTHORIZED_SEQUENCE")}, indent=2, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "status": result.get("status", "PASS"),
+                "candidate_id": CANDIDATE_ID,
+                "stage": args.stage,
+                "seed": args.seed,
+                "keep_allowed": False,
+                "next_gate": result.get("next_gate", "CONTINUE_AUTHORIZED_SEQUENCE"),
+            },
+            indent=2,
+            sort_keys=True,
+        )
+    )
     print("M10_R160_SCIENTIFIC_HANDOFF_END")
 
 

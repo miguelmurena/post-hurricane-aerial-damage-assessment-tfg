@@ -938,17 +938,26 @@ def select_visual_samples(rows: Sequence[dict[str, Any]], limit: int = 8) -> lis
         (
             "moderate_loss",
             lambda row: 0.01 < row["corrected_outside_0pct_fraction"] <= 0.10,
-            lambda row: (-row["corrected_outside_0pct_fraction"], deterministic_score(row["sample_id"], "moderate")),
+            lambda row: (
+                -row["corrected_outside_0pct_fraction"],
+                deterministic_score(row["sample_id"], "moderate"),
+            ),
         ),
         (
             "severe_loss",
             lambda row: row["corrected_outside_0pct_fraction"] > 0.10,
-            lambda row: (-row["corrected_outside_0pct_fraction"], deterministic_score(row["sample_id"], "severe")),
+            lambda row: (
+                -row["corrected_outside_0pct_fraction"],
+                deterministic_score(row["sample_id"], "severe"),
+            ),
         ),
         (
             "five_percent_sufficient",
             lambda row: row["affected_gt_1pct"] and row["recovered_5pct_ge_99pct"],
-            lambda row: (-row["corrected_outside_0pct_fraction"], deterministic_score(row["sample_id"], "five")),
+            lambda row: (
+                -row["corrected_outside_0pct_fraction"],
+                deterministic_score(row["sample_id"], "five"),
+            ),
         ),
         (
             "ten_percent_needed",
@@ -958,7 +967,10 @@ def select_visual_samples(rows: Sequence[dict[str, Any]], limit: int = 8) -> lis
         (
             "ten_percent_insufficient",
             lambda row: not row["recovered_10pct_ge_99pct"],
-            lambda row: (-row["corrected_outside_0pct_fraction"], deterministic_score(row["sample_id"], "insufficient")),
+            lambda row: (
+                -row["corrected_outside_0pct_fraction"],
+                deterministic_score(row["sample_id"], "insufficient"),
+            ),
         ),
     ]
     selected: list[dict[str, Any]] = []
@@ -981,9 +993,7 @@ def select_visual_samples(rows: Sequence[dict[str, Any]], limit: int = 8) -> lis
     )
     while len(selected) < limit and remaining:
         preferred = [
-            row
-            for row in remaining
-            if row["event"] in uncovered_events or row["label"] in uncovered_labels
+            row for row in remaining if row["event"] in uncovered_events or row["label"] in uncovered_labels
         ]
         chosen = preferred[0] if preferred else remaining[0]
         selected.append({**chosen, "selection_reason": "event_class_coverage"})
@@ -1291,6 +1301,7 @@ def _write_summary(
     buffer_selection, summary_rows, leakage_audit, artifact_validation, visual_comparison,
     metric_figure, visual_rows, start, args,
 ):
+    """Persist the experiment decision together with the evidence needed to interpret it."""
     summary = {
         "experiment_id": EXPERIMENT_ID,
         "created_date": CREATED_DATE,
@@ -1350,9 +1361,12 @@ def _write_summary(
         },
         "limitations": [
             "The main audit contains 207 buildings from two orthomosaics and two events.",
-            "Adjustment JSON files contain spatial vectors but no building IDs; direct availability is determined by a two-pixel polygon-distance tolerance.",
-            "Polygon IoU is a deterministic 4x supersampled approximation; containment and area use continuous polygon geometry.",
-            "The manually curated correction vectors are development references and are not automatically available for a new disaster orthomosaic.",
+            "Adjustment JSON files contain spatial vectors but no building IDs; direct availability is "
+            "determined by a two-pixel polygon-distance tolerance.",
+            "Polygon IoU is a deterministic 4x supersampled approximation; containment and area use "
+            "continuous polygon geometry.",
+            "The manually curated correction vectors are development references and are not "
+            "automatically available for a new disaster orthomosaic.",
             "Classifier evidence is intentionally absent until the material-problem gate is reviewed.",
         ],
     }

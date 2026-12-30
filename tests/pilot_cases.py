@@ -78,9 +78,9 @@ class OrchestrationTests:
         self.assertEqual(driver.next_run_action("NOT_STARTED", False), "TRAIN")
         for status in ("TRAINING", "TRAINED", "EVALUATING", "COMPLETE"):
             self.assertEqual(driver.next_run_action(status, True), "REUSE_TRAINING")
-            with self.assertRaisesRegex(ValueError, "No se reanudará"):
+            with self.assertRaisesRegex(ValueError, "No automatic resume"):
                 driver.next_run_action(status, False)
-        with self.assertRaisesRegex(ValueError, "sin estado registrado"):
+        with self.assertRaisesRegex(ValueError, "without a state record"):
             driver.next_run_action("NOT_STARTED", True)
 
     def exercise(self, scenario):
@@ -145,7 +145,7 @@ class OrchestrationTests:
                 elif scenario in {"failure", "during_training"}:
                     self.assertEqual(events, [("train", "fold0"), ("train", "fold1")])
                     self.assertEqual(state["runs"]["fold1"], "TRAINING")
-                    with self.assertRaisesRegex(ValueError, "No se reanudará"):
+                    with self.assertRaisesRegex(ValueError, "No automatic resume"):
                         driver.execute(*args, driver.Deadline(1000., lambda: 0.))
                     self.assertEqual(len(events), 2)
                 elif scenario == "admission":

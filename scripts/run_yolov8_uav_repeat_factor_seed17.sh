@@ -3,7 +3,7 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 if [[ ! -x .venv/bin/python ]]; then
-  echo "No se encuentra el entorno local .venv. No se instalará nada automáticamente." >&2
+  echo "Local .venv missing. Nothing will be installed automatically." >&2
   exit 1
 fi
 log_dir="outputs/local_context/yolov8_uav_repeat_factor_seed17/logs"
@@ -12,10 +12,10 @@ log_path="$log_dir/terminal_$(date +%Y%m%d_%H%M%S)_$$.log"
 export PYTHONUNBUFFERED=1
 export YOLO_OFFLINE=true
 export YOLO_AUTOINSTALL=false
-echo "Se ejecutarán cinco entrenamientos consecutivos y su evaluación."
-echo "Duración orientativa: unas 4 h 30 min de entrenamiento, más comprobaciones y evaluación."
-echo "Deja esta terminal abierta y el Mac conectado a la corriente, con la tapa abierta."
-echo "Registro: $PWD/$log_path"
+echo "Five consecutive training runs followed by evaluation."
+echo "Estimated training time: about 4 hours 30 minutes, plus checks and evaluation."
+echo "Keep this terminal open and the Mac plugged in with its lid open."
+echo "Log: $PWD/$log_path"
 if [[ -x /usr/bin/caffeinate ]]; then
   /usr/bin/caffeinate -i .venv/bin/python -m scripts.run_yolov8_uav_repeat_factor_seed17 --execute 2>&1 | tee "$log_path"
 else

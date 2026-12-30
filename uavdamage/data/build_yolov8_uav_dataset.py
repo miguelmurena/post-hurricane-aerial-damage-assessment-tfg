@@ -962,9 +962,7 @@ def write_visual_review(
         2: (243, 156, 18),
         3: (231, 76, 60),
     }
-    rows_by_cell = {
-        (str(row["source_file"]), str(row["label"])): row for row in selected
-    }
+    rows_by_cell = {(str(row["source_file"]), str(row["label"])): row for row in selected}
     review_rows: list[dict[str, Any]] = []
     scale = 3
     image_size = int(config["materialization"]["input_size"]) * scale
@@ -980,16 +978,39 @@ def write_visual_review(
     draw = ImageDraw.Draw(sheet)
     font = ImageFont.load_default()
     draw.text((12, 10), "YOLOv8 UAV phase 7 - deterministic validation examples", fill="black", font=font)
-    draw.text((12, 30), "Colored fill/outline: target mask | yellow: derived box | magenta: alpha-invalid target pixels", fill="black", font=font)
-    draw.text((12, 50), "One VALIDATION example per source/class; selected closest to the cell's median crop area.", fill="black", font=font)
-    draw.text((12, 70), "Review question: does each polygon follow the intended building without an obvious empty, displaced, or malformed target?", fill="black", font=font)
+    draw.text(
+        (12, 30),
+        "Colored fill/outline: target mask | yellow: derived box | magenta: alpha-invalid target pixels",
+        fill="black",
+        font=font,
+    )
+    draw.text(
+        (12, 50),
+        "One VALIDATION example per source/class; selected closest to the cell's median crop area.",
+        fill="black",
+        font=font,
+    )
+    draw.text(
+        (12, 70),
+        "Review question: does each polygon follow the intended building without an obvious empty, "
+        "displaced, or malformed target?",
+        fill="black",
+        font=font,
+    )
     for column, class_spec in enumerate(config["classes"]):
         x_value = row_header_width + column * tile_width + 10
-        draw.text((x_value, 96), f"{class_spec['id']} - {class_spec['name']}", fill=class_colors[class_spec["id"]], font=font)
+        draw.text(
+            (x_value, 96),
+            f"{class_spec['id']} - {class_spec['name']}",
+            fill=class_colors[class_spec["id"]],
+            font=font,
+        )
     for row_index, source_file in enumerate(sources):
         y_value = title_height + row_index * tile_height
         source_short = source_file.removesuffix(".geo.tif")
-        draw.multiline_text((12, y_value + 20), source_short.replace("-", "-\n", 1), fill="black", font=font, spacing=3)
+        draw.multiline_text(
+            (12, y_value + 20), source_short.replace("-", "-\n", 1), fill="black", font=font, spacing=3
+        )
         for column, class_spec in enumerate(config["classes"]):
             row = rows_by_cell[(source_file, class_spec["name"])]
             overlay = overlay_sample(output_root, row, class_colors, scale=scale)
@@ -1027,16 +1048,19 @@ def write_visual_review(
     return sheet_path, manifest_path
 
 
-def verify_sources(
-    data_root: Path, source_specs: Sequence[Mapping[str, Any]]
-) -> list[dict[str, Any]]:
+def verify_sources(data_root: Path, source_specs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     for source_spec in source_specs:
         path = data_root / str(source_spec["imagery_path"])
         _require(path.is_file(), f"Approved imagery is missing: {source_spec['imagery_path']}")
-        _require(path.stat().st_size == int(source_spec["imagery_size_bytes"]), f"Source size changed: {source_spec['orthomosaic']}")
+        _require(
+            path.stat().st_size == int(source_spec["imagery_size_bytes"]),
+            f"Source size changed: {source_spec['orthomosaic']}",
+        )
         actual_hash = sha256_file(path)
-        _require(actual_hash == source_spec["imagery_sha256"], f"Source hash changed: {source_spec['orthomosaic']}")
+        _require(
+            actual_hash == source_spec["imagery_sha256"], f"Source hash changed: {source_spec['orthomosaic']}"
+        )
         results.append(
             {
                 "source_file": source_spec["orthomosaic"],
@@ -1051,6 +1075,7 @@ def verify_sources(
 
 
 def _materialize_source_rows(role_rows, source_specs, data_root, config, work_root):
+    """Render samples by source and return exclusions separately from the retained rows."""
     materialized: list[dict[str, Any]] = []
     exclusions: list[dict[str, Any]] = []
     rows_by_source_role: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
@@ -1138,6 +1163,7 @@ def _audit_materialized_files(work_root, materialized, config, manifest_path, ex
 
 
 def _load_frozen_inputs(config, data_root):
+    """Verify the frozen split and source files before materializing any crops."""
     freeze_config = load_freeze_config(Path(config["split_freeze_config"]))
     freeze_audit = audit_split(freeze_config)
     _require(freeze_audit["status"] == "FROZEN", "Phase-6 split is not frozen")
@@ -1313,15 +1339,22 @@ def build_dataset(
                 "selection_rule": config["visual_review"]["selection_rule"],
                 "contact_sheet": sheet_path.relative_to(work_root).as_posix(),
                 "manifest": review_manifest_path.relative_to(work_root).as_posix(),
-                "approval_question": "Confirm that each overlay follows the intended building and that no target is empty, displaced, or malformed.",
+                "approval_question": (
+                    "Confirm that each overlay follows the intended building and that no target is "
+                    "empty, displaced, or malformed."
+                ),
             },
             "limitations": [
                 "Visual approval by Miguel is still required before phase 7 can be marked COMPLETE.",
                 "Centered one-building crops do not demonstrate free detection over a complete orthomosaic.",
-                "The frozen split supports within-source validation only, not transfer to an unseen source or hurricane.",
+                "The frozen split supports within-source validation only, not transfer to an unseen "
+                "source or hurricane.",
                 "The Hurricane Idalia destroyed cell is validation-only and has no training support.",
             ],
-            "next_action": "Miguel reviews the 20-example overlay sheet. Do not start phase 8 before explicit phase-7 approval and a separate request.",
+            "next_action": (
+                "Miguel reviews the 20-example overlay sheet. Do not start phase 8 before explicit "
+                "phase-7 approval and a separate request."
+            ),
         }
         _require(all(summary["checks"].values()), "A phase-7 structural check failed")
         summary_path = work_root / "summary.json"

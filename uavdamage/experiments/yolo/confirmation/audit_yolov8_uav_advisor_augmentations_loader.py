@@ -116,12 +116,18 @@ def main() -> None:
     for variant_id, raw_profile in config["profiles"].items():
         profile = validate_profile(raw_profile)
         baseline = ValidityYOLODataset(
-            img_path=str(train_path), augment=True, prefix="advisor-control: ",
-            phase11_profile=None, **kwargs,
+            img_path=str(train_path),
+            augment=True,
+            prefix="advisor-control: ",
+            phase11_profile=None,
+            **kwargs,
         )
         candidate = ValidityYOLODataset(
-            img_path=str(train_path), augment=True, prefix="advisor-candidate: ",
-            phase11_profile=profile, **kwargs,
+            img_path=str(train_path),
+            augment=True,
+            prefix="advisor-candidate: ",
+            phase11_profile=profile,
+            **kwargs,
         )
         index = find_applied_index(candidate, profile)
         baseline.set_phase11_epoch(0)
@@ -130,28 +136,43 @@ def main() -> None:
         candidate_sample = candidate[index]
         sample_checks(control_sample)
         result = sample_checks(candidate_sample)
-        require(not torch.equal(candidate_sample["img"], control_sample["img"]), f"{variant_id} did not change TRAIN RGB")
+        require(
+            not torch.equal(candidate_sample["img"], control_sample["img"]),
+            f"{variant_id} did not change TRAIN RGB",
+        )
         if profile["family"] == "a07_gaussian_noise_r160":
             for key in ("validity_masks", "bboxes", "masks"):
                 require(torch.equal(candidate_sample[key], control_sample[key]), f"Noise changed TRAIN {key}")
             target_check = "PASS_TARGETS_BIT_EXACT_RGB_CHANGED"
         else:
-            require(not torch.equal(candidate_sample["masks"], control_sample["masks"]), f"{variant_id} did not transform TRAIN mask")
+            require(
+                not torch.equal(candidate_sample["masks"], control_sample["masks"]),
+                f"{variant_id} did not transform TRAIN mask",
+            )
             target_check = "PASS_RGB_VALIDITY_AND_TARGETS_ALIGNED"
         train_results[variant_id] = {"status": "PASS", "target_check": target_check, **result}
 
     baseline_validation = ValidityYOLODataset(
-        img_path=str(validation_path), augment=False, prefix="advisor-validation-control: ",
-        phase11_profile=None, **kwargs,
+        img_path=str(validation_path),
+        augment=False,
+        prefix="advisor-validation-control: ",
+        phase11_profile=None,
+        **kwargs,
     )[0]
     validation_identity: dict[str, str] = {}
     for variant_id, raw_profile in config["profiles"].items():
         candidate_validation = ValidityYOLODataset(
-            img_path=str(validation_path), augment=False, prefix="advisor-validation-candidate: ",
-            phase11_profile=validate_profile(raw_profile), **kwargs,
+            img_path=str(validation_path),
+            augment=False,
+            prefix="advisor-validation-candidate: ",
+            phase11_profile=validate_profile(raw_profile),
+            **kwargs,
         )[0]
         for key in ("img", "validity_masks", "bboxes", "masks"):
-            require(torch.equal(candidate_validation[key], baseline_validation[key]), f"{variant_id} changed VALIDATION {key}")
+            require(
+                torch.equal(candidate_validation[key], baseline_validation[key]),
+                f"{variant_id} changed VALIDATION {key}",
+            )
         validation_identity[variant_id] = "PASS_BIT_EXACT_TO_R160_CONTROL"
 
     report = {

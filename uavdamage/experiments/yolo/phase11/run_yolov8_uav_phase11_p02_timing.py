@@ -11,12 +11,14 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p02_autocontrast import (
     P02LUTRegistry,
     VARIANT_ID,
     validate_profile,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p02_autocontrast.json"
@@ -50,7 +52,10 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     require(config["next_candidate_preparation_authorized"] is False, "Next candidate entered P02 timing")
     require(state["current_candidate"]["logical_id"] == VARIANT_ID, "P02 is not current")
     require(state["current_candidate"]["timing_epoch_authorized"] is True, "State does not authorize timing")
-    require(state["current_candidate"]["scientific_training_authorized"] is False, "State authorizes scientific training")
+    require(
+        state["current_candidate"]["scientific_training_authorized"] is False,
+        "State authorizes scientific training",
+    )
     require(state["next_candidate_locked_until_current_closure"] is True, "Next candidate is unlocked")
     validate_profile(config["profile"])
     registry = P02LUTRegistry(config["profile"])
@@ -61,7 +66,7 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
 
 
 def build_timing_config(candidate: dict[str, Any]) -> dict[str, Any]:
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     run.pop("completion", None)
     run.update(
@@ -75,14 +80,20 @@ def build_timing_config(candidate: dict[str, Any]) -> dict[str, Any]:
             "materialized_manifest": candidate["dataset"]["materialized_manifest"],
             "dataset_yaml": candidate["dataset"]["dataset_yaml"],
             "expected_dataset_sha256": candidate["dataset"]["expected_dataset_sha256"],
-            "expected_effective_assignment_sha256": candidate["dataset"]["expected_effective_assignment_sha256"],
-            "expected_materialized_manifest_sha256": candidate["dataset"]["expected_materialized_manifest_sha256"],
+            "expected_effective_assignment_sha256": candidate["dataset"][
+                "expected_effective_assignment_sha256"
+            ],
+            "expected_materialized_manifest_sha256": candidate["dataset"][
+                "expected_materialized_manifest_sha256"
+            ],
             "expected_counts": {
                 "train": candidate["dataset"]["expected_counts"]["TRAIN"],
                 "validation": candidate["dataset"]["expected_counts"]["VALIDATION"],
                 "total": candidate["dataset"]["expected_counts"]["total"],
                 "sources": candidate["dataset"]["expected_counts"]["sources"],
-                "validation_source_class_cells": candidate["dataset"]["expected_counts"]["validation_source_class_cells"],
+                "validation_source_class_cells": candidate["dataset"]["expected_counts"][
+                    "validation_source_class_cells"
+                ],
             },
             "output_root": str(TIMING_ROOT),
             "sanitized_report_root": str(SANITIZED_REPORT.parent),
@@ -150,9 +161,9 @@ def read_epoch_seconds(path: Path) -> float:
 
 def validate_only(candidate: dict[str, Any]) -> dict[str, Any]:
     run = build_timing_config(candidate)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full P02 population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Final event entered timing")
@@ -184,17 +195,17 @@ def run_timing(candidate: dict[str, Any]) -> dict[str, Any]:
     input_audit = validated["input_audit"]
     environment = validated["environment"]
     TIMING_ROOT.mkdir(parents=True, exist_ok=True)
-    shared.write_json(TIMING_ROOT / "authorization_snapshot.json", {
+    yolo_baseline.write_json(TIMING_ROOT / "authorization_snapshot.json", {
         "approved_by": candidate["timing_authorization"]["approved_by"],
         "approval_date": candidate["timing_authorization"]["approval_date"],
         "authorized_scope": candidate["timing_authorization"]["scope"],
         "scientific_training_authorized": False,
         "next_candidate_preparation_authorized": False,
     })
-    shared.write_json(TIMING_ROOT / "input_audit.json", input_audit)
-    shared.write_json(TIMING_ROOT / "resolved_timing_config.json", run)
-    shared.write_json(TIMING_ROOT / "environment.json", environment)
-    training = shared.run_training(run, TIMING_ROOT, input_audit)
+    yolo_baseline.write_json(TIMING_ROOT / "input_audit.json", input_audit)
+    yolo_baseline.write_json(TIMING_ROOT / "resolved_timing_config.json", run)
+    yolo_baseline.write_json(TIMING_ROOT / "environment.json", environment)
+    training = yolo_baseline.run_training(run, TIMING_ROOT, input_audit)
     epoch_seconds = read_epoch_seconds(Path(training["results_csv"]))
     projected_minutes = epoch_seconds * 30.0 / 60.0
     full_result = {
@@ -232,9 +243,9 @@ def run_timing(candidate: dict[str, Any]) -> dict[str, Any]:
         },
     }
     require(all(full_result["checks"].values()), "A P02 timing safety check failed")
-    shared.write_json(TIMING_ROOT / "result.json", full_result)
+    yolo_baseline.write_json(TIMING_ROOT / "result.json", full_result)
     sanitized = {key: value for key, value in full_result.items() if key != "training_completion"}
-    shared.write_json(SANITIZED_REPORT, sanitized)
+    yolo_baseline.write_json(SANITIZED_REPORT, sanitized)
     return sanitized
 
 

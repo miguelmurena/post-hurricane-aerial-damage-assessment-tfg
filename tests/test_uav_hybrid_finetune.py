@@ -96,7 +96,7 @@ class FullTrainingTests(unittest.TestCase):
             self.assertEqual(digests[0],digests[1])
 
     def test_storage_shortage_stops_before_writing(self):
-        with patch.object(ft.shutil,'disk_usage',return_value=type('Disk',(),{'free':0})()),self.assertRaisesRegex(RuntimeError,'Espacio insuficiente'):
+        with patch.object(ft.shutil,'disk_usage',return_value=type('Disk',(),{'free':0})()),self.assertRaisesRegex(RuntimeError,'Insufficient space'):
             ft.space_check(self.c,'dinov3',5)
 
     def test_historical_full_training_settings_cannot_silently_change(self):
@@ -224,7 +224,7 @@ class LaunchTests(unittest.TestCase):
     def test_partial_stage_rejects_launch_without_consuming_it(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td);c,out=self.fixture(p,'PARTIAL_REQUIRES_REVIEW')
-            with patch.object(ft,'STATE',p/'state.json'),patch.object(ft,'OUT',out),patch.object(ft,'sha256',return_value='fixed'),self.assertRaisesRegex(RuntimeError,'parcial'):
+            with patch.object(ft,'STATE',p/'state.json'),patch.object(ft,'OUT',out),patch.object(ft,'sha256',return_value='fixed'),self.assertRaisesRegex(RuntimeError,'partial'):
                 run.state_gate(c,'mobilenet')
             self.assertFalse((out/'launch_mobilenet.json').exists())
 
@@ -249,11 +249,11 @@ class LaunchTests(unittest.TestCase):
                 self.assertIn('synthetic interrupted',(out/'logs/mobilenet.log').read_text())
                 self.assertTrue((out/'launch_mobilenet.json').exists())
                 self.assertEqual(ft.read_json(p/'state.json')['hybrid_finetune_seed17']['status'],'PARTIAL_REQUIRES_REVIEW')
-                with self.assertRaisesRegex(RuntimeError,'parcial'):run.state_gate(c,'dinov3')
+                with self.assertRaisesRegex(RuntimeError,'partial'):run.state_gate(c,'dinov3')
 
     def test_no_download_through_network_guard(self):
         import urllib.request
-        with run.offline_execution(),self.assertRaisesRegex(RuntimeError,'acceso externo'):
+        with run.offline_execution(),self.assertRaisesRegex(RuntimeError,'External access'):
             urllib.request.urlopen('https://example.com')
 
 
@@ -303,8 +303,8 @@ class OvernightTests(unittest.TestCase):
                 self.assertEqual(receipt['authorization_method'],'MANUAL_BATCH_NO_CONFIRMATION')
                 self.assertEqual(receipt['authorization_evidence'],ft.read_json(out/'launch_all.json')['authorization_evidence'])
                 self.assertTrue((out/'logs'/f'{action}.log').exists())
-            self.assertIn('TERMINADO: all',(out/'logs/all.log').read_text())
-            self.assertIn('Inicio directo: dinov3',(out/'logs/all.log').read_text())
+            self.assertIn('COMPLETE: all',(out/'logs/all.log').read_text())
+            self.assertIn('Direct start: dinov3',(out/'logs/all.log').read_text())
             self.assertEqual(ft.read_json(out/'batch_status.json')['status'],'COMPLETED')
             self.assertEqual(ft.read_json(out/'batch_complete.json')['scientific_decision'],'PENDING')
             self.assertEqual(ft.read_json(p/'state.json')['hybrid_finetune_seed17']['consumed_stages'],list(run.STAGES))
@@ -318,24 +318,24 @@ class OvernightTests(unittest.TestCase):
                 self.assertFalse((out/'batch_complete.json').exists())
                 self.assertEqual(ft.read_json(out/'batch_status.json')['status'],'PARTIAL_REQUIRES_REVIEW')
                 before=(p/'state.json').read_bytes()
-                with self.assertRaisesRegex(RuntimeError,'parcial'):run.main(['all'])
+                with self.assertRaisesRegex(RuntimeError,'partial'):run.main(['all'])
                 self.assertEqual((p/'state.json').read_bytes(),before)
 
     def test_batch_requires_explicit_current_scope_authorization(self):
         with self.fixture(authorization=False) as (p,c,out,folds,calls):
-            with self.assertRaisesRegex(RuntimeError,'secuencia autorizada'):run.main(['all'])
+            with self.assertRaisesRegex(RuntimeError,'authorized sequence'):run.main(['all'])
             self.assertEqual(calls,[]);self.assertFalse((out/'launch_all.json').exists())
         with self.fixture() as (p,c,out,folds,calls):
             state=ft.read_json(p/'state.json')
             state['hybrid_finetune_seed17']['batch_authorization']['stages']=['dinov3','mobilenet']
             ft.write_json(p/'state.json',state)
-            with self.assertRaisesRegex(RuntimeError,'secuencia autorizada'):run.main(['all'])
+            with self.assertRaisesRegex(RuntimeError,'authorized sequence'):run.main(['all'])
             self.assertEqual(calls,[])
 
     def test_preexisting_partial_later_model_stops_before_any_scientific_stage(self):
         with self.fixture() as (p,c,out,folds,calls):
             (out/'models/dinov3/partial').mkdir(parents=True)
-            with self.assertRaisesRegex(RuntimeError,'Carpeta parcial'):run.main(['all'])
+            with self.assertRaisesRegex(RuntimeError,'Partial directory'):run.main(['all'])
             self.assertEqual(calls,[]);self.assertFalse((out/'launch_all.json').exists())
 
     def test_source_change_between_stages_stops_without_starting_next_model(self):
@@ -356,7 +356,7 @@ class OvernightTests(unittest.TestCase):
         with self.fixture() as (p,c,out,folds,calls):
             with (out/'execution.lock').open('a+') as lock:
                 fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-                with self.assertRaisesRegex(RuntimeError,'en marcha'):run.main(['all'])
+                with self.assertRaisesRegex(RuntimeError,'already running'):run.main(['all'])
             self.assertEqual(calls,[]);self.assertFalse((out/'launch_all.json').exists())
 
 

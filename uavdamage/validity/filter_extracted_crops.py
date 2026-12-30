@@ -37,7 +37,10 @@ def parse_int(value, default=0):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Filter extracted CRASAR building crops using label, size, quality score, and black/no-data fraction."
+        description=(
+            "Filter extracted CRASAR building crops using label, size, quality score, and black/no-data "
+            "fraction."
+        )
     )
 
     parser.add_argument(

@@ -11,9 +11,11 @@ from typing import Any
 
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation import run_yolov8_uav_advisor_rot3_scientific as seed17_tools
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.run_yolov8_uav_overnight_r160 import compare_to_r160, summary_for_comparison
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import PROTOCOL_VERSION, validate_profile
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_advisor_rot3_later_seeds.json"
@@ -106,7 +108,10 @@ def validate_existing_output_state(candidate: dict[str, Any], seed: int) -> None
     output_root, report_root, failure_report = seed_paths(candidate, seed)
     require(not output_root.exists(), f"ROT3 seed-{seed} output exists; repetition is not authorized")
     require(not (report_root / "summary.json").exists(), f"ROT3 seed-{seed} summary already exists")
-    require(not (report_root / f"comparison_to_r160_seed{seed}.json").exists(), f"ROT3 seed-{seed} comparison already exists")
+    require(
+        not (report_root / f"comparison_to_r160_seed{seed}.json").exists(),
+        f"ROT3 seed-{seed} comparison already exists",
+    )
     require(not failure_report.exists(), f"A previous seed-{seed} attempt consumed authorization")
 
 
@@ -125,10 +130,22 @@ def load_candidate(path: Path, seed: int) -> dict[str, Any]:
     require(authorization["approval_date"] == "2026-08-24", "Later-seed approval date changed")
     require(authorization["required_order"] == [29, 43], "Authorized seed order changed")
     require(authorization["epochs_per_seed"] == EPOCHS, "Epoch count changed")
-    require(authorization["device"] == "cpu" and authorization["input_size"] == 160, "Device or input size changed")
+    require(
+        authorization["device"] == "cpu" and authorization["input_size"] == 160, "Device or input size changed"
+    )
     require(authorization["batch"] == 16, "Batch changed")
-    require(authorization["train_samples"] == 2270 and authorization["validation_samples"] == 972, "Frozen population changed")
-    for key in ("repeat_authorized", "other_seed_authorized", "other_candidate_authorized", "final_event_access_authorized", "five_seed_confirmation_authorized", "keep_allowed_after_three_seeds"):
+    require(
+        authorization["train_samples"] == 2270 and authorization["validation_samples"] == 972,
+        "Frozen population changed",
+    )
+    for key in (
+        "repeat_authorized",
+        "other_seed_authorized",
+        "other_candidate_authorized",
+        "final_event_access_authorized",
+        "five_seed_confirmation_authorized",
+        "keep_allowed_after_three_seeds",
+    ):
         require(authorization[key] is False, f"Authorization scope changed: {key}")
     record = candidate["seeds"][str(seed)]
     require(record["authorized"] is True, f"Seed {seed} is not authorized")
@@ -203,7 +220,7 @@ def load_seed43_postprocessing_recovery(path: Path) -> dict[str, Any]:
     require(summary_path.is_file(), "Completed seed-43 summary is missing")
     require(comparison_path.is_file(), "Completed seed-43 comparison is missing")
     require(
-        shared.sanitized_summary(read_json(output_root / "summary.json"))
+        yolo_baseline.sanitized_summary(read_json(output_root / "summary.json"))
         == read_json(summary_path),
         "Seed-43 output does not reproduce the sanitized summary",
     )
@@ -272,9 +289,9 @@ def runtime_candidate(candidate: dict[str, Any], seed: int) -> dict[str, Any]:
 def validate_only(candidate: dict[str, Any], seed: int) -> dict[str, Any]:
     runtime = runtime_candidate(candidate, seed)
     run = seed17_tools.build_run_config(runtime)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full R160 population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Laura entered science")
@@ -282,7 +299,16 @@ def validate_only(candidate: dict[str, Any], seed: int) -> dict[str, Any]:
     return {"runtime": runtime, "run_config": run, "rows": rows, "input_audit": input_audit, "environment": environment}
 
 
-def update_state(candidate_path: Path, candidate: dict[str, Any], seed: int, *, consumed: bool, completed: bool, result: dict[str, Any] | None = None, failed: bool = False) -> None:
+def update_state(
+    candidate_path: Path,
+    candidate: dict[str, Any],
+    seed: int,
+    *,
+    consumed: bool,
+    completed: bool,
+    result: dict[str, Any] | None = None,
+    failed: bool = False,
+) -> None:
     state = read_json(STATE_PATH)
     current = state["current_candidate"]
     gate = state["current_advisor_preparation_gate"]
@@ -321,7 +347,9 @@ def update_state(candidate_path: Path, candidate: dict[str, Any], seed: int, *, 
             target["scientific_training_authorized"] = False
             target["scientific_authorization_consumed"] = True
             target["scientific_training_completed"] = True
-        current["next_gate"] = "MIGUEL_REVIEWS_ROT3_THREE_SEED_SCREEN_BEFORE_ANY_FIVE_SEED_CONFIRMATION_OR_OTHER_CANDIDATE"
+        current["next_gate"] = (
+            "MIGUEL_REVIEWS_ROT3_THREE_SEED_SCREEN_BEFORE_ANY_FIVE_SEED_CONFIRMATION_OR_OTHER_CANDIDATE"
+        )
         gate["required_actions"] = [current["next_gate"]]
         if result and "three_seed_comparison" in result:
             screen = result["three_seed_comparison"]
@@ -363,16 +391,16 @@ def mean_metric(reports: list[dict[str, Any]], path: tuple[str, ...]) -> dict[st
     return {"candidate": candidate, "control": control, "delta": candidate - control}
 
 
-def aggregate_three_seeds(
-    candidate: dict[str, Any], *, write_report: bool = True
-) -> dict[str, Any]:
+def aggregate_three_seeds(candidate: dict[str, Any], *, write_report: bool = True) -> dict[str, Any]:
     comparison_paths = [
         project_path(candidate["base_seed17_evidence"]["comparison"]),
         seed_paths(candidate, 29)[1] / "comparison_to_r160_seed29.json",
         seed_paths(candidate, 43)[1] / "comparison_to_r160_seed43.json",
     ]
     reports = [read_json(path) for path in comparison_paths]
-    require([report["seed"] for report in reports] == list(ALL_PAIRED_SEEDS), "Three-seed comparison order changed")
+    require(
+        [report["seed"] for report in reports] == list(ALL_PAIRED_SEEDS), "Three-seed comparison order changed"
+    )
     summary_paths = [
         project_path(candidate["base_seed17_evidence"]["summary"]),
         seed_paths(candidate, 29)[1] / "summary.json",
@@ -380,12 +408,21 @@ def aggregate_three_seeds(
     ]
     summaries = [read_json(path) for path in summary_paths]
     all_checks = all(all(summary["checks"].values()) for summary in summaries)
-    scalar_names = ("equal_source_macro_f1", "pooled_macro_f1", "pooled_weighted_f1", "pooled_balanced_accuracy", "dangerous_false_negative_count")
+    scalar_names = (
+        "equal_source_macro_f1",
+        "pooled_macro_f1",
+        "pooled_weighted_f1",
+        "pooled_balanced_accuracy",
+        "dangerous_false_negative_count",
+    )
     classification = {name: mean_metric(reports, (name,)) for name in scalar_names[:-1]}
     dangerous = mean_metric(reports, ("dangerous_false_negative_count",))
     class_names = sorted(reports[0]["class_metrics"])
     class_metrics = {
-        name: {metric: mean_metric(reports, ("class_metrics", name, metric)) for metric in ("precision", "recall", "f1")}
+        name: {
+            metric: mean_metric(reports, ("class_metrics", name, metric))
+            for metric in ("precision", "recall", "f1")
+        }
         for name in class_names
     }
     source_names = sorted(reports[0]["source_macro_f1"])
@@ -416,15 +453,18 @@ def aggregate_three_seeds(
     destroyed_delta = class_metrics["destroyed"]["recall"]["delta"]
     primary_delta = classification["equal_source_macro_f1"]["delta"]
     strong = {
-        "mean_equal_source_delta_above_boundary": primary_delta > gates["strong_improvement_delta_strictly_greater_than"],
-        "at_least_three_nonnegative_mean_sources": nonnegative_sources >= gates["minimum_nonnegative_source_count"],
+        "mean_equal_source_delta_above_boundary": primary_delta
+        > gates["strong_improvement_delta_strictly_greater_than"],
+        "at_least_three_nonnegative_mean_sources": nonnegative_sources
+        >= gates["minimum_nonnegative_source_count"],
         "mean_major_recall_drop_within_0p05": major_delta >= -gates["maximum_major_recall_drop"],
         "mean_destroyed_recall_drop_within_0p05": destroyed_delta >= -gates["maximum_destroyed_recall_drop"],
         "wins_at_least_two_of_three_paired_seeds": wins >= gates["wins_required"],
         "all_scientific_checks_pass": all_checks,
     }
     deterioration = {
-        "mean_equal_source_delta_below_negative_boundary": primary_delta < gates["large_deterioration_delta_strictly_less_than"],
+        "mean_equal_source_delta_below_negative_boundary": primary_delta
+        < gates["large_deterioration_delta_strictly_less_than"],
         "mean_major_recall_does_not_improve_by_0p05": major_delta < 0.05,
         "mean_destroyed_recall_does_not_improve_by_0p05": destroyed_delta < 0.05,
         "mean_dangerous_false_negatives_do_not_decrease": dangerous["delta"] >= 0.0,
@@ -590,15 +630,15 @@ def run_seed(candidate_path: Path, candidate: dict[str, Any], seed: int) -> dict
     write_json(output_root / "resolved_scientific_config.json", run)
     write_json(output_root / "environment.json", environment)
     consume_authorization(candidate_path, candidate, seed)
-    training = shared.run_training(run, output_root, input_audit)
+    training = yolo_baseline.run_training(run, output_root, input_audit)
     require(training["model_metrics_extracted"] is True, "Scientific metrics remained locked")
     require(training["epochs_completed"] == EPOCHS, "Scientific training did not complete 30 epochs")
     require(training["epoch_checkpoint_count"] == EPOCHS, "Scientific training lacks 30 checkpoints")
     require(training["registered_augmentation_profile"] == runtime["profile"], "Completed ROT3 profile changed")
-    summary = shared.run_evaluation(run, output_root, rows, input_audit, training)
+    summary = yolo_baseline.run_evaluation(run, output_root, rows, input_audit, training)
     require(summary["status"] == "COMPLETE", "Scientific evaluation did not complete")
     require(all(summary["checks"].values()), "A scientific evaluation check failed")
-    candidate_summary = summary_for_comparison(summary, shared.sanitized_summary)
+    candidate_summary = summary_for_comparison(summary, yolo_baseline.sanitized_summary)
     comparison = compare_to_r160(runtime, CANDIDATE_ID, candidate_summary)
     comparison.update(
         {

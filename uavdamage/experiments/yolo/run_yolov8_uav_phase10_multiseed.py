@@ -10,8 +10,10 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo import run_yolov8_uav_phase10_screen as screen_runner
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase10.json"
@@ -52,7 +54,7 @@ def build_run_config(
 ) -> dict[str, Any]:
     require(experiment in EXPERIMENTS, f"Unapproved experiment: {experiment}")
     require(seed in APPROVED_SEEDS, f"Unapproved expansion seed: {seed}")
-    baseline = shared.load_config(project_path(screen["baseline_config"]))
+    baseline = yolo_baseline.load_config(project_path(screen["baseline_config"]))
 
     if experiment == "baseline":
         config = copy.deepcopy(baseline)
@@ -133,9 +135,9 @@ def validate_run(
     screen: dict[str, Any], experiment: str, seed: int
 ) -> tuple[dict[str, Any], list[dict[str, str]], dict[str, Any], dict[str, Any]]:
     config = build_run_config(screen, experiment, seed)
-    rows, input_audit = shared.validate_inputs(config)
-    environment = shared.environment_record(config)
-    shared.validate_environment(config, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(config)
+    environment = yolo_baseline.environment_record(config)
+    yolo_baseline.validate_environment(config, environment)
     require(input_audit["total"] == 3242, "Full effective population was not used")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["zero_augmentation"], "Augmentation entered the paired screen")
@@ -169,9 +171,9 @@ def run_one(
         return {"status": "PASS", "experiment": experiment, "seed": seed}
     output_root = project_path(config["output_root"])
     output_root.mkdir(parents=True, exist_ok=True)
-    shared.write_json(output_root / "input_audit.json", input_audit)
-    shared.write_json(output_root / "resolved_phase10_multiseed_config.json", config)
-    shared.write_json(output_root / "environment.json", environment)
+    yolo_baseline.write_json(output_root / "input_audit.json", input_audit)
+    yolo_baseline.write_json(output_root / "resolved_phase10_multiseed_config.json", config)
+    yolo_baseline.write_json(output_root / "environment.json", environment)
 
     existing_summary = output_root / "summary.json"
     if existing_summary.is_file():
@@ -182,18 +184,18 @@ def run_one(
 
     training = completed_training(output_root)
     if training is None:
-        training = shared.run_training(config, output_root, input_audit)
+        training = yolo_baseline.run_training(config, output_root, input_audit)
     else:
         print(f"PASS reused completed training for {experiment} seed {seed}", flush=True)
     if stage == "train":
         return training
 
-    summary = shared.run_evaluation(config, output_root, rows, input_audit, training)
+    summary = yolo_baseline.run_evaluation(config, output_root, rows, input_audit, training)
     summary["phase10_screen"] = copy.deepcopy(config["phase10_screen"])
     summary["phase10_screen"]["run_completed"] = True
-    shared.write_json(output_root / "summary.json", summary)
+    yolo_baseline.write_json(output_root / "summary.json", summary)
     report_root = project_path(config["sanitized_report_root"])
-    shared.write_json(report_root / "summary.json", shared.sanitized_summary(summary))
+    yolo_baseline.write_json(report_root / "summary.json", yolo_baseline.sanitized_summary(summary))
     return summary
 
 

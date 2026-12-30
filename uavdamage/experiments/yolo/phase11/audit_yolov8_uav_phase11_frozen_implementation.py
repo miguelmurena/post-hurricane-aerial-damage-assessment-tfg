@@ -131,7 +131,10 @@ def load_inputs(
 ) -> tuple[list[dict[str, str]], dict[str, dict[str, str]], Path]:
     dataset = config["dataset"]
     manifest_path = project_path(dataset["materialized_manifest"])
-    require(sha256_file(manifest_path) == dataset["expected_materialized_manifest_sha256"], "Materialized manifest changed")
+    require(
+        sha256_file(manifest_path) == dataset["expected_materialized_manifest_sha256"],
+        "Materialized manifest changed",
+    )
     rows = read_csv(manifest_path)
     counts = Counter(row["future_split"] for row in rows)
     require(counts == {"TRAIN": 2270, "VALIDATION": 972}, "Effective split population changed")
@@ -142,16 +145,17 @@ def load_inputs(
     validation = [row for row in rows if row["future_split"] == "VALIDATION"]
     for field in ("sample_id", "building_id", "building_group_id", "split_group_id"):
         require(not {row[field] for row in train} & {row[field] for row in validation}, f"Leakage in {field}")
-    master = {
-        row["sample_id"]: row
-        for row in read_csv(project_path(dataset["master_manifest"]))
-    }
-    require({row["sample_id"] for row in rows} <= master.keys(), "Effective sample is absent from master manifest")
+    master = {row["sample_id"]: row for row in read_csv(project_path(dataset["master_manifest"]))}
+    require(
+        {row["sample_id"] for row in rows} <= master.keys(), "Effective sample is absent from master manifest"
+    )
     source_config = json.loads(project_path(dataset["master_manifest_config"]).read_text(encoding="utf-8"))
     require(len(source_config["sources"]) == 5, "Registered source count changed")
     for source in source_config["sources"]:
         require(source["event"] != FINAL_EVENT, "Final event entered the source registry")
-        require((data_root / source["imagery_path"]).is_file(), f"Missing local source: {source['orthomosaic']}")
+        require(
+            (data_root / source["imagery_path"]).is_file(), f"Missing local source: {source['orthomosaic']}"
+        )
     return rows, master, manifest_path.parent
 
 
@@ -202,7 +206,10 @@ def audit_p09(
             "Y8-UAV-P09-ATTENUATED": attenuated_exterior(image, valid, building, 0.5),
         }
         for variant_id, result in variants.items():
-            require(np.array_equal(result[valid & building], image[valid & building]), f"{variant_id} changed building RGB")
+            require(
+                np.array_equal(result[valid & building], image[valid & building]),
+                f"{variant_id} changed building RGB",
+            )
             require(bool(np.all(result[~valid] == 0)), f"{variant_id} changed invalid RGB")
             repeated = (
                 blurred_exterior(image, valid, building, 3.0)
@@ -232,7 +239,9 @@ def audit_p09(
             "building_pixel_maximum_absolute_difference": 0,
             "invalid_rgb_nonblack_pixels": 0,
             "determinism_failures": 0,
-            "changed_exterior_pixels": quantiles([float(row["changed_exterior_pixels"]) for row in variant_records]),
+            "changed_exterior_pixels": quantiles(
+                [float(row["changed_exterior_pixels"]) for row in variant_records]
+            ),
             "by_class": grouped_counts(variant_records, "label"),
             "by_source": grouped_counts(variant_records, "source_file"),
             "by_role": grouped_counts(variant_records, "future_split"),
@@ -257,8 +266,17 @@ def enrich_a03_profile(
 
 def _audit_rendered_samples(
     *,
-    train, renderer, geometry_rows, variant_id, profile, dataset_root, visual_ids, epochs,
-    cache_root, visuals, sample_rows,
+    train,
+    renderer,
+    geometry_rows,
+    variant_id,
+    profile,
+    dataset_root,
+    visual_ids,
+    epochs,
+    cache_root,
+    visuals,
+    sample_rows,
 ):
     """Compare rendered training samples with the frozen geometry and collect visual evidence."""
     records: list[dict[str, Any]] = []
@@ -268,12 +286,8 @@ def _audit_rendered_samples(
             sample_id = row["sample_id"]
             master_row = renderer.master[sample_id]
             for direction in DIRECTIONS:
-                topology_maximum, topology_retention = renderer._maximum_step(
-                    sample_id, master_row, direction
-                )
-                retention_maximum, _ = renderer._retention_only_limits[
-                    (sample_id, direction)
-                ]
+                topology_maximum, topology_retention = renderer._maximum_step(sample_id, master_row, direction)
+                retention_maximum, _ = renderer._retention_only_limits[(sample_id, direction)]
                 direction_records.append(
                     {
                         "sample_id": sample_id,
@@ -282,8 +296,7 @@ def _audit_rendered_samples(
                         "direction": list(direction),
                         "retention_only_maximum": retention_maximum,
                         "topology_safe_maximum": topology_maximum,
-                        "topology_reduction": retention_maximum
-                        - topology_maximum,
+                        "topology_reduction": retention_maximum - topology_maximum,
                         "topology_retention": topology_retention,
                         "changed": retention_maximum != topology_maximum,
                     }
@@ -298,22 +311,37 @@ def _audit_rendered_samples(
                         "direction_dy": direction[1],
                         "retention_only_maximum_step_source_px": retention_maximum,
                         "topology_safe_maximum_step_source_px": topology_maximum,
-                        "topology_reduction_source_px": retention_maximum
-                        - topology_maximum,
+                        "topology_reduction_source_px": retention_maximum - topology_maximum,
                         "retention_at_topology_safe_maximum": topology_retention,
                         "target_retention": profile["target_retention"],
                     }
                 )
             rendered = renderer.render(sample_id, 0)
             parameters = rendered["parameters"]
-            require(parameters["selected_retention"] + 1e-12 >= profile["target_retention"], f"{variant_id} retention failed")
-            require(bool(np.all(rendered["image"][~rendered["valid"]] == 0)), f"{variant_id} invalid RGB failed")
-            require(np.isfinite(rendered["normalized_polygon"]).all(), f"{variant_id} polygon contains non-finite values")
-            require(bool(np.all((rendered["normalized_polygon"] >= 0.0) & (rendered["normalized_polygon"] <= 1.0))), f"{variant_id} polygon escaped the canvas")
+            require(
+                parameters["selected_retention"] + 1e-12 >= profile["target_retention"],
+                f"{variant_id} retention failed",
+            )
+            require(
+                bool(np.all(rendered["image"][~rendered["valid"]] == 0)), f"{variant_id} invalid RGB failed"
+            )
+            require(
+                np.isfinite(rendered["normalized_polygon"]).all(),
+                f"{variant_id} polygon contains non-finite values",
+            )
+            require(
+                bool(np.all((rendered["normalized_polygon"] >= 0.0) & (rendered["normalized_polygon"] <= 1.0))),
+                f"{variant_id} polygon escaped the canvas",
+            )
             if parameters["step_source_px"] == 0:
                 baseline, baseline_valid = load_materialized(row, dataset_root)
-                require(np.array_equal(rendered["image"], baseline), f"{variant_id} zero-step RGB differs from B00")
-                require(np.array_equal(rendered["valid"], baseline_valid), f"{variant_id} zero-step validity differs from B00")
+                require(
+                    np.array_equal(rendered["image"], baseline), f"{variant_id} zero-step RGB differs from B00"
+                )
+                require(
+                    np.array_equal(rendered["valid"], baseline_valid),
+                    f"{variant_id} zero-step validity differs from B00",
+                )
             record = {
                 "source_file": row["source_file"],
                 "label": row["label"],
@@ -346,9 +374,7 @@ def _audit_rendered_samples(
                         "retention_only_maximum_step_source_px": parameters[
                             "retention_only_maximum_step_source_px"
                         ],
-                        "topology_reduction_source_px": parameters[
-                            "topology_reduction_source_px"
-                        ],
+                        "topology_reduction_source_px": parameters["topology_reduction_source_px"],
                         "selected_retention": parameters["selected_retention"],
                         "building_coverage": "",
                         "transmission": "",
@@ -358,7 +384,8 @@ def _audit_rendered_samples(
     finally:
         renderer.close()
     return (
-        direction_records, records,
+        direction_records,
+        records,
     )
 
 
@@ -501,7 +528,10 @@ def audit_a05(
             visual_written = False
             for epoch in epochs:
                 params = a05_parameters(profile, row["sample_id"], epoch)
-                require(params == a05_parameters(profile, row["sample_id"], epoch), f"{variant_id} draw is not deterministic")
+                require(
+                    params == a05_parameters(profile, row["sample_id"], epoch),
+                    f"{variant_id} draw is not deterministic",
+                )
                 record = {
                     "source_file": row["source_file"],
                     "label": row["label"],
@@ -512,9 +542,18 @@ def audit_a05(
                     coverage_range = profile["building_coverage_uniform"]
                     transmission_range = profile["transmission_uniform"]
                     radius_range = profile["gaussian_radius_px_uniform"]
-                    require(coverage_range[0] <= params["building_coverage"] <= coverage_range[1], f"{variant_id} coverage draw escaped")
-                    require(transmission_range[0] <= params["transmission"] <= transmission_range[1], f"{variant_id} transmission draw escaped")
-                    require(radius_range[0] <= params["gaussian_radius_px"] <= radius_range[1], f"{variant_id} radius draw escaped")
+                    require(
+                        coverage_range[0] <= params["building_coverage"] <= coverage_range[1],
+                        f"{variant_id} coverage draw escaped",
+                    )
+                    require(
+                        transmission_range[0] <= params["transmission"] <= transmission_range[1],
+                        f"{variant_id} transmission draw escaped",
+                    )
+                    require(
+                        radius_range[0] <= params["gaussian_radius_px"] <= radius_range[1],
+                        f"{variant_id} radius draw escaped",
+                    )
                     require(0.0 <= params["direction_degrees"] < 180.0, f"{variant_id} direction escaped")
                     field, achieved = shadow_field(
                         building,
@@ -525,7 +564,10 @@ def audit_a05(
                     transformed = apply_shadow(image, valid, field, params["transmission"])
                     require(bool(np.all(transformed[~valid] == 0)), f"{variant_id} invalid RGB failed")
                     tolerance = 1.0 / int(building.sum()) + 1e-12
-                    require(abs(achieved - params["building_coverage"]) <= tolerance, f"{variant_id} raster coverage differs from its draw")
+                    require(
+                        abs(achieved - params["building_coverage"]) <= tolerance,
+                        f"{variant_id} raster coverage differs from its draw",
+                    )
                     record.update(
                         {
                             "building_coverage": params["building_coverage"],

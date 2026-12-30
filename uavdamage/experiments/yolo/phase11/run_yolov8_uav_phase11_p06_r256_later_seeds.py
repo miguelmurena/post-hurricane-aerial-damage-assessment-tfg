@@ -11,8 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11 import run_yolov8_uav_phase11_p06_r256_scientific as seed17_tools
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_r256.json"
@@ -151,7 +153,7 @@ def load_candidate(path: Path, seed: int) -> dict[str, Any]:
 
 
 def build_run_config(candidate: dict[str, Any], seed: int) -> dict[str, Any]:
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     run.pop("completion", None)
     expected = candidate["dataset"]["expected_counts"]
@@ -213,16 +215,16 @@ def validate_run_config(run: dict[str, Any], baseline: dict[str, Any], seed: int
     require(run["training"]["deterministic"] is True, "Determinism changed")
     require(run["training"]["patience"] == 0, "Early stopping entered science")
     require(run["training"]["save_period"] == 1, "Checkpoint schedule changed")
-    require(shared.augmentation_profile(run) is None, "A transform entered R256")
-    require(shared.training_uses_zero_augmentation(run), "Augmentation entered R256")
+    require(yolo_baseline.augmentation_profile(run) is None, "A transform entered R256")
+    require(yolo_baseline.training_uses_zero_augmentation(run), "Augmentation entered R256")
     require(run["phase11_screen"]["keep_allowed"] is False, "Three seeds could produce KEEP")
 
 
 def validate_inputs(candidate: dict[str, Any], seed: int) -> dict[str, Any]:
     run = build_run_config(candidate, seed)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(input_audit["total"] == 3242, "Full R256 population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["zero_augmentation"] is True, "Augmentation entered science")
@@ -320,7 +322,11 @@ def mean(values: list[float | int]) -> float:
 
 def aggregate_control(control: str) -> dict[str, Any]:
     reports = [
-        json.loads((report_root(seed) / f"comparison_to_{control.lower().replace('y8-uav-', '')}_seed{seed}.json").read_text(encoding="utf-8"))
+        json.loads(
+            (
+                report_root(seed) / f"comparison_to_{control.lower().replace('y8-uav-', '')}_seed{seed}.json"
+            ).read_text(encoding="utf-8")
+        )
         for seed in ALL_PAIRED_SEEDS
     ]
     scalar_keys = (
@@ -339,8 +345,7 @@ def aggregate_control(control: str) -> dict[str, Any]:
         "ignore_aware_mask_map50_95",
     )
     mean_deltas = {
-        key: mean([report["candidate_minus_control"][key] for report in reports])
-        for key in scalar_keys
+        key: mean([report["candidate_minus_control"][key] for report in reports]) for key in scalar_keys
     }
     source_names = sorted(reports[0]["candidate_minus_control"]["source_macro_f1"])
     mean_deltas["source_macro_f1"] = {
@@ -362,7 +367,9 @@ def aggregate_control(control: str) -> dict[str, Any]:
             "equal_source_macro_f1_delta": report["candidate_minus_control"]["equal_source_macro_f1"],
             "major_recall_delta": report["candidate_minus_control"]["major_recall"],
             "destroyed_recall_delta": report["candidate_minus_control"]["destroyed_recall"],
-            "dangerous_false_negative_delta": report["candidate_minus_control"]["dangerous_false_negative_count"],
+            "dangerous_false_negative_delta": report["candidate_minus_control"][
+                "dangerous_false_negative_count"
+            ],
         }
         for report in reports
     ]
@@ -441,7 +448,7 @@ def aggregate_three_seeds() -> dict[str, Any]:
         "next_gate": "MIGUEL_REVIEWS_THREE_SEED_R256_BEFORE_ANY_FIVE_SEED_CONFIRMATION_OR_OTHER_CANDIDATE",
     }
     path = ROOT / f"reports/yolov8_uav/{CANDIDATE_ID}/three_seed_comparison.json"
-    shared.write_json(path, result)
+    yolo_baseline.write_json(path, result)
     result["report"] = str(path.relative_to(ROOT))
     result["report_sha256"] = sha256_file(path)
     return result
@@ -486,9 +493,7 @@ def consume_authorization(config_path: Path, candidate: dict[str, Any], seed: in
     )
 
 
-def complete_seed(
-    config_path: Path, candidate: dict[str, Any], seed: int, result: dict[str, Any]
-) -> None:
+def complete_seed(config_path: Path, candidate: dict[str, Any], seed: int, result: dict[str, Any]) -> None:
     auth = candidate["later_seed_authorization"][f"seed_{seed}"]
     auth["authorization_consumed"] = True
     auth["completed"] = True
@@ -498,10 +503,14 @@ def complete_seed(
     if seed == 29:
         candidate["later_seed_authorization"]["seed_43"]["blocked_until_seed_29_complete"] = False
         candidate["status"] = "SCIENTIFIC_SEED29_COMPLETE_SEED43_AUTHORIZED_NOT_STARTED"
-        state_status = "P06_R256_SCIENTIFIC_SEED29_COMPLETE_SEED43_AUTHORIZED_NOT_STARTED_PARALLEL_M10_R160_RUNNING_ON_M2"
+        state_status = (
+            "P06_R256_SCIENTIFIC_SEED29_COMPLETE_SEED43_AUTHORIZED_NOT_STARTED_PARALLEL_M10_R160_RUNNING_ON_M2"
+        )
     else:
         candidate["status"] = "THREE_SCIENTIFIC_SEEDS_COMPLETE_WAITING_MIGUEL_REVIEW"
-        state_status = "P06_R256_THREE_SCIENTIFIC_SEEDS_COMPLETE_WAITING_MIGUEL_REVIEW_PARALLEL_M10_R160_RUNNING_ON_M2"
+        state_status = (
+            "P06_R256_THREE_SCIENTIFIC_SEEDS_COMPLETE_WAITING_MIGUEL_REVIEW_PARALLEL_M10_R160_RUNNING_ON_M2"
+        )
     config_path.write_text(json.dumps(candidate, indent=2) + "\n", encoding="utf-8")
     write_state(state_status, seed, consumed=True, completed=True, result=result)
 
@@ -515,22 +524,22 @@ def run_seed(config_path: Path, candidate: dict[str, Any], seed: int) -> dict[st
     consume_authorization(config_path, candidate, seed)
     root = output_root(seed)
     root.mkdir(parents=True)
-    shared.write_json(root / "authorization_snapshot.json", candidate["later_seed_authorization"])
-    shared.write_json(root / "input_audit.json", input_audit)
-    shared.write_json(root / "resolved_scientific_config.json", run)
-    shared.write_json(root / "environment.json", environment)
-    training = shared.run_training(run, root, input_audit)
-    summary = shared.run_evaluation(run, root, rows, input_audit, training)
+    yolo_baseline.write_json(root / "authorization_snapshot.json", candidate["later_seed_authorization"])
+    yolo_baseline.write_json(root / "input_audit.json", input_audit)
+    yolo_baseline.write_json(root / "resolved_scientific_config.json", run)
+    yolo_baseline.write_json(root / "environment.json", environment)
+    training = yolo_baseline.run_training(run, root, input_audit)
+    summary = yolo_baseline.run_evaluation(run, root, rows, input_audit, training)
     summary["phase11_screen"] = copy.deepcopy(run["phase11_screen"])
-    shared.write_json(root / "summary.json", summary)
-    shared.write_json(report_root(seed) / "summary.json", shared.sanitized_summary(summary))
+    yolo_baseline.write_json(root / "summary.json", summary)
+    yolo_baseline.write_json(report_root(seed) / "summary.json", yolo_baseline.sanitized_summary(summary))
     primary, secondary = compare_controls(summary, seed)
     primary_path = report_root(seed) / f"comparison_to_b00_seed{seed}.json"
     secondary_path = report_root(seed) / f"comparison_to_r160_seed{seed}.json"
-    shared.write_json(root / primary_path.name, primary)
-    shared.write_json(root / secondary_path.name, secondary)
-    shared.write_json(primary_path, primary)
-    shared.write_json(secondary_path, secondary)
+    yolo_baseline.write_json(root / primary_path.name, primary)
+    yolo_baseline.write_json(root / secondary_path.name, secondary)
+    yolo_baseline.write_json(primary_path, primary)
+    yolo_baseline.write_json(secondary_path, secondary)
     result = {
         "status": "PASS",
         "candidate_id": CANDIDATE_ID,
@@ -542,8 +551,12 @@ def run_seed(config_path: Path, candidate: dict[str, Any], seed: int) -> dict[st
         "selected_confidence_threshold": primary["selected_checkpoint"]["confidence_threshold"],
         "equal_source_macro_f1_delta_vs_b00": primary["candidate_minus_control"]["equal_source_macro_f1"],
         "equal_source_macro_f1_delta_vs_r160": secondary["candidate_minus_control"]["equal_source_macro_f1"],
-        "combined_severe_recall_delta_vs_r160": secondary["candidate_minus_control"]["combined_major_destroyed_recall"],
-        "dangerous_false_negative_delta_vs_r160": secondary["candidate_minus_control"]["dangerous_false_negative_count"],
+        "combined_severe_recall_delta_vs_r160": secondary["candidate_minus_control"][
+            "combined_major_destroyed_recall"
+        ],
+        "dangerous_false_negative_delta_vs_r160": secondary["candidate_minus_control"][
+            "dangerous_false_negative_count"
+        ],
         "all_scientific_checks_pass": all(summary["checks"].values()),
         "authorization_consumed": True,
         "repeat_authorized": False,

@@ -143,8 +143,11 @@ def actual_loader_preflight(schedule, resolved, reference, fold):
 
 
 def preflight(config):
-    require(subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip()
-            == "miguel/uav-preprocessing", "La rama activa debe ser miguel/uav-preprocessing; no se cambiará automáticamente")
+    require(
+        subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip()
+        == "miguel/uav-preprocessing",
+        "The active branch must be miguel/uav-preprocessing. No automatic branch change.",
+    )
     validate_config(config)
     registration = read_json(ROOT / config["runtime_registration"])
     require(registration["config_sha256"] == sha256(CONFIG), "Registered execution config changed")
@@ -163,15 +166,20 @@ def preflight(config):
     schedules, results = {}, []
     for fold, previous in zip(prep["folds"], audit["folds"], strict=True):
         fid = fold["fold_id"]
-        print(f"Comprobando datos, control y cargador: {fid}", flush=True)
+        print(f"Checking data, control and loader: {fid}", flush=True)
         require(fid == previous["fold_id"], "Fold order changed")
         manifest = ROOT / fold["materialized_manifest"]
         rows = qa.read_csv(manifest)
         for row in rows:
-            require("laura" not in row["event"].lower() and "laura" not in row["source_file"].lower(),
-                    "Final event referenced by a development manifest")
-            for field, hash_field in (("image_path", "image_file_sha256"), ("label_path", "label_sha256"),
-                                      ("validity_path", "validity_sha256")):
+            require(
+                "laura" not in row["event"].lower() and "laura" not in row["source_file"].lower(),
+                "Final event referenced by a development manifest",
+            )
+            for field, hash_field in (
+                ("image_path", "image_file_sha256"),
+                ("label_path", "label_sha256"),
+                ("validity_path", "validity_sha256"),
+            ):
                 path = (manifest.parent / row[field]).resolve()
                 require(path.is_relative_to(allowed_root), "Input outside the approved R160 dataset")
                 if path not in hashed:
@@ -182,15 +190,22 @@ def preflight(config):
         target_summary = read_json(target_root / "summary.json")
         require(target_summary == fold["evaluation_target_summary"], "Frozen evaluation targets changed")
         for record in target_summary["records"]:
-            require(sha256(target_root / f"{record['sample_id']}.png") == record["mask_sha256"], "Target mask changed")
+            require(
+                sha256(target_root / f"{record['sample_id']}.png") == record["mask_sha256"],
+                "Target mask changed",
+            )
         schedule = build_schedule([r for r in rows if r["future_split"] == "TRAIN"], fold["held_out_source"])
         with gzip.open(OUTPUT / fid / "schedule.json.gz", "rt") as handle:
             frozen = json.load(handle)
         require(tuple(frozen["sample_ids"]) == schedule.sample_ids, "Frozen schedule population changed")
-        require([tuple(frozen["sample_ids"][i] for i in e) for e in frozen["epoch_indices"]] == schedule.epochs,
-                "Frozen schedule differs from registered algorithm")
-        require(sequence_hash(s for e in schedule.epochs for s in e) == previous["schedule"]["sequence_sha256"],
-                "Schedule hash changed")
+        require(
+            [tuple(frozen["sample_ids"][i] for i in e) for e in frozen["epoch_indices"]] == schedule.epochs,
+            "Frozen schedule differs from registered algorithm",
+        )
+        require(
+            sequence_hash(s for e in schedule.epochs for s in e) == previous["schedule"]["sequence_sha256"],
+            "Schedule hash changed",
+        )
         reference = reference_summary(previous)
         records = qa.load_prediction_records(Path(reference["prediction_record"]))
         validate_records(records, rows)
@@ -201,15 +216,33 @@ def preflight(config):
         loader = audit_loader(schedule)
         actual = actual_loader_preflight(schedule, resolved_config(config, fold), reference, fold)
         schedules[fid] = schedule
-        results.append({"fold_id": fid, "index_loader": loader, "real_loader": actual,
-                        "paired_control_exact": True, "budget": previous["budget"]})
+        results.append(
+            {
+                "fold_id": fid,
+                "index_loader": loader,
+                "real_loader": actual,
+                "paired_control_exact": True,
+                "budget": previous["budget"],
+            }
+        )
         gc.collect()
-    require(shutil.disk_usage(OUTPUT).free >= 5 * 1024**3, "Se necesitan al menos 5 GB libres para los cinco entrenamientos")
-    result = {"status": "PASS", "date": legacy.now_utc(), "config_sha256": sha256(CONFIG),
-              "registration_sha256": sha256(ROOT / config["runtime_registration"]), "folds": results,
-              "isolation": isolation, "unique_input_files_verified": len(hashed),
-              "models_loaded": 0, "epochs_started": 0, "external_accesses": 0, "final_event_source_reads": 0,
-              "actual_optimizer_trace": "Required during each of the five authorized scientific runs"}
+    require(
+        shutil.disk_usage(OUTPUT).free >= 5 * 1024**3, "Five training runs require at least 5 GB of free space"
+    )
+    result = {
+        "status": "PASS",
+        "date": legacy.now_utc(),
+        "config_sha256": sha256(CONFIG),
+        "registration_sha256": sha256(ROOT / config["runtime_registration"]),
+        "folds": results,
+        "isolation": isolation,
+        "unique_input_files_verified": len(hashed),
+        "models_loaded": 0,
+        "epochs_started": 0,
+        "external_accesses": 0,
+        "final_event_source_reads": 0,
+        "actual_optimizer_trace": "Required during each of the five authorized scientific runs",
+    }
     write_json(OUTPUT / "execution_preflight.json", result)
     return prep, audit, schedules, result
 
@@ -217,44 +250,68 @@ def preflight(config):
 def verify_training(resolved, schedule):
     output = ROOT / resolved["output_root"]
     completion = read_json(output / "training_complete.json")
-    require(completion["status"] == "PASS" and completion["run_id"] == resolved["run_id"], "Training completion differs")
+    require(
+        completion["status"] == "PASS" and completion["run_id"] == resolved["run_id"],
+        "Training completion differs",
+    )
     require(completion["execution_config_sha256"] == sha256(CONFIG), "Training config differs")
     run_dir = output / "training" / resolved["run_id"]
     require(Path(completion["run_directory"]).resolve() == run_dir.resolve(), "Training directory differs")
-    require(sha256(Path(completion["results_csv"])) == completion["results_csv_sha256"], "Training results changed")
+    require(
+        sha256(Path(completion["results_csv"])) == completion["results_csv_sha256"], "Training results changed"
+    )
     shared.normalized_results(Path(completion["results_csv"]), 30)
     for name, digest in completion["checkpoint_hashes"].items():
         require(sha256(run_dir / "weights" / name) == digest, "Checkpoint changed")
-    require(set(completion["checkpoint_hashes"]) == {f"epoch{i}.pt" for i in range(30)} | {"last.pt", "best.pt"},
-            "The 30 epoch checkpoints are required")
+    require(
+        set(completion["checkpoint_hashes"]) == {f"epoch{i}.pt" for i in range(30)} | {"last.pt", "best.pt"},
+        "The 30 epoch checkpoints are required",
+    )
     trace = read_json(output / "runtime_trace.json")
-    require(sha256(output / "runtime_trace.json") == completion["runtime_trace_sha256"], "Runtime trace changed")
-    require(trace["status"] == "PASS" and trace["sample_stream_sha256"]
-            == sequence_hash(s for e in schedule.epochs for s in e), "Training stream differs")
+    require(
+        sha256(output / "runtime_trace.json") == completion["runtime_trace_sha256"], "Runtime trace changed"
+    )
+    require(
+        trace["status"] == "PASS"
+        and trace["sample_stream_sha256"] == sequence_hash(s for e in schedule.epochs for s in e),
+        "Training stream differs",
+    )
     from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import planned_budget
+
     budget = planned_budget(len(schedule.sample_ids))
-    require(trace["batches"] == budget["total_batches"]
-            and trace["presentations"] == budget["total_presentations"]
-            and trace["optimizer_updates"] == budget["planned_optimizer_updates"]
-            and trace["optimizer_step_indices_sha256"] == budget["optimizer_step_indices_sha256"],
-            "Completed training has an incompatible optimizer/batch budget")
+    require(
+        trace["batches"] == budget["total_batches"]
+        and trace["presentations"] == budget["total_presentations"]
+        and trace["optimizer_updates"] == budget["planned_optimizer_updates"]
+        and trace["optimizer_step_indices_sha256"] == budget["optimizer_step_indices_sha256"],
+        "Completed training has an incompatible optimizer/batch budget",
+    )
     return completion
 
 
 def run_training(resolved, schedule, reference, input_audit):
     from ultralytics import YOLO, settings
+
     output = ROOT / resolved["output_root"]
     run_dir = output / "training" / resolved["run_id"]
-    require(not run_dir.exists(), "Entrenamiento parcial detectado: no se repetirá automáticamente")
+    require(not run_dir.exists(), "Partial training detected. No automatic retry.")
     settings.update({"sync": False})
     monitor = shared.RuntimeMonitor()
     model = YOLO(str(ROOT / resolved["weights"]["local_path"]))
-    for event in ("on_train_epoch_start", "on_train_batch_end", "on_train_epoch_end",
-                  "on_val_start", "on_val_batch_end", "on_val_end"):
+    for event in (
+        "on_train_epoch_start",
+        "on_train_batch_end",
+        "on_train_epoch_end",
+        "on_val_start",
+        "on_val_batch_end",
+        "on_val_end",
+    ):
         model.add_callback(event, getattr(monitor, event))
     started = time.perf_counter()
-    model.train(trainer=trainer_class(schedule, reference["training"]["resolved_training_arguments"]),
-                **shared.training_arguments(resolved, output))
+    model.train(
+        trainer=trainer_class(schedule, reference["training"]["resolved_training_arguments"]),
+        **shared.training_arguments(resolved, output),
+    )
     seconds = time.perf_counter() - started
     trainer = model.trainer
     require(Path(trainer.save_dir).resolve() == run_dir.resolve(), "Unexpected output directory")
@@ -264,21 +321,39 @@ def run_training(resolved, schedule, reference, input_audit):
     assert_control_arguments(args, reference["training"]["resolved_training_arguments"])
     results = run_dir / "results.csv"
     shared.normalized_results(results, 30)
-    checkpoint_paths = shared.expected_checkpoints(run_dir, 30) + [run_dir / "weights" / p for p in ("last.pt", "best.pt")]
-    completion = {"status": "PASS", "experiment_id": resolved["experiment_id"], "run_id": resolved["run_id"],
-                  "run_directory": str(run_dir), "results_csv": str(results), "results_csv_sha256": sha256(results),
-                  "epochs_completed": 30, "epoch_checkpoint_count": 30,
-                  "best_checkpoint": str(run_dir / "weights/best.pt"), "last_checkpoint": str(run_dir / "weights/last.pt"),
-                  "checkpoint_hashes": {p.name: sha256(p) for p in checkpoint_paths},
-                  "resolved_training_arguments": args, "optimizer": type(trainer.optimizer).__name__,
-                  "timing": {"total_wall_seconds": seconds, "total_wall_minutes": seconds / 60,
-                             "train_epoch_seconds": monitor.train_seconds, "validation_pass_seconds": monitor.validation_seconds},
-                  "memory": {"peak_process_rss_bytes_sampled": monitor.peak_rss_bytes},
-                  "input_audit_sha256": hashlib.sha256(json.dumps(input_audit, sort_keys=True).encode()).hexdigest(),
-                  "zero_augmentation": True, "registered_augmentation_profile": None,
-                  "model_metrics_extracted": True, "alpha_validity_loss_adapter": "MaskedV8SegmentationLoss",
-                  "sampler": "Y8-UAV-ORTHO-RFS-v1", "runtime_trace_sha256": sha256(output / "runtime_trace.json"),
-                  "execution_config_sha256": sha256(CONFIG)}
+    checkpoint_paths = shared.expected_checkpoints(run_dir, 30) + [
+        run_dir / "weights" / p for p in ("last.pt", "best.pt")
+    ]
+    completion = {
+        "status": "PASS",
+        "experiment_id": resolved["experiment_id"],
+        "run_id": resolved["run_id"],
+        "run_directory": str(run_dir),
+        "results_csv": str(results),
+        "results_csv_sha256": sha256(results),
+        "epochs_completed": 30,
+        "epoch_checkpoint_count": 30,
+        "best_checkpoint": str(run_dir / "weights/best.pt"),
+        "last_checkpoint": str(run_dir / "weights/last.pt"),
+        "checkpoint_hashes": {p.name: sha256(p) for p in checkpoint_paths},
+        "resolved_training_arguments": args,
+        "optimizer": type(trainer.optimizer).__name__,
+        "timing": {
+            "total_wall_seconds": seconds,
+            "total_wall_minutes": seconds / 60,
+            "train_epoch_seconds": monitor.train_seconds,
+            "validation_pass_seconds": monitor.validation_seconds,
+        },
+        "memory": {"peak_process_rss_bytes_sampled": monitor.peak_rss_bytes},
+        "input_audit_sha256": hashlib.sha256(json.dumps(input_audit, sort_keys=True).encode()).hexdigest(),
+        "zero_augmentation": True,
+        "registered_augmentation_profile": None,
+        "model_metrics_extracted": True,
+        "alpha_validity_loss_adapter": "MaskedV8SegmentationLoss",
+        "sampler": "Y8-UAV-ORTHO-RFS-v1",
+        "runtime_trace_sha256": sha256(output / "runtime_trace.json"),
+        "execution_config_sha256": sha256(CONFIG),
+    }
     write_json(output / "training_complete.json", completion)
     del model, trainer
     gc.collect()
@@ -289,43 +364,55 @@ def next_run_action(status, completion_exists):
     if completion_exists:
         require(status in {"TRAINING", "TRAINED", "EVALUATING", "COMPLETE"}, "Unregistered completed training")
         return "REUSE_TRAINING"
-    require(status == "NOT_STARTED", "Un entrenamiento iniciado quedó incompleto; se requiere autorización para repetirlo")
+    require(status == "NOT_STARTED", "Incomplete training run. Authorization required before repeating it.")
     return "TRAIN"
 
 
 def synchronize_local_state(state):
     path = ROOT / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json"
     current = read_json(path)
-    require(current["current_review_gate"]["candidate"] == "Y8-UAV-ORTHO-RFS-S17", "Another candidate became active")
+    require(
+        current["current_review_gate"]["candidate"] == "Y8-UAV-ORTHO-RFS-S17", "Another candidate became active"
+    )
     status = state["status"]
     current["status"] = f"RFS_FIVE_RUNS_{status}"
     current["orthomosaic_repeat_factor_seed17"].update(
-        status=status, execution_state=str(STATE.relative_to(ROOT)),
+        status=status,
+        execution_state=str(STATE.relative_to(ROOT)),
         completed_candidate_runs=sum(s == "COMPLETE" for s in state["runs"].values()),
-        scientific_decision="PENDING", actual_optimizer_updates=state.get("actual_optimizer_updates", 0),
+        scientific_decision="PENDING",
+        actual_optimizer_updates=state.get("actual_optimizer_updates", 0),
         training_authorized=status != "COMPLETE",
-        remaining_not_started_runs=sum(s == "NOT_STARTED" for s in state["runs"].values()))
+        remaining_not_started_runs=sum(s == "NOT_STARTED" for s in state["runs"].values()),
+    )
     candidate = current["orthomosaic_repeat_factor_seed17"]
     for key in ("models_loaded", "epochs_started", "new_inference"):
         if key in candidate:
             candidate[f"preparation_{key}"] = candidate.pop(key)
-    candidate.update(training_authorization_consumed=state.get("authorization_consumed", False),
-                     scientific_runs_started=sum(s != "NOT_STARTED" for s in state["runs"].values()),
-                     verified_scientific_epochs_completed=30 * sum(s in {"TRAINED", "EVALUATING", "COMPLETE"}
-                                                                  for s in state["runs"].values()))
-    current["current_review_gate"].update(status=f"RFS_FIVE_RUNS_{status}",
+    candidate.update(
+        training_authorization_consumed=state.get("authorization_consumed", False),
+        scientific_runs_started=sum(s != "NOT_STARTED" for s in state["runs"].values()),
+        verified_scientific_epochs_completed=30
+        * sum(s in {"TRAINED", "EVALUATING", "COMPLETE"} for s in state["runs"].values()),
+    )
+    current["current_review_gate"].update(
+        status=f"RFS_FIVE_RUNS_{status}",
         training_authorized=status != "COMPLETE",
-        required_action="MIGUEL_REVIEWS_RFS_RESULT_AND_RESOLVES_METRIC_DEFINITIONS" if status == "COMPLETE"
-        else "FINISH_ONLY_THE_FIVE_AUTHORIZED_RFS_RUNS_NO_AUTOMATIC_TRAINING_RETRIES")
+        required_action="MIGUEL_REVIEWS_RFS_RESULT_AND_RESOLVES_METRIC_DEFINITIONS"
+        if status == "COMPLETE"
+        else "FINISH_ONLY_THE_FIVE_AUTHORIZED_RFS_RUNS_NO_AUTOMATIC_TRAINING_RETRIES",
+    )
     write_json(path, current)
     start, end = "<!-- RFS-EXECUTION-STATUS:START -->", "<!-- RFS-EXECUTION-STATUS:END -->"
     completed = sum(s == "COMPLETE" for s in state["runs"].values())
-    note = (f"{start}\nEstado de ejecución: `{status}`. Entrenamientos con evaluación completa: {completed}/5. "
-            f"Última actualización: {legacy.now_utc()}.\n\n"
-            "La ejecución y la recuperación de evaluaciones completas usan exclusivamente esta autorización de cinco runs. "
-            "No hay repetición automática de entrenamientos parciales. Decisión científica: `PENDING` "
-            "hasta resolver las definiciones de métricas con Miguel. "
-            f"Detalle en `outputs/local_context/yolov8_uav_repeat_factor_seed17/execution_state.json`.\n{end}")
+    note = (
+        f"{start}\nEstado de ejecución: `{status}`. Entrenamientos con evaluación completa: {completed}/5. "
+        f"Última actualización: {legacy.now_utc()}.\n\n"
+        "La ejecución y la recuperación de evaluaciones completas usan exclusivamente esta autorización de cinco runs. "
+        "No hay repetición automática de entrenamientos parciales. Decisión científica: `PENDING` "
+        "hasta resolver las definiciones de métricas con Miguel. "
+        f"Detalle en `outputs/local_context/yolov8_uav_repeat_factor_seed17/execution_state.json`.\n{end}"
+    )
     for name in ("yolov8_uav_execution_plan.md", "yolov8_uav_phase11_individual_candidate_workflow.md"):
         document = path.parent / name
         original = document.read_text()
@@ -397,7 +484,7 @@ def execute(config, prep, audit, schedules, input_audit):
         state.pop("error", None)
         write_json(STATE, state)
         synchronize_local_state(state)
-        print(f"\nCOMPLETADO: cinco entrenamientos y cinco evaluaciones.\nInforme: {OUTPUT / 'resultado_es.md'}", flush=True)
+        print(f"\nCOMPLETE: five training runs and five evaluations.\nReport: {OUTPUT / 'resultado_es.md'}", flush=True)
     except BaseException as exc:
         state.update(status="STOPPED", stopped_at=legacy.now_utc(), active_fold=active,
                      error=f"{type(exc).__name__}: {exc}")
@@ -415,10 +502,10 @@ def main():
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise SystemExit("Este experimento ya se está ejecutando en otra terminal.")
+            raise SystemExit("This experiment is already running in another terminal.")
         config = read_json(CONFIG)
         prep, audit, schedules, checked = preflight(config)
-        print("PASS: comprobaciones completas; cero entrenamientos en el preflight.", flush=True)
+        print("PASS: checks complete. No training during preflight.", flush=True)
         if args.execute:
             execute(config, prep, audit, schedules, checked)
 

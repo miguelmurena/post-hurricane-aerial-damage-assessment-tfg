@@ -3,7 +3,7 @@ set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$TASK_ROOT"
 if [[ "$(git branch --show-current)" != "miguel/uav-preprocessing" ]]; then
-  echo "Rama incorrecta. Conserva el mensaje; no cambies de rama."
+  echo "Wrong branch. Keep this message. Do not switch branches."
   exit 1
 fi
 export PYTHONUNBUFFERED=1 YOLO_OFFLINE=true YOLO_AUTOINSTALL=false HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1

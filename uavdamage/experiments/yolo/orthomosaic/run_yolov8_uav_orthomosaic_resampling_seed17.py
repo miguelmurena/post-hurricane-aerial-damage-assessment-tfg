@@ -21,13 +21,15 @@ import numpy as np
 import yaml
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.yolov8_uav_class_only_sampling import (
     PROFILE_FAMILY,
     PROFILE_VERSION,
     expected_exposure,
     realized_schedule,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_orthomosaic_resampling_seed17.json"
@@ -190,8 +192,12 @@ def validate_existing_preparation(
 ) -> dict[str, Any]:
     require(summary["status"] == "PASS", "Existing preparation did not pass")
     require(summary["config_sha256"] == sha256_file(DEFAULT_CONFIG), "Prepared config changed")
-    require(summary["split_audit_sha256"] == config["expected_split_audit_sha256"], "Prepared split audit changed")
-    require(summary["fold_count"] == 5 and summary["symlink_count"] == 3242 * 3 * 5, "Prepared tree is incomplete")
+    require(
+        summary["split_audit_sha256"] == config["expected_split_audit_sha256"], "Prepared split audit changed"
+    )
+    require(
+        summary["fold_count"] == 5 and summary["symlink_count"] == 3242 * 3 * 5, "Prepared tree is incomplete"
+    )
     require(summary["models_loaded"] == 0 and summary["epochs_started"] == 0, "Preparation loaded a model")
     for fold, audited_fold in zip(summary["folds"], split_audit["folds"], strict=True):
         root = project_path(fold["fold_root"])
@@ -199,8 +205,14 @@ def validate_existing_preparation(
         require(root.is_dir() and manifest.is_file(), f"Prepared fold is missing: {fold['fold_id']}")
         require(sha256_file(manifest) == fold["materialized_manifest_sha256"], "Prepared manifest changed")
         require(fold["fold_id"] == audited_fold["fold_id"], "Prepared fold order changed")
-        require(len(list((root / "dataset" / "images" / "train").glob("*.png"))) == fold["train_rows"], "TRAIN image links changed")
-        require(len(list((root / "dataset" / "images" / "val").glob("*.png"))) == fold["validation_rows"], "VALIDATION image links changed")
+        require(
+            len(list((root / "dataset" / "images" / "train").glob("*.png"))) == fold["train_rows"],
+            "TRAIN image links changed",
+        )
+        require(
+            len(list((root / "dataset" / "images" / "val").glob("*.png"))) == fold["validation_rows"],
+            "VALIDATION image links changed",
+        )
         target_summary = json.loads((root / "evaluation_targets" / "summary.json").read_text(encoding="utf-8"))
         require(target_summary["status"] == "PASS", "Evaluation targets changed")
         require(target_summary["mask_count"] == fold["validation_rows"], "Evaluation target count changed")
@@ -211,6 +223,7 @@ def _write_fold_artifacts(
     fold_root, materialized_rows, dataset_root, fold_id, held_out, train_counts, config,
     validation_rows,
 ):
+    """Write fold assignments and sampling settings and verify the prepared targets."""
     manifest_path = fold_root / "materialized_manifest.csv"
     fields = list(materialized_rows[0])
     write_csv(manifest_path, materialized_rows, fields)
@@ -469,7 +482,7 @@ def evaluate_fixed_run(
     validation_list = output_root / "validation_images.txt"
     manifest_root = project_path(resolved["materialized_manifest"]).parent
     validation_paths = [
-        str(shared.evaluation_image_path(row, resolved, manifest_root).resolve())
+        str(yolo_baseline.evaluation_image_path(row, resolved, manifest_root).resolve())
         for row in validation_rows
     ]
     validation_list.write_text("\n".join(validation_paths) + "\n", encoding="utf-8")
@@ -477,7 +490,7 @@ def evaluate_fixed_run(
     require(checkpoint.is_file(), "Final epoch-30 checkpoint is missing")
     target_root = project_path(fold["fold_root"]) / "evaluation_targets"
     prediction_path = output_root / "predictions" / "epoch30_fixed.jsonl.gz"
-    samples = shared.infer_checkpoint(
+    samples = yolo_baseline.infer_checkpoint(
         checkpoint,
         validation_rows,
         resolved,
@@ -486,23 +499,25 @@ def evaluate_fixed_run(
         validation_list,
     )
     threshold = float(config["evaluation"]["confidence_threshold"])
-    pooled = shared.detailed_slice(samples, threshold, resolved)
+    pooled = yolo_baseline.detailed_slice(samples, threshold, resolved)
     by_source = {
-        source: shared.detailed_slice(
-            shared.filtered_samples(samples, "source_file", source), threshold, resolved
+        source: yolo_baseline.detailed_slice(
+            yolo_baseline.filtered_samples(samples, "source_file", source), threshold, resolved
         )
         for source in sorted({sample["source_file"] for sample in samples})
     }
     by_event = {
-        event: shared.detailed_slice(
-            shared.filtered_samples(samples, "event", event), threshold, resolved
+        event: yolo_baseline.detailed_slice(
+            yolo_baseline.filtered_samples(samples, "event", event), threshold, resolved
         )
         for event in sorted({sample["event"] for sample in samples})
     }
     damage = pooled["damage_and_ignore_aware_segmentation"]
     dangerous_rows = damage.pop("dangerous_false_negatives")
-    shared.write_csv(output_root / "fixed_epoch30_predictions.csv", shared.flatten_prediction_rows(samples))
-    shared.write_csv(
+    yolo_baseline.write_csv(
+        output_root / "fixed_epoch30_predictions.csv", yolo_baseline.flatten_prediction_rows(samples)
+    )
+    yolo_baseline.write_csv(
         output_root / "dangerous_false_negatives.csv",
         dangerous_rows,
         [
@@ -520,24 +535,24 @@ def evaluate_fixed_run(
     )
     confusion_rows = [
         {
-            "true_label": shared.CLASS_NAMES[index],
+            "true_label": yolo_baseline.CLASS_NAMES[index],
             **dict(zip(damage["confusion_matrix_columns"], row, strict=True)),
         }
         for index, row in enumerate(damage["confusion_matrix"])
     ]
-    shared.write_csv(output_root / "confusion_matrix.csv", confusion_rows)
-    results = shared.normalized_results(Path(training["results_csv"]), 30)
-    shared.create_training_curves(
+    yolo_baseline.write_csv(output_root / "confusion_matrix.csv", confusion_rows)
+    results = yolo_baseline.normalized_results(Path(training["results_csv"]), 30)
+    yolo_baseline.create_training_curves(
         results,
         output_root / "training_validation_loss_curves.png",
         resolved["run_id"],
     )
-    shared.create_confusion_figure(
+    yolo_baseline.create_confusion_figure(
         damage,
         output_root / "fixed_epoch30_confusion_matrix.png",
         resolved["run_id"],
     )
-    calibration = shared.detection_calibration(
+    calibration = yolo_baseline.detection_calibration(
         samples,
         threshold,
         "mask_iou_ignore",
@@ -612,12 +627,12 @@ def initial_execution_state(config: dict[str, Any]) -> dict[str, Any]:
 
 
 def metrics_for_condition(samples: list[dict[str, Any]], resolved: dict[str, Any]) -> dict[str, Any]:
-    pooled = shared.detailed_slice(samples, 0.5, resolved)
+    pooled = yolo_baseline.detailed_slice(samples, 0.5, resolved)
     damage = pooled["damage_and_ignore_aware_segmentation"]
     dangerous = damage.pop("dangerous_false_negatives")
     by_source = {
-        source: shared.detailed_slice(
-            shared.filtered_samples(samples, "source_file", source), 0.5, resolved
+        source: yolo_baseline.detailed_slice(
+            yolo_baseline.filtered_samples(samples, "source_file", source), 0.5, resolved
         )
         for source in sorted({sample["source_file"] for sample in samples})
     }
@@ -640,6 +655,7 @@ def metrics_for_condition(samples: list[dict[str, Any]], resolved: dict[str, Any
 
 
 def _compare_conditions(candidate_damage, control_damage, candidate, control):
+    """Derive paired changes from the candidate and control results."""
     deltas = {
         "pooled_macro_f1": candidate_damage["macro_f1"] - control_damage["macro_f1"],
         "pooled_weighted_f1": candidate_damage["weighted_f1"] - control_damage["weighted_f1"],
@@ -659,6 +675,7 @@ def _compare_conditions(candidate_damage, control_damage, candidate, control):
 
 
 def _collect_guardrails(config, preparation, fold_summaries, fold_rows):
+    """Record per-fold safeguards for the paired control and candidate."""
     guard_rows: list[dict[str, Any]] = []
     minimum_n = config["decision_rule"]["supported_cell_minimum_n"]
     for fold in preparation["folds"]:
@@ -666,8 +683,12 @@ def _collect_guardrails(config, preparation, fold_summaries, fold_rows):
         candidate_summary = fold_summaries[(fold["fold_id"], "class_only_resampling")]
         source = fold["held_out_source"]
         for label in ("major damage", "destroyed"):
-            control_class = control_summary["metrics"]["pooled"]["damage_and_ignore_aware_segmentation"]["class_metrics"][label]
-            candidate_class = candidate_summary["metrics"]["pooled"]["damage_and_ignore_aware_segmentation"]["class_metrics"][label]
+            control_class = control_summary["metrics"]["pooled"]["damage_and_ignore_aware_segmentation"][
+                "class_metrics"
+            ][label]
+            candidate_class = candidate_summary["metrics"]["pooled"]["damage_and_ignore_aware_segmentation"][
+                "class_metrics"
+            ][label]
             support = int(control_class["support"])
             delta = float(candidate_class["recall"] - control_class["recall"])
             guard_rows.append(
@@ -723,7 +744,7 @@ def aggregate(config: dict[str, Any], preparation: dict[str, Any]) -> dict[str, 
             fold_summaries[(fold["fold_id"], condition)] = summary
             prediction_path = Path(summary["prediction_record"])
             samples_by_condition[condition].extend(
-                shared.read_prediction_records(prediction_path, fold["validation_rows"])
+                yolo_baseline.read_prediction_records(prediction_path, fold["validation_rows"])
             )
     require(last_resolved is not None, "No runs were aggregated")
     for condition, samples in samples_by_condition.items():
@@ -821,10 +842,14 @@ def aggregate(config: dict[str, Any], preparation: dict[str, Any]) -> dict[str, 
             "resolution_required_before_future_experiment": True,
         },
         "limitations": [
-            "This is one scientific seed. The preregistered screen rejects this exact treatment; it does not establish that every resampling or imbalance method is harmful.",
-            "The five folds test held-out orthomosaics from known development events, not unseen-event or final-test generalization.",
-            "Hurricane Idalia has only one destroyed validation building; that cell is reported but excluded from the n>=20 recall guardrail.",
-            "No confidence interval is reported here because the separately gated paired hierarchical bootstrap was not authorized.",
+            "This is one scientific seed. The preregistered screen rejects this exact treatment; it does "
+            "not establish that every resampling or imbalance method is harmful.",
+            "The five folds test held-out orthomosaics from known development events, not unseen-event "
+            "or final-test generalization.",
+            "Hurricane Idalia has only one destroyed validation building; that cell is reported but "
+            "excluded from the n>=20 recall guardrail.",
+            "No confidence interval is reported here because the separately gated paired hierarchical "
+            "bootstrap was not authorized.",
             "Centered one-building crops do not demonstrate free detection over a complete orthomosaic.",
         ],
         "artifacts": {
@@ -841,8 +866,8 @@ def aggregate(config: dict[str, Any], preparation: dict[str, Any]) -> dict[str, 
 def execute(config: dict[str, Any]) -> dict[str, Any]:
     preparation = prepare(config)
     output_root = project_path(config["local_output_root"])
-    environment = shared.environment_record(config)
-    shared.validate_environment(config, environment)
+    environment = yolo_baseline.environment_record(config)
+    yolo_baseline.validate_environment(config, environment)
     write_json(output_root / "environment.json", environment)
     state_path = output_root / "execution_state.json"
     if state_path.is_file():
@@ -878,7 +903,7 @@ def execute(config: dict[str, Any]) -> dict[str, Any]:
             write_json(state_path, state)
             print(f"AUTHORIZED START {run_id}", flush=True)
             input_audit = input_audit_for_run(config, fold, condition)
-            training = shared.run_training(resolved, run_output, input_audit)
+            training = yolo_baseline.run_training(resolved, run_output, input_audit)
             state["scientific_epochs_completed"] += training["epochs_completed"]
             state["runs"][run_id] = "EVALUATING"
             state["last_update"] = now_utc()

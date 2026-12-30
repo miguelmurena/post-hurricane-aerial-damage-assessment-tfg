@@ -36,14 +36,14 @@ def load_plan():
                 and not p['authorization']['assistant_scientific_execution']
                 and not p['authorization']['final_event'], 'Manual-only/no-final-event scope required')
     exp.require(p['time_policy']['new_timing_epoch'] is False, 'No repeated technical epoch authorized')
-    c = exp.load_config()
-    prep = exp.read_json(exp.ROOT / c['reference_preparation'])
+    experiment_config = exp.load_config()
+    prep = exp.read_json(exp.ROOT / experiment_config['reference_preparation'])
     ids = [f['fold_id'] for f in prep['folds']]
     exp.require(p['parts'] == {'parte1': ids[:3], 'parte2': ids[3:]} and len(ids) == 5,
                 'Expected the original five rounds, in order, split3+2')
     out = (exp.ROOT / p['local_output_root']).resolve()
     exp.require(out == exp.OUT.parent / SCOPE, 'Unexpected split output directory')
-    return p, c, out
+    return p, experiment_config, out
 
 
 def source_pins():
@@ -136,7 +136,7 @@ def train_fold(c, fold, targets, folder, representatives, on_epoch):
         history.append(dict(epoch=epoch, train=train, validation=val, model_sha256=engine.model_hash(model)))
         exp.write_json(folder / 'epoch_history.json', history)
         on_epoch(epoch)
-        print(f"{fold['info']['fold_id']} — época {epoch}/30 — TRAIN {sum(train['loss'].values()):.4f}; VALIDACIÓN {sum(val['loss'].values()):.4f}", flush=True)
+        print(f"{fold['info']['fold_id']} — epoch {epoch}/30 — TRAIN {sum(train['loss'].values()):.4f}. VALIDATION {sum(val['loss'].values()):.4f}", flush=True)
     torch.save(dict(state_dict=model.state_dict(), optimizer=optimizer.state_dict(), epoch=30, seed=17,
                     fold=fold['info']['fold_id'], config_sha256=exp.sha256(exp.CONFIG)), folder / 'epoch30.pt')
     exp.write_json(folder / 'checkpoint_hash.json', dict(sha256=exp.sha256(folder / 'epoch30.pt'),
@@ -169,37 +169,60 @@ def train_fold(c, fold, targets, folder, representatives, on_epoch):
 
 def verify_fold(c, fold, targets, folder):
     complete = exp.read_json(folder / 'fold_complete.json')
-    exp.require(complete['fold_id'] == fold['info']['fold_id']
-                and complete['base_config_sha256'] == exp.sha256(exp.CONFIG), 'Completed round recipe changed')
+    exp.require(
+        complete['fold_id'] == fold['info']['fold_id']
+        and complete['base_config_sha256'] == exp.sha256(exp.CONFIG),
+        'Completed round recipe changed',
+    )
     actual = {str(path.relative_to(folder)) for path in folder.rglob('*') if path.is_file()}
-    exp.require(actual == set(complete['artifact_hashes']) | {'fold_complete.json'}, 'Round artifact population changed')
+    exp.require(
+        actual == set(complete['artifact_hashes']) | {'fold_complete.json'}, 'Round artifact population changed'
+    )
     for name, digest in complete['artifact_hashes'].items():
         exp.require(exp.sha256(folder / name) == digest, f'Completed round artifact changed: {name}')
     history = exp.read_json(folder / 'epoch_history.json')
     exp.require([h['epoch'] for h in history] == list(range(1, 31)), 'Incomplete epoch coverage')
-    exp.require(all(h['train']['samples'] == len(fold['train'])
-                    and h['train']['optimizer_steps'] == math.ceil(len(fold['train'])/16)
-                    and h['validation']['samples'] == len(fold['val'])
-                    and h['validation']['optimizer_steps'] == 0 for h in history), 'Round sample/step counts changed')
+    exp.require(
+        all(
+            h['train']['samples'] == len(fold['train'])
+            and h['train']['optimizer_steps'] == math.ceil(len(fold['train']) / 16)
+            and h['validation']['samples'] == len(fold['val'])
+            and h['validation']['optimizer_steps'] == 0
+            for h in history
+        ),
+        'Round sample/step counts changed',
+    )
     checkpoint = exp.read_json(folder / 'checkpoint_hash.json')
-    exp.require(checkpoint['sha256'] == exp.sha256(folder / 'epoch30.pt')
-                and checkpoint['model_sha256'] == history[-1]['model_sha256'], 'Final checkpoint differs')
+    exp.require(
+        checkpoint['sha256'] == exp.sha256(folder / 'epoch30.pt')
+        and checkpoint['model_sha256'] == history[-1]['model_sha256'],
+        'Final checkpoint differs',
+    )
     mask_pins = exp.read_json(folder / 'mask_hashes.json')
-    exp.require(set(mask_pins) == {f"masks/{r['sample_id']}.npz" for r in fold['val']}, 'Prediction population changed')
+    exp.require(
+        set(mask_pins) == {f"masks/{r['sample_id']}.npz" for r in fold['val']}, 'Prediction population changed'
+    )
     rebuilt = []
     for row in fold['val']:
         path = folder / 'masks' / f"{row['sample_id']}.npz"
         exp.require(exp.sha256(path) == mask_pins[str(path.relative_to(folder))], 'Saved mask changed')
         with np.load(path, allow_pickle=False) as saved:
             masks = np.unpackbits(saved['masks'], axis=-1)[..., :160].astype(bool)
-            exp.require(masks.shape == (int(saved['count']),160,160)
-                        and len(saved['labels']) == len(saved['scores']) == len(masks), 'Invalid saved masks')
-            instances = [dict(mask=m, confidence=float(s), class_id=int(k))
-                         for m,s,k in zip(masks,saved['scores'],saved['labels'])]
+            exp.require(
+                masks.shape == (int(saved['count']), 160, 160)
+                and len(saved['labels']) == len(saved['scores']) == len(masks),
+                'Invalid saved masks',
+            )
+            instances = [
+                dict(mask=m, confidence=float(s), class_id=int(k))
+                for m, s, k in zip(masks, saved['scores'], saved['labels'])
+            ]
         _, target, valid = exp.common.load_supervision(row, fold['manifest'], targets[row['sample_id']])
         rebuilt.append(exp.common.evaluate_instances(row, instances, target, valid))
     exp.common.validate_records(rebuilt, fold['val'])
-    exp.require(rebuilt == exp.read_json(folder / 'predictions.json'), 'Saved masks do not reconstruct predictions')
+    exp.require(
+        rebuilt == exp.read_json(folder / 'predictions.json'), 'Saved masks do not reconstruct predictions'
+    )
     return rebuilt, exp.read_json(folder / 'timing.json')
 
 
@@ -258,7 +281,7 @@ def admit(p, out, part):
         exp.require((out / 'parte1_complete.json').exists(), 'Complete parte1 before parte2')
     minimum_gib = 4 if part == 'parte1' else 2
     exp.require(shutil.disk_usage(exp.ROOT).free >= minimum_gib*1024**3,
-                f'Se requieren al menos {minimum_gib} GiB libres para {part}')
+                f'Minimum required: {minimum_gib} GiB of free space for {part}')
     b[part + '_authorized'] = False
     b[part + '_consumed'] = True
     exp.write_json(exp.STATE, s)
@@ -310,19 +333,19 @@ def verify_complete(p, c, out, folds, targets):
 def run_part(p, c, out, folds, targets, audit, part):
     if (out / 'complete.json').exists():
         verify_complete(p,c,out,folds,targets)
-        print(f"Experimento ya completo; sin repetir entrenamientos.\n{out/'resultado_es.md'}")
+        print(f"Experiment already complete. Training will not repeat.\n{out/'resultado_es.md'}")
         return
     if (out / f'{part}_complete.json').exists():
         verify_part(p,c,out,folds,targets,part)
-        print(f'{part} ya completa y verificada; no se repite.')
+        print(f'{part} already complete and verified. No rerun.')
         return
     if part == 'parte2':
-        exp.require((out/'parte1_complete.json').exists(), 'Primero debe terminar parte1 correctamente')
+        exp.require((out/'parte1_complete.json').exists(), 'Finish parte1 successfully first')
         verify_part(p,c,out,folds,targets,'parte1')
     admit(p,out,part)
     try:
         for fold in part_folds(p,folds,part):
-            exp.require(shutil.disk_usage(exp.ROOT).free >= 1024**3, 'Espacio insuficiente; conservar salida parcial')
+            exp.require(shutil.disk_usage(exp.ROOT).free >= 1024**3, 'Insufficient space. Keep the partial output.')
             fid=fold['info']['fold_id']
             train_fold(c,fold,targets,out/'scientific'/fid,audit['representative_sample_ids'],
                        lambda epoch: update(p,out,'RUNNING_MANUAL',part=part,fold=fid,epoch=epoch))
@@ -332,10 +355,10 @@ def run_part(p, c, out, folds, targets, audit, part):
         exp.write_json(out/f'{part}_complete.json',receipt)
         if part == 'parte1':
             update(p,out,'WAITING_FOR_PART2',completed_folds=3,completed_epochs=90)
-            print('PARTE 1 TERMINADA: 3 rondas completas. Puedes cerrar Terminal.\nCuando quieras: bash scripts/run_uav_rtmdet_split.sh parte2')
+            print('PART 1 COMPLETE: 3 rounds finished. You can close Terminal.\nWhen ready, run bash scripts/run_uav_rtmdet_split.sh parte2')
         else:
             aggregate(p,c,out,folds,targets)
-            print(f"TERMINADO: 5 rondas, 150 épocas, 3.242 edificios.\n{out/'resultado_es.md'}")
+            print(f"COMPLETE: 5 rounds, 150 epochs, 3,242 buildings.\n{out/'resultado_es.md'}")
     except BaseException:
         update(p,out,'PARTIAL_REQUIRES_REVIEW',part=part)
         raise
@@ -349,9 +372,9 @@ def main():
     with exp.offline(),engine.lock():
         if args.action=='prepare':
             prepare(p,c,out)
-            print('Preparación 3+2 verificada; cero entrenamientos científicos.')
+            print('3+2 setup verified. No scientific training.')
             return
-        print('Verificando receta, entradas, pesos y archivos guardados…',flush=True)
+        print('Checking the recipe, inputs, weights and saved files…',flush=True)
         folds,targets,audit=verify(p,c,out)
         if args.action=='verify':
             s,b=scope(p)
@@ -359,10 +382,10 @@ def main():
                 verify_part(p,c,out,folds,targets,'parte1')
             if (out/'complete.json').exists():
                 verify_complete(p,c,out,folds,targets)
-            print('Verificación correcta: misma receta, 5 rondas en 2 sesiones. Sin ejecutar modelos.')
+            print('Verified the same recipe across 5 rounds in 2 sessions without running models.')
         elif args.action=='verify-results':
             verify_complete(p,c,out,folds,targets)
-            print('Resultados reconstruidos desde máscaras guardadas; sin ejecutar modelos.')
+            print('Results rebuilt from saved masks without running models.')
         else:
             run_part(p,c,out,folds,targets,audit,args.action)
 

@@ -484,9 +484,23 @@ def loader_audit(config: dict[str, Any]) -> dict[str, Any]:
     data["channels"] = 3
     hyp = get_cfg()
     for key in (
-        "hsv_h", "hsv_s", "hsv_v", "degrees", "translate", "scale",
-        "shear", "perspective", "flipud", "fliplr", "bgr", "mosaic",
-        "mixup", "cutmix", "copy_paste", "erasing", "multi_scale",
+        "hsv_h",
+        "hsv_s",
+        "hsv_v",
+        "degrees",
+        "translate",
+        "scale",
+        "shear",
+        "perspective",
+        "flipud",
+        "fliplr",
+        "bgr",
+        "mosaic",
+        "mixup",
+        "cutmix",
+        "copy_paste",
+        "erasing",
+        "multi_scale",
     ):
         setattr(hyp, key, 0.0)
     kwargs = {
@@ -525,14 +539,9 @@ def loader_audit(config: dict[str, Any]) -> dict[str, Any]:
         )
         if profile["family"] == "a03_adaptive_source_crop":
             cache_root = project_path(profile["source_window_cache_root"])
-            cached_ids = {
-                path.stem
-                for path in (cache_root / candidate_id / "epoch_000").glob("*.npz")
-            }
+            cached_ids = {path.stem for path in (cache_root / candidate_id / "epoch_000").glob("*.npz")}
             index = next(
-                index
-                for index, image_path in enumerate(train.im_files)
-                if Path(image_path).stem in cached_ids
+                index for index, image_path in enumerate(train.im_files) if Path(image_path).stem in cached_ids
             )
         else:
             index = 0
@@ -553,7 +562,10 @@ def loader_audit(config: dict[str, Any]) -> dict[str, Any]:
             **kwargs,
         )[0]
         for key in ("img", "validity_masks", "bboxes", "masks"):
-            require(torch.equal(candidate_validation[key], baseline_validation[key]), f"{candidate_id} changed VALIDATION {key}")
+            require(
+                torch.equal(candidate_validation[key], baseline_validation[key]),
+                f"{candidate_id} changed VALIDATION {key}",
+            )
         results[candidate_id] = {
             "status": "PASS",
             "train_image_shape": list(sample["img"].shape),
@@ -728,23 +740,23 @@ def preflight(config: dict[str, Any], data_root: Path, full: bool) -> dict[str, 
 
 
 def run_candidate(config: dict[str, Any], candidate_id: str, mode: str) -> dict[str, Any]:
-    from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+    from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 
     run = candidate_config(config, candidate_id, mode)
     validate_candidate_config(config, candidate_id, mode, run)
-    require(shared.augmentation_profile(run) == run["phase11_augmentation"], "Trainer rejected the profile")
+    require(yolo_baseline.augmentation_profile(run) == run["phase11_augmentation"], "Trainer rejected the profile")
     output_root = project_path(run["output_root"])
     output_root.mkdir(parents=True, exist_ok=True)
     write_json(output_root / "resolved_config.json", run)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Population changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Final event entered")
     require(input_audit["source_data_reads_from_final_event"] == 0, "Final event was read")
     write_json(output_root / "input_audit.json", input_audit)
     write_json(output_root / "environment.json", environment)
-    training = shared.run_training(run, output_root, input_audit)
+    training = yolo_baseline.run_training(run, output_root, input_audit)
     if mode == "timing":
         require(training["model_metrics_extracted"] is False, "Timing metrics were extracted")
         projected = float(training["timing"]["total_wall_seconds"]) * 30.0 / 60.0
@@ -778,7 +790,7 @@ def run_candidate(config: dict[str, Any], candidate_id: str, mode: str) -> dict[
         require(full_summary["training"]["seed"] == 17, "Recovered seed changed")
         require(all(full_summary["checks"].values()), "Recovered evaluation checks failed")
         require(
-            summary == summary_for_comparison(full_summary, shared.sanitized_summary),
+            summary == summary_for_comparison(full_summary, yolo_baseline.sanitized_summary),
             "Recovered full and sanitized summaries disagree",
         )
         print(
@@ -787,8 +799,8 @@ def run_candidate(config: dict[str, Any], candidate_id: str, mode: str) -> dict[
             flush=True,
         )
     else:
-        full_summary = shared.run_evaluation(run, output_root, rows, input_audit, training)
-        summary = summary_for_comparison(full_summary, shared.sanitized_summary)
+        full_summary = yolo_baseline.run_evaluation(run, output_root, rows, input_audit, training)
+        summary = summary_for_comparison(full_summary, yolo_baseline.sanitized_summary)
         require(
             report_summary_path.is_file()
             and summary
@@ -1048,7 +1060,7 @@ def overnight(config: dict[str, Any], data_root: Path) -> dict[str, Any]:
     paste_path = project_path(config["artifacts"]["paste_ready_results"])
     paste_path.parent.mkdir(parents=True, exist_ok=True)
     paste_path.write_text(paste_ready, encoding="utf-8")
-    print("\n=== RESULTADOS PARA COPIAR Y PEGAR ===\n", flush=True)
+    print("\n=== RESULTS TO COPY AND PASTE ===\n", flush=True)
     print(paste_ready, flush=True)
     return final
 
@@ -1058,9 +1070,9 @@ def paste_ready_text(final: dict[str, Any]) -> str:
 
     lines = [
         "Y8-UAV-OVERNIGHT-R160-v1",
-        f"Estado: {final['status']}",
-        "Control: Y8-UAV-R160; semilla científica: 17; 30 épocas por variante.",
-        "Laura: 0 referencias / 0 lecturas.",
+        f"Status: {final['status']}",
+        "Control: Y8-UAV-R160. Scientific seed: 17. 30 epochs per variant.",
+        "Laura: 0 references / 0 reads.",
     ]
     for result in final["results"]:
         comparison = result["comparison"]
@@ -1069,9 +1081,9 @@ def paste_ready_text(final: dict[str, Any]) -> str:
             [
                 "",
                 result["candidate_id"],
-                f"Tiempo proyectado 30 épocas: {result['timing']['projected_30_epoch_minutes']:.2f} min",
-                f"Checkpoint seleccionado: época {selected['epoch']}; confianza {selected['confidence_threshold']:.2f}",
-                f"Decisión de una semilla: {comparison['scientific_decision']}",
+                f"Projected time for 30 epochs: {result['timing']['projected_30_epoch_minutes']:.2f} min",
+                f"Selected checkpoint: epoch {selected['epoch']}, confidence {selected['confidence_threshold']:.2f}",
+                f"Single-seed decision: {comparison['scientific_decision']}",
                 "Equal-source macro F1: "
                 f"{comparison['equal_source_macro_f1']['candidate']:.6f} "
                 f"(R160 {comparison['equal_source_macro_f1']['control']:.6f}; "
@@ -1095,13 +1107,13 @@ def paste_ready_text(final: dict[str, Any]) -> str:
                 f"{comparison['destroyed_recall']['candidate']:.6f} "
                 f"(R160 {comparison['destroyed_recall']['control']:.6f}; "
                 f"drop {comparison['destroyed_recall']['drop']:+.6f})",
-                "Falsos negativos peligrosos: "
+                "Dangerous false negatives: "
                 f"{comparison['dangerous_false_negative_count']['candidate']} "
                 f"(R160 {comparison['dangerous_false_negative_count']['control']})",
-                f"Salvaguarda de clases graves falló: {comparison['severe_class_guardrail_failed']}",
+                f"Severe-class safeguard failed: {comparison['severe_class_guardrail_failed']}",
             ]
         )
-        lines.append("Por clase, candidato [precision / recall / F1] y delta frente a R160:")
+        lines.append("Candidate by class [precision / recall / F1] and delta from R160:")
         for label in ("no damage", "minor damage", "major damage", "destroyed"):
             metrics = comparison["class_metrics"][label]
             lines.append(
@@ -1113,7 +1125,7 @@ def paste_ready_text(final: dict[str, Any]) -> str:
                 f"{metrics['recall']['delta']:+.6f} / "
                 f"{metrics['f1']['delta']:+.6f}"
             )
-        lines.append("Macro F1 por fuente, candidato (delta frente a R160):")
+        lines.append("Candidate macro F1 by source (delta from R160):")
         for source, metrics in comparison["source_macro_f1"].items():
             lines.append(
                 f"- {source}: {metrics['candidate']:.6f} "
@@ -1122,7 +1134,7 @@ def paste_ready_text(final: dict[str, Any]) -> str:
         segmentation = comparison["segmentation"]
         lines.extend(
             [
-                "Segmentación, candidato (R160; delta):",
+                "Candidate segmentation (R160, delta):",
                 "- Dice ignore-aware: "
                 f"{segmentation['ignore_aware_dice']['candidate']:.6f} "
                 f"({segmentation['ignore_aware_dice']['control']:.6f}; "
@@ -1148,12 +1160,12 @@ def paste_ready_text(final: dict[str, Any]) -> str:
         calibration = comparison["calibration"]
         lines.extend(
             [
-                "Calibración diagnóstica:",
+                "Calibration diagnostics:",
                 "- ECE: "
                 f"{calibration['expected_calibration_error']['candidate']:.6f} "
                 f"(R160 {calibration['expected_calibration_error']['control']:.6f}; "
                 f"delta {calibration['expected_calibration_error']['delta']:+.6f})",
-                "Matriz de confusión candidata; columnas "
+                "Candidate confusion matrix, columns "
                 f"{comparison['confusion_matrix']['columns']}:",
                 *[
                     f"- {label}: {row}"
@@ -1167,7 +1179,7 @@ def paste_ready_text(final: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "Limitación: validación dentro de cinco fuentes conocidas; una semilla no permite KEEP.",
+            "Limitation: validation on five known sources. A single seed cannot justify KEEP.",
         ]
     )
     return "\n".join(lines) + "\n"

@@ -321,21 +321,41 @@ def validate_training(
             require(args["seed"] == 17 and args["deterministic"] is True, f"Seed changed for {run_id}")
             require(args["epochs"] == 30 and args["imgsz"] == 160, f"Training shape changed for {run_id}")
             require(args["batch"] == 16 and args["workers"] == 0, f"Loader changed for {run_id}")
-            require(all(float(args[key]) == float(value) for key, value in augmentation.items()), f"Augmentation changed for {run_id}")
+            require(
+                all(float(args[key]) == float(value) for key, value in augmentation.items()),
+                f"Augmentation changed for {run_id}",
+            )
             require(evaluation["status"] == "PASS", f"Evaluation failed for {run_id}")
             require(evaluation["checkpoint_epoch"] == 30, f"Evaluation epoch changed for {run_id}")
             require(evaluation["confidence_threshold"] == 0.5, f"Threshold changed for {run_id}")
-            require(evaluation["checkpoint_selected_on_validation"] is False, f"Checkpoint selection found for {run_id}")
-            require(evaluation["threshold_selected_on_validation"] is False, f"Threshold selection found for {run_id}")
+            require(
+                evaluation["checkpoint_selected_on_validation"] is False,
+                f"Checkpoint selection found for {run_id}",
+            )
+            require(
+                evaluation["threshold_selected_on_validation"] is False,
+                f"Threshold selection found for {run_id}",
+            )
             require(all(evaluation["checks"].values()), f"An evaluation check failed for {run_id}")
             checkpoint = Path(evaluation["checkpoint_path"])
-            require(checkpoint.name == "epoch29.pt" and checkpoint.is_file(), f"Final checkpoint missing for {run_id}")
-            require(sha256_file(checkpoint) == evaluation["checkpoint_sha256"], f"Checkpoint hash changed for {run_id}")
+            require(
+                checkpoint.name == "epoch29.pt" and checkpoint.is_file(),
+                f"Final checkpoint missing for {run_id}",
+            )
+            require(
+                sha256_file(checkpoint) == evaluation["checkpoint_sha256"],
+                f"Checkpoint hash changed for {run_id}",
+            )
             if condition == "class_only_resampling":
                 profile = training["registered_augmentation_profile"]
                 require(profile["family"] == config["sampling"]["candidate_family"], "Sampler family changed")
-                require(profile["weight_formula"] == config["sampling"]["candidate_weight_formula"], "Sampler weights changed")
-                require(profile["replacement"] is True and profile["train_only"] is True, "Sampler scope changed")
+                require(
+                    profile["weight_formula"] == config["sampling"]["candidate_weight_formula"],
+                    "Sampler weights changed",
+                )
+                require(
+                    profile["replacement"] is True and profile["train_only"] is True, "Sampler scope changed"
+                )
                 require(profile["samples_per_epoch"] == fold["train_rows"], "Sampler epoch length changed")
                 candidate_profiles += 1
     require(candidate_profiles == 5, "Candidate sampler profiles are incomplete")
@@ -353,6 +373,7 @@ def validate_training(
 
 
 def _collect_fold_metrics(preparation, manifests, local_root):
+    """Recover fold predictions and their hashes for an independent comparison."""
     samples_by_condition: dict[str, list[dict[str, Any]]] = {condition: [] for condition in CONDITIONS}
     prediction_hashes: list[dict[str, Any]] = []
     paired_metadata: dict[str, tuple[str, str, int]] | None = None
@@ -411,6 +432,7 @@ def _collect_fold_metrics(preparation, manifests, local_root):
 
 
 def _compare_conditions(independent_by_condition, preparation, report, fold_metrics):
+    """Derive paired changes from the candidate and control results."""
     control = independent_by_condition["control"]
     candidate = independent_by_condition["class_only_resampling"]
     equal_orthomosaic_macro = {
@@ -596,11 +618,17 @@ def main() -> None:
         "data_quality_findings": [
             {
                 "severity": "MEDIUM",
-                "finding": "Only one scientific seed was run; the rejection is a preregistered seed-17 screen, not a universal claim about all resampling methods.",
+                "finding": (
+                    "Only one scientific seed was run; the rejection is a preregistered seed-17 screen, "
+                    "not a universal claim about all resampling methods."
+                ),
             },
             {
                 "severity": "MEDIUM",
-                "finding": "The folds hold out development orthomosaics from known events, not an unseen disaster event or the sealed final event.",
+                "finding": (
+                    "The folds hold out development orthomosaics from known events, not an unseen "
+                    "disaster event or the sealed final event."
+                ),
             },
             {
                 "severity": "MEDIUM",
@@ -608,11 +636,20 @@ def main() -> None:
             },
             {
                 "severity": "LOW",
-                "finding": "No confidence interval is available because the separately gated hierarchical bootstrap was not authorized.",
+                "finding": (
+                    "No confidence interval is available because the separately gated hierarchical "
+                    "bootstrap was not authorized."
+                ),
             },
             {
                 "severity": "MEDIUM",
-                "finding": "The preregistration prose is inconsistent about pooled versus equal-orthomosaic macro F1 and combined safety recall versus the mean of exact severe-class recalls. Both macro-F1 versions pass the -0.01 floor and both recall versions decline, so the seed-17 rejection is unchanged; the wording must be resolved before another experiment.",
+                "finding": (
+                    "The preregistration prose is inconsistent about pooled versus equal-orthomosaic "
+                    "macro F1 and combined safety recall versus the mean of exact severe-class recalls. "
+                    "Both macro-F1 versions pass the -0.01 floor and both recall versions decline, so "
+                    "the seed-17 rejection is unchanged; the wording must be resolved before another "
+                    "experiment."
+                ),
             },
         ],
         "methodology_wording_conflict": {

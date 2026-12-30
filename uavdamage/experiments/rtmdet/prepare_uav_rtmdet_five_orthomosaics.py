@@ -162,43 +162,87 @@ def prepare(root, config, *, verify=False):
     require(branch == "miguel/uav-preprocessing", "Wrong branch; do not switch automatically")
     state = read_json(root / STATE)
     gate = state["rtmdet_five_orthomosaics_seed17"]
-    require(gate["preparation_authorized"] is True and state["current_candidate"]["candidate_id"] == config["experiment_id"],
-            "Current preparation scope differs")
-    require(all(gate[k] is False for k in ("installation_authorized", "download_authorized", "timing_authorized",
-            "new_training_authorized", "new_inference_authorized", "final_event_access_authorized")),
-            "Preparation gate changed; review before reusing this snapshot")
+    require(
+        gate["preparation_authorized"] is True
+        and state["current_candidate"]["candidate_id"] == config["experiment_id"],
+        "Current preparation scope differs",
+    )
+    require(
+        all(
+            gate[k] is False
+            for k in (
+                "installation_authorized",
+                "download_authorized",
+                "timing_authorized",
+                "new_training_authorized",
+                "new_inference_authorized",
+                "final_event_access_authorized",
+            )
+        ),
+        "Preparation gate changed; review before reusing this snapshot",
+    )
     artifacts = config["pinned_artifacts"]
     for name, expected in artifacts.items():
         require(digest(local_path(root, name)) == expected, f"Pinned artifact changed: {name}")
     populations = []
     for spec in config["folds"]:
         path = local_path(root, spec["manifest"])
-        require(path.is_relative_to((root / config["development_manifest_root"]).resolve()), "Unexpected metadata root")
+        require(
+            path.is_relative_to((root / config["development_manifest_root"]).resolve()),
+            "Unexpected metadata root",
+        )
         require(digest(path) == spec["manifest_sha256"], "Fold manifest changed")
         with path.open(newline="") as handle:
             populations.append(list(csv.DictReader(handle)))
     reference = read_json(local_path(root, config["reference_metrics"]))
     parent = read_json(local_path(root, config["reference_registration"]))
-    require(parent["reference_metrics_sha256"] == digest(root / config["reference_metrics"]), "Parent reference pin differs")
+    require(
+        parent["reference_metrics_sha256"] == digest(root / config["reference_metrics"]),
+        "Parent reference pin differs",
+    )
     split = read_json(root / config["split_audit"])
-    require(split["split_integrity_pass"] is True and not split["blocking_reasons"]
-            and all(split["checks"].values()) and all(split["cross_fold_checks"].values()), "Split audit did not pass")
-    report = {"status": "PREPARED_AWAITING_ISOLATED_ENVIRONMENT_CONSENT", "scientific_decision": "PENDING",
-              "experiment_id": config["experiment_id"], "coverage": audit_folds(config, populations),
-              "reference": audit_reference(reference, config), "base_environment": inventory(),
-              "scientific_trainings": 0, "model_loads": 0, "inferences": 0, "timing_runs": 0,
-              "image_asset_reads": 0, "final_event_asset_reads": 0, "downloads": 0, "installations": 0,
-              "native_adapter_status": "NOT_IMPLEMENTED_PENDING_DEPENDENCY_FEASIBILITY",
-              "next_action": config["next_action_requiring_consent"]}
+    require(
+        split["split_integrity_pass"] is True
+        and not split["blocking_reasons"]
+        and all(split["checks"].values())
+        and all(split["cross_fold_checks"].values()),
+        "Split audit did not pass",
+    )
+    report = {
+        "status": "PREPARED_AWAITING_ISOLATED_ENVIRONMENT_CONSENT",
+        "scientific_decision": "PENDING",
+        "experiment_id": config["experiment_id"],
+        "coverage": audit_folds(config, populations),
+        "reference": audit_reference(reference, config),
+        "base_environment": inventory(),
+        "scientific_trainings": 0,
+        "model_loads": 0,
+        "inferences": 0,
+        "timing_runs": 0,
+        "image_asset_reads": 0,
+        "final_event_asset_reads": 0,
+        "downloads": 0,
+        "installations": 0,
+        "native_adapter_status": "NOT_IMPLEMENTED_PENDING_DEPENDENCY_FEASIBILITY",
+        "next_action": config["next_action_requiring_consent"],
+    }
     out = local_path(root, config["local_output_root"])
-    require(out.is_relative_to((root / "outputs/local_context").resolve()), "Output must remain local and ignored")
+    require(
+        out.is_relative_to((root / "outputs/local_context").resolve()), "Output must remain local and ignored"
+    )
     sources = {name: digest(root / name) for name in SOURCES}
-    registration = {"sources": sources, "reference_artifacts": artifacts,
-                    "fold_manifests": {s["manifest"]: s["manifest_sha256"] for s in config["folds"]}}
+    registration = {
+        "sources": sources,
+        "reference_artifacts": artifacts,
+        "fold_manifests": {s["manifest"]: s["manifest_sha256"] for s in config["folds"]},
+    }
     for name, value in (("preparation_audit.json", report), ("registration.json", registration)):
         path = out / name
         if path.exists():
-            require(read_json(path) == json.loads(json.dumps(value)), f"Existing {name} differs; preserve for review")
+            require(
+                read_json(path) == json.loads(json.dumps(value)),
+                f"Existing {name} differs; preserve for review",
+            )
         else:
             require(not verify, f"Missing {name}; run audit first")
             out.mkdir(parents=True, exist_ok=True)
@@ -213,9 +257,11 @@ def main():
     try:
         result = prepare(ROOT, read_json(ROOT / CONFIG), verify=args.action == "verify")
     except (RuntimeError, KeyError, OSError, ValueError) as exc:
-        parser.exit(1, f"DETENIDO: {exc}\n")
-    print(f"Preparación verificada: 5 ortomosaicos, 3.242 edificios; YOLO macro F1 global {result['reference']['macro_f1']:.5f}.")
-    print("Pendiente: autorizar entorno aislado. No se instaló ni ejecutó ningún modelo.")
+        parser.exit(1, f"STOPPED: {exc}\n")
+    print(
+        f"Setup verified: 5 orthomosaics, 3,242 buildings. Overall YOLO macro F1 {result['reference']['macro_f1']:.5f}."
+    )
+    print("Pending authorization for the isolated environment. No model was installed or run.")
 
 
 if __name__ == "__main__":

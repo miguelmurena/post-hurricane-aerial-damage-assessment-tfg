@@ -171,7 +171,7 @@ class ScreenTests(unittest.TestCase):
             (root / "models/dinov3").mkdir(parents=True)
             with patch.object(screen, "OUT", root), patch.object(screen, "registration_check"), patch.object(screen, "environment_check"), \
                  patch.object(screen, "audit_data", return_value=([], {})), patch.object(screen, "build_encoder") as encoder:
-                with self.assertRaisesRegex(RuntimeError, "parcial"):
+                with self.assertRaisesRegex(RuntimeError, "partial"):
                     screen.run_candidate(self.config, "dinov3", None, lambda *a, **kw: None)
                 encoder.assert_not_called()
 

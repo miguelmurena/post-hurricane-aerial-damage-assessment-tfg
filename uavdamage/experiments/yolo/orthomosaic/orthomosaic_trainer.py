@@ -22,6 +22,7 @@ class IdentityDataset:
 
     @staticmethod
     def collate_fn(batch):
+        """Preserve sample IDs and their order when forming an audit batch."""
         return batch
 
 
@@ -45,20 +46,27 @@ def ordinary_schedule(sample_ids):
 
 def trainer_class(profile, reference_arguments, trace_name, epoch_error, *, seed=17):
     """Build the ordinary trainer after the treatment has validated its own profile."""
-    require(reference_arguments["seed"] == seed and reference_arguments["close_mosaic"] == 0,
-            "Seed/reset behavior differs from paired ordinary control")
+    require(
+        reference_arguments["seed"] == seed and reference_arguments["close_mosaic"] == 0,
+        "Seed/reset behavior differs from paired ordinary control",
+    )
     reference_arguments = dict(reference_arguments)
 
     class OrthomosaicPilotTrainer(ValiditySegmentationTrainer):
         augmentation_profile = profile
 
         def get_dataloader(self, dataset_path, batch_size=16, rank=-1, mode="train"):
+            """Construct the fold loader and check its sampling configuration."""
             loader = super().get_dataloader(dataset_path, batch_size, rank, mode)
             if mode == "train":
                 require(not hasattr(self, trace_name), "TRAIN rebuild/retry is not authorized")
-                require(batch_size == 16 and rank == -1 and self.args.workers == 0, "CPU batch16/workers0 required")
+                require(
+                    batch_size == 16 and rank == -1 and self.args.workers == 0, "CPU batch16/workers0 required"
+                )
                 require(not loader.drop_last and not loader.sampler.replacement, "Ordinary sampling changed")
-                self.pilot_trace = RuntimeTrace(ordinary_schedule(Path(p).stem for p in loader.dataset.im_files))
+                self.pilot_trace = RuntimeTrace(
+                    ordinary_schedule(Path(p).stem for p in loader.dataset.im_files)
+                )
                 # The brightness extension also reads the original treatment-specific attribute.
                 setattr(self, trace_name, self.pilot_trace)
             else:
@@ -66,24 +74,35 @@ def trainer_class(profile, reference_arguments, trace_name, epoch_error, *, seed
             return loader
 
         def _build_train_pipeline(self):
+            """Set up the training pipeline for the registered treatment."""
             super()._build_train_pipeline()
             assert_control_arguments(vars(self.args), reference_arguments)
-            require(str(self.device) == "cpu" and type(self.optimizer).__name__ == "AdamW", "Control optimizer/device differs")
+            require(
+                str(self.device) == "cpu" and type(self.optimizer).__name__ == "AdamW",
+                "Control optimizer/device differs",
+            )
             require(type(self.model) is ValiditySegmentationModel, "Original alpha-aware model/loss required")
 
         def preprocess_batch(self, batch):
+            """Record batch evidence as part of the standard preprocessing step."""
             require(self.train_loader.dataset.phase11_epoch == self.epoch, epoch_error)
             self.pilot_trace.observe_batch(self.epoch, batch["im_file"])
             return super().preprocess_batch(batch)
 
         def optimizer_step(self):
+            """Track optimizer updates for comparison with the control budget."""
             super().optimizer_step()
             self.pilot_trace.observe_optimizer_step()
 
         def _handle_nan_recovery(self, epoch):
-            finite = (self.loss is None or bool(self.loss.isfinite())) and (self.fitness is None or math.isfinite(self.fitness))
+            """Reject invalid losses or collapsed fitness instead of retrying an epoch."""
+            finite = (self.loss is None or bool(self.loss.isfinite())) and (
+                self.fitness is None or math.isfinite(self.fitness)
+            )
             collapse = self.best_fitness and self.best_fitness > 0 and self.fitness == 0
-            require(finite and not collapse, "Nonfinite loss/fitness or collapse; automatic retry is prohibited")
+            require(
+                finite and not collapse, "Nonfinite loss/fitness or collapse; automatic retry is prohibited"
+            )
             return False
 
     return OrthomosaicPilotTrainer
@@ -119,6 +138,7 @@ def loader_audit(config, fold, reference, trainer_class, check_batch, *, seed=17
         instances.append(trainer)
 
     def same(a, b, title):
+        """Compare loader fields exactly, including tensors, and reject mismatches."""
         require(a.keys() == b.keys(), f"{title} fields differ")
         for key in a:
             require(torch.equal(a[key], b[key]) if isinstance(a[key], torch.Tensor) else a[key] == b[key],

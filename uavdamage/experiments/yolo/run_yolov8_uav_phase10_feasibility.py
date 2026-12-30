@@ -72,34 +72,49 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     config = json.loads(path.read_text(encoding="utf-8"))
     require(config["phase"] == 10, "Unexpected phase")
     require(
-        config["status"]
-        in {"IN_PROGRESS", "NEEDS_DECISION", "APPROVED_INITIAL_SCREEN", "COMPLETE"},
+        config["status"] in {"IN_PROGRESS", "NEEDS_DECISION", "APPROVED_INITIAL_SCREEN", "COMPLETE"},
         "Phase 10 is neither active nor complete",
     )
-    require(config["resolution_audit"]["candidate_input_sizes"] == [128, 160, 192, 256], "Resolution audit changed")
+    require(
+        config["resolution_audit"]["candidate_input_sizes"] == [128, 160, 192, 256], "Resolution audit changed"
+    )
     baseline = json.loads(project_path(config["baseline_config"]).read_text(encoding="utf-8"))
-    require(baseline["experiment_id"] == "Y8-UAV-B00" and baseline["status"] == "COMPLETE", "Baseline is not complete")
+    require(
+        baseline["experiment_id"] == "Y8-UAV-B00" and baseline["status"] == "COMPLETE",
+        "Baseline is not complete",
+    )
     require(baseline["training"]["epochs"] == 30, "Baseline epoch budget changed")
     require(baseline["training"]["seed"] == 17, "Baseline seed changed")
     require(baseline["training"]["batch"] == 16, "Baseline batch changed")
     require(baseline["training"]["amp"] is False, "Baseline AMP changed")
     require(baseline["environment"]["device"] == "cpu", "Baseline device changed")
-    require(all(float(value) == 0.0 for value in baseline["training"]["augmentation"].values()), "Baseline augmentation changed")
+    require(
+        all(float(value) == 0.0 for value in baseline["training"]["augmentation"].values()),
+        "Baseline augmentation changed",
+    )
     config["_baseline"] = baseline
     return config
 
 
-def validate_variant(config: Mapping[str, Any], variant_name: str) -> tuple[dict[str, Any], Path, dict[str, Any]]:
+def validate_variant(
+    config: Mapping[str, Any], variant_name: str
+) -> tuple[dict[str, Any], Path, dict[str, Any]]:
     require(variant_name in config["variants"], f"Unknown variant: {variant_name}")
     variant = dict(config["variants"][variant_name])
     require(variant_name.startswith("resolution_"), "Feasibility is limited to resolution candidates")
     require(variant["geometry"] == "original_polygon_0pct", "Resolution feasibility must keep 0% geometry")
-    require(int(variant["input_size"]) in config["resolution_audit"]["candidate_input_sizes"], "Unregistered input size")
+    require(
+        int(variant["input_size"]) in config["resolution_audit"]["candidate_input_sizes"],
+        "Unregistered input size",
+    )
     root = project_path(config["output_root"]) / variant_name
     summary_path = root / "summary.json"
     manifest_path = root / "materialized_manifest.csv"
     dataset_yaml = root / "dataset/dataset.yaml"
-    require(summary_path.is_file() and manifest_path.is_file() and dataset_yaml.is_file(), "Variant is not materialized")
+    require(
+        summary_path.is_file() and manifest_path.is_file() and dataset_yaml.is_file(),
+        "Variant is not materialized",
+    )
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     require(summary["status"] == "PASS", "Variant materialization did not pass")
     require(summary["variant"]["variant_id"] == variant["variant_id"], "Variant ID changed")
@@ -110,12 +125,17 @@ def validate_variant(config: Mapping[str, Any], variant_name: str) -> tuple[dict
     expected = config["expected_counts"]
     require(len(rows) == expected["total"], "Variant row count changed")
     require(sum(row["future_split"] == "TRAIN" for row in rows) == expected["train"], "Training count changed")
-    require(sum(row["future_split"] == "VALIDATION" for row in rows) == expected["validation"], "Validation count changed")
+    require(
+        sum(row["future_split"] == "VALIDATION" for row in rows) == expected["validation"],
+        "Validation count changed",
+    )
     require(all(row["augmentation_applied"] == "False" for row in rows), "Augmented row entered feasibility")
     return variant, dataset_yaml, summary
 
 
-def training_arguments(config: Mapping[str, Any], variant: Mapping[str, Any], dataset_yaml: Path, output_root: Path) -> dict[str, Any]:
+def training_arguments(
+    config: Mapping[str, Any], variant: Mapping[str, Any], dataset_yaml: Path, output_root: Path
+) -> dict[str, Any]:
     baseline = config["_baseline"]
     return {
         "data": str(dataset_yaml.resolve()),
@@ -173,7 +193,9 @@ def run(config_path: Path, variant_name: str) -> dict[str, Any]:
     require(not result_path.exists(), f"Refusing to overwrite feasibility result: {result_path}")
     output_root = variant_output_root
     if output_root.exists():
-        require((output_root / "failed.json").is_file(), f"Unregistered feasibility output exists: {output_root}")
+        require(
+            (output_root / "failed.json").is_file(), f"Unregistered feasibility output exists: {output_root}"
+        )
         retry_index = 2
         while (variant_output_root / f"retry_{retry_index:02d}").exists():
             retry_index += 1
@@ -201,8 +223,13 @@ def run(config_path: Path, variant_name: str) -> dict[str, Any]:
         resolved = serializable(vars(trainer.args))
         require(str(trainer.device) == "cpu", "Feasibility used the wrong device")
         require(resolved["amp"] is False, "Feasibility enabled AMP")
-        require(all(float(resolved[name]) == 0.0 for name in ZERO_AUGMENTATION), "Feasibility enabled augmentation")
-        require(len(monitor.train_seconds) == 1 and len(monitor.validation_seconds) >= 1, "Expected one train epoch and at least one validation pass")
+        require(
+            all(float(resolved[name]) == 0.0 for name in ZERO_AUGMENTATION), "Feasibility enabled augmentation"
+        )
+        require(
+            len(monitor.train_seconds) == 1 and len(monitor.validation_seconds) >= 1,
+            "Expected one train epoch and at least one validation pass",
+        )
         per_epoch_validation_seconds = monitor.validation_seconds[0]
         measured_epoch_seconds = monitor.train_seconds[0] + per_epoch_validation_seconds
         projected_minutes = measured_epoch_seconds * 30 / 60.0
@@ -224,7 +251,10 @@ def run(config_path: Path, variant_name: str) -> dict[str, Any]:
                 "extra_final_validation_seconds": monitor.validation_seconds[1:],
                 "measured_train_plus_validation_seconds": measured_epoch_seconds,
                 "projected_30_epoch_minutes": projected_minutes,
-                "projection_method": "30 times the measured train-plus-validation callback durations; model setup excluded",
+                "projection_method": (
+                    "30 times the measured train-plus-validation callback durations; model setup "
+                    "excluded"
+                ),
                 "time_band": time_band(projected_minutes, config),
             },
             "memory": {
@@ -237,7 +267,8 @@ def run(config_path: Path, variant_name: str) -> dict[str, Any]:
                 "one_epoch_only": int(resolved["epochs"]) == 1,
                 "metrics_ignored": True,
                 "same_3242_cases": dataset_summary["counts"]["total"] == 3242,
-                "same_2270_972_split": dataset_summary["counts"]["train"] == 2270 and dataset_summary["counts"]["validation"] == 972,
+                "same_2270_972_split": dataset_summary["counts"]["train"] == 2270
+                and dataset_summary["counts"]["validation"] == 972,
                 "zero_augmentation": True,
                 "approved_cpu_backend": resolved["device"] == "cpu",
                 "amp_disabled": resolved["amp"] is False,
@@ -249,7 +280,17 @@ def run(config_path: Path, variant_name: str) -> dict[str, Any]:
         write_json(output_root / "draft_result.json", result)
         require(all(result["checks"].values()), "A feasibility check failed")
         write_json(result_path, result)
-        print(json.dumps({"status": "PASS", "variant": variant_name, "projected_30_epoch_minutes": projected_minutes, "time_band": result["timing"]["time_band"]}), flush=True)
+        print(
+            json.dumps(
+                {
+                    "status": "PASS",
+                    "variant": variant_name,
+                    "projected_30_epoch_minutes": projected_minutes,
+                    "time_band": result["timing"]["time_band"],
+                }
+            ),
+            flush=True,
+        )
         return result
     except Exception:
         write_json(

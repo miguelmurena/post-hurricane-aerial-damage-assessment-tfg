@@ -33,16 +33,23 @@ read_json = metrics.read_json
 
 
 def load_config():
-    c = read_json(CONFIG)
-    require(tuple(c["models"]) == MODELS, "Changed candidate order")
-    t = c["training"]
-    require(t["seed"] == 17 and t["epochs"] == t["checkpoint_epoch"] == 30,
-            "Only seed17 and fixed epoch30 are prepared")
+    experiment_config = read_json(CONFIG)
+    require(tuple(experiment_config["models"]) == MODELS, "Changed candidate order")
+    t = experiment_config["training"]
+    require(
+        t["seed"] == 17 and t["epochs"] == t["checkpoint_epoch"] == 30,
+        "Only seed17 and fixed epoch30 are prepared",
+    )
     require(t["device"] == "cpu" and not t["full_fine_tuning"] and not t["amp"], "Frozen CPU/fp32 required")
-    require(c["input"]["size"] == 160 and not c["input"]["resize"] and not c["input"]["center_crop"]
-            and c["input"]["augmentation"] == "none", "Input protocol changed")
-    require(not c["authorization"]["final_event"], "Final event forbidden")
-    return c
+    require(
+        experiment_config["input"]["size"] == 160
+        and not experiment_config["input"]["resize"]
+        and not experiment_config["input"]["center_crop"]
+        and experiment_config["input"]["augmentation"] == "none",
+        "Input protocol changed",
+    )
+    require(not experiment_config["authorization"]["final_event"], "Final event forbidden")
+    return experiment_config
 
 
 def configure(c):
@@ -74,8 +81,12 @@ def environment_check(c, *, vendor=False):
             require(importlib.metadata.version(name) == version, f"Vendor dependency changed: {name}")
         import timm
         import safetensors
+
         require(Path(timm.__file__).resolve().is_relative_to(OUT / "vendor"), "timm must use isolated vendor")
-        require(Path(safetensors.__file__).resolve().is_relative_to(OUT / "vendor"), "safetensors must use isolated vendor")
+        require(
+            Path(safetensors.__file__).resolve().is_relative_to(OUT / "vendor"),
+            "safetensors must use isolated vendor",
+        )
     return {name: importlib.metadata.version(name) for name in ("torch", "torchvision", "numpy", "pillow")}
 
 
@@ -188,6 +199,7 @@ def make_visual_audit(c, folds, audit):
 
 def build_encoder(c, model_id, weight_path=None, *, synthetic=False):
     import timm
+
     configure(c)
     spec = c["models"][model_id]
     kwargs = {"num_classes": spec["original_num_classes"], "global_pool": "avg"}
@@ -200,8 +212,12 @@ def build_encoder(c, model_id, weight_path=None, *, synthetic=False):
     else:
         require(weight_path is not None, "Verified pretrained weights are mandatory")
         path = Path(weight_path)
-        require(path.stat().st_size == spec["size_bytes"] and sha256(path) == spec["sha256"], "Weight verification failed")
+        require(
+            path.stat().st_size == spec["size_bytes"] and sha256(path) == spec["sha256"],
+            "Weight verification failed",
+        )
         from safetensors.torch import load_file
+
         encoder.load_state_dict(load_file(str(path), device="cpu"), strict=True)
     encoder.reset_classifier(0, global_pool="avg")
     encoder.requires_grad_(False)
@@ -209,8 +225,14 @@ def build_encoder(c, model_id, weight_path=None, *, synthetic=False):
     require(encoder.num_features == spec["num_features"], "Feature dimension changed")
     with torch.inference_mode():
         test = encoder(torch.zeros(2, 3, 160, 160))
-    require(test.shape == (2, spec["num_features"]) and torch.isfinite(test).all().item(), "R160 architecture check failed")
-    require(not encoder.training and not any(p.requires_grad for p in encoder.parameters()), "Encoder must stay frozen/eval")
+    require(
+        test.shape == (2, spec["num_features"]) and torch.isfinite(test).all().item(),
+        "R160 architecture check failed",
+    )
+    require(
+        not encoder.training and not any(p.requires_grad for p in encoder.parameters()),
+        "Encoder must stay frozen/eval",
+    )
     return encoder
 
 
@@ -221,27 +243,38 @@ def extraction(c, model_id, folds, encoder, folder, progress):
     start, chunks = time.monotonic(), []
     for offset in range(0, len(rows), size):
         batch = []
-        for row in rows[offset:offset + size]:
+        for row in rows[offset : offset + size]:
             with Image.open(manifest.parent / row["image_path"]) as image:
                 batch.append(metrics.normalize_rgb(np.asarray(image), c))
         with torch.inference_mode():
             features = encoder(torch.stack(batch)).detach().cpu().numpy()
-        require(features.shape == (len(batch), c["models"][model_id]["num_features"])
-                and np.isfinite(features).all(), "Invalid extracted features")
+        require(
+            features.shape == (len(batch), c["models"][model_id]["num_features"])
+            and np.isfinite(features).all(),
+            "Invalid extracted features",
+        )
         chunks.append(features)
         if offset % (size * 10) == 0 or offset + size >= len(rows):
             progress("EXTRACTING", images=min(offset + size, len(rows)), total=len(rows))
-            print(f"[{model_id}] características: {min(offset + size, len(rows))}/{len(rows)}", flush=True)
+            print(f"[{model_id}] features: {min(offset + size, len(rows))}/{len(rows)}", flush=True)
     require(metrics.state_hash(encoder) == before, "Frozen encoder state changed during extraction")
     array = np.concatenate(chunks).astype(np.float32, copy=False)
     tmp = folder / "features.npy.tmp"
     with tmp.open("wb") as handle:
         np.save(handle, array, allow_pickle=False)
     tmp.replace(folder / "features.npy")
-    info = {"n": len(rows), "dimension": array.shape[1], "sample_order_sha256": metrics.sequence_hash([r["sample_id"] for r in rows]),
-            "feature_file_sha256": sha256(folder / "features.npy"), "encoder_state_sha256": before,
-            "weight_sha256": c["models"][model_id]["sha256"], "seconds": time.monotonic() - start,
-            "encoder_frozen": True, "encoder_eval": True, "data_fitted_statistics": False}
+    info = {
+        "n": len(rows),
+        "dimension": array.shape[1],
+        "sample_order_sha256": metrics.sequence_hash([r["sample_id"] for r in rows]),
+        "feature_file_sha256": sha256(folder / "features.npy"),
+        "encoder_state_sha256": before,
+        "weight_sha256": c["models"][model_id]["sha256"],
+        "seconds": time.monotonic() - start,
+        "encoder_frozen": True,
+        "encoder_eval": True,
+        "data_fitted_statistics": False,
+    }
     write_json(folder / "features.json", info)
     return torch.from_numpy(array.copy()), info
 
@@ -265,8 +298,13 @@ def fit_head(features, rows, fold, c, folder, progress):
     val_y = torch.tensor([int(r["class_id"]) for r in fold["val"]])
     torch.manual_seed(t["seed"])
     head = nn.Linear(features.shape[1], 4)
-    optimizer = torch.optim.AdamW(head.parameters(), lr=t["learning_rate"], weight_decay=t["weight_decay"],
-                                betas=tuple(t["betas"]), eps=t["epsilon"])
+    optimizer = torch.optim.AdamW(
+        head.parameters(),
+        lr=t["learning_rate"],
+        weight_decay=t["weight_decay"],
+        betas=tuple(t["betas"]),
+        eps=t["epsilon"],
+    )
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=t["epochs"], eta_min=t["eta_min"])
     fold_id, history, start = fold["info"]["fold_id"], [], time.monotonic()
     folder.mkdir(parents=True, exist_ok=False)
@@ -276,7 +314,7 @@ def fit_head(features, rows, fold, c, folder, progress):
         order = metrics.epoch_order(len(train_x), t["seed"], epoch)
         lr = optimizer.param_groups[0]["lr"]
         for offset in range(0, len(order), t["batch_size"]):
-            selected = order[offset:offset + t["batch_size"]]
+            selected = order[offset : offset + t["batch_size"]]
             optimizer.zero_grad(set_to_none=True)
             loss = nn.functional.cross_entropy(head(train_x[selected]), train_y[selected])
             require(torch.isfinite(loss).item(), "Nonfinite head loss")
@@ -288,27 +326,63 @@ def fit_head(features, rows, fold, c, folder, progress):
             val_logits = head(val_x)
             val_loss = nn.functional.cross_entropy(val_logits, val_y).item()
         require(math.isfinite(train_loss) and math.isfinite(val_loss), "Nonfinite evaluation loss")
-        history.append({"epoch": epoch + 1, "train_cross_entropy": train_loss,
-                        "validation_cross_entropy": val_loss, "learning_rate": lr})
+        history.append(
+            {
+                "epoch": epoch + 1,
+                "train_cross_entropy": train_loss,
+                "validation_cross_entropy": val_loss,
+                "learning_rate": lr,
+            }
+        )
         scheduler.step()
         progress("TRAINING_HEAD", fold_id=fold_id, epoch=epoch + 1, epochs=t["epochs"])
-        print(f"[{fold_id}] época {epoch + 1}/30 | pérdida train {train_loss:.4f} | validación {val_loss:.4f}", flush=True)
+        print(
+            f"[{fold_id}] epoch {epoch + 1}/30 | training loss {train_loss:.4f} | validation {val_loss:.4f}",
+            flush=True,
+        )
         write_json(folder / "loss_history.json", history)
     require(history[-1]["epoch"] == 30, "Final epoch missing")
     probabilities = val_logits.softmax(1).numpy().tolist()
-    records = [{"sample_id": r["sample_id"], "true_class_id": int(r["class_id"]), "source_file": r["source_file"],
-                "event": r["event"], "modality": "UAS", "fold_id": fold_id, "checkpoint_epoch": 30,
-                "probabilities": p} for r, p in zip(fold["val"], probabilities, strict=True)]
+    records = [
+        {
+            "sample_id": r["sample_id"],
+            "true_class_id": int(r["class_id"]),
+            "source_file": r["source_file"],
+            "event": r["event"],
+            "modality": "UAS",
+            "fold_id": fold_id,
+            "checkpoint_epoch": 30,
+            "probabilities": p,
+        }
+        for r, p in zip(fold["val"], probabilities, strict=True)
+    ]
     metrics.validate_records(records, fold["val"])
     checkpoint = folder / "head_epoch30.pt"
-    torch.save({"head": head.state_dict(), "feature_mean": mean, "feature_std": std,
-                "epoch": 30, "seed": 17, "train_sample_order_sha256": metrics.sequence_hash([r["sample_id"] for r in fold["train"]])}, checkpoint)
+    torch.save(
+        {
+            "head": head.state_dict(),
+            "feature_mean": mean,
+            "feature_std": std,
+            "epoch": 30,
+            "seed": 17,
+            "train_sample_order_sha256": metrics.sequence_hash([r["sample_id"] for r in fold["train"]]),
+        },
+        checkpoint,
+    )
     write_json(folder / "predictions.json", records)
-    result = {"fold_id": fold_id, "epoch": 30, "train_rows": len(train_idx), "validation_rows": len(val_idx),
-              "head_sha256": sha256(checkpoint), "predictions_sha256": sha256(folder / "predictions.json"),
-              "loss_history_sha256": sha256(folder / "loss_history.json"), "seconds": time.monotonic() - start,
-              "trainable_parameters": sum(p.numel() for p in head.parameters()),
-              "final_metrics": metrics.metric_summary(records), "validation_selected_checkpoint": False}
+    result = {
+        "fold_id": fold_id,
+        "epoch": 30,
+        "train_rows": len(train_idx),
+        "validation_rows": len(val_idx),
+        "head_sha256": sha256(checkpoint),
+        "predictions_sha256": sha256(folder / "predictions.json"),
+        "loss_history_sha256": sha256(folder / "loss_history.json"),
+        "seconds": time.monotonic() - start,
+        "trainable_parameters": sum(p.numel() for p in head.parameters()),
+        "final_metrics": metrics.metric_summary(records),
+        "validation_selected_checkpoint": False,
+    }
     write_json(folder / "complete.json", result)
     return records, result
 
@@ -341,11 +415,19 @@ def run_candidate(c, model_id, weight_path, progress):
     folder = OUT / "models" / model_id
     if (folder / "complete.json").exists():
         return verify_candidate(c, model_id, folds)
-    require(not folder.exists(), "Hay un experimento parcial. No repitas ni borres archivos: necesita autorización separada.")
+    require(
+        not folder.exists(),
+        "A partial experiment exists. Separate authorization is required to repeat it or delete files.",
+    )
     encoder = build_encoder(c, model_id, weight_path)
     folder.mkdir(parents=True)
-    started = {"model_id": model_id, "config_sha256": sha256(CONFIG), "weight_sha256": c["models"][model_id]["sha256"],
-               "started_on": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "scope": "one extraction + five fixed heads"}
+    started = {
+        "model_id": model_id,
+        "config_sha256": sha256(CONFIG),
+        "weight_sha256": c["models"][model_id]["sha256"],
+        "started_on": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "scope": "one extraction + five fixed heads",
+    }
     write_json(folder / "started.json", started)
     progress("STARTED")
     start = time.monotonic()
@@ -354,22 +436,34 @@ def run_candidate(c, model_id, weight_path, progress):
         del encoder
         records, results = [], []
         for fold in folds:
-            prediction, result = fit_head(features, folds[0]["rows"], fold, c,
-                                          folder / "folds" / fold["info"]["fold_id"], progress)
+            prediction, result = fit_head(
+                features, folds[0]["rows"], fold, c, folder / "folds" / fold["info"]["fold_id"], progress
+            )
             records.extend(prediction)
             results.append(result)
         metrics.validate_records(records, folds[0]["rows"])
         write_json(folder / "predictions.json", records)
         write_json(folder / "metrics.json", metrics.grouped_metrics(records))
         plot_losses(folder, folds)
-        complete = {**started, "status": "COMPLETED", "scientific_decision": "PENDING", "heads": results,
-                    "total_seconds": time.monotonic() - start, "extraction": extraction_info, "audit": audit,
-                    "predictions_sha256": sha256(folder / "predictions.json"), "metrics_sha256": sha256(folder / "metrics.json"),
-                    "loss_curves_sha256": sha256(folder / "loss_curves.png"), "claim_boundary": c["claim_boundary"]}
+        complete = {
+            **started,
+            "status": "COMPLETED",
+            "scientific_decision": "PENDING",
+            "heads": results,
+            "total_seconds": time.monotonic() - start,
+            "extraction": extraction_info,
+            "audit": audit,
+            "predictions_sha256": sha256(folder / "predictions.json"),
+            "metrics_sha256": sha256(folder / "metrics.json"),
+            "loss_curves_sha256": sha256(folder / "loss_curves.png"),
+            "claim_boundary": c["claim_boundary"],
+        }
         write_json(folder / "complete.json", complete)
         progress("COMPLETED", heads=5, epochs=150)
     except BaseException as exc:
-        write_json(folder / "interrupted.json", {"type": type(exc).__name__, "partial_retry_resume_authorized": False})
+        write_json(
+            folder / "interrupted.json", {"type": type(exc).__name__, "partial_retry_resume_authorized": False}
+        )
         progress("STOPPED_PARTIAL")
         raise
     return verify_candidate(c, model_id, folds)
@@ -380,35 +474,57 @@ def verify_candidate(c, model_id, folds=None):
         folds, _ = audit_data(c, assets=False)
     folder = OUT / "models" / model_id
     done = read_json(folder / "complete.json")
-    require(done["status"] == "COMPLETED" and done["config_sha256"] == sha256(CONFIG), "Incomplete/changed experiment")
+    require(
+        done["status"] == "COMPLETED" and done["config_sha256"] == sha256(CONFIG),
+        "Incomplete/changed experiment",
+    )
     require(done["weight_sha256"] == c["models"][model_id]["sha256"], "Changed pretrained weights")
-    require(len(done["heads"]) == 5 and {r["fold_id"] for r in done["heads"]}
-            == {f["info"]["fold_id"] for f in folds}, "Fold completion changed")
+    require(
+        len(done["heads"]) == 5
+        and {r["fold_id"] for r in done["heads"]} == {f["info"]["fold_id"] for f in folds},
+        "Fold completion changed",
+    )
     for name in ("predictions", "metrics", "loss_curves"):
         suffix = ".png" if name == "loss_curves" else ".json"
         require(sha256(folder / (name + suffix)) == done[name + "_sha256"], f"Changed {name}")
-    require(sha256(folder / "features.npy") == done["extraction"]["feature_file_sha256"], "Feature cache changed")
-    require(done["extraction"]["sample_order_sha256"] == metrics.sequence_hash([r["sample_id"] for r in folds[0]["rows"]]),
-            "Feature order changed")
+    require(
+        sha256(folder / "features.npy") == done["extraction"]["feature_file_sha256"], "Feature cache changed"
+    )
+    require(
+        done["extraction"]["sample_order_sha256"]
+        == metrics.sequence_hash([r["sample_id"] for r in folds[0]["rows"]]),
+        "Feature order changed",
+    )
     assembled = []
     for f in folds:
         fid = f["info"]["fold_id"]
         item = next(r for r in done["heads"] if r["fold_id"] == fid)
-        require(item["epoch"] == 30 and not item["validation_selected_checkpoint"], "Checkpoint selection changed")
+        require(
+            item["epoch"] == 30 and not item["validation_selected_checkpoint"], "Checkpoint selection changed"
+        )
         sub = folder / "folds" / fid
         for name in ("head_epoch30.pt", "predictions.json", "loss_history.json"):
-            key = {"head_epoch30.pt": "head_sha256", "predictions.json": "predictions_sha256", "loss_history.json": "loss_history_sha256"}[name]
+            key = {
+                "head_epoch30.pt": "head_sha256",
+                "predictions.json": "predictions_sha256",
+                "loss_history.json": "loss_history_sha256",
+            }[name]
             require(sha256(sub / name) == item[key], f"Changed fold artifact {fid}/{name}")
         h = read_json(sub / "loss_history.json")
         require([x["epoch"] for x in h] == list(range(1, 31)), "Loss history incomplete")
         records = read_json(sub / "predictions.json")
         metrics.validate_records(records, f["val"])
-        require(all(r["fold_id"] == fid and r["checkpoint_epoch"] == 30 for r in records), "Unpaired prediction fold")
+        require(
+            all(r["fold_id"] == fid and r["checkpoint_epoch"] == 30 for r in records),
+            "Unpaired prediction fold",
+        )
         assembled.extend(records)
     records = read_json(folder / "predictions.json")
     require(records == assembled, "Pooled predictions differ from folds")
     metrics.validate_records(records, folds[0]["rows"])
-    require(read_json(folder / "metrics.json") == metrics.grouped_metrics(records), "Metric recomputation differs")
+    require(
+        read_json(folder / "metrics.json") == metrics.grouped_metrics(records), "Metric recomputation differs"
+    )
     return done
 
 
@@ -422,19 +538,49 @@ def screen_comparison(summaries, c):
         require(summary["source_file"].keys() == reference["source_file"].keys(), "Unpaired model sources")
         for source in reference["source_file"]:
             for k in (2, 3):
-                a, b = reference["source_file"][source]["per_class"][k], summary["source_file"][source]["per_class"][k]
+                a, b = (
+                    reference["source_file"][source]["per_class"][k],
+                    summary["source_file"][source]["per_class"][k],
+                )
                 require(a["support"] == b["support"], "Unpaired minority class support")
                 if a["support"] >= c["evaluation"]["supported_class_minimum"]:
-                    cells.append({"source_file": source, "class_id": k, "support": a["support"], "delta_recall": b["recall"] - a["recall"]})
-        checks[model_id] = {"equal_source_f1_within_0_01": summary["equal_source_macro_f1"] >= reference["equal_source_macro_f1"] - .01,
-                            "supported_major_destroyed_recall_within_0_05": all(x["delta_recall"] >= -.05 for x in cells),
-                            "cells": cells}
-    eligible = [k for k in ranked if checks[k]["equal_source_f1_within_0_01"] and checks[k]["supported_major_destroyed_recall_within_0_05"]]
-    preferred = sorted(eligible, key=lambda k: (-summaries[k]["pooled"]["severe_recall"], -summaries[k]["pooled"]["macro_f1"], k))[0]
-    severe_leader = sorted(ranked, key=lambda k: (-summaries[k]["pooled"]["severe_recall"], -summaries[k]["pooled"]["macro_f1"], k))[0]
-    return {"macro_f1_ranking": ranked, "macro_f1_leader": leader, "severe_recall_leader": severe_leader,
-            "candidate_for_multiseed_review": preferred, "safeguards": checks,
-            "scientific_decision": "PENDING", "automatic_adoption": False, "claim_boundary": c["claim_boundary"]}
+                    cells.append(
+                        {
+                            "source_file": source,
+                            "class_id": k,
+                            "support": a["support"],
+                            "delta_recall": b["recall"] - a["recall"],
+                        }
+                    )
+        checks[model_id] = {
+            "equal_source_f1_within_0_01": summary["equal_source_macro_f1"]
+            >= reference["equal_source_macro_f1"] - 0.01,
+            "supported_major_destroyed_recall_within_0_05": all(x["delta_recall"] >= -0.05 for x in cells),
+            "cells": cells,
+        }
+    eligible = [
+        k
+        for k in ranked
+        if checks[k]["equal_source_f1_within_0_01"]
+        and checks[k]["supported_major_destroyed_recall_within_0_05"]
+    ]
+    preferred = sorted(
+        eligible,
+        key=lambda k: (-summaries[k]["pooled"]["severe_recall"], -summaries[k]["pooled"]["macro_f1"], k),
+    )[0]
+    severe_leader = sorted(
+        ranked, key=lambda k: (-summaries[k]["pooled"]["severe_recall"], -summaries[k]["pooled"]["macro_f1"], k)
+    )[0]
+    return {
+        "macro_f1_ranking": ranked,
+        "macro_f1_leader": leader,
+        "severe_recall_leader": severe_leader,
+        "candidate_for_multiseed_review": preferred,
+        "safeguards": checks,
+        "scientific_decision": "PENDING",
+        "automatic_adoption": False,
+        "claim_boundary": c["claim_boundary"],
+    }
 
 
 def comparison_report(c):
@@ -443,31 +589,77 @@ def comparison_report(c):
         if (OUT / "models" / model_id / "complete.json").exists():
             complete[model_id] = verify_candidate(c, model_id)
             summaries[model_id] = read_json(OUT / "models" / model_id / "metrics.json")
-    lines = ["# Comparación de modelos preentrenados", "", "Resultado fijo: época 30, semilla 17, encoder congelado.", "",
-             "| Modelo | Macro F1 | F1 ponderado | Precisión equilibrada | Recall grave | Graves omitidos | Falsas alarmas graves |", "|---|---:|---:|---:|---:|---:|---:|"]
+    lines = [
+        "# Comparación de modelos preentrenados",
+        "",
+        "Resultado fijo: época 30, semilla 17, encoder congelado.",
+        "",
+        "| Modelo | Macro F1 | F1 ponderado | Precisión equilibrada | Recall grave | Graves omitidos | "
+        "Falsas alarmas graves |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
     csv_rows = []
     for model_id in sorted(summaries, key=lambda k: (-summaries[k]["pooled"]["macro_f1"], k)):
         s, p = summaries[model_id], summaries[model_id]["pooled"]
-        lines.append(f"| {c['models'][model_id]['display_name']} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | {p['balanced_accuracy']:.4f} | {p['severe_recall']:.4f} | {p['severe_false_negatives']} | {p['severe_false_positives']} |")
-        csv_rows.append({"model_id": model_id, **{k: p[k] for k in ("macro_f1", "weighted_f1", "balanced_accuracy", "severe_recall", "severe_false_negatives", "severe_false_positives")},
-                         "equal_source_macro_f1": s["equal_source_macro_f1"], "total_seconds": complete[model_id]["total_seconds"]})
+        lines.append(
+            f"| {c['models'][model_id]['display_name']} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | {p['balanced_accuracy']:.4f} | {p['severe_recall']:.4f} | {p['severe_false_negatives']} | {p['severe_false_positives']} |"
+        )
+        csv_rows.append(
+            {
+                "model_id": model_id,
+                **{
+                    k: p[k]
+                    for k in (
+                        "macro_f1",
+                        "weighted_f1",
+                        "balanced_accuracy",
+                        "severe_recall",
+                        "severe_false_negatives",
+                        "severe_false_positives",
+                    )
+                },
+                "equal_source_macro_f1": s["equal_source_macro_f1"],
+                "total_seconds": complete[model_id]["total_seconds"],
+            }
+        )
     if len(summaries) == 3:
         decision = screen_comparison(summaries, c)
         write_json(OUT / "comparison.json", {"decision": decision, "models": summaries})
-        lines += ["", f"Mejor macro F1: **{c['models'][decision['macro_f1_leader']]['display_name']}**.",
-                  f"Mejor recall grave: **{c['models'][decision['severe_recall_leader']]['display_name']}**.",
-                  f"Candidato para revisar y confirmar con más semillas: **{c['models'][decision['candidate_for_multiseed_review']]['display_name']}**.",
-                  "Las salvaguardas por fuente y clases minoritarias están en comparison.json. Decisión científica: PENDING."]
+        lines += [
+            "",
+            f"Mejor macro F1: **{c['models'][decision['macro_f1_leader']]['display_name']}**.",
+            f"Mejor recall grave: **{c['models'][decision['severe_recall_leader']]['display_name']}**.",
+            f"Candidato para revisar y confirmar con más semillas: **{c['models'][decision['candidate_for_multiseed_review']]['display_name']}**.",
+            "Las salvaguardas por fuente y clases minoritarias están en comparison.json. Decisión científica: PENDING.",
+        ]
     else:
         lines += ["", f"Comparación parcial: {len(summaries)}/3 modelos completos. Aún no se elige candidato."]
     for model_id, s in summaries.items():
-        lines += ["", f"## {c['models'][model_id]['display_name']}", "", "| Evento | n | Macro F1 | Recall grave |", "|---|---:|---:|---:|"]
+        lines += [
+            "",
+            f"## {c['models'][model_id]['display_name']}",
+            "",
+            "| Evento | n | Macro F1 | Recall grave |",
+            "|---|---:|---:|---:|",
+        ]
         for event, p in s["event"].items():
             recall = "sin casos" if p["severe_recall"] is None else f"{p['severe_recall']:.4f}"
             lines.append(f"| {event} | {p['n']} | {p['macro_f1']:.4f} | {recall} |")
-        lines += ["", "metrics.json contiene resultados por fuente y modalidad UAV, precisión/recall/F1 de cada clase, matriz de confusión y calibración (ECE15, Brier y NLL).",
-                  "loss_curves.png contiene las cinco curvas de train y validación. Ninguna curva cambia la época evaluada."]
-    lines += ["", "Límites: una semilla; cinco fuentes de tres eventos de desarrollo; clasificación sobre recortes conocidos. No mide localización ni el máximo ajuste completo. R160 es inferior a las resoluciones nominales de estos pesos, especialmente LingBot (512). No demuestra superioridad sobre YOLO/MobileNet con otros protocolos. Laura permanece aislado. El posible solapamiento del corpus de preentrenamiento no puede certificarse.", ""]
+        lines += [
+            "",
+            "metrics.json contiene resultados por fuente y modalidad UAV, precisión/recall/F1 de cada "
+            "clase, matriz de confusión y calibración (ECE15, Brier y NLL).",
+            "loss_curves.png contiene las cinco curvas de train y validación. Ninguna curva cambia la época evaluada.",
+        ]
+    lines += [
+        "",
+        "Límites: una semilla; cinco fuentes de tres eventos de desarrollo; clasificación sobre recortes "
+        "conocidos. No mide localización ni el máximo ajuste completo. R160 es inferior a las "
+        "resoluciones nominales de estos pesos, especialmente LingBot (512). No demuestra superioridad "
+        "sobre YOLO/MobileNet con otros protocolos. Laura permanece aislado. El posible solapamiento del "
+        "corpus de preentrenamiento no puede certificarse.",
+        "",
+    ]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "comparison_es.md").write_text("\n".join(lines))
     if csv_rows:

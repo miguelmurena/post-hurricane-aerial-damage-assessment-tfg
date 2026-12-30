@@ -3,11 +3,11 @@ set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$TASK_ROOT"
 if [[ "$(git branch --show-current)" != "miguel/uav-preprocessing" ]]; then
-  echo "DETENIDO: rama incorrecta."
+  echo "STOPPED: wrong branch."
   exit 1
 fi
 if [[ $# -ne 1 ]]; then
-  echo "Uso: bash scripts/run_uav_rtmdet_split.sh parte1|parte2|verify"
+  echo "Usage: bash scripts/run_uav_rtmdet_split.sh parte1|parte2|verify"
   exit 1
 fi
 unset PYTHONPATH PYTHONHOME

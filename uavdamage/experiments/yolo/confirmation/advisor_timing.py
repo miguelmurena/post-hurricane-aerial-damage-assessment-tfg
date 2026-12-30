@@ -24,6 +24,7 @@ class Timing:
     profile_key: str
 
     def validate_scope(self, candidate):
+        """Reject any operation outside the registered candidate's permitted scope."""
         require(candidate["candidate_id"] == self.candidate_id, "Timing candidate changed")
         require(candidate["control"] == "Y8-UAV-R160", "R160 control changed")
         require(candidate["protocol_id"] == "Y8-UAV-PROTOCOL-v1", "Protocol changed")
@@ -49,10 +50,10 @@ class Timing:
         require(candidate["final_event_access_authorized"] is False, "Final event authorized")
 
     def validate_state(self, candidate, state_path, path, authorized, expected_state):
+        """Check the requested stage against the saved candidate and review gate."""
         dataset = candidate["dataset"]
         require(
-            sha256_file(project_path(dataset["dataset_yaml"]))
-            == dataset["expected_dataset_yaml_sha256"],
+            sha256_file(project_path(dataset["dataset_yaml"])) == dataset["expected_dataset_yaml_sha256"],
             "R160 dataset YAML changed",
         )
 
@@ -76,10 +77,9 @@ class Timing:
         require(state["next_candidate_locked_until_miguel_review"] is True, "Owner-review lock missing")
 
     def command(self, args, load_candidate, validate_only, run_timing):
+        """Dispatch a validation or execution request using the supplied stage callbacks."""
         config_path = args.config.resolve()
-        candidate = load_candidate(
-            config_path, require_timing_authorization=args.stage == "timing"
-        )
+        candidate = load_candidate(config_path, require_timing_authorization=args.stage == "timing")
         if args.stage == "validate":
             validated = validate_only(candidate)
             print(
@@ -138,12 +138,15 @@ class Timing:
         print(f"ADVISOR_{self.name.upper()}_TIMING_HANDOFF_END")
 
     def update_authorization_state(
-        self, state_path: Path, config_path: Path,
+        self,
+        state_path: Path,
+        config_path: Path,
         candidate: dict[str, Any],
         status: str,
         completed: bool,
         timing_result: dict[str, Any] | None = None,
     ) -> None:
+        """Persist the timing stage and synchronize its local review status."""
         candidate["timing_authorization_consumed"] = True
         candidate["timing_epoch_authorized"] = False
         candidate["timing_epoch_completed"] = completed
@@ -178,6 +181,7 @@ class Timing:
         write_json(state_path, state)
 
     def validate_preparation(self, candidate, require_timing_authorization):
+        """Check candidate evidence and return whether the timing run is authorized."""
         authorized = candidate["status"] == "TIMING_EPOCH_AUTHORIZED_NOT_STARTED"
         require(
             candidate["status"]
@@ -227,7 +231,10 @@ class Timing:
         require(preparation["status"] == "PREPARED_NO_TRAINING", "Preparation status changed")
         require(preparation["timing_epoch_authorized"] is False, "Preparation-only scope changed")
         require(preparation["scientific_training_authorized"] is False, "Preparation unlocked science")
-        require(preparation["profiles"][self.candidate_id] == candidate["profile"], f"Frozen {self.name} profile changed")
+        require(
+            preparation["profiles"][self.candidate_id] == candidate["profile"],
+            f"Frozen {self.name} profile changed",
+        )
         require(
             preparation["split_protocol_decision"]["status"]
             == "RESOLVED_BY_MIGUEL_RETAIN_FROZEN_WITHIN_SOURCE_SPLIT",
@@ -236,6 +243,7 @@ class Timing:
         return authorized
 
     def audit_reports(self, candidate):
+        """Read and verify the static and loader audits required for timing."""
         evidence = candidate["preparation_evidence"]
         static_path = project_path(evidence["sanitized_report"])
         loader_path = project_path(evidence["sanitized_loader_report"])
@@ -257,6 +265,7 @@ class Timing:
         return static, loader
 
     def build_timing_config(self, candidate: dict[str, Any]) -> dict[str, Any]:
+        """Build the single-epoch timing configuration with scientific metrics locked."""
         baseline = shared.load_config(BASELINE_CONFIG)
         run = copy.deepcopy(baseline)
         run.pop("completion", None)
@@ -301,6 +310,7 @@ class Timing:
     def validate_timing_config(
         self, candidate: dict[str, Any], baseline: dict[str, Any], run: dict[str, Any]
     ) -> None:
+        """Reject changes to the timing budget or the candidate's frozen settings."""
         require(run["experiment_id"] == self.candidate_id, "Unexpected timing candidate")
         require(run["phase"] == 11, "Timing phase changed")
         for key in ("weights", "environment", "evaluation", "final_event_seal", "protocol_id"):
@@ -333,8 +343,13 @@ class Timing:
         )
 
     def run_timing(self, config_path, candidate, validate_only, update_authorization_state) -> dict[str, Any]:
-        require(not self.sanitized_report.exists(), f"Refusing to overwrite timing report: {self.sanitized_report}")
-        require(not self.failure_report.exists(), f"A prior timing attempt already exists: {self.failure_report}")
+        """Measure one authorized epoch and report the projected cost without model scores."""
+        require(
+            not self.sanitized_report.exists(), f"Refusing to overwrite timing report: {self.sanitized_report}"
+        )
+        require(
+            not self.failure_report.exists(), f"A prior timing attempt already exists: {self.failure_report}"
+        )
         require(not self.timing_root.exists(), f"Refusing to overwrite or repeat timing: {self.timing_root}")
 
         validated = validate_only(candidate)
@@ -405,7 +420,9 @@ class Timing:
             "other_candidate_run": False,
             "preparation_config_sha256": candidate["expected_preparation_config_sha256"],
             "static_report_sha256": candidate["preparation_evidence"]["expected_sanitized_report_sha256"],
-            "loader_report_sha256": candidate["preparation_evidence"]["expected_sanitized_loader_report_sha256"],
+            "loader_report_sha256": candidate["preparation_evidence"][
+                "expected_sanitized_loader_report_sha256"
+            ],
             "split_interpretation_boundary": candidate["dataset"]["interpretation_boundary"],
             "checks": {
                 "same_initial_weights": True,
@@ -415,16 +432,12 @@ class Timing:
                 == {"TRAIN": 2270, "VALIDATION": 972},
                 "one_epoch_only": training["epochs_completed"] == 1,
                 "one_epoch_checkpoint_written": training["epoch_checkpoint_count"] == 1,
-                self.profile_key: training["registered_augmentation_profile"]
-                == candidate["profile"],
-                "validation_augmentation_none": candidate["profile"]["validation_augmentation"]
-                == "none",
+                self.profile_key: training["registered_augmentation_profile"] == candidate["profile"],
+                "validation_augmentation_none": candidate["profile"]["validation_augmentation"] == "none",
                 "model_metrics_not_extracted": training["model_metrics_extracted"] is False,
                 "metrics_not_used_for_selection": True,
-                "zero_final_event_references": input_audit["final_event_audit"]["sealed_references"]
-                == 0,
-                "zero_final_event_source_reads": input_audit["source_data_reads_from_final_event"]
-                == 0,
+                "zero_final_event_references": input_audit["final_event_audit"]["sealed_references"] == 0,
+                "zero_final_event_source_reads": input_audit["source_data_reads_from_final_event"] == 0,
                 "scientific_training_not_run": True,
                 "other_seed_not_run": True,
                 "other_candidate_not_run": True,

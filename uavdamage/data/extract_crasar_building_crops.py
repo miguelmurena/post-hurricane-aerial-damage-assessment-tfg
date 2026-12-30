@@ -111,6 +111,7 @@ def safe_filename(value):
 
 
 def _parse_crop_args():
+    """Parse the imagery and annotation inputs and the requested crop settings."""
     parser = argparse.ArgumentParser(
         description="Extract building-level crops from a CRASAR GeoTIFF using building_damage_assessment JSON pixels."
     )

@@ -15,11 +15,17 @@ def main():
     os.environ["YOLO_AUTOINSTALL"] = "false"
     os.environ["YOLO_CONFIG_DIR"] = str(rt.OUT / "audit_yolo_settings")
     (rt.OUT / "audit_yolo_settings" / "Ultralytics").mkdir(parents=True, exist_ok=True)
-    from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import flip_parameters as historical
+    from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
+        flip_parameters as historical,
+    )
     from PIL import ImageDraw
+
     samples, transformations, flip_draws = {}, 0, 0
     for row in rows:
-        with rt.Image.open(manifest.parent / row["image_path"]) as im, rt.Image.open(manifest.parent / row["validity_path"]) as mask:
+        with (
+            rt.Image.open(manifest.parent / row["image_path"]) as im,
+            rt.Image.open(manifest.parent / row["validity_path"]) as mask,
+        ):
             rgb, valid = rt.np.array(im), rt.np.array(mask) > 0
         tensor = rt.normalize_rgb(rgb, config)
         mean, std = [rt.torch.tensor(config["input"][key])[:, None, None] for key in ("mean", "std")]
@@ -32,8 +38,11 @@ def main():
             transformations += 1
         for epoch in range(30):
             old = historical(config["profile"], row["sample_id"], epoch)
-            rt.require(rt.flip_parameters(config["profile"], row["sample_id"], epoch)
-                       == (old["horizontal"], old["vertical"]), "Frozen flip decisions differ")
+            rt.require(
+                rt.flip_parameters(config["profile"], row["sample_id"], epoch)
+                == (old["horizontal"], old["vertical"]),
+                "Frozen flip decisions differ",
+            )
             flip_draws += 1
         key = (row["source_file"], int(row["class_id"]))
         if key not in samples or row["sample_id"] < samples[key][0]["sample_id"]:
@@ -57,14 +66,23 @@ def main():
         path = rt.OUT / f"visual_inputs_source_{index}.png"
         canvas.save(path)
         images.append({"path": str(path.relative_to(rt.ROOT)), "sha256": rt.sha256(path)})
-    audit = {"status": "PASS", "unique_images": len(rows), "reflections_checked": transformations,
-             "frozen_flip_decisions_checked": flip_draws, "normalization_round_trip_exact": True,
-             "black_invalid_rgb_preserved": True, "representatives": selected,
-             "selection": "lowest sample ID per development source/class, independent of predictions",
-             "visual_contact_sheets": images, "scientific_epochs_started": 0, "downloads": 0,
-             "final_event_reads": 0, "assistant_visual_review": "PENDING"}
+    audit = {
+        "status": "PASS",
+        "unique_images": len(rows),
+        "reflections_checked": transformations,
+        "frozen_flip_decisions_checked": flip_draws,
+        "normalization_round_trip_exact": True,
+        "black_invalid_rgb_preserved": True,
+        "representatives": selected,
+        "selection": "lowest sample ID per development source/class, independent of predictions",
+        "visual_contact_sheets": images,
+        "scientific_epochs_started": 0,
+        "downloads": 0,
+        "final_event_reads": 0,
+        "assistant_visual_review": "PENDING",
+    }
     rt.write_json(rt.OUT / "input_audit.json", audit)
-    print(f"PASS: {len(rows)} imágenes, {transformations} reflexiones y {flip_draws} decisiones de flips.")
+    print(f"PASS: {len(rows)} images, {transformations} reflections and {flip_draws} flip decisions.")
 
 
 if __name__ == "__main__":

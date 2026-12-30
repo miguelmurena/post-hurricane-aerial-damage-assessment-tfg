@@ -9,7 +9,9 @@ import math
 from pathlib import Path
 from types import SimpleNamespace
 
-from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import validate_profile as historical_validate_profile
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
+    validate_profile as historical_validate_profile,
+)
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import require
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer import RuntimeTrace, assert_control_arguments
 from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer, ValiditySegmentationModel
@@ -72,7 +74,10 @@ def replication_parameters(profile, sample_id, epoch):
             "gaussian_radius_px": float(rng.uniform(*frozen["gaussian_radius_px_uniform"]))}
 
 
-from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import FrozenA05ShadowTransform, sample_id_from_labels
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
+    FrozenA05ShadowTransform,
+    sample_id_from_labels,
+)
 
 
 class ReplicatedShadowTransform(FrozenA05ShadowTransform):
@@ -88,9 +93,12 @@ class ReplicatedShadowTransform(FrozenA05ShadowTransform):
 def trainer_class(profile, reference_arguments):
     profile = validate_replication_profile(profile) if profile is not None else None
     seed = reference_arguments["seed"]
-    require(seed in (29, 43) and (profile is None or profile["seed"] == seed), "Only paired seed29/43 replication")
-    require(reference_arguments["close_mosaic"] == 0,
-            "Seed/reset behavior differs from paired ordinary control")
+    require(
+        seed in (29, 43) and (profile is None or profile["seed"] == seed), "Only paired seed29/43 replication"
+    )
+    require(
+        reference_arguments["close_mosaic"] == 0, "Seed/reset behavior differs from paired ordinary control"
+    )
     reference_arguments = dict(reference_arguments)
 
     class OrthomosaicShadowTrainer(ValiditySegmentationTrainer):
@@ -104,6 +112,7 @@ def trainer_class(profile, reference_arguments):
             if mode == "train" and profile is not None:
                 require(dataset.phase11_profile is None, "Unexpected upstream treatment")
                 from uavdamage.validity.yolov8_uav_validity import RestoreInvalidPixels
+
                 pipeline = dataset.transforms.transforms
                 pipeline[-1:-1] = [ReplicatedShadowTransform(profile), RestoreInvalidPixels()]
                 dataset.phase11_profile = dict(profile)
@@ -113,9 +122,13 @@ def trainer_class(profile, reference_arguments):
             loader = super().get_dataloader(dataset_path, batch_size, rank, mode)
             if mode == "train":
                 require(not hasattr(self, "shadow_trace"), "TRAIN rebuild/retry is not authorized")
-                require(batch_size == 16 and rank == -1 and self.args.workers == 0, "CPU batch16/workers0 required")
+                require(
+                    batch_size == 16 and rank == -1 and self.args.workers == 0, "CPU batch16/workers0 required"
+                )
                 require(not loader.drop_last and not loader.sampler.replacement, "Ordinary sampling changed")
-                self.shadow_trace = RuntimeTrace(ordinary_schedule(Path(p).stem for p in loader.dataset.im_files))
+                self.shadow_trace = RuntimeTrace(
+                    ordinary_schedule(Path(p).stem for p in loader.dataset.im_files)
+                )
             else:
                 require(loader.dataset.phase11_profile is None, "Held-out augmentation is prohibited")
             return loader
@@ -123,7 +136,10 @@ def trainer_class(profile, reference_arguments):
         def _build_train_pipeline(self):
             super()._build_train_pipeline()
             assert_control_arguments(vars(self.args), reference_arguments)
-            require(str(self.device) == "cpu" and type(self.optimizer).__name__ == "AdamW", "Control optimizer/device differs")
+            require(
+                str(self.device) == "cpu" and type(self.optimizer).__name__ == "AdamW",
+                "Control optimizer/device differs",
+            )
             require(type(self.model) is ValiditySegmentationModel, "Original alpha-aware model/loss required")
 
         def preprocess_batch(self, batch):
@@ -136,9 +152,13 @@ def trainer_class(profile, reference_arguments):
             self.shadow_trace.observe_optimizer_step()
 
         def _handle_nan_recovery(self, epoch):
-            finite = (self.loss is None or bool(self.loss.isfinite())) and (self.fitness is None or math.isfinite(self.fitness))
+            finite = (self.loss is None or bool(self.loss.isfinite())) and (
+                self.fitness is None or math.isfinite(self.fitness)
+            )
             collapse = self.best_fitness and self.best_fitness > 0 and self.fitness == 0
-            require(finite and not collapse, "Nonfinite loss/fitness or collapse; automatic retry is prohibited")
+            require(
+                finite and not collapse, "Nonfinite loss/fitness or collapse; automatic retry is prohibited"
+            )
             return False
 
     return OrthomosaicShadowTrainer

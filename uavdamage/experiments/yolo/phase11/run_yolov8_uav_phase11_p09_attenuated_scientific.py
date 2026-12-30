@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 from uavdamage._paths import ROOT
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import attenuated_exterior
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import building_mask_from_yolo_label
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import (
@@ -22,6 +22,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import
     VARIANT_ID,
     validate_profile,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p09_attenuated.json"
@@ -85,7 +87,10 @@ def validate_evidence(candidate: dict[str, Any]) -> None:
     require(timing["train_samples"] == 2270, "P09 timing TRAIN count changed")
     require(timing["validation_samples"] == 972, "P09 timing VALIDATION count changed")
     require(timing["projected_30_epoch_minutes"] == 51.8615, "P09 timing projection changed")
-    require(timing["projected_30_epoch_minutes"] <= candidate["cost"]["hard_stop_above_minutes"], "P09 exceeds the hard stop")
+    require(
+        timing["projected_30_epoch_minutes"] <= candidate["cost"]["hard_stop_above_minutes"],
+        "P09 exceeds the hard stop",
+    )
     require(timing["metrics_extracted_to_timing_report"] is False, "Timing metrics were extracted")
     require(timing["metrics_interpreted"] is False, "Timing metrics were interpreted")
     require(all(timing["checks"].values()), "A P09 timing safety check failed")
@@ -154,7 +159,7 @@ def load_candidate(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
 
 
 def build_run_config(candidate: dict[str, Any]) -> dict[str, Any]:
-    baseline = shared.load_config(BASELINE_CONFIG)
+    baseline = yolo_baseline.load_config(BASELINE_CONFIG)
     run = copy.deepcopy(baseline)
     run.pop("completion", None)
     run.update(
@@ -217,9 +222,15 @@ def validate_run_config(candidate: dict[str, Any], baseline: dict[str, Any], run
     require(training["deterministic"] is True, "Determinism changed")
     require(training["patience"] == 0, "Early stopping entered science")
     require(training["save_period"] == 1, "Checkpoint schedule changed")
-    require(all(float(value) == 0.0 for value in training["augmentation"].values()), "Random augmentation entered science")
+    require(
+        all(float(value) == 0.0 for value in training["augmentation"].values()),
+        "Random augmentation entered science",
+    )
     require(run["phase11_augmentation"] == candidate["profile"], "P09 profile changed")
-    require(shared.augmentation_profile(run) == candidate["profile"], "Shared trainer did not register P09 v2")
+    require(
+        yolo_baseline.augmentation_profile(run) == candidate["profile"],
+        "Shared trainer did not register P09 v2",
+    )
     require(run["phase11_screen"]["keep_allowed"] is False, "One seed could produce KEEP")
     require(run["phase11_screen"]["other_seed_authorized"] is False, "Another seed entered science")
     require(run["phase11_screen"]["repeat_authorized"] is False, "A repeat entered science")
@@ -227,9 +238,9 @@ def validate_run_config(candidate: dict[str, Any], baseline: dict[str, Any], run
 
 def validate_inputs(candidate: dict[str, Any]) -> dict[str, Any]:
     run = build_run_config(candidate)
-    rows, input_audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, input_audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full P09 population was not selected")
     require(input_audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Split changed")
     require(input_audit["final_event_audit"]["sealed_references"] == 0, "Final event entered science")
@@ -298,7 +309,7 @@ def prepare_evaluation_images(candidate: dict[str, Any], rows: list[dict[str, st
         "final_event_references": 0,
         "final_event_source_reads": 0,
     }
-    shared.write_json(EVALUATION_IMAGE_ROOT / "summary.json", summary)
+    yolo_baseline.write_json(EVALUATION_IMAGE_ROOT / "summary.json", summary)
     return summary
 
 
@@ -450,8 +461,8 @@ def compare_to_b00(summary: dict[str, Any], evaluation_images: dict[str, Any]) -
         },
         "next_gate": "CLOSE_P09_ATTENUATED_SEED17_WITH_MIGUEL_BEFORE_ANY_LATER_SEED_OR_CANDIDATE",
     }
-    shared.write_json(OUTPUT_ROOT / "comparison_to_b00_seed17.json", comparison)
-    shared.write_json(REPORT_ROOT / "comparison_to_b00_seed17.json", comparison)
+    yolo_baseline.write_json(OUTPUT_ROOT / "comparison_to_b00_seed17.json", comparison)
+    yolo_baseline.write_json(REPORT_ROOT / "comparison_to_b00_seed17.json", comparison)
     return comparison
 
 
@@ -465,13 +476,13 @@ def write_state(status: str, consumed: bool, completed: bool, result: dict[str, 
     if result is not None:
         current["scientific_result"] = result
         current["next_gate"] = result["next_gate"]
-    shared.write_json(STATE_PATH, state)
+    yolo_baseline.write_json(STATE_PATH, state)
 
 
 def consume_authorization(config_path: Path, candidate: dict[str, Any]) -> None:
     candidate["scientific_authorization_consumed"] = True
     candidate["status"] = "SCIENTIFIC_SEED17_IN_PROGRESS_AUTHORIZATION_CONSUMED"
-    shared.write_json(config_path, candidate)
+    yolo_baseline.write_json(config_path, candidate)
     write_state(
         "P09_ATTENUATED_V2_SCIENTIFIC_SEED17_IN_PROGRESS_AUTHORIZATION_CONSUMED_PARALLEL_M10_R160_PENDING_EXTERNAL_HANDOFF",
         consumed=True,
@@ -485,7 +496,7 @@ def complete_authorization(config_path: Path, candidate: dict[str, Any], result:
     candidate["scientific_result"] = result
     candidate["status"] = "SCIENTIFIC_SEED17_COMPLETE_WAITING_MIGUEL_REVIEW"
     candidate["next_gate"] = result["next_gate"]
-    shared.write_json(config_path, candidate)
+    yolo_baseline.write_json(config_path, candidate)
     write_state(
         "P09_ATTENUATED_V2_SCIENTIFIC_SEED17_COMPLETE_WAITING_MIGUEL_REVIEW_PARALLEL_M10_R160_PENDING_EXTERNAL_HANDOFF",
         consumed=True,
@@ -509,10 +520,10 @@ def mark_failed(config_path: Path, error: Exception) -> None:
         "scientific_metrics_may_be_viewed": True,
         "next_gate": "RETURN_FAILURE_TO_MIGUEL_DO_NOT_RERUN",
     }
-    shared.write_json(FAILURE_REPORT, failure)
+    yolo_baseline.write_json(FAILURE_REPORT, failure)
     candidate["status"] = "SCIENTIFIC_ATTEMPT_FAILED_AUTHORIZATION_CONSUMED"
     candidate["scientific_failure"] = failure
-    shared.write_json(config_path, candidate)
+    yolo_baseline.write_json(config_path, candidate)
     write_state(
         "P09_ATTENUATED_V2_SCIENTIFIC_ATTEMPT_FAILED_AUTHORIZATION_CONSUMED_PARALLEL_M10_R160_PENDING_EXTERNAL_HANDOFF",
         consumed=True,
@@ -639,7 +650,10 @@ def recover_completed_reporting(config_path: Path) -> dict[str, Any]:
     }
     candidate["scientific_reporting_recovery"] = {
         "status": "PASS",
-        "reason": "candidate_metrics computed values but returned None because its return block was misplaced during implementation",
+        "reason": (
+            "candidate_metrics computed values but returned None because its return block was misplaced "
+            "during implementation"
+        ),
         "training_repeated": False,
         "checkpoint_inference_repeated": False,
         "model_loaded": False,
@@ -661,15 +675,15 @@ def run_scientific(config_path: Path, candidate: dict[str, Any]) -> dict[str, An
     OUTPUT_ROOT.mkdir(parents=True)
     evaluation_images = prepare_evaluation_images(candidate, rows)
     input_audit["p09_evaluation_preprocessing"] = evaluation_images
-    shared.write_json(OUTPUT_ROOT / "authorization_snapshot.json", candidate["scientific_authorization"])
-    shared.write_json(OUTPUT_ROOT / "input_audit.json", input_audit)
-    shared.write_json(OUTPUT_ROOT / "resolved_scientific_config.json", run)
-    shared.write_json(OUTPUT_ROOT / "environment.json", environment)
-    training = shared.run_training(run, OUTPUT_ROOT, input_audit)
-    summary = shared.run_evaluation(run, OUTPUT_ROOT, rows, input_audit, training)
+    yolo_baseline.write_json(OUTPUT_ROOT / "authorization_snapshot.json", candidate["scientific_authorization"])
+    yolo_baseline.write_json(OUTPUT_ROOT / "input_audit.json", input_audit)
+    yolo_baseline.write_json(OUTPUT_ROOT / "resolved_scientific_config.json", run)
+    yolo_baseline.write_json(OUTPUT_ROOT / "environment.json", environment)
+    training = yolo_baseline.run_training(run, OUTPUT_ROOT, input_audit)
+    summary = yolo_baseline.run_evaluation(run, OUTPUT_ROOT, rows, input_audit, training)
     summary["phase11_screen"] = copy.deepcopy(run["phase11_screen"])
-    shared.write_json(OUTPUT_ROOT / "summary.json", summary)
-    shared.write_json(REPORT_ROOT / "summary.json", shared.sanitized_summary(summary))
+    yolo_baseline.write_json(OUTPUT_ROOT / "summary.json", summary)
+    yolo_baseline.write_json(REPORT_ROOT / "summary.json", yolo_baseline.sanitized_summary(summary))
     comparison = compare_to_b00(summary, evaluation_images)
     deltas = comparison["candidate_minus_b00"]
     result = {

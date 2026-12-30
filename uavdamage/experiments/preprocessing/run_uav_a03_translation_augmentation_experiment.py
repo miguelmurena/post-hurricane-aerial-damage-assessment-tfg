@@ -776,6 +776,7 @@ def _train_translation_model(seed, args, labels, phase, variant, train_samples):
 
 
 def _collect_predictions(evaluation_samples, predicted, probabilities, run_id, phase, variant, seed):
+    """Pair each evaluation sample with its predicted class and probabilities for reporting."""
     predictions: list[dict[str, Any]] = []
     for sample, prediction, probability in zip(
         evaluation_samples, predicted, probabilities
@@ -1549,6 +1550,7 @@ def _validate_artifacts(
     recomputed, initialization, leakage, validation_payloads, args, screen_aggregates,
     screen_paired,
 ):
+    """Check saved evidence against the experiment protocol before reporting a decision."""
     checks = {
         "all_raw_probabilities_and_metrics_recomputed": all(row[0] for row in recomputed),
         "maximum_metric_difference_within_tolerance": max(row[1] for row in recomputed)
@@ -1699,9 +1701,11 @@ def run_finalize(args: argparse.Namespace) -> None:
             "The approved protocol uses TRAIN-30% only, so no TRAIN-10%/20% learning-curve evidence exists.",
             "The fixed development boundary covers four orthomosaics from Ian and Ida, not the untouched final event.",
             "The SmallDamageCNN is a controlled augmentation probe, not the final architecture.",
-            "Geometry retention uses the released polygon, which is universally available but not a perfect visible-building mask.",
+            "Geometry retention uses the released polygon, which is universally available but not a "
+            "perfect visible-building mask.",
             "Crop-and-resize jitter was deferred to UAV-A04 because it also changes scale.",
-            "Conditional extension and stress-baseline retraining were unnecessary because the screen leader had already lost one paired seed and could not reach the all-five-seed KEEP rule.",
+            "Conditional extension and stress-baseline retraining were unnecessary because the screen "
+            "leader had already lost one paired seed and could not reach the all-five-seed KEEP rule.",
         ],
     }
     a01.atomic_json(args.output_dir / "summary.json", summary)

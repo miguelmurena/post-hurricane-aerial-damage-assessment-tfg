@@ -12,13 +12,20 @@ STATE = ROOT / 'outputs/local_context/yolov8_uav_phase11_individual_candidate_st
 OUT = ROOT / 'outputs/local_context/uav_hybrid_severe_union_seed17'
 EXPERIMENT = 'UAV-HYBRID-SEVERE-UNION-R160-S17'
 NAMESPACE = 'hybrid_severe_union_seed17'
-SOURCE_FILES = ['configs/uav_hybrid_severe_union_seed17.json', 'uavdamage/experiments/hybrid/uav_hybrid_severe_union.py',
-                'tests/test_uav_hybrid_severe_union.py', 'docs/preprocessing/uav_hybrid_severe_union_seed17.md',
-                'uavdamage/experiments/hybrid/hybrid_evaluation.py']
+SOURCE_FILES = [
+    'configs/uav_hybrid_severe_union_seed17.json',
+    'uavdamage/experiments/hybrid/uav_hybrid_severe_union.py',
+    'tests/test_uav_hybrid_severe_union.py',
+    'docs/preprocessing/uav_hybrid_severe_union_seed17.md',
+    'uavdamage/experiments/hybrid/hybrid_evaluation.py',
+]
 
 
 def validate_rule(spec):
-    require(spec['experiment_id'] == EXPERIMENT and spec['rule'] == 'mobilenet_unless_mobile_safe_and_yolo_severe', 'Changed rule')
+    require(
+        spec['experiment_id'] == EXPERIMENT and spec['rule'] == 'mobilenet_unless_mobile_safe_and_yolo_severe',
+        'Changed rule',
+    )
 
 
 def decide(yolo, mobile, probabilities):
@@ -45,7 +52,7 @@ if __name__ == '__main__':
     action = parser.parse_args().action
     try:
         path = evaluate() if action == 'evaluate' else verify_outputs()
-        print(f'COMPLETADO: regla conjunta, cinco ortomosaicos,3.242 edificios. Informe: {path}')
+        print(f'COMPLETE: combined rule, five orthomosaics, 3,242 buildings. Report: {path}')
     except BaseException:
         if action == 'evaluate' and (OUT / 'launch.json').exists() and not (OUT / 'complete.json').exists():
             state = read(STATE)

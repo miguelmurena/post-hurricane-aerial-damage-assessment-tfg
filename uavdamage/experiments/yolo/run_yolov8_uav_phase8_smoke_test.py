@@ -413,6 +413,7 @@ def training_arguments(config: dict[str, Any], dataset_yaml: Path, output_root: 
 
 
 def _train_smoke_model(weights, config, dataset_yaml, output_root):
+    """Run the short training check and return the model, monitor and elapsed time."""
     settings.update({"sync": False})
     monitor = RuntimeMonitor()
     model = YOLO(str(weights))
@@ -432,6 +433,7 @@ def _train_smoke_model(weights, config, dataset_yaml, output_root):
 
 
 def _describe_determinism(is_mps):
+    """Record which reproducibility checks are available on the selected device."""
     determinism_record = (
         {
             "backend": "mps",
@@ -441,7 +443,10 @@ def _describe_determinism(is_mps):
                 "index_put_with_accumulate_mps",
                 "scatter_reduce_mps",
             ],
-            "consequence": "MPS is best-effort deterministic; strict paired reproducibility requires a controlled CPU check or another deterministic backend before scientific comparisons.",
+            "consequence": (
+                "MPS is best-effort deterministic; strict paired reproducibility requires a controlled "
+                "CPU check or another deterministic backend before scientific comparisons."
+            ),
         }
         if is_mps
         else {
@@ -449,7 +454,10 @@ def _describe_determinism(is_mps):
             "requested": True,
             "bitwise_repeatability_status": "PENDING PAIRED COMPARISON",
             "unsupported_operations_observed": [],
-            "consequence": "This run must be compared with an identical isolated CPU repeat before determinism can be accepted.",
+            "consequence": (
+                "This run must be compared with an identical isolated CPU repeat before determinism can "
+                "be accepted."
+            ),
         }
     )
     return determinism_record
@@ -572,9 +580,11 @@ def run(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
             "projected_runtime_within_four_hours": runtime_within_limit,
         },
         "limitations": [
-            "The subset and single epoch test only technical integration; its model metrics are not scientific results.",
+            "The subset and single epoch test only technical integration; its model metrics are not "
+            "scientific results.",
             "The 30-epoch projection scales one observed small-subset epoch by batch counts and remains approximate.",
-            "Standard Ultralytics mask metrics do not yet apply the project validity mask; ignore-aware metrics remain required before model selection.",
+            "Standard Ultralytics mask metrics do not yet apply the project validity mask; ignore-aware "
+            "metrics remain required before model selection.",
         ],
     }
     technical_checks = {

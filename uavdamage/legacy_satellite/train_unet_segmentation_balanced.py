@@ -39,6 +39,7 @@ def compute_sample_weights(dataset):
 
 
 def _parse_training_args():
+    """Read dataset paths, model options and training parameters from the command line."""
     parser = argparse.ArgumentParser(
         description="Train U-Net segmentation model with class-balanced image sampling."
     )
@@ -63,6 +64,7 @@ def _parse_training_args():
 
 
 def _build_data_loaders(manifest_csv, args, device):
+    """Return test, training and validation loaders with their configured sampling policies."""
     train_dataset = SegmentationDataset(manifest_csv, split="train")
     val_dataset = SegmentationDataset(manifest_csv, split="val")
     test_dataset = SegmentationDataset(manifest_csv, split="test")
@@ -107,6 +109,7 @@ def _build_data_loaders(manifest_csv, args, device):
 
 
 def _configure_model(args, device, manifest_csv):
+    """Set up the model, loss and optimizer for this training configuration."""
     model = UNet(
         in_channels=3,
         num_classes=NUM_CLASSES,

@@ -435,6 +435,7 @@ def parse_args() -> argparse.Namespace:
 def _build_median_report(
     config, records, visual_rows, determinism_failures, severe, elapsed, apply_seconds,
 ):
+    """Save the median-filter audit and return its contents and path for the handoff."""
     report = {
         "audit_id": config["audit_id"],
         "candidate_id": VARIANT_ID,
@@ -565,9 +566,7 @@ def main() -> None:
     config = load_config(args.config)
     rows, master, dataset_root = load_inputs(config)
     shared = json.loads(
-        project_path(config["shared_evidence"]["registry_preparation_report"]).read_text(
-            encoding="utf-8"
-        )
+        project_path(config["shared_evidence"]["registry_preparation_report"]).read_text(encoding="utf-8")
     )
     validate_shared_evidence(shared)
 
@@ -615,9 +614,16 @@ def main() -> None:
     )
     severe = [record for record in records if record["label"] in {"major damage", "destroyed"}]
     (
-        report, report_path,
+        report,
+        report_path,
     ) = _build_median_report(
-        config, records, visual_rows, determinism_failures, severe, elapsed, apply_seconds,
+        config,
+        records,
+        visual_rows,
+        determinism_failures,
+        severe,
+        elapsed,
+        apply_seconds,
     )
     handoff = {
         "status": report["status"],
@@ -629,9 +635,13 @@ def main() -> None:
         "median_changed_valid_pixel_fraction": report["pixel_effect"]["changed_valid_pixel_fraction"]["median"],
         "median_rgb_mae": report["pixel_effect"]["mean_absolute_rgb_difference"]["median"],
         "severe_samples": report["pixel_effect"]["severe_classes"]["samples"],
-        "severe_median_rgb_mae": report["pixel_effect"]["severe_classes"]["mean_absolute_rgb_difference"]["median"],
+        "severe_median_rgb_mae": report["pixel_effect"]["severe_classes"]["mean_absolute_rgb_difference"][
+            "median"
+        ],
         "median_high_frequency_ratio": report["pixel_effect"]["high_frequency_energy_ratio"]["median"],
-        "severe_median_high_frequency_ratio": report["pixel_effect"]["severe_classes"]["high_frequency_energy_ratio"]["median"],
+        "severe_median_high_frequency_ratio": report["pixel_effect"]["severe_classes"][
+            "high_frequency_energy_ratio"
+        ]["median"],
         "invalid_rgb_nonblack_pixels": 0,
         "labels_or_geometry_changed": 0,
         "leakage_overlaps": 0,

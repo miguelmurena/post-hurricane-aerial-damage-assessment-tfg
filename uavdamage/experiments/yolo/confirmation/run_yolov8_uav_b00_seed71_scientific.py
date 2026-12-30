@@ -13,12 +13,14 @@ from uavdamage.experiments.yolo.confirmation.seed_confirmation import (
     Confirmation, active_branch, project_path, read_json, require, sha256_file, write_json,
 )
 
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
     build_run_config as build_prepared_run,
     load_preparation_config,
     validate_frozen_evidence,
 )
+
+shared = yolo_baseline  # Historical module alias.
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_b00_seed71_scientific.json"
@@ -155,9 +157,9 @@ def validate_only(
 ) -> dict[str, Any]:
     validate_frozen_evidence(parent)
     run = build_run_config(parent)
-    rows, audit = shared.validate_inputs(run)
-    environment = shared.environment_record(run)
-    shared.validate_environment(run, environment)
+    rows, audit = yolo_baseline.validate_inputs(run)
+    environment = yolo_baseline.environment_record(run)
+    yolo_baseline.validate_environment(run, environment)
     require(len(rows) == 3242, "Full frozen population was not selected")
     require(audit["counts"] == {"TRAIN": 2270, "VALIDATION": 972}, "Frozen roles changed")
     require(audit["zero_augmentation"] is True, "B00 is not augmentation-free")

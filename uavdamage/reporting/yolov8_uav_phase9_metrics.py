@@ -380,7 +380,10 @@ def detection_calibration(
         )
     return {
         "status": "DIAGNOSTIC_ONLY",
-        "definition": "Detection confidence versus class-correct ignore-aware mask match; not four-class probability calibration.",
+        "definition": (
+            "Detection confidence versus class-correct ignore-aware mask match; not four-class "
+            "probability calibration."
+        ),
         "detection_count": len(observations),
         "brier_score": brier,
         "expected_calibration_error": float(ece),

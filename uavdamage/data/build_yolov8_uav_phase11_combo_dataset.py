@@ -68,7 +68,10 @@ def rendering_environment() -> dict[str, Any]:
         "gdal_via_rasterio": getattr(rasterio, "__gdal_version__", "unknown"),
         "numpy": np.__version__,
         "pillow": PILLOW_VERSION,
-        "note": "this is the imagery environment used to materialize crops; the training environment is the frozen .venv and is recorded separately by the training scripts",
+        "note": (
+            "this is the imagery environment used to materialize crops; the training environment is the "
+            "frozen .venv and is recorded separately by the training scripts"
+        ),
     }
 
 
@@ -115,6 +118,7 @@ def _materialize_sources(
     rows_by_source, source_specs, data_root, source_fingerprints, materialized, variant,
     master_rows, temporary,
 ):
+    """Render each source into the temporary dataset and record its input fingerprint."""
     for source_name in sorted(rows_by_source):
         spec = source_specs[source_name]
         source_path = data_root / spec["imagery_path"]

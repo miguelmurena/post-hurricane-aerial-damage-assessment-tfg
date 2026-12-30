@@ -70,6 +70,7 @@ def load_annotation_count(repo_file):
 
 
 def _parse_ranking_args():
+    """Read ranking limits and the input and output locations from the command line."""
     parser = argparse.ArgumentParser(
         description="Rank hurricane-related CRASAR GeoTIFF/annotation pairs by usefulness for building-crop extraction."
     )

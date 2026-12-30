@@ -848,6 +848,7 @@ def _collect_predictions(
     evaluation_samples, predicted, probabilities, run_id, phase, variant, seed,
     prediction_rows,
 ):
+    """Pair each evaluation sample with its predicted class and probabilities for reporting."""
     for sample, prediction, probability in zip(
         evaluation_samples, predicted, probabilities
     ):
@@ -1033,6 +1034,7 @@ def validate_existing_payload(
 
 
 def _check_baseline_config(frozen, args):
+    """Compare historical training parameters with the requested baseline and locate its render hash."""
     config_checks = {
         "input_size_96": int(frozen["input_size"]) == 96,
         "epochs_25": int(frozen["epochs"]) == 25,
@@ -2194,7 +2196,8 @@ def run_finalize(args: argparse.Namespace) -> None:
             "The screen uses three paired seeds because no candidate reached the finalist gate.",
             "The fixed evaluation set contains four orthomosaics from two events and is not the untouched final event.",
             "The SmallDamageCNN reference is a controlled preprocessing probe, not the final architecture.",
-            "The result selects among 96, 256, 384, 512, and 768 padded-bilinear inputs; it does not prove that every untested size or interpolation is inferior.",
+            "The result selects among 96, 256, 384, 512, and 768 padded-bilinear inputs; it does not "
+            "prove that every untested size or interpolation is inferior.",
         ],
         "confidence_assessment": {
             "rating": "ready_for_internal_scientific_use",

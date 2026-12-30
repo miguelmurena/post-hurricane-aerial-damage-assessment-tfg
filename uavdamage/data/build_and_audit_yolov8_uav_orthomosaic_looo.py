@@ -562,6 +562,7 @@ def _assess_fold_coverage(
     fold_reports, rows, blocking_reasons, under_supported, validation_occurrences,
     train_occurrences,
 ):
+    """Check the train and validation counts across folds before assigning the overall status."""
     cross_fold_checks = {
         "five_folds_created": len(fold_reports) == 5,
         "each_sample_is_validation_once": bool(rows)

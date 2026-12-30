@@ -197,7 +197,11 @@ def main():
         'models_loaded': 0, 'epochs_started': 0, 'new_inference': False,
         'external_accesses': 0, 'final_event_source_reads': 0,
         'decision_rule': config['decision_rule'],
-        'runtime_limit': 'Real InfiniteDataLoader replay passed with identities only; a registered model-trainer dispatch and actual optimizer-step trace remain required before claiming runtime equivalence.',
+        'runtime_limit': (
+            'Real InfiniteDataLoader replay passed with identities only; a registered model-trainer '
+            'dispatch and actual optimizer-step trace remain required before claiming runtime '
+            'equivalence.'
+        ),
         'limitations': ['Full coverage is per longer repeat cycle, not guaranteed in each N-draw trainer epoch.',
                        'The final cycle is deliberately truncated at the exact training budget.',
                        'Expected class exposure matches; finite realized counts and sample order differ.',

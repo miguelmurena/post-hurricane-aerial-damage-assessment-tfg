@@ -51,7 +51,10 @@ def run(
     expected_count: int,
     input_size: int,
 ) -> dict:
-    require(pillow_version == required_pillow_version, f"Expected Pillow {required_pillow_version}, found {pillow_version}")
+    require(
+        pillow_version == required_pillow_version,
+        f"Expected Pillow {required_pillow_version}, found {pillow_version}",
+    )
     require(not output_dir.exists(), f"Refusing to overwrite target directory: {output_dir}")
     with manifest_path.open("r", encoding="utf-8", newline="") as handle:
         rows = [row for row in csv.DictReader(handle) if row["future_split"] == "VALIDATION"]

@@ -414,6 +414,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def _measure_mask_effects(rows, master, dataset_root, visual_ids):
+    """Apply the mask treatment and collect repeatability, timing and visual evidence."""
     records: list[dict[str, Any]] = []
     visual_images: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     determinism_failures = 0
@@ -484,9 +485,14 @@ def _validate_mask_effects(determinism_failures, records, visual_images, config)
 
 
 def _write_mask_handoff(
-    report, raster_count_mismatches, maximum_raster_count_delta, overlap_count, report_path,
+    report,
+    raster_count_mismatches,
+    maximum_raster_count_delta,
+    overlap_count,
+    report_path,
     config,
 ):
+    """Record the mask audit and review status without starting training."""
     handoff = {
         "status": report["status"],
         "candidate_id": VARIANT_ID,
@@ -497,21 +503,25 @@ def _write_mask_handoff(
         "validation": report["scope"]["validation"],
         "severe_samples": report["scope"]["severe_samples"],
         "changed_samples": report["pixel_effect"]["changed_samples"],
-        "median_valid_exterior_pixel_fraction": report["pixel_effect"]["valid_exterior_pixel_fraction"]["median"],
-        "median_removed_context_pixel_fraction": report["pixel_effect"]["removed_context_pixel_fraction"]["median"],
+        "median_valid_exterior_pixel_fraction": report["pixel_effect"]["valid_exterior_pixel_fraction"][
+            "median"
+        ],
+        "median_removed_context_pixel_fraction": report["pixel_effect"]["removed_context_pixel_fraction"][
+            "median"
+        ],
         "median_rgb_mae": report["pixel_effect"]["mean_absolute_rgb_difference"]["median"],
-        "severe_median_valid_exterior_pixel_fraction": report["pixel_effect"]["severe_classes"]["valid_exterior_pixel_fraction"]["median"],
-        "severe_median_rgb_mae": report["pixel_effect"]["severe_classes"]["mean_absolute_rgb_difference"]["median"],
+        "severe_median_valid_exterior_pixel_fraction": report["pixel_effect"]["severe_classes"][
+            "valid_exterior_pixel_fraction"
+        ]["median"],
+        "severe_median_rgb_mae": report["pixel_effect"]["severe_classes"]["mean_absolute_rgb_difference"][
+            "median"
+        ],
         "pixel_effect_by_class": {
             key: {
                 "samples": value["samples"],
                 "changed_samples": value["changed_samples"],
-                "median_valid_exterior_pixel_fraction": value[
-                    "valid_exterior_pixel_fraction"
-                ]["median"],
-                "median_removed_context_pixel_fraction": value[
-                    "removed_context_pixel_fraction"
-                ]["median"],
+                "median_valid_exterior_pixel_fraction": value["valid_exterior_pixel_fraction"]["median"],
+                "median_removed_context_pixel_fraction": value["removed_context_pixel_fraction"]["median"],
                 "median_rgb_mae": value["mean_absolute_rgb_difference"]["median"],
             }
             for key, value in report["pixel_effect"]["by_class"].items()
@@ -520,12 +530,8 @@ def _write_mask_handoff(
             key: {
                 "samples": value["samples"],
                 "changed_samples": value["changed_samples"],
-                "median_valid_exterior_pixel_fraction": value[
-                    "valid_exterior_pixel_fraction"
-                ]["median"],
-                "median_removed_context_pixel_fraction": value[
-                    "removed_context_pixel_fraction"
-                ]["median"],
+                "median_valid_exterior_pixel_fraction": value["valid_exterior_pixel_fraction"]["median"],
+                "median_removed_context_pixel_fraction": value["removed_context_pixel_fraction"]["median"],
                 "median_rgb_mae": value["mean_absolute_rgb_difference"]["median"],
             }
             for key, value in report["pixel_effect"]["by_source"].items()
@@ -589,12 +595,16 @@ def main() -> None:
     visual_ids, visual_rows = _verify_visual_inputs(config, rows)
 
     (
-        determinism_failures, elapsed, records, transform_seconds,
+        determinism_failures,
+        elapsed,
+        records,
+        transform_seconds,
         visual_images,
     ) = _measure_mask_effects(rows, master, dataset_root, visual_ids)
 
     (
-        maximum_raster_count_delta, raster_count_mismatches,
+        maximum_raster_count_delta,
+        raster_count_mismatches,
         raster_diagnostic,
     ) = _validate_mask_effects(determinism_failures, records, visual_images, config)
 
@@ -635,9 +645,7 @@ def main() -> None:
             "pillow_version": PILLOW_VERSION,
             "rows_different_from_stored_build_time_polygon_count": raster_count_mismatches,
             "maximum_absolute_stored_polygon_pixel_count_delta": maximum_raster_count_delta,
-            "stored_count_difference_interpretation": raster_diagnostic[
-                "interpretation"
-            ],
+            "stored_count_difference_interpretation": raster_diagnostic["interpretation"],
             "canonical_p09_black_equivalence": "EXACT_BY_DEFINITION",
         },
         "alpha_geometry_and_leakage": {
@@ -691,7 +699,9 @@ def main() -> None:
             "full_static_audit_ms_per_sample": elapsed * 1000.0 / len(records),
             "mask_application_seconds_for_all_b00_samples": transform_seconds,
             "mask_application_microseconds_per_sample": transform_seconds * 1_000_000.0 / len(records),
-            "shared_conservative_projection_minutes_30_epochs": config["cost"]["shared_conservative_projection_minutes_30_epochs"],
+            "shared_conservative_projection_minutes_30_epochs": config["cost"][
+                "shared_conservative_projection_minutes_30_epochs"
+            ],
             "candidate_timing_epoch_completed": False,
             "candidate_scientific_epoch_completed": False,
         },
@@ -721,8 +731,12 @@ def main() -> None:
     report_path = project_path(config["audit"]["sanitized_report"])
     write_json(report_path, report)
     _write_mask_handoff(
-        report, raster_count_mismatches, maximum_raster_count_delta, overlap_count,
-        report_path, config,
+        report,
+        raster_count_mismatches,
+        maximum_raster_count_delta,
+        overlap_count,
+        report_path,
+        config,
     )
 
 

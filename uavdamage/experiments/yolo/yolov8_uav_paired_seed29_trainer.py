@@ -8,9 +8,16 @@ from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import require
 
 def trainer_class(profile, reference_arguments):
     profile = validate_profile(profile) if profile is not None else None
-    require(profile is None or (profile["family"] == "a01_flips_hv_r160" and profile["seed"] == 29), "Only seed29 control or H/V flips")
+    require(
+        profile is None or (profile["family"] == "a01_flips_hv_r160" and profile["seed"] == 29),
+        "Only seed29 control or H/V flips",
+    )
     return orthomosaic_trainer.trainer_class(
-        profile, reference_arguments, "flips_trace", "Flip epoch callback is missing", seed=29,
+        profile,
+        reference_arguments,
+        "flips_trace",
+        "Flip epoch callback is missing",
+        seed=29,
     )
 
 

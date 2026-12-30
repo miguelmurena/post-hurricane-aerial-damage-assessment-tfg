@@ -207,7 +207,7 @@ class SafetyTests(unittest.TestCase):
     def test_no_download_when_declined(self):
         config = rt.read_json(rt.CONFIG)
         with tempfile.TemporaryDirectory() as tmp, patch.object(rt, "ROOT", Path(tmp)), patch.object(rt, "OUT", Path(tmp)), patch("urllib.request.build_opener") as network:
-            with self.assertRaisesRegex(RuntimeError, "Descarga no autorizada"):
+            with self.assertRaisesRegex(RuntimeError, "Download not authorized"):
                 driver.ensure_weights(config, ask=lambda _: "NO")
             network.assert_not_called()
 
@@ -215,10 +215,10 @@ class SafetyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "run"
             self.assertEqual(driver.next_action({}, path), "TRAIN")
-            with self.assertRaisesRegex(RuntimeError, "parcial"):
+            with self.assertRaisesRegex(RuntimeError, "partial"):
                 driver.next_action({"started": True}, path)
             path.mkdir()
-            with self.assertRaisesRegex(RuntimeError, "parcial"):
+            with self.assertRaisesRegex(RuntimeError, "partial"):
                 driver.next_action({}, path)
             (path / "training_complete.json").write_text("{}")
             self.assertEqual(driver.next_action({"started": True}, path), "VERIFY_AND_EVALUATE")
@@ -323,7 +323,7 @@ class BlockOrchestrationTests(unittest.TestCase):
                 if scenario == "partial":
                     with self.assertRaisesRegex(RuntimeError, "synthetic failure"):
                         driver.run_block(config)
-                    with self.assertRaisesRegex(RuntimeError, "parcial"):
+                    with self.assertRaisesRegex(RuntimeError, "partial"):
                         driver.run_block(config)
                     self.assertEqual([kind for kind, _ in calls], ["train"])
                 else:

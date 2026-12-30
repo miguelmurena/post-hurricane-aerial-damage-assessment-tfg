@@ -62,7 +62,7 @@ def lock():
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as error:
-            raise RuntimeError("Otro experimento está en marcha") from error
+            raise RuntimeError("Another experiment is running") from error
         try:
             yield
         finally:
@@ -175,7 +175,7 @@ def check_ready(c):
                 and r['config_sha256']==exp.sha256(exp.CONFIG) and r['source_pins']==exp.source_pins(),
                 'Pretrained artificial compatibility check missing/stale')
     free = shutil.disk_usage(exp.ROOT).free
-    exp.require(free >= 4 * 1024**3, 'Se requieren al menos 4 GiB libres para ejecutar las cinco rondas')
+    exp.require(free >= 4 * 1024**3, 'Five rounds require at least 4 GiB of free space')
     return free
 
 
@@ -208,10 +208,10 @@ def timing(c, folds, targets):
                   config_sha256=exp.sha256(exp.CONFIG), source_pins=exp.source_pins())
     exp.write_json(path / "receipt.json", result)
     del model, optimizer
-    print(f"Proyección de entrenamiento: {projection / 3600:.2f} h; presupuesto: {ceiling / 3600:.2f} h.", flush=True)
+    print(f"Projected training time: {projection / 3600:.2f} h. Budget: {ceiling / 3600:.2f} h.", flush=True)
     if result["status"] != "PASS":
         progress("TIME_BUDGET_FAILED", timing_receipt=str(path / "receipt.json"))
-        raise RuntimeError("El coste previsto supera 1,5 veces YOLO. No se inicia el experimento científico.")
+        raise RuntimeError("Projected cost exceeds 1.5 times the YOLO cost. The scientific experiment will not start.")
     return result
 
 
@@ -223,29 +223,66 @@ def scientific(c, folds, targets, audit):
     progress("RUNNING_MANUAL", planned_trainings=5, planned_epochs=150)
     records, timings = [], []
     for index, fold in enumerate(folds):
-        exp.require(shutil.disk_usage(exp.ROOT).free >= 1024**3,
-                    'Espacio insuficiente; se preservan los resultados parciales para revisión')
+        exp.require(
+            shutil.disk_usage(exp.ROOT).free >= 1024**3,
+            'Insufficient space. Partial results preserved for review',
+        )
         folder = run / fold["info"]["fold_id"]
         folder.mkdir()
         model, optimizer, transfer = initialize(c)
         history = []
         steps = math.ceil(len(fold["train"]) / 16)
         for epoch in range(1, 31):
-            train = run_epoch(model, optimizer, exp.loader(fold["train"], fold["manifest"], targets, epoch=epoch),
-                              epoch, steps, c, train=True)
-            val = run_epoch(model, optimizer, exp.loader(fold["val"], fold["manifest"], targets),
-                            epoch, steps, c, train=False)
+            train = run_epoch(
+                model,
+                optimizer,
+                exp.loader(fold["train"], fold["manifest"], targets, epoch=epoch),
+                epoch,
+                steps,
+                c,
+                train=True,
+            )
+            val = run_epoch(
+                model,
+                optimizer,
+                exp.loader(fold["val"], fold["manifest"], targets),
+                epoch,
+                steps,
+                c,
+                train=False,
+            )
             history.append(dict(epoch=epoch, train=train, validation=val, model_sha256=model_hash(model)))
             exp.write_json(folder / "epoch_history.json", history)
             progress("RUNNING_MANUAL", fold=index + 1, epoch=epoch, completed_folds=index)
-            print(f"Ronda {index + 1}/5 — época {epoch}/30 — pérdida TRAIN {sum(train['loss'].values()):.4f}; VALIDACIÓN {sum(val['loss'].values()):.4f}", flush=True)
-        torch.save(dict(state_dict=model.state_dict(), optimizer=optimizer.state_dict(), epoch=30, seed=17,
-                        fold=fold["info"]["fold_id"], config_sha256=exp.sha256(exp.CONFIG)), folder / "epoch30.pt")
-        exp.write_json(folder / 'checkpoint_hash.json', {'sha256':exp.sha256(folder / 'epoch30.pt'),
-                       'model_sha256':model_hash(model), 'epochs_completed':30, 'seed':17})
+            print(
+                f"Round {index + 1}/5 — epoch {epoch}/30 — TRAIN loss {sum(train['loss'].values()):.4f}. VALIDATION {sum(val['loss'].values()):.4f}",
+                flush=True,
+            )
+        torch.save(
+            dict(
+                state_dict=model.state_dict(),
+                optimizer=optimizer.state_dict(),
+                epoch=30,
+                seed=17,
+                fold=fold["info"]["fold_id"],
+                config_sha256=exp.sha256(exp.CONFIG),
+            ),
+            folder / "epoch30.pt",
+        )
+        exp.write_json(
+            folder / 'checkpoint_hash.json',
+            {
+                'sha256': exp.sha256(folder / 'epoch30.pt'),
+                'model_sha256': model_hash(model),
+                'epochs_completed': 30,
+                'seed': 17,
+            },
+        )
         import matplotlib
+
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+
         fig, axis = plt.subplots(figsize=(8, 4))
         for field in ("train", "validation"):
             axis.plot(range(1, 31), [sum(h[field]["loss"].values()) for h in history], label=field)
@@ -255,22 +292,46 @@ def scientific(c, folds, targets, audit):
         fig.savefig(folder / "loss_curves.png", dpi=140)
         plt.close(fig)
         evaluation_start = time.perf_counter()
-        predictions = exp.evaluate(c, model, fold["val"], fold, targets, folder, audit["representative_sample_ids"])
+        predictions = exp.evaluate(
+            c, model, fold["val"], fold, targets, folder, audit["representative_sample_ids"]
+        )
         records.extend(predictions)
-        timings.append(dict(fold=fold["info"]["fold_id"], training_seconds=sum(h['train']['seconds'] for h in history),
-                            validation_seconds=sum(h['validation']['seconds'] for h in history),
-                            inference_scoring_saving_seconds=time.perf_counter()-evaluation_start, native_transfer=transfer))
+        timings.append(
+            dict(
+                fold=fold["info"]["fold_id"],
+                training_seconds=sum(h['train']['seconds'] for h in history),
+                validation_seconds=sum(h['validation']['seconds'] for h in history),
+                inference_scoring_saving_seconds=time.perf_counter() - evaluation_start,
+                native_transfer=transfer,
+            )
+        )
         del model, optimizer
     exp.write_json(exp.OUT / "predictions.json", records)
     result = exp.report(c, records, timings)
     verify_saved(c, folds, targets)
-    artifacts=[exp.OUT/name for name in ('comparison.json','predictions.json','resultado_es.md','timing/receipt.json')]
+    artifacts = [
+        exp.OUT / name
+        for name in ('comparison.json', 'predictions.json', 'resultado_es.md', 'timing/receipt.json')
+    ]
     for fold in folds:
-        folder=run/fold['info']['fold_id']
-        artifacts += [folder/name for name in ('checkpoint_hash.json','epoch_history.json','predictions.json','mask_hashes.json')]
-    exp.write_json(exp.OUT / "complete.json", dict(config_sha256=exp.sha256(exp.CONFIG), source_pins=exp.source_pins(),
-                   artifact_hashes={str(p.relative_to(exp.OUT)):exp.sha256(p) for p in artifacts}))
-    progress("COMPLETED_REVIEW_PENDING", macro_f1=result["rtmdet"]["pooled"]["macro_f1"], report=str(exp.OUT / "resultado_es.md"))
+        folder = run / fold['info']['fold_id']
+        artifacts += [
+            folder / name
+            for name in ('checkpoint_hash.json', 'epoch_history.json', 'predictions.json', 'mask_hashes.json')
+        ]
+    exp.write_json(
+        exp.OUT / "complete.json",
+        dict(
+            config_sha256=exp.sha256(exp.CONFIG),
+            source_pins=exp.source_pins(),
+            artifact_hashes={str(p.relative_to(exp.OUT)): exp.sha256(p) for p in artifacts},
+        ),
+    )
+    progress(
+        "COMPLETED_REVIEW_PENDING",
+        macro_f1=result["rtmdet"]["pooled"]["macro_f1"],
+        report=str(exp.OUT / "resultado_es.md"),
+    )
 
 
 def verify_saved(c, folds, targets):
@@ -315,49 +376,61 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("prepare", "verify", "technical-check", "all", "verify-results"))
     args = parser.parse_args()
-    c = exp.load_config()
+    experiment_config = exp.load_config()
     if args.action == 'technical-check':
         with exp.offline(), lock():
-            technical_check(c)
-        print('Peso oficial compatible: paso artificial y predicción RGB verificados. Cero entrenamiento científico.')
+            technical_check(experiment_config)
+        print(
+            'Official weights compatible. Synthetic step and RGB prediction verified. No scientific training.'
+        )
         return
     if args.action == "prepare":
         with exp.offline():
-            exp.prepare(c)
-        print("Preparación de cinco rondas verificada; no se ejecutó un modelo.")
+            exp.prepare(experiment_config)
+        print("Setup verified for five rounds. No model was run.")
         return
     with exp.offline(), lock():
-        print('Comprobando archivos, separación de datos y referencia global de YOLO…',flush=True)
-        folds, targets, audit, _ = exp.verify(c)
+        print('Checking files, split isolation and the overall YOLO baseline…', flush=True)
+        folds, targets, audit, _ = exp.verify(experiment_config)
         if args.action == "verify":
-            check_ready(c)
-            print("Preparación íntegra: 3.242 edificios, cinco rondas, referencia global 0,42358.")
+            check_ready(experiment_config)
+            print("Setup verified: 3,242 buildings, five rounds, overall baseline 0.42358.")
             return
         if args.action == "verify-results":
-            verify_saved(c, folds, targets)
-            print("Resultados reconstruidos desde máscaras guardadas; sin ejecutar modelos.")
+            verify_saved(experiment_config, folds, targets)
+            print("Results rebuilt from saved masks without running models.")
             return
         if (exp.OUT / "complete.json").exists():
-            verify_saved(c, folds, targets)
-            print(f"Resultado ya completo: {exp.OUT / 'resultado_es.md'}")
+            verify_saved(experiment_config, folds, targets)
+            print(f"Result already complete: {exp.OUT / 'resultado_es.md'}")
             return
         try:
-            check_ready(c)
-            print('Listo. Primero se medirá una época técnica; si cumple el coste, se ejecutarán 5 rondas × 30 épocas.',flush=True)
+            check_ready(experiment_config)
+            print(
+                'Ready. Time one technical epoch first. If within budget, run 5 rounds of 30 epochs.',
+                flush=True,
+            )
             receipt_path = exp.OUT / "timing/receipt.json"
             if receipt_path.exists():
                 receipt = exp.read_json(receipt_path)
-                exp.require(receipt["status"] == "PASS" and receipt["config_sha256"] == exp.sha256(exp.CONFIG)
-                            and receipt["source_pins"] == exp.source_pins(), "Timing missing/stale/failed")
+                exp.require(
+                    receipt["status"] == "PASS"
+                    and receipt["config_sha256"] == exp.sha256(exp.CONFIG)
+                    and receipt["source_pins"] == exp.source_pins(),
+                    "Timing missing/stale/failed",
+                )
             else:
-                timing(c, folds, targets)
-            scientific(c, folds, targets, audit)
+                timing(experiment_config, folds, targets)
+            scientific(experiment_config, folds, targets, audit)
         except BaseException:
             # Preserve every partial artifact; no automatic resume/retry.
-            if not (exp.OUT / "status.json").exists() or exp.read_json(exp.OUT / "status.json")["status"] != "TIME_BUDGET_FAILED":
+            if (
+                not (exp.OUT / "status.json").exists()
+                or exp.read_json(exp.OUT / "status.json")["status"] != "TIME_BUDGET_FAILED"
+            ):
                 progress("PARTIAL_REQUIRES_REVIEW")
             raise
-    print(f"TERMINADO: RTMDet, cinco ortomosaicos, 3.242 edificios.\n{exp.OUT / 'resultado_es.md'}")
+    print(f"COMPLETE: RTMDet, five orthomosaics, 3,242 buildings.\n{exp.OUT / 'resultado_es.md'}")
 
 
 if __name__ == "__main__":

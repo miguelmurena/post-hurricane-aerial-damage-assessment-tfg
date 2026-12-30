@@ -8,10 +8,14 @@ from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_shadow
 
 def audit_seed(seed):
     from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_shadow_confirmation_trainer import (
-        ReplicatedShadowTransform as FrozenA05ShadowTransform, replication_parameters as a05_parameters,
+        ReplicatedShadowTransform as FrozenA05ShadowTransform,
+        replication_parameters as a05_parameters,
     )
 
-    rt.require(not (rt.OUTPUT / "execution_state.json").exists(), "Do not regenerate preparation after execution starts")
+    rt.require(
+        not (rt.OUTPUT / "execution_state.json").exists(),
+        "Do not regenerate preparation after execution starts",
+    )
     config = rt.read_json(rt.CONFIG)
     rt.validate_config(config)
     config = rt.for_seed(config, seed)

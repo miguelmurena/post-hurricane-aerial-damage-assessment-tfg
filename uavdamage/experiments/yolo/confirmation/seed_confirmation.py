@@ -6,8 +6,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping
 
-from uavdamage.experiments.experiment_files import ROOT, active_branch, project_path, read_json, require, sha256_file, write_json
-from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.experiment_files import (
+    ROOT,
+    active_branch,
+    project_path,
+    read_json,
+    require,
+    sha256_file,
+    write_json,
+)
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+shared = yolo_baseline  # Historical module alias.
 
 EPOCHS = 30
 
@@ -26,12 +36,14 @@ class Confirmation:
     failed: str
 
     def artifact_paths(self, config: Mapping[str, Any]) -> tuple[Path, ...]:
+        """Resolve the registered output and report locations relative to the project root."""
         keys = ["output_root", "report_root", "failure_report", "handoff_report"]
         if self.treatment != "b00":
             keys.append("comparison_report")
         return tuple(project_path(config["artifacts"][key]) for key in keys)
 
     def consume_authorization(self, config_path: Path, config: dict[str, Any], update_operational_state) -> None:
+        """Record the start and consume the one-use permission before training."""
         require(config["status"] == self.authorized, "Authorization cannot be consumed from this state")
         config["status"] = self.in_progress
         config["scientific_training_authorized"] = False
@@ -47,6 +59,7 @@ class Confirmation:
         result: Mapping[str, Any],
         update_operational_state,
     ) -> None:
+        """Store the completed result and the next review gate with training disabled."""
         config["status"] = self.complete
         config["scientific_training_authorized"] = False
         config["authorization_consumed"] = True
@@ -58,6 +71,7 @@ class Confirmation:
         update_operational_state(self.complete, consumed=True, completed=True, result=result)
 
     def mark_failed(self, config_path: Path, error: Exception, update_operational_state) -> None:
+        """Record a failed attempt without restoring spent training authorization."""
         config = read_json(config_path)
         if config.get("authorization_consumed") is not True:
             return
@@ -83,6 +97,7 @@ class Confirmation:
         update_operational_state(self.failed, consumed=True, completed=False, result=failure)
 
     def build_b00(self, parent, build_prepared_run) -> dict[str, Any]:
+        """Construct the baseline control for the confirmation seed."""
         run = build_prepared_run(parent, self.condition, self.seed)
         require(run["run_id"] == self.run_id, "Prepared B00 run ID changed")
         run["status"] = f"PHASE12_B00_SEED{self.seed}_SCIENTIFIC_IN_PROGRESS"
@@ -121,10 +136,11 @@ class Confirmation:
             "Augmentation entered B00",
         )
         require("phase11_augmentation" not in run, "Custom augmentation entered B00")
-        require(shared.augmentation_profile(run) is None, "Shared runner found B00 augmentation")
+        require(yolo_baseline.augmentation_profile(run) is None, "Shared runner found B00 augmentation")
         return run
 
     def build_r160(self, parent, runtime_run, control) -> dict[str, Any]:
+        """Derive the 160-pixel control configuration for a paired comparison."""
         run = runtime_run(parent, self.condition, self.seed)
         require(run["run_id"] == self.run_id, "Prepared R160 run ID changed")
         run["status"] = f"PHASE12_R160_SEED{self.seed}_SCIENTIFIC_IN_PROGRESS"
@@ -149,10 +165,11 @@ class Confirmation:
             "Augmentation entered R160",
         )
         require("phase11_augmentation" not in run, "Custom augmentation entered R160")
-        require(shared.augmentation_profile(run) is None, "Shared runner found R160 augmentation")
+        require(yolo_baseline.augmentation_profile(run) is None, "Shared runner found R160 augmentation")
         return run
 
     def build_flips(self, parent, runtime_run, control, authorization_id) -> dict[str, Any]:
+        """Apply the frozen flip treatment to the paired control configuration."""
         run = runtime_run(parent, self.condition, self.seed)
         require(run["run_id"] == self.run_id, "Prepared flips run ID changed")
         run["status"] = f"PHASE12_FLIPS_SEED{self.seed}_SCIENTIFIC_IN_PROGRESS"
@@ -182,14 +199,15 @@ class Confirmation:
         require(profile["vertical_probability"] == 0.5, "Vertical probability changed")
         require(profile["interpolation"] == "none", "Interpolation entered flips")
         require(profile["seed"] == self.seed, "Flips seed changed")
-        require(shared.augmentation_profile(run) == profile, "Shared runner rejected flips")
+        require(yolo_baseline.augmentation_profile(run) == profile, "Shared runner rejected flips")
         require(
-            shared.trainer_class_for_config(run).augmentation_profile == profile,
+            yolo_baseline.trainer_class_for_config(run).augmentation_profile == profile,
             "Trainer did not bind the registered flips profile",
         )
         return run
 
     def validate_training(self, run, size, label):
+        """Check the registered training parameters for the expected size and treatment."""
         training = run["training"]
         require(run["experiment_id"] == self.condition, "Unexpected experiment ID")
         require(training["epochs"] == EPOCHS, "Scientific run must use 30 epochs")
@@ -217,7 +235,7 @@ class Confirmation:
 
         # Consume the one-shot permission immediately before the first model load.
         consume_authorization(config_path, config)
-        training = shared.run_training(run, output_root, audit)
+        training = yolo_baseline.run_training(run, output_root, audit)
         require(training["epochs_completed"] == EPOCHS, "Scientific training did not complete 30 epochs")
         require(training["epoch_checkpoint_count"] == EPOCHS, "Scientific training lacks 30 checkpoints")
         require(training["model_metrics_extracted"] is True, "Scientific metrics remained locked")
@@ -227,12 +245,12 @@ class Confirmation:
         else:
             require(training["zero_augmentation"] is True, f"{self.treatment.upper()} training used augmentation")
 
-        summary = shared.run_evaluation(run, output_root, rows, audit, training)
+        summary = yolo_baseline.run_evaluation(run, output_root, rows, audit, training)
         require(summary["status"] == "COMPLETE", "Scientific evaluation did not complete")
         require(all(summary["checks"].values()), "A scientific exit check failed")
         summary["phase12_confirmation"] = copy.deepcopy(run["phase12_confirmation"])
         summary["phase12_confirmation"]["run_completed"] = True
         write_json(output_root / "summary.json", summary)
-        sanitized = shared.sanitized_summary(summary)
+        sanitized = yolo_baseline.sanitized_summary(summary)
         write_json(report_root / "summary.json", sanitized)
         return training, summary, sanitized

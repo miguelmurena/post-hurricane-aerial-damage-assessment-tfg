@@ -209,7 +209,13 @@ def visual_rows(rows: list[dict[str, str]]) -> list[dict[str, str]]:
     selected = [sorted(grouped[key], key=lambda item: item["sample_id"])[0] for key in sorted(grouped)]
     selected_ids = {row["sample_id"] for row in selected}
     extra = sorted(
-        [row for row in rows if row["future_split"] == "TRAIN" and row["label"] == "destroyed" and row["sample_id"] not in selected_ids],
+        [
+            row
+            for row in rows
+            if row["future_split"] == "TRAIN"
+            and row["label"] == "destroyed"
+            and row["sample_id"] not in selected_ids
+        ],
         key=lambda item: item["sample_id"],
     )
     require(bool(extra), "No additional destroyed TRAIN sample exists")
@@ -239,9 +245,7 @@ def fixed_noise_view(
     return apply_gaussian_noise(image, valid, int(profile["sigma_uint8"]), rng)
 
 
-def create_visual(
-    config: dict[str, Any], rows: list[dict[str, str]], manifest: Path
-) -> list[str]:
+def create_visual(config: dict[str, Any], rows: list[dict[str, str]], manifest: Path) -> list[str]:
     profiles = config["profiles"]
     selected = visual_rows(rows)
     columns = ("control", "horizontal flip", "vertical flip", "safe rotation +3°", "Gaussian noise")
@@ -260,21 +264,53 @@ def create_visual(
         sample_ids.append(row["sample_id"])
         image, valid, class_id, points = load_train_sample(manifest.parent, row)
         variants: list[tuple[np.ndarray, np.ndarray, str]] = [(image, points, "unchanged")]
-        h_image = np.ascontiguousarray(np.fliplr(image)); h_valid = np.ascontiguousarray(np.fliplr(valid)); h_image[~h_valid] = 0
-        h_points = points.copy(); h_points[:, 0] = 160.0 - h_points[:, 0]
+        h_image = np.ascontiguousarray(np.fliplr(image))
+        h_valid = np.ascontiguousarray(np.fliplr(valid))
+        h_image[~h_valid] = 0
+        h_points = points.copy()
+        h_points[:, 0] = 160.0 - h_points[:, 0]
         variants.append((h_image, h_points, "exact H"))
-        v_image = np.ascontiguousarray(np.flipud(image)); v_valid = np.ascontiguousarray(np.flipud(valid)); v_image[~v_valid] = 0
-        v_points = points.copy(); v_points[:, 1] = 160.0 - v_points[:, 1]
+        v_image = np.ascontiguousarray(np.flipud(image))
+        v_valid = np.ascontiguousarray(np.flipud(valid))
+        v_image[~v_valid] = 0
+        v_points = points.copy()
+        v_points[:, 1] = 160.0 - v_points[:, 1]
         variants.append((v_image, v_points, "exact V"))
         matrix, scale = rotation_matrix(160, 3.0)
-        r_image = cv2.warpAffine(image, matrix, (160, 160), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0))
-        r_valid = cv2.warpAffine(valid.astype(np.uint8), matrix, (160, 160), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
+        r_image = cv2.warpAffine(
+            image,
+            matrix,
+            (160, 160),
+            flags=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_CONSTANT,
+            borderValue=(0, 0, 0),
+        )
+        r_valid = cv2.warpAffine(
+            valid.astype(np.uint8),
+            matrix,
+            (160, 160),
+            flags=cv2.INTER_NEAREST,
+            borderMode=cv2.BORDER_CONSTANT,
+            borderValue=0,
+        ).astype(bool)
         r_image[~r_valid] = 0
         variants.append((r_image, transform_points(points, matrix), f"+3°, scale {scale:.3f}"))
         noise_profile = profiles["Y8-UAV-A07-GAUSSIAN-R160"]
-        variants.append((fixed_noise_view(noise_profile, image, valid, row["sample_id"]), points, f"σ={noise_profile['sigma_uint8']}/255"))
+        variants.append(
+            (
+                fixed_noise_view(noise_profile, image, valid, row["sample_id"]),
+                points,
+                f"σ={noise_profile['sigma_uint8']}/255",
+            )
+        )
         y = header_height + row_index * tile_height
-        draw.multiline_text((4, y + 54), f"{row['source_file'][:22]}\n{row['label']}\n{row['sample_id'][:10]}", fill="black", font=font, spacing=3)
+        draw.multiline_text(
+            (4, y + 54),
+            f"{row['source_file'][:22]}\n{row['label']}\n{row['sample_id'][:10]}",
+            fill="black",
+            font=font,
+            spacing=3,
+        )
         for column_index, (variant_image, variant_points, caption) in enumerate(variants):
             sheet.paste(
                 overlay_tile(variant_image, variant_points, class_id, caption),
@@ -347,7 +383,8 @@ def geometry_and_alpha_audit(
         by_class[row["label"]]["samples"] += 1
         noise_changed_by_class[row["label"]]["samples"] += 1
         for axis in (0, 1):
-            transformed = points.copy(); transformed[:, axis] = 160.0 - transformed[:, axis]
+            transformed = points.copy()
+            transformed[:, axis] = 160.0 - transformed[:, axis]
             if bool(np.any(transformed < -1e-9) or np.any(transformed > 160.0 + 1e-9)):
                 flip_clipped += 1
         original_area = float(cv2.contourArea(points.astype(np.float32)))
@@ -361,8 +398,22 @@ def geometry_and_alpha_audit(
             transformed_area = float(cv2.contourArea(transformed.astype(np.float32)))
             min_scale = min(min_scale, scale)
             min_polygon_area_ratio = min(min_polygon_area_ratio, transformed_area / original_area)
-            rotated = cv2.warpAffine(image, matrix, (160, 160), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0))
-            rotated_valid = cv2.warpAffine(valid.astype(np.uint8), matrix, (160, 160), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
+            rotated = cv2.warpAffine(
+                image,
+                matrix,
+                (160, 160),
+                flags=cv2.INTER_LINEAR,
+                borderMode=cv2.BORDER_CONSTANT,
+                borderValue=(0, 0, 0),
+            )
+            rotated_valid = cv2.warpAffine(
+                valid.astype(np.uint8),
+                matrix,
+                (160, 160),
+                flags=cv2.INTER_NEAREST,
+                borderMode=cv2.BORDER_CONSTANT,
+                borderValue=0,
+            ).astype(bool)
             rotated[~rotated_valid] = 0
             invalid_nonblack += int(np.count_nonzero(rotated[~rotated_valid]))
         parameters = noise_parameters(noise_profile, row["sample_id"], 0)
@@ -370,9 +421,7 @@ def geometry_and_alpha_audit(
             noise_applied_samples += 1
             noise_changed_by_class[row["label"]]["applied_samples"] += 1
             rng = deterministic_rng(noise_profile, row["sample_id"], 0, "pixels")
-            noisy = apply_gaussian_noise(
-                image, valid, int(noise_profile["sigma_uint8"]), rng
-            )
+            noisy = apply_gaussian_noise(image, valid, int(noise_profile["sigma_uint8"]), rng)
             changed = np.any(noisy != image, axis=2) & valid
             changed_count = int(changed.sum())
             noise_valid_pixels += int(valid.sum())
@@ -442,8 +491,7 @@ def main() -> None:
     require(config["scientific_training_authorized"] is False, "Training was authorized silently")
     require(config["external_search_authorized"] is False, "External search was authorized silently")
     require(
-        config["split_protocol_decision"]["status"]
-        == "RESOLVED_BY_MIGUEL_RETAIN_FROZEN_WITHIN_SOURCE_SPLIT",
+        config["split_protocol_decision"]["status"] == "RESOLVED_BY_MIGUEL_RETAIN_FROZEN_WITHIN_SOURCE_SPLIT",
         "Frozen within-source split decision changed",
     )
     require(
@@ -451,23 +499,29 @@ def main() -> None:
         == "retain the exact frozen 2270 TRAIN / 972 VALIDATION split; do not rebuild or remap roles",
         "Frozen split roles changed",
     )
-    require(set(config["profiles"]) == {
-        "Y8-UAV-A01-FLIPS-HV-R160",
-        "Y8-UAV-A01-ROT3-R160",
-        "Y8-UAV-A07-GAUSSIAN-R160",
-    }, "Candidate set changed")
+    require(
+        set(config["profiles"])
+        == {
+            "Y8-UAV-A01-FLIPS-HV-R160",
+            "Y8-UAV-A01-ROT3-R160",
+            "Y8-UAV-A07-GAUSSIAN-R160",
+        },
+        "Candidate set changed",
+    )
     for profile in config["profiles"].values():
         validate_profile(profile)
     require(
-        noise["selected_sigma_uint8"]
-        == config["profiles"]["Y8-UAV-A07-GAUSSIAN-R160"]["sigma_uint8"],
+        noise["selected_sigma_uint8"] == config["profiles"]["Y8-UAV-A07-GAUSSIAN-R160"]["sigma_uint8"],
         "Frozen Gaussian sigma no longer matches the TRAIN-only selection rule",
     )
     require(len(rows) == 3242, "Frozen R160 population changed")
     require(sum(row["future_split"] == "TRAIN" for row in rows) == 2270, "TRAIN count changed")
     require(sum(row["future_split"] == "VALIDATION" for row in rows) == 972, "VALIDATION count changed")
     require(all("Laura" not in row["event"] for row in rows), "Final event entered the manifest")
-    require(sha256(manifest) == config["dataset"]["expected_materialized_manifest_sha256"], "R160 manifest hash changed")
+    require(
+        sha256(manifest) == config["dataset"]["expected_materialized_manifest_sha256"],
+        "R160 manifest hash changed",
+    )
 
     geometry = geometry_and_alpha_audit(config, rows, manifest)
     distribution = parameter_distribution(config["profiles"], rows)
@@ -477,7 +531,9 @@ def main() -> None:
         "noise_level_selected_from_train_only": noise["validation_images_read_for_selection"] == 0,
         "geometry_and_alpha_gate": geometry["status"] == "PASS",
         "visual_uses_same_20_train_samples": len(sample_ids) == 20,
-        "validation_augmentation_none": all(item["validation_augmentation"] == "none" for item in config["profiles"].values()),
+        "validation_augmentation_none": all(
+            item["validation_augmentation"] == "none" for item in config["profiles"].values()
+        ),
         "no_model_loaded": True,
         "no_epoch_started": True,
         "candidate_metrics_computed_zero": True,

@@ -12,7 +12,9 @@ OUTPUT = PILOT.output
 CONFIG = PILOT.config_path
 STATE = OUTPUT / "execution_state.json"
 
-command = PilotCommand(sys.modules[__name__], PILOT, "uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_runtime")
+command = PilotCommand(
+    sys.modules[__name__], PILOT, "uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_runtime"
+)
 load_runtime = command.load_runtime
 synchronize_local_state = command.synchronize_local_state
 write_progress = command.write_progress

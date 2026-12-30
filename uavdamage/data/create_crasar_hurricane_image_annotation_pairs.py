@@ -30,7 +30,10 @@ def expected_bda_annotation_path(imagery_path):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Pair hurricane-related CRASAR imagery GeoTIFF files with building damage assessment annotation JSON files."
+        description=(
+            "Pair hurricane-related CRASAR imagery GeoTIFF files with building damage assessment "
+            "annotation JSON files."
+        )
     )
 
     parser.add_argument(

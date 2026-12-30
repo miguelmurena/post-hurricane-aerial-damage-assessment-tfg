@@ -27,14 +27,20 @@ def trainer_class(profile, reference_arguments):
 
 
 def check_batch(profile, loader, original, candidate, same):
-    from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import a05_parameters, FrozenA05ShadowTransform
+    from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
+        a05_parameters,
+        FrozenA05ShadowTransform,
+    )
 
     changed = 0
     transforms = loader.dataset.transforms.transforms
     shadows = [t for t in transforms if isinstance(t, FrozenA05ShadowTransform)]
     require(len(shadows) == 1 and shadows[0].profile == profile, "Wrong TRAIN shadow transform")
-    same({k: v for k, v in original.items() if k != "img"},
-         {k: v for k, v in candidate.items() if k != "img"}, "TRAIN targets and validity")
+    same(
+        {k: v for k, v in original.items() if k != "img"},
+        {k: v for k, v in candidate.items() if k != "img"},
+        "TRAIN targets and validity",
+    )
     for i, name in enumerate(original["im_file"]):
         params = a05_parameters(profile, Path(name).stem, 0)
         before, after = original["img"][i], candidate["img"][i]

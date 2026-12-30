@@ -169,22 +169,39 @@ def flatten_matrix(config: Mapping[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-def validate_frozen_dataset(config: Mapping[str, Any]) -> tuple[list[dict[str, str]], dict[str, dict[str, str]], dict[str, Any]]:
+def validate_frozen_dataset(
+    config: Mapping[str, Any],
+) -> tuple[list[dict[str, str]], dict[str, dict[str, str]], dict[str, Any]]:
     dataset = config["dataset"]
     manifest_path = project_path(dataset["materialized_manifest"])
-    require(sha256_file(manifest_path) == dataset["expected_materialized_manifest_sha256"], "Materialized manifest changed")
+    require(
+        sha256_file(manifest_path) == dataset["expected_materialized_manifest_sha256"],
+        "Materialized manifest changed",
+    )
     rows = read_csv(manifest_path)
     require(len(rows) == EXPECTED_COUNTS["total"], "Effective population changed")
-    require(Counter(row["future_split"] for row in rows) == {"TRAIN": 2270, "VALIDATION": 972}, "Split counts changed")
+    require(
+        Counter(row["future_split"] for row in rows) == {"TRAIN": 2270, "VALIDATION": 972},
+        "Split counts changed",
+    )
     require(len({row["source_file"] for row in rows}) == 5, "Source count changed")
     require(
-        len({(row["source_file"], row["class_id"]) for row in rows if row["future_split"] == "VALIDATION"}) == 20,
+        len({(row["source_file"], row["class_id"]) for row in rows if row["future_split"] == "VALIDATION"})
+        == 20,
         "Validation source/class cells changed",
     )
-    require(all(row["augmentation_applied"] == "False" for row in rows), "Materialized augmentation entered the frozen data")
+    require(
+        all(row["augmentation_applied"] == "False" for row in rows),
+        "Materialized augmentation entered the frozen data",
+    )
     require(all(row["dark_rgb_validity_used"] == "False" for row in rows), "Dark RGB entered the B00 control")
-    require(all(row["global_auto_contrast_applied"] == "False" for row in rows), "Auto-contrast entered the B00 control")
-    require(all(row["median_3x3_applied"] == "False" for row in rows), "Median filtering entered the B00 control")
+    require(
+        all(row["global_auto_contrast_applied"] == "False" for row in rows),
+        "Auto-contrast entered the B00 control",
+    )
+    require(
+        all(row["median_3x3_applied"] == "False" for row in rows), "Median filtering entered the B00 control"
+    )
     train = [row for row in rows if row["future_split"] == "TRAIN"]
     validation = [row for row in rows if row["future_split"] == "VALIDATION"]
     for field in ("sample_id", "building_id", "building_group_id", "split_group_id"):
@@ -195,7 +212,10 @@ def validate_frozen_dataset(config: Mapping[str, Any]) -> tuple[list[dict[str, s
         "Effective assignment fingerprint changed",
     )
     master_rows = {row["sample_id"]: row for row in read_csv(project_path(dataset["master_manifest"]))}
-    require(set(row["sample_id"] for row in rows) <= master_rows.keys(), "A materialized row is absent from the master manifest")
+    require(
+        set(row["sample_id"] for row in rows) <= master_rows.keys(),
+        "A materialized row is absent from the master manifest",
+    )
     seal, rules = load_seal(project_path(config["final_event_seal"]))
     final_event = audit_manifest(manifest_path, rules)
     require(final_event["sealed_references"] == 0, "Final event entered phase 11")
@@ -312,7 +332,9 @@ def render_validity(source: rasterio.io.DatasetReader, bounds: Bounds, size: int
     return canvas
 
 
-def source_inventory(config: Mapping[str, Any], data_root: Path, effective_rows: Sequence[Mapping[str, str]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def source_inventory(
+    config: Mapping[str, Any], data_root: Path, effective_rows: Sequence[Mapping[str, str]]
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     master = json.loads(project_path(config["dataset"]["master_manifest_config"]).read_text(encoding="utf-8"))
     source_counts = Counter(row["source_file"] for row in effective_rows)
     alignment_root = data_root / "train/annotations/UAS/building_alignment_adjustments"
@@ -320,7 +342,10 @@ def source_inventory(config: Mapping[str, Any], data_root: Path, effective_rows:
     for spec in master["sources"]:
         path = data_root / spec["imagery_path"]
         require(path.is_file(), f"Missing approved RGB source: {spec['orthomosaic']}")
-        require(path.stat().st_size == int(spec["imagery_size_bytes"]), f"RGB source size changed: {spec['orthomosaic']}")
+        require(
+            path.stat().st_size == int(spec["imagery_size_bytes"]),
+            f"RGB source size changed: {spec['orthomosaic']}",
+        )
         with rasterio.open(path) as source:
             gsd_x_m, gsd_y_m = map(abs, source.res)
             inventory.append(
@@ -348,15 +373,22 @@ def source_inventory(config: Mapping[str, Any], data_root: Path, effective_rows:
         and "dsm" in path.as_posix().casefold()
     )
     matched_dsm = {
-        row["source_file"]: [path.name for path in dsm_files if Path(row["source_file"]).stem.casefold() in path.name.casefold()]
+        row["source_file"]: [
+            path.name for path in dsm_files if Path(row["source_file"]).stem.casefold() in path.name.casefold()
+        ]
         for row in inventory
     }
     summary = {
         "rgb_sources_present": sum(bool(row["rgb_present"]) for row in inventory),
         "rgb_sources_expected": 5,
         "alignment_sources_present": sum(bool(row["alignment_file_present"]) for row in inventory),
-        "alignment_effective_buildings": sum(row["effective_buildings"] for row in inventory if row["alignment_file_present"]),
-        "alignment_effective_fraction": sum(row["effective_buildings"] for row in inventory if row["alignment_file_present"]) / len(effective_rows),
+        "alignment_effective_buildings": sum(
+            row["effective_buildings"] for row in inventory if row["alignment_file_present"]
+        ),
+        "alignment_effective_fraction": sum(
+            row["effective_buildings"] for row in inventory if row["alignment_file_present"]
+        )
+        / len(effective_rows),
         "minimum_gsd_cm_per_pixel": min(row["gsd_x_cm_per_pixel"] for row in inventory),
         "maximum_gsd_cm_per_pixel": max(row["gsd_x_cm_per_pixel"] for row in inventory),
         "registered_gsd_augmentation_range_cm_per_pixel": [2.0, 6.0],
@@ -551,7 +583,17 @@ def cost_estimates(matrix: list[dict[str, Any]], variability: Mapping[str, Any])
             return 160
         if logical_id in {"Y8-UAV-P06-R1024-AUDIT", "Y8-UAV-P06-RSAFE-AREA", "Y8-UAV-P06-RSAFE-STRETCH"}:
             return None
-        if row["mode"] in {"additional_modality", "additional_modality_architecture", "matched_subset_control", "cross_event_confirmation", "audit_only", "conditional_followup", "control", "equivalent_control", "existing_result"}:
+        if row["mode"] in {
+            "additional_modality",
+            "additional_modality_architecture",
+            "matched_subset_control",
+            "cross_event_confirmation",
+            "audit_only",
+            "conditional_followup",
+            "control",
+            "equivalent_control",
+            "existing_result",
+        }:
             return None
         if logical_id == "Y8-UAV-P07-MULTISCALE":
             return 768
@@ -670,14 +712,22 @@ def select_visual_rows(rows: Sequence[Mapping[str, str]]) -> list[Mapping[str, s
     selected = [sorted(grouped[key], key=lambda row: row["sample_id"])[0] for key in sorted(grouped)]
     selected_ids = {row["sample_id"] for row in selected}
     extra = sorted(
-        (row for row in rows if row["future_split"] == "TRAIN" and row["label"] == "destroyed" and row["sample_id"] not in selected_ids),
+        (
+            row
+            for row in rows
+            if row["future_split"] == "TRAIN"
+            and row["label"] == "destroyed"
+            and row["sample_id"] not in selected_ids
+        ),
         key=lambda row: row["sample_id"],
     )
     require(bool(extra), "No extra destroyed TRAIN sample exists")
     return [*selected, extra[0]]
 
 
-def overlay_tile(image: np.ndarray, points: np.ndarray | None, class_id: int, caption: str, size: int = 112) -> Image.Image:
+def overlay_tile(
+    image: np.ndarray, points: np.ndarray | None, class_id: int, caption: str, size: int = 112
+) -> Image.Image:
     base = Image.fromarray(image, mode="RGB").resize((size, size), PIL_BILINEAR).convert("RGBA")
     if points is not None:
         overlay = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -699,12 +749,20 @@ def blocked_tile(caption: str, size: int = 112) -> Image.Image:
     return tile
 
 
-def contact_sheet(title: str, columns: Sequence[str], row_labels: Sequence[str], tiles: Sequence[Sequence[Image.Image]], path: Path) -> None:
+def contact_sheet(
+    title: str,
+    columns: Sequence[str],
+    row_labels: Sequence[str],
+    tiles: Sequence[Sequence[Image.Image]],
+    path: Path,
+) -> None:
     require(len(row_labels) == len(tiles), "Visual row labels changed")
     tile_width, tile_height = tiles[0][0].size
     label_width = 190
     header_height = 58
-    canvas = Image.new("RGB", (label_width + tile_width * len(columns), header_height + tile_height * len(tiles)), "white")
+    canvas = Image.new(
+        "RGB", (label_width + tile_width * len(columns), header_height + tile_height * len(tiles)), "white"
+    )
     draw = ImageDraw.Draw(canvas)
     font = ImageFont.load_default()
     draw.text((8, 8), title, fill="black", font=font)
@@ -758,6 +816,7 @@ def _render_evidence_tiles(
     rows_by_source, data_root, specs, selected, master_rows, ordered, family_tiles,
     all_adjustments, train_stats, gsd,
 ):
+    """Assemble visual checks for the selected samples across treatment families."""
     with ExitStack() as stack:
         sources = {
             name: stack.enter_context(rasterio.open(data_root / specs[name]["imagery_path"]))
@@ -900,7 +959,9 @@ def create_visual_evidence(
 ) -> dict[str, Any]:
     selected = select_visual_rows(rows)
     selected_ids = [row["sample_id"] for row in selected]
-    master_config = json.loads(project_path(config["dataset"]["master_manifest_config"]).read_text(encoding="utf-8"))
+    master_config = json.loads(
+        project_path(config["dataset"]["master_manifest_config"]).read_text(encoding="utf-8")
+    )
     specs = {spec["orthomosaic"]: spec for spec in master_config["sources"]}
     gsd = {row["source_file"]: float(row["gsd_x_cm_per_pixel"]) for row in source_rows}
     all_adjustments, _alignment_metadata = load_and_validate_adjustments(data_root)
@@ -934,14 +995,35 @@ def create_visual_evidence(
     )
 
     definitions = {
-        "P00_P02_P03": ("UAV-P00/P02/P03 - same 20 TRAIN buildings", ["B00", "dark overlay", "auto-contrast", "median 3x3"]),
-        "P04": ("UAV-P04 - same 20 TRAIN buildings", ["0%", "masked", "+5", "+10", "+12.5", "+15", "+17.5", "+20", "+25", "+35", "+50"]),
-        "P05_P09": ("UAV-P05/P09 - same 20 TRAIN buildings", ["unchanged", "Oracle", "+10", "black", "TRAIN mean", "blur pending", "atten. pending"]),
-        "P06_P07": ("UAV-P06/P07 - same 20 TRAIN buildings", ["96", "256", "384", "512", "768", "1024 audit", "direct", "3cm pending", "2cm pending"]),
+        "P00_P02_P03": (
+            "UAV-P00/P02/P03 - same 20 TRAIN buildings",
+            ["B00", "dark overlay", "auto-contrast", "median 3x3"],
+        ),
+        "P04": (
+            "UAV-P04 - same 20 TRAIN buildings",
+            ["0%", "masked", "+5", "+10", "+12.5", "+15", "+17.5", "+20", "+25", "+35", "+50"],
+        ),
+        "P05_P09": (
+            "UAV-P05/P09 - same 20 TRAIN buildings",
+            ["unchanged", "Oracle", "+10", "black", "TRAIN mean", "blur pending", "atten. pending"],
+        ),
+        "P06_P07": (
+            "UAV-P06/P07 - same 20 TRAIN buildings",
+            ["96", "256", "384", "512", "768", "1024 audit", "direct", "3cm pending", "2cm pending"],
+        ),
         "A01": ("UAV-A01 - same 20 TRAIN buildings", ["none", "H flip", "D8", "+15 audit", "+40 audit"]),
-        "A02": ("UAV-A02 cumulative positive extremes - same 20 TRAIN buildings", ["none", "brightness", "+contrast", "+gamma", "+saturation"]),
-        "A03": ("UAV-A03 source-window movement - same 20 TRAIN buildings", ["none", "+2%", "+5%", "+10%", "crop90 pending", "crop80 pending"]),
-        "A04": ("UAV-A04 centered zoom/degradation - same 20 TRAIN buildings", ["none", "zoom 1.05", "zoom 1.10", "zoom 1.20", "degrade", "combined pending"]),
+        "A02": (
+            "UAV-A02 cumulative positive extremes - same 20 TRAIN buildings",
+            ["none", "brightness", "+contrast", "+gamma", "+saturation"],
+        ),
+        "A03": (
+            "UAV-A03 source-window movement - same 20 TRAIN buildings",
+            ["none", "+2%", "+5%", "+10%", "crop90 pending", "crop80 pending"],
+        ),
+        "A04": (
+            "UAV-A04 centered zoom/degradation - same 20 TRAIN buildings",
+            ["none", "zoom 1.05", "zoom 1.10", "zoom 1.20", "degrade", "combined pending"],
+        ),
     }
     for key, (title, columns) in definitions.items():
         path = output_root / "visuals" / f"{key}.png"
@@ -1183,8 +1265,12 @@ def run(config_path: Path, data_root: Path) -> dict[str, Any]:
         "matrix": {
             "logical_rows": len(matrix),
             "families": len(config["families"]),
-            "configured_state_counts": dict(sorted(Counter(row["configured_preparation_state"] for row in matrix).items())),
-            "audited_state_counts": dict(sorted(Counter(row["audited_preparation_state"] for row in matrix).items())),
+            "configured_state_counts": dict(
+                sorted(Counter(row["configured_preparation_state"] for row in matrix).items())
+            ),
+            "audited_state_counts": dict(
+                sorted(Counter(row["audited_preparation_state"] for row in matrix).items())
+            ),
         },
         "baseline_variability": variability,
         "source_inventory": inventory,
@@ -1205,9 +1291,9 @@ def run(config_path: Path, data_root: Path) -> dict[str, Any]:
             "protocol": config["approved_pretraining_decisions"]["parameter_proposals"][
                 "implementation_protocol"
             ],
-            "a03_single_polygon_safety_amendment": config[
-                "approved_pretraining_decisions"
-            ]["parameter_proposals"]["a03_single_polygon_safety_amendment"],
+            "a03_single_polygon_safety_amendment": config["approved_pretraining_decisions"][
+                "parameter_proposals"
+            ]["a03_single_polygon_safety_amendment"],
             "timing_epoch_authorized": False,
             "scientific_training_authorized": False,
         },
@@ -1231,13 +1317,18 @@ def run(config_path: Path, data_root: Path) -> dict[str, Any]:
             "candidate_metrics_viewed": False,
         },
         "decision_required_from_miguel": [
-            "Open a new chat for Y8-UAV-P02-AUTOCONTRAST and complete only that logical candidate through its no-training review gate.",
-            "Do not start a timing epoch, scientific run, or the next logical candidate without the separate approval required by the individual-candidate workflow.",
+            "Open a new chat for Y8-UAV-P02-AUTOCONTRAST and complete only that logical candidate "
+            "through its no-training review gate.",
+            "Do not start a timing epoch, scientific run, or the next logical candidate without the "
+            "separate approval required by the individual-candidate workflow.",
         ],
     }
     write_json(inventory_json, summary)
     write_json(local_root / "preparation_details.json", summary)
-    print(json.dumps({"status": summary["status"], "logical_rows": len(matrix), "report": str(inventory_json)}), flush=True)
+    print(
+        json.dumps({"status": summary["status"], "logical_rows": len(matrix), "report": str(inventory_json)}),
+        flush=True,
+    )
     return summary
 
 

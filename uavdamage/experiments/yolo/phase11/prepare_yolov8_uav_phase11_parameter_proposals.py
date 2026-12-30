@@ -57,7 +57,10 @@ def load_config(path: Path) -> dict[str, Any]:
     require(config["dataset"]["final_event"] == "Hurricane Laura", "Final event changed")
     require(config["approval"]["approved_by"] == "Miguel", "Parameter approval owner changed")
     require(len(config["approval"]["approved_variants"]) == 6, "Expected six approved variants")
-    require(tuple(tuple(value) for value in config["UAV-A03"]["proposal"]["directions"]) == DIRECTIONS, "A03 directions changed")
+    require(
+        tuple(tuple(value) for value in config["UAV-A03"]["proposal"]["directions"]) == DIRECTIONS,
+        "A03 directions changed",
+    )
     return config
 
 
@@ -112,12 +115,17 @@ def blurred_exterior(image: np.ndarray, valid: np.ndarray, building: np.ndarray,
     return result
 
 
-def attenuated_exterior(image: np.ndarray, valid: np.ndarray, building: np.ndarray, multiplier: float) -> np.ndarray:
+def attenuated_exterior(
+    image: np.ndarray, valid: np.ndarray, building: np.ndarray, multiplier: float
+) -> np.ndarray:
     result = image.copy()
     exterior = valid & ~building
     result[exterior] = np.rint(result[exterior].astype(np.float64) * multiplier).clip(0, 255).astype(np.uint8)
     result[~valid] = 0
-    require(np.array_equal(result[valid & building], image[valid & building]), "P09 attenuation changed building pixels")
+    require(
+        np.array_equal(result[valid & building], image[valid & building]),
+        "P09 attenuation changed building pixels",
+    )
     return result
 
 
@@ -189,7 +197,9 @@ def deterministic_angle(sample_id: str, salt: str) -> float:
     return int.from_bytes(digest[:4], "big") / (2**32) * 180.0
 
 
-def shadow_field(building: np.ndarray, coverage: float, angle_degrees: float, radius: float) -> tuple[np.ndarray, float]:
+def shadow_field(
+    building: np.ndarray, coverage: float, angle_degrees: float, radius: float
+) -> tuple[np.ndarray, float]:
     require(building.any(), "Shadow building mask is empty")
     yy, xx = np.indices(building.shape, dtype=np.float64)
     angle = math.radians(angle_degrees)
@@ -203,10 +213,15 @@ def shadow_field(building: np.ndarray, coverage: float, angle_degrees: float, ra
     target_pixels = min(len(building_values) - 1, max(1, int(round(coverage * len(building_values)))))
     threshold = float((building_values[target_pixels - 1] + building_values[target_pixels]) / 2.0)
     hard = ordered_projection <= threshold
-    soft = np.asarray(
-        Image.fromarray((hard.astype(np.uint8) * 255), mode="L").filter(ImageFilter.GaussianBlur(radius=radius)),
-        dtype=np.float64,
-    ) / 255.0
+    soft = (
+        np.asarray(
+            Image.fromarray((hard.astype(np.uint8) * 255), mode="L").filter(
+                ImageFilter.GaussianBlur(radius=radius)
+            ),
+            dtype=np.float64,
+        )
+        / 255.0
+    )
     achieved = float(np.mean(hard[building]))
     return soft, achieved
 
@@ -389,15 +404,7 @@ def audit_train(
         require(bool(eligible_rows), "No sample is eligible for the P09 blur metric")
         overall = float(np.median([row[field] for row in eligible_rows]))
         source_medians = {
-            source: float(
-                np.median(
-                    [
-                        row[field]
-                        for row in eligible_rows
-                        if row["source_file"] == source
-                    ]
-                )
-            )
+            source: float(np.median([row[field] for row in eligible_rows if row["source_file"] == source]))
             for source in by_source
         }
         passes = overall >= 0.50 and min(source_medians.values()) >= 0.45
@@ -427,9 +434,7 @@ def audit_train(
     )
     for multiplier in attenuation:
         field = f"attenuation_ratio_m{multiplier:.2f}".replace(".", "_")
-        ratio = float(
-            np.median([row[field] for row in audited if row["p09_attenuation_metric_eligible"]])
-        )
+        ratio = float(np.median([row[field] for row in audited if row["p09_attenuation_metric_eligible"]]))
         attenuation_candidates[str(multiplier)] = {
             "overall_median_exterior_luminance_ratio": ratio,
             "distance_from_target_0_50": abs(ratio - 0.50),
@@ -474,10 +479,14 @@ def audit_train(
             "blur": {
                 "candidates": blur_candidates,
                 "recommended_gaussian_radius_px": selected_radius,
-                "recommendation_status": config["UAV-P09"]["blur"]["review_status"] if selected_radius is not None else "BLOCKED_NO_RADIUS_PASSED",
+                "recommendation_status": config["UAV-P09"]["blur"]["review_status"]
+                if selected_radius is not None
+                else "BLOCKED_NO_RADIUS_PASSED",
                 "building_pixel_maximum_absolute_difference": 0,
                 "metric_eligible_samples": int(sum(row["p09_blur_metric_eligible"] for row in audited)),
-                "no_measurable_exterior_samples": int(sum(not row["p09_blur_metric_eligible"] for row in audited)),
+                "no_measurable_exterior_samples": int(
+                    sum(not row["p09_blur_metric_eligible"] for row in audited)
+                ),
             },
             "attenuation": {
                 "candidates": attenuation_candidates,
@@ -485,13 +494,17 @@ def audit_train(
                 "recommendation_status": config["UAV-P09"]["attenuation"]["review_status"],
                 "building_pixel_maximum_absolute_difference": 0,
                 "metric_eligible_samples": int(sum(row["p09_attenuation_metric_eligible"] for row in audited)),
-                "zero_exterior_luminance_samples": int(sum(not row["p09_attenuation_metric_eligible"] for row in audited)),
+                "zero_exterior_luminance_samples": int(
+                    sum(not row["p09_attenuation_metric_eligible"] for row in audited)
+                ),
             },
         },
         "UAV-A03": a03_summary,
         "UAV-A05": {
             "proxy_dark_fraction": quantiles([row["shadow_proxy_dark_fraction"] for row in audited]),
-            "proxy_transmission_q25_q75": quantiles([row["shadow_proxy_transmission_q25_q75"] for row in audited]),
+            "proxy_transmission_q25_q75": quantiles(
+                [row["shadow_proxy_transmission_q25_q75"] for row in audited]
+            ),
             "interpretation": "descriptive dark-region proxy only; not a shadow label",
             "observed_condition_status": "BLOCKED_PROXY_CANNOT_IDENTIFY_REAL_SHADOWS",
         },
@@ -595,13 +608,22 @@ def create_visuals(
             ]
         )
         soft_field, soft_coverage = shadow_field(building, 0.175, deterministic_angle(sample_id, "soft"), 3.0)
-        moderate_field, moderate_coverage = shadow_field(building, 0.375, deterministic_angle(sample_id, "moderate"), 4.5)
+        moderate_field, moderate_coverage = shadow_field(
+            building, 0.375, deterministic_angle(sample_id, "moderate"), 4.5
+        )
         a05_tiles.append(
             [
                 overlay_tile(image, local, class_id, "B00"),
                 overlay_tile(proxy_overlay(image, valid, building), local, class_id, "dark proxy"),
-                overlay_tile(apply_shadow(image, valid, soft_field, 0.775), local, class_id, f"soft {soft_coverage:.0%}"),
-                overlay_tile(apply_shadow(image, valid, moderate_field, 0.65), local, class_id, f"moderate {moderate_coverage:.0%}"),
+                overlay_tile(
+                    apply_shadow(image, valid, soft_field, 0.775), local, class_id, f"soft {soft_coverage:.0%}"
+                ),
+                overlay_tile(
+                    apply_shadow(image, valid, moderate_field, 0.65),
+                    local,
+                    class_id,
+                    f"moderate {moderate_coverage:.0%}",
+                ),
             ]
         )
         row_labels.append(f"{row['source_file'][:21]}\n{row['label']}\n{sample_id[:8]}")
@@ -683,12 +705,21 @@ def run(config_path: Path) -> dict[str, Any]:
         "visual_evidence": {
             "selection": "same 20 deterministic TRAIN buildings used by the registry preparation",
             "artifacts": visual_paths,
-            "A03_limitation": "geometry-only because the proposal audit uses the frozen materialized dataset and master geometry, not source GeoTIFF pixels",
-            "A05_limitation": "the red overlay is a dark-region proxy and must not be interpreted as ground-truth shadow",
+            "A03_limitation": (
+                "geometry-only because the proposal audit uses the frozen materialized dataset and "
+                "master geometry, not source GeoTIFF pixels"
+            ),
+            "A05_limitation": (
+                "the red overlay is a dark-region proxy and must not be interpreted as ground-truth "
+                "shadow"
+            ),
         },
         "external_actions": {"downloads": 0, "dependency_installs": 0, "external_services_accessed": 0},
         "training": {"scientific_runs_started": 0, "timing_epochs_run": 0},
-        "next_gate": "Review the passing implementation evidence and request separate approval before any timing epoch or scientific run",
+        "next_gate": (
+            "Review the passing implementation evidence and request separate approval before any timing "
+            "epoch or scientific run"
+        ),
     }
     write_json(project_path(config["artifacts"]["sanitized_json"]), output)
     write_csv(project_path(config["artifacts"]["sanitized_group_csv"]), groups)

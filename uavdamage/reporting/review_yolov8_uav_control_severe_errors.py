@@ -76,8 +76,14 @@ def main():
     for a in anchors:
         qa.require(base[a["sample_id"]]["image_file_sha256"] == a["sha256"], "Anchor pixels changed")
     selected = select_rows(rows, anchors)
-    selection = {"rule": "Keep all 45 prior anchors; add first sample hash per fold x true severe class x ordinary-control underclassification/unmatched stratum, deduplicated.",
-                 "limitations": "Outcome-stratified, not blinded or representative of prevalence; R160 alone cannot re-adjudicate labels. No label or crop changes.",
+    selection = {"rule": (
+        "Keep all 45 prior anchors; add first sample hash per fold x true severe class x "
+        "ordinary-control underclassification/unmatched stratum, deduplicated."
+    ),
+                 "limitations": (
+                     "Outcome-stratified, not blinded or representative of prevalence; R160 alone cannot "
+                     "re-adjudicate labels. No label or crop changes."
+                 ),
                  "count": len(selected), "anchor_count": 45,
                  "anchor_selection_sha256": qa.sha256_file(ANCHORS), "rows": selected}
     # Freeze IDs before reading image pixels. Refuse to silently change a reviewed set.
@@ -96,7 +102,10 @@ def main():
         draw = ImageDraw.Draw(sheet)
         draw.text((16, 10), fid, font=heading, fill="#152731")
         draw.text((16, 40), "Left: unchanged native R160 input | Right: same pixels + ORIGINAL target boundary", font=font, fill="black")
-        draw.text((16, 63), "C: ordinary control | A: prior anchor, E: control-error extension | Labels have not been re-adjudicated", font=font, fill="black")
+        draw.text((16, 63), (
+            "C: ordinary control | A: prior anchor, E: control-error extension | Labels have not been "
+            "re-adjudicated"
+        ), font=font, fill="black")
         for i, row in enumerate(subset):
             sid = row["sample_id"]
             meta = base[sid]

@@ -325,6 +325,7 @@ def _validate_split_rows(
     eligible, train_by_id, validation_by_id, train_rows, expected_counts, validation_rows,
     split_by_id, config,
 ):
+    """Match train and validation identities against the eligible population and frozen assignments."""
     split_train = {row["sample_id"] for row in eligible if row["future_split"] == "TRAIN"}
     split_validation = {
         row["sample_id"] for row in eligible if row["future_split"] == "VALIDATION"
@@ -379,6 +380,7 @@ def _validate_split_rows(
 
 
 def _check_protected_fields(config, train_rows, validation_rows, split_rows):
+    """Reject overlap on protected fields or augmentation of validation samples."""
     protected_overlaps = {
         field: overlap_values(train_rows, validation_rows, field)
         for field in config["protected_overlap_fields"]
@@ -527,13 +529,19 @@ def audit_split(config: Mapping[str, Any]) -> dict[str, Any]:
         "final_event_audits": final_event_audits,
         "checks": checks,
         "limitations": [
-            "Different buildings from the same source file, orthomosaic surrogate, flight surrogate, and sequence surrogate intentionally occur in both roles.",
-            "The split supports within-source validation only and does not demonstrate transfer to an unseen file, region, or hurricane.",
-            "The sole Hurricane Idalia destroyed building is validation-only, so that cell has no training support and is not a stable performance estimate.",
+            "Different buildings from the same source file, orthomosaic surrogate, flight surrogate, and "
+            "sequence surrogate intentionally occur in both roles.",
+            "The split supports within-source validation only and does not demonstrate transfer to an "
+            "unseen file, region, or hurricane.",
+            "The sole Hurricane Idalia destroyed building is validation-only, so that cell has no "
+            "training support and is not a stable performance estimate.",
         ],
         "downstream_guard": {
             "required": True,
-            "rule": "Before materialization or training, recompute all three SHA-256 values and require exact matches to configs/yolov8_uav_split_freeze.json.",
+            "rule": (
+                "Before materialization or training, recompute all three SHA-256 values and require "
+                "exact matches to configs/yolov8_uav_split_freeze.json."
+            ),
             "manifest_changes_require": "a new freeze ID and a complete phase-6 audit",
         },
     }

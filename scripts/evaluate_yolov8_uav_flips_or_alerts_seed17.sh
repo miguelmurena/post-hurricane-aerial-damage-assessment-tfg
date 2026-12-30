@@ -3,7 +3,7 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 if [[ ! -x .venv/bin/python ]]; then
-  echo "No se encuentra .venv/bin/python. No se instalará nada automáticamente." >&2
+  echo ".venv/bin/python is missing. Nothing will be installed automatically." >&2
   exit 1
 fi
 export PYTHONUNBUFFERED=1
