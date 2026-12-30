@@ -17,6 +17,7 @@ import numpy as np
 import rasterio
 from PIL import Image, ImageDraw, ImageFont
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.data.build_yolov8_uav_dataset import (
     Bounds,
@@ -40,6 +41,8 @@ from uavdamage.experiments.preprocessing.run_uav_p05_polygon_alignment_experimen
     translate_polygon,
 )
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase10.json"
@@ -522,7 +525,7 @@ def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]
                     )
                     materialized.append(result)
                     if index % 200 == 0 or index == len(rows_by_source[source_name]):
-                        print(f"{variant_name}: {source_name} {index}/{len(rows_by_source[source_name])}", flush=True)
+                        logger.info(f"{variant_name}: {source_name} {index}/{len(rows_by_source[source_name])}", extra={"flush": True})
         materialized.sort(key=lambda row: str(row["sample_id"]))
         require([row["sample_id"] for row in materialized] == sorted(row["sample_id"] for row in baseline_rows), "Variant identities changed")
         manifest_path = temporary / "materialized_manifest.csv"
@@ -604,7 +607,7 @@ def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]
         summary["visual_comparison"] = str(output_root / visual_path.name)
         write_json(temporary / "summary.json", summary)
         temporary.replace(output_root)
-        print(json.dumps({"status": "PASS", "variant": variant_name, "output": str(output_root)}), flush=True)
+        logger.info(json.dumps({"status": "PASS", "variant": variant_name, "output": str(output_root)}), extra={"flush": True})
         return summary
     except Exception:
         if temporary.exists():

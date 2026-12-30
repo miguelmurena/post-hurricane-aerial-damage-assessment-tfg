@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import math
 from decimal import Decimal
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.hybrid.hybrid_evaluation import CachedEvaluation, read, require, write
+
+logger = get_logger(__name__)
 
 CONFIG = ROOT / 'configs/uav_hybrid_selective_margin_seed17.json'
 STATE = ROOT / 'outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json'
@@ -73,7 +75,7 @@ if __name__ == '__main__':
     action = parser.parse_args().action
     try:
         path = evaluate() if action == 'evaluate' else verify_outputs()
-        print(f'COMPLETE: selective combination at 0.20, five orthomosaics, 3,242 buildings. Report: {path}')
+        logger.info(f'COMPLETE: selective combination at 0.20, five orthomosaics, 3,242 buildings. Report: {path}')
     except BaseException:
         if action == 'evaluate' and (OUT / 'launch.json').exists() and not (OUT / 'complete.json').exists():
             state = read(STATE)

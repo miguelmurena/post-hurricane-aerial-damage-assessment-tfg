@@ -2,6 +2,7 @@
 """Prepare reproducible bootstrap bags and audit loaders; never train or infer."""
 from __future__ import annotations
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 import gc
 import gzip
@@ -13,6 +14,8 @@ from collections import Counter
 from itertools import chain
 from pathlib import Path
 from types import SimpleNamespace
+
+logger = get_logger(__name__)
 
 OUT = ROOT / "outputs/local_context/yolov8_uav_stratified_bootstrap"
 CONFIG = ROOT / "configs/yolov8_uav_stratified_bootstrap.json"
@@ -29,7 +32,7 @@ def configure_offline():
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 from uavdamage.experiments.yolo.yolov8_uav_stratified_bootstrap import (
     MEMBER_SEEDS, VERSION, build_index_loader, build_schedule, preparation_gate,
-    require, sequence_hash, summarize,
+    require, sequence_hash as sequence_hash, summarize,
 )
 
 
@@ -236,7 +239,7 @@ def main():
     target_count = 0
     for fold in prep["folds"]:
         fid = fold["fold_id"]
-        print(f"Preparing samples and checking loading without training: {fid}", flush=True)
+        logger.info(f"Preparing samples and checking loading without training: {fid}", extra={"flush": True})
         manifest = ROOT / fold["materialized_manifest"]
         all_rows = qa.read_csv(manifest)
         for row in all_rows:
@@ -324,7 +327,7 @@ def main():
               "external_accesses": 0, "final_event_source_reads": 0,
               "next_gate": config["required_before_execution"]}
     write_json(OUT / "preparation_audit.json", report)
-    print(json.dumps({k: report[k] for k in ("status", "unique_input_files_verified", "original_target_masks_verified", "cost_estimate_training_hours", "execution_ready")}, indent=2))
+    logger.info(json.dumps({k: report[k] for k in ("status", "unique_input_files_verified", "original_target_masks_verified", "cost_estimate_training_hours", "execution_ready")}, indent=2))
 
 
 if __name__ == "__main__":

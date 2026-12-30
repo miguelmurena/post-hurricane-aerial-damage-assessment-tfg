@@ -2,6 +2,7 @@
 """Audit a positive-loss proposal using local inputs and model-free loaders."""
 from __future__ import annotations
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 import gc
 import json
@@ -9,6 +10,8 @@ import os
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
+
+logger = get_logger(__name__)
 
 OUT = ROOT / "outputs/local_context/yolov8_uav_severe_positive_seed17"
 CONFIG = ROOT / "configs/yolov8_uav_severe_positive_seed17.json"
@@ -145,7 +148,7 @@ def main():
     expected_predictions = {r["run_id"]: r["sha256"] for r in validation["prediction_records"]}
     for fold in prep["folds"]:
         fid = fold["fold_id"]
-        print(f"Checking data and loading without training: {fid}", flush=True)
+        logger.info(f"Checking data and loading without training: {fid}", extra={"flush": True})
         manifest = ROOT / fold["materialized_manifest"]
         for row in qa.read_csv(manifest):
             qa.require("laura" not in (row["event"] + row["source_file"]).lower(), "Final event referenced")
@@ -235,7 +238,7 @@ def main():
         "next_gate": config["required_before_execution"],
     }
     legacy.write_json(OUT / "preparation_audit.json", report)
-    print(
+    logger.info(
         json.dumps(
             {
                 k: report[k]

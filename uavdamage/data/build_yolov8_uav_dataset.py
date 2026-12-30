@@ -25,6 +25,7 @@ import rasterio
 from PIL import Image, ImageDraw, ImageFont
 from rasterio.enums import Resampling
 
+from uavdamage._logging import get_logger
 from uavdamage.validity.audit_and_freeze_yolov8_uav_split import (
     audit_split,
     load_config as load_freeze_config,
@@ -39,6 +40,8 @@ from uavdamage.validity.validate_yolov8_uav_final_event_seal import (
     audit_manifest,
     load_seal,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = Path("configs/yolov8_uav_dataset.json")
@@ -791,7 +794,7 @@ def validate_materialized_dataset(
         _require(int(mask.sum()) == int(row["polygon_mask_pixel_count"]), "Polygon mask changed")
         _require(int(np.logical_and(mask, valid).sum()) > 0, "Reopened polygon has no supervision")
         if index % 500 == 0:
-            print(f"Validated materialized samples: {index}/{len(rows)}", flush=True)
+            logger.info(f"Validated materialized samples: {index}/{len(rows)}", extra={"flush": True})
 
     _require(not (sample_ids_by_role["train"] & sample_ids_by_role["val"]), "Samples cross roles")
     _require(
@@ -1070,7 +1073,7 @@ def verify_sources(data_root: Path, source_specs: Sequence[Mapping[str, Any]]) -
                 "status": "VERIFIED",
             }
         )
-        print(f"Verified source: {source_spec['orthomosaic']}", flush=True)
+        logger.info(f"Verified source: {source_spec['orthomosaic']}", extra={"flush": True})
     return results
 
 
@@ -1113,10 +1116,10 @@ def _materialize_source_rows(role_rows, source_specs, data_root, config, work_ro
                     )
                     completed += 1
                     if completed % 250 == 0:
-                        print(
+                        logger.info(
                             "Materialized samples: "
                             f"{completed}/{config['expected_counts']['materialized_total']}",
-                            flush=True,
+                            extra={"flush": True},
                         )
     _require(
         len(materialized) == config["expected_counts"]["materialized_total"],
@@ -1368,7 +1371,7 @@ def build_dataset(
 def main() -> int:
     args = parse_args()
     summary = build_dataset(args.data_root, args.config, args.output_dir)
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    logger.info(json.dumps(summary, indent=2, sort_keys=True))
     return 0
 
 

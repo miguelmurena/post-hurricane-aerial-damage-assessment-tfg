@@ -18,7 +18,10 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT as PROJECT_ROOT
+
+logger = get_logger(__name__)
 
 
 CONFIG_PATH = PROJECT_ROOT / "configs/yolov8_uav_orthomosaic_resampling_seed17.json"
@@ -676,7 +679,7 @@ def main() -> None:
     }
     VALIDATION_PATH.parent.mkdir(parents=True, exist_ok=True)
     VALIDATION_PATH.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"PASS independent validation: {decision}")
+    logger.info(f"PASS independent validation: {decision}")
 
 
 if __name__ == "__main__":

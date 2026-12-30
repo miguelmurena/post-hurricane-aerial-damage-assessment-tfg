@@ -8,7 +8,10 @@ import os
 import signal
 import sys
 import time
-from pathlib import Path
+
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
 
 os.environ["YOLO_OFFLINE"] = "true"
 os.environ["YOLO_AUTOINSTALL"] = "false"
@@ -385,7 +388,7 @@ def run_one(spec, c):
         fold = selected_fold(spec, folds)
         metrics = verify_result(spec, c, fold, targets)
         write_comparison(spec, c, metrics, read_json(folder / "runtime.json"))
-        print(f"COMPLETE RESULT VERIFIED. No rerun. Report: {OUT / 'resultado_es.md'}")
+        logger.info(f"COMPLETE RESULT VERIFIED. No rerun. Report: {OUT / 'resultado_es.md'}")
         return
     authorization(spec)
     require(
@@ -429,7 +432,7 @@ def run_one(spec, c):
     except BaseException:
         progress(spec, "PARTIAL_REQUIRES_REVIEW")
         raise
-    print(f"COMPLETE: one 30-epoch YOLO26 training run. Report: {OUT / 'resultado_es.md'}")
+    logger.info(f"COMPLETE: one 30-epoch YOLO26 training run. Report: {OUT / 'resultado_es.md'}")
 
 
 def main(argv=None):
@@ -442,10 +445,10 @@ def main(argv=None):
     with engine.exclusive_lock(), engine.offline_execution():
         if args.action == "prepare":
             prepare(spec, c)
-            print("READY: one manual training run, 2,254 TRAIN / 988 VALIDATION. No models run.")
+            logger.info("READY: one manual training run, 2,254 TRAIN / 988 VALIDATION. No models run.")
         elif args.action == "verify":
             registration_check(c)
-            print("Setup verified for one training run. No model was run.")
+            logger.info("Setup verified for one training run. No model was run.")
         else:
             registration_check(c)
             run_one(spec, c)
@@ -456,5 +459,5 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        print(f"STOPPED: {exc}", file=sys.stderr)
+        logger.error(f"STOPPED: {exc}", extra={"stderr": True})
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

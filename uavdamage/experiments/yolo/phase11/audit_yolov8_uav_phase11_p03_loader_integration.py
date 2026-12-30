@@ -17,6 +17,7 @@ import ultralytics
 import yaml
 from ultralytics.cfg import get_cfg
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p03_median3 import (
     VARIANT_ID,
@@ -24,6 +25,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p03_median3 import (
     validate_profile,
 )
 from uavdamage.validity.yolov8_uav_validity import ValidityYOLODataset
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p03_median3.json"
@@ -274,10 +277,10 @@ def main() -> None:
         "report_sha256": sha256_file(output),
         "next_gate": report["next_gate"],
     }
-    print(f"PASS: {output}")
-    print("P03_LOADER_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("P03_LOADER_HANDOFF_END")
+    logger.info(f"PASS: {output}")
+    logger.info("P03_LOADER_HANDOFF_BEGIN")
+    logger.info(json.dumps(handoff, indent=2, sort_keys=True))
+    logger.info("P03_LOADER_HANDOFF_END")
 
 
 if __name__ == "__main__":

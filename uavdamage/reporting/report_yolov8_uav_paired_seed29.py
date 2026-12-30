@@ -1,6 +1,5 @@
 """Both paired seeds and a frozen crop-alert endpoint; no model calls."""
 from __future__ import annotations
-import csv
 import statistics
 from pathlib import Path
 from uavdamage.experiments.yolo import yolov8_uav_paired_seed29_runtime as rt

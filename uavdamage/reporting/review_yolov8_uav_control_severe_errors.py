@@ -6,10 +6,13 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 from uavdamage.reporting.analyze_yolov8_uav_resampling_errors import selected_prediction, severity_state
+
+logger = get_logger(__name__)
 
 OUT = ROOT / "outputs/local_context/yolov8_uav_severe_positive_seed17"
 ANCHORS = ROOT / "outputs/local_context/yolov8_uav_resampling_error_review/visual_selection.json"
@@ -150,7 +153,7 @@ def main():
               "scientific_epochs_started": 0, "new_inference_calls": 0, "source_geotiff_reads": 0,
               "final_event_reads": 0, "labels_modified": 0}
     write_json(OUT / "control_error_audit.json", report)
-    print(json.dumps({k: report[k] for k in ("samples", "severe_count", "control_severe_states", "selected_extensions", "failure_alpha_invalid_nonzero", "sheets")}, indent=2))
+    logger.info(json.dumps({k: report[k] for k in ("samples", "severe_count", "control_severe_states", "selected_extensions", "failure_alpha_invalid_nonzero", "sheets")}, indent=2))
 
 
 if __name__ == "__main__":

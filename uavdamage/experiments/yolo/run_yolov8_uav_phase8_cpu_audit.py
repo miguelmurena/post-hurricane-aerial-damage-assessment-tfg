@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 import copy
 import csv
@@ -15,6 +16,8 @@ from pathlib import Path
 from typing import Any
 
 import torch
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase8_smoke_test.json"
@@ -127,7 +130,7 @@ def run_repeat(config_path: Path, audit_root: Path, repeat_number: int) -> dict[
         }
     )
     log_path = audit_root / f"repeat_{repeat_number}.log"
-    print(f"START CPU repeat {repeat_number}/2", flush=True)
+    logger.info(f"START CPU repeat {repeat_number}/2", extra={"flush": True})
     with log_path.open("w", encoding="utf-8") as log_handle:
         completed = subprocess.run(
             [
@@ -150,7 +153,7 @@ def run_repeat(config_path: Path, audit_root: Path, repeat_number: int) -> dict[
     repeat_config = load_json(config_path)
     summary_path = ROOT / repeat_config["output_root"] / "summary.json"
     require(summary_path.is_file(), f"Missing repeat summary: {summary_path}")
-    print(f"PASS CPU repeat {repeat_number}/2", flush=True)
+    logger.info(f"PASS CPU repeat {repeat_number}/2", extra={"flush": True})
     return load_json(summary_path)
 
 
@@ -299,7 +302,7 @@ def main() -> None:
         ],
     }
     write_json(audit_root / "summary.json", summary)
-    print(json.dumps(summary, indent=2, sort_keys=True), flush=True)
+    logger.info(json.dumps(summary, indent=2, sort_keys=True), extra={"flush": True})
 
 
 if __name__ == "__main__":

@@ -12,6 +12,10 @@ import numpy as np
 import rasterio
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 LABEL_TO_ID = {
     "no damage": 1,
@@ -459,14 +463,14 @@ def main():
     metadata_dir = args.output_root / "metadata"
     metadata_dir.mkdir(parents=True, exist_ok=True)
 
-    print("Reading GeoTIFF...")
+    logger.info("Reading GeoTIFF...")
     rgb_array, geotiff_metadata = read_geotiff_rgb(args.geotiff_path)
     rgb_image = Image.fromarray(rgb_array).convert("RGB")
 
     image_width, image_height = rgb_image.size
-    print(f"GeoTIFF image size: {image_width} x {image_height}")
+    logger.info(f"GeoTIFF image size: {image_width} x {image_height}")
 
-    print("Building original records...")
+    logger.info("Building original records...")
     records = build_records(
         annotation_json=args.annotation_json,
         image_width=image_width,
@@ -476,10 +480,10 @@ def main():
         min_crop_height=args.min_crop_height,
     )
 
-    print(f"Usable annotation records before split: {len(records)}")
-    print(f"Label counts before split: {dict(Counter(r['label'] for r in records))}")
+    logger.info(f"Usable annotation records before split: {len(records)}")
+    logger.info(f"Label counts before split: {dict(Counter(r['label'] for r in records))}")
 
-    print("Creating stratified leakage-safe split...")
+    logger.info("Creating stratified leakage-safe split...")
     records = stratified_group_split(
         records=records,
         train_ratio=args.train_ratio,
@@ -491,7 +495,7 @@ def main():
     output_rows = []
     counters = Counter()
 
-    print("Extracting image/mask crops and applying preprocessing...")
+    logger.info("Extracting image/mask crops and applying preprocessing...")
 
     _export_segmentation_samples(records, rgb_image, args, counters, geotiff_metadata, output_rows)
 
@@ -550,17 +554,17 @@ def main():
             "ignore_index": 255,
         }, f, indent=2)
 
-    print()
-    print("Segmentation dataset creation summary")
-    print("-------------------------------------")
-    print(f"Manifest CSV: {manifest_csv}")
-    print(f"Split summary JSON: {split_summary_json}")
-    print(f"Label mapping JSON: {label_mapping_json}")
-    print(f"Saved original samples by split: {dict(split_counts)}")
-    print(f"Saved samples by split with augmentation: {dict(split_counts_with_aug)}")
-    print("Label counts by split, original only:")
+    logger.info("")
+    logger.info("Segmentation dataset creation summary")
+    logger.info("-------------------------------------")
+    logger.info(f"Manifest CSV: {manifest_csv}")
+    logger.info(f"Split summary JSON: {split_summary_json}")
+    logger.info(f"Label mapping JSON: {label_mapping_json}")
+    logger.info(f"Saved original samples by split: {dict(split_counts)}")
+    logger.info(f"Saved samples by split with augmentation: {dict(split_counts_with_aug)}")
+    logger.info("Label counts by split, original only:")
     for split, counter in label_counts_by_split.items():
-        print(f"  {split}: {dict(counter)}")
+        logger.info(f"  {split}: {dict(counter)}")
 
 
 if __name__ == "__main__":

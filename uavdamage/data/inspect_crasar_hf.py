@@ -8,6 +8,10 @@ from pathlib import Path
 
 from huggingface_hub import HfApi, hf_hub_download
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 REPO_ID = "CRASAR/CRASAR-U-DROIDs"
 REPO_TYPE = "dataset"
@@ -74,9 +78,9 @@ def main():
 
     api = HfApi()
 
-    print(f"Listing files from Hugging Face dataset: {REPO_ID}")
+    logger.info(f"Listing files from Hugging Face dataset: {REPO_ID}")
     files = api.list_repo_files(repo_id=REPO_ID, repo_type=REPO_TYPE)
-    print(f"Total files listed: {len(files)}")
+    logger.info(f"Total files listed: {len(files)}")
 
     inventory_rows = [classify_file(path) for path in files]
 
@@ -89,7 +93,7 @@ def main():
         writer.writeheader()
         writer.writerows(inventory_rows)
 
-    print(f"Saved file inventory to: {inventory_csv}")
+    logger.info(f"Saved file inventory to: {inventory_csv}")
 
     ext_counts = Counter(row["extension"] for row in inventory_rows)
     split_counts = Counter(row["split"] for row in inventory_rows)
@@ -104,14 +108,14 @@ def main():
         and row["extension"] == ".json"
     ]
 
-    print("\nFile summary")
-    print("------------")
-    print(f"Extensions: {dict(ext_counts)}")
-    print(f"Splits: {dict(split_counts)}")
-    print(f"Sources: {dict(source_counts)}")
-    print(f"Categories: {dict(category_counts)}")
-    print(f"Annotation types: {dict(annotation_type_counts)}")
-    print(f"Building damage assessment JSON files: {len(bda_json_files)}")
+    logger.info("\nFile summary")
+    logger.info("------------")
+    logger.info(f"Extensions: {dict(ext_counts)}")
+    logger.info(f"Splits: {dict(split_counts)}")
+    logger.info(f"Sources: {dict(source_counts)}")
+    logger.info(f"Categories: {dict(category_counts)}")
+    logger.info(f"Annotation types: {dict(annotation_type_counts)}")
+    logger.info(f"Building damage assessment JSON files: {len(bda_json_files)}")
 
     sample_files = bda_json_files[: args.max_json]
 
@@ -124,17 +128,17 @@ def main():
     files_loaded = []
 
     for repo_file in sample_files:
-        print(f"\nDownloading sample annotation JSON: {repo_file}")
+        logger.info(f"\nDownloading sample annotation JSON: {repo_file}")
         try:
             data = safe_load_json(repo_file, cache_dir=cache_dir)
         except Exception as exc:
-            print(f"Failed to load {repo_file}: {exc}")
+            logger.error(f"Failed to load {repo_file}: {exc}")
             continue
 
         files_loaded.append(repo_file)
 
         if not isinstance(data, list):
-            print(f"Skipping {repo_file}: expected list, got {type(data)}")
+            logger.warning(f"Skipping {repo_file}: expected list, got {type(data)}")
             continue
 
         for entry in data:
@@ -191,23 +195,23 @@ def main():
     with summary_path.open("w", encoding="utf-8") as f:
         json.dump(sample_summary, f, indent=2)
 
-    print("\nSample annotation summary")
-    print("-------------------------")
-    print(f"Sample entries total: {entries_total}")
-    print(f"Unique building IDs in sample: {len(building_counts)}")
-    print(f"Unique view IDs in sample: {len(view_ids)}")
-    print(f"Repeated building IDs in sample: {len(repeated_buildings)}")
-    print(f"Label counts in sample: {dict(label_counts)}")
-    print(f"Keys seen: {dict(keys_seen)}")
-    print(f"Saved sample summary to: {summary_path}")
+    logger.info("\nSample annotation summary")
+    logger.info("-------------------------")
+    logger.info(f"Sample entries total: {entries_total}")
+    logger.info(f"Unique building IDs in sample: {len(building_counts)}")
+    logger.info(f"Unique view IDs in sample: {len(view_ids)}")
+    logger.info(f"Repeated building IDs in sample: {len(repeated_buildings)}")
+    logger.info(f"Label counts in sample: {dict(label_counts)}")
+    logger.info(f"Keys seen: {dict(keys_seen)}")
+    logger.info(f"Saved sample summary to: {summary_path}")
 
-    print("\nInterpretation hint")
-    print("-------------------")
-    print(
+    logger.info("\nInterpretation hint")
+    logger.info("-------------------")
+    logger.info(
         "If repeated building IDs appear with multiple view IDs, then CRASAR supports building-level "
         "redundancy analysis."
     )
-    print("The key fields to look for are building_id, view_id, label, pixels, EPSG:4326, and boundary.")
+    logger.info("The key fields to look for are building_id, view_id, label, pixels, EPSG:4326, and boundary.")
 
 
 if __name__ == "__main__":

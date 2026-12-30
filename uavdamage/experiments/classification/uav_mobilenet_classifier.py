@@ -1,7 +1,6 @@
 """Frozen four-class R160 MobileNet screen. All model outputs stay local/ignored."""
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
 import math
@@ -20,9 +19,12 @@ import torchvision
 from torch import nn
 from torchvision.models import mobilenet_v3_small
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as split_qa
+
+logger = get_logger(__name__)
 
 CONFIG = ROOT / "configs/uav_mobilenet_v3_small_seed17.json"
 OUT = ROOT / "outputs/local_context/uav_mobilenet_v3_small_seed17"
@@ -321,7 +323,7 @@ def preflight(config, guard=lambda: None):
     allowed = (ROOT / old["base_r160_manifest"]).parent.resolve()
     assets, checked_images, samples = {}, set(), {}
     for fold in prep["folds"]:
-        print(f"Checking classification and split isolation: {fold['fold_id']}", flush=True)
+        logger.info(f"Checking classification and split isolation: {fold['fold_id']}", extra={"flush": True})
         manifest = ROOT / fold["materialized_manifest"]
         for row in split_qa.read_csv(manifest):
             guard()
@@ -469,10 +471,10 @@ def train(config, run, fold, guard):
             }
         )
         write_json(output / "learning_curves.json", history)
-        print(
+        logger.info(
             f"{run['run_id']} | epoch {epoch + 1}/30 | training loss {history[-1]['training_loss']:.4f}"
             f" | validation {val_loss:.4f}",
-            flush=True,
+            extra={"flush": True},
         )
     completion = {
         "status": "PASS",

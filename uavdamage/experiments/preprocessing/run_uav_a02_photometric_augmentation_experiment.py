@@ -31,6 +31,10 @@ from numpy.lib.format import open_memmap
 from rasterio.enums import Resampling
 from torch import nn
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -466,7 +470,7 @@ def run_preflight(args: argparse.Namespace) -> None:
         },
     }
     a01.atomic_json(args.output_dir / "preflight.json", payload)
-    print(json.dumps(payload, indent=2), flush=True)
+    logger.info(json.dumps(payload, indent=2), extra={"flush": True})
     if payload["status"] != "pass":
         raise RuntimeError("UAV-A02 preflight is blocked.")
 
@@ -615,7 +619,7 @@ def run_audit(args: argparse.Namespace) -> None:
         "source_imagery_version_controlled": False,
     }
     a01.atomic_json(args.output_dir / "audit_summary.json", payload)
-    print(json.dumps({"status": payload["status"], "samples": len(rows)}, indent=2))
+    logger.info(json.dumps({"status": payload["status"], "samples": len(rows)}, indent=2))
     if payload["status"] != "pass":
         raise RuntimeError("UAV-A02 audit failed validity preservation.")
 
@@ -832,10 +836,10 @@ def _train_photometric_model(
                 "epoch_seconds": time.perf_counter() - epoch_started,
             }
         )
-        print(
+        logger.info(
             f"{run_id}: epoch {epoch:02d}/{args.epochs} "
             f"loss={curves[-1]['train_loss']:.4f}",
-            flush=True,
+            extra={"flush": True},
         )
     training_seconds = time.perf_counter() - started
     return (
@@ -1066,7 +1070,7 @@ def run_worker(args: argparse.Namespace) -> None:
     )
     path = run_payload_path(args.output_dir, args.phase, variants[0], seeds[0])
     a01.atomic_json(path, payload)
-    print(f"RUN COMPLETE: {path}", flush=True)
+    logger.info(f"RUN COMPLETE: {path}", extra={"flush": True})
 
 
 def collect_payloads(
@@ -1326,7 +1330,7 @@ def persist_phase(
         "raw_results_remain_local": True,
     }
     a01.atomic_json(args.output_dir / f"handoff_{phase}.json", handoff)
-    print(f"HANDOFF READY: {args.output_dir / f'handoff_{phase}.json'}", flush=True)
+    logger.info(f"HANDOFF READY: {args.output_dir / f'handoff_{phase}.json'}", extra={"flush": True})
     return handoff
 
 
@@ -1345,10 +1349,10 @@ def run_orchestrator(args: argparse.Namespace) -> None:
             if path.is_file():
                 validate_existing_payload(path, args.phase, variant, seed, manifest_sha)
                 if args.resume:
-                    print(f"SKIP completed run: {path.name}", flush=True)
+                    logger.info(f"SKIP completed run: {path.name}", extra={"flush": True})
                     continue
                 raise FileExistsError(f"Completed run exists: {path}. Use --resume.")
-            print(f"START {args.phase} {variant.variant_id} seed={seed}", flush=True)
+            logger.info(f"START {args.phase} {variant.variant_id} seed={seed}", extra={"flush": True})
             subprocess.run(worker_command(args, args.phase, variant, seed), check=True)
     payloads = collect_payloads(args, args.phase, variants, seeds)
     persist_phase(args, args.phase, payloads, variants, seeds)
@@ -1510,9 +1514,9 @@ def _write_summary(
         ],
     }
     a01.atomic_json(args.output_dir / "summary.json", summary)
-    print(
+    logger.info(
         f"UAV-A02 COMPLETE: {decision['decision']} selected={decision['selected_variant']}",
-        flush=True,
+        extra={"flush": True},
     )
 
 

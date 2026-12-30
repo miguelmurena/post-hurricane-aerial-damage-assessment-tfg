@@ -28,11 +28,14 @@ import numpy as np
 import rasterio
 from PIL import __version__ as PILLOW_VERSION
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.data import build_yolov8_uav_phase10_variants as p10
 from uavdamage.data.build_yolov8_uav_dataset import write_dataset_yaml
 from uavdamage.data.build_yolov8_uav_master_manifest import alpha_band_index
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_combo_m125_r160.json"
@@ -151,7 +154,7 @@ def _materialize_sources(
                     )
                 )
                 if index % 200 == 0 or index == len(ordered):
-                    print(f"combo: {source_name} {index}/{len(ordered)}", flush=True)
+                    logger.info(f"combo: {source_name} {index}/{len(ordered)}", extra={"flush": True})
 
 
 def materialize(config: dict[str, Any], phase10: dict[str, Any], data_root: Path) -> dict[str, Any]:
@@ -324,7 +327,7 @@ def main() -> None:
     phase10 = load_frozen_phase10(config)
     if args.stage == "validate":
         baseline_rows, _master_rows, _summary = p10.validate_frozen_inputs(phase10)
-        print(
+        logger.info(
             json.dumps(
                 {
                     "status": "PASS",
@@ -343,8 +346,8 @@ def main() -> None:
         return
     summary = materialize(config, phase10, args.data_root)
     register_dataset(args.config, config, summary)
-    print("COMBO_DATASET_HANDOFF_BEGIN")
-    print(
+    logger.info("COMBO_DATASET_HANDOFF_BEGIN")
+    logger.info(
         json.dumps(
             {
                 "status": summary["status"],
@@ -364,7 +367,7 @@ def main() -> None:
             sort_keys=True,
         )
     )
-    print("COMBO_DATASET_HANDOFF_END")
+    logger.info("COMBO_DATASET_HANDOFF_END")
 
 
 if __name__ == "__main__":

@@ -10,12 +10,14 @@ import subprocess
 import sys
 import time
 import urllib.request
-from pathlib import Path
 
 import certifi
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.classification import uav_mobilenet_classifier as rt
+
+logger = get_logger(__name__)
 
 
 def check_registration():
@@ -65,14 +67,14 @@ def ensure_weights(config, ask=input):
         # A failed TLS attempt does not revoke explicit consent for this artifact.
         # Reuse it only for the exact URL, destination and bounded download size.
         if has_matching_download_consent(spec, approval_path):
-            print("Reusing your authorization to finish downloading the same weights.", flush=True)
+            logger.info("Reusing your authorization to finish downloading the same weights.", extra={"flush": True})
         else:
-            print("\nThe pretrained ImageNet weights are missing (about 10 MB).")
-            print("The weights will be downloaded from the official PyTorch server:")
-            print(spec["url"])
-            print(f"The only destination is: {path}")
-            print("No dependencies will be installed and no project images will be uploaded.")
-            print("AGENTS.md requires explicit authorization before accessing external services.")
+            logger.info("\nThe pretrained ImageNet weights are missing (about 10 MB).")
+            logger.info("The weights will be downloaded from the official PyTorch server:")
+            logger.info(spec["url"])
+            logger.info(f"The only destination is: {path}")
+            logger.info("No dependencies will be installed and no project images will be uploaded.")
+            logger.info("AGENTS.md requires explicit authorization before accessing external services.")
             answer = ask("To authorize this download only, type DESCARGAR and press Enter: ").strip()
             rt.require(answer == "DESCARGAR", "Download not authorized. No training has started.")
             rt.write_json(
@@ -185,9 +187,9 @@ def run_block(config, guard=lambda: None):
             gc.collect()
         rt.report(config, prep, guard)
         rt.update_progress("COMPLETED", progress)
-        print("\nCOMPLETE: ten MobileNetV3 Small training runs and ten evaluations.")
-        print(f"Report: {rt.OUT / 'resultado_es.md'}")
-        print("No other models, candidates or seeds will start.")
+        logger.info("\nCOMPLETE: ten MobileNetV3 Small training runs and ten evaluations.")
+        logger.info(f"Report: {rt.OUT / 'resultado_es.md'}")
+        logger.info("No other models, candidates or seeds will start.")
         return 0
     except BaseException as exc:
         rt.update_progress("INTERRUPTED" if isinstance(exc, KeyboardInterrupt) else "BLOCKED", progress, str(exc))
@@ -231,7 +233,7 @@ def main():
     )
     if args.check:
         rt.preflight(config)
-        print("PASS: data and splits verified. No training or downloads.")
+        logger.info("PASS: data and splits verified. No training or downloads.")
         return 0
     if args.worker:
         rt.require(
@@ -262,5 +264,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except (RuntimeError, OSError, ValueError) as error:
-        print(f"STOPPED: {error}", file=sys.stderr)
+        logger.error(f"STOPPED: {error}", extra={"stderr": True})
         raise SystemExit(1) from error

@@ -23,10 +23,10 @@ import json
 import math
 import statistics
 import time
-from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass
+from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Sequence
+from typing import Any, Sequence
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -34,7 +34,10 @@ import rasterio
 from PIL import Image, ImageDraw
 from rasterio.enums import Resampling
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as p04
+
+logger = get_logger(__name__)
 
 
 EXPERIMENT_ID = "UAV-P05-POLYGON-ALIGNMENT-BUFFER"
@@ -1373,8 +1376,8 @@ def _write_summary(
     (args.output_dir / "summary.json").write_text(
         json.dumps(json_ready(summary), indent=2) + "\n", encoding="utf-8"
     )
-    print("GEOMETRY AUDIT COMPLETE", flush=True)
-    print(
+    logger.info("GEOMETRY AUDIT COMPLETE", extra={"flush": True})
+    logger.info(
         json.dumps(
             json_ready(
                 {
@@ -1386,7 +1389,7 @@ def _write_summary(
             ),
             indent=2,
         ),
-        flush=True,
+        extra={"flush": True},
     )
 
 
@@ -1436,7 +1439,7 @@ def main() -> None:
         metric_rows.append(row)
         corrected_by_id[sample.sample_id] = corrected
         if index % 50 == 0 or index == len(samples):
-            print(f"geometry audit: {index}/{len(samples)}", flush=True)
+            logger.info(f"geometry audit: {index}/{len(samples)}", extra={"flush": True})
 
     summary_rows = aggregate_geometry(metric_rows)
     gate = material_problem_gate(metric_rows)

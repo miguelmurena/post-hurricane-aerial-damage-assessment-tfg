@@ -11,14 +11,16 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_overnight_r160.json"
@@ -329,7 +331,7 @@ def build_a03_cache(
                     minimum_retention, float(parameters["selected_retention"])
                 )
                 if full and count % 1000 == 0:
-                    print(f"A03 cache: {count}/68100 renders verified", flush=True)
+                    logger.info(f"A03 cache: {count}/68100 renders verified", extra={"flush": True})
     finally:
         renderer.close()
     expected = (30 * 2270) if full else 20
@@ -670,10 +672,10 @@ def reuse_completed_full_preflight(
         "final_event_source_reads": 0,
     }
     write_json(path, report)
-    print(
+    logger.info(
         "RECOVER completed full preflight and 68,100-item A03 cache; "
         "zero cache regeneration, model loads or epochs",
-        flush=True,
+        extra={"flush": True},
     )
     return report
 
@@ -794,10 +796,10 @@ def run_candidate(config: dict[str, Any], candidate_id: str, mode: str) -> dict[
             summary == summary_for_comparison(full_summary, yolo_baseline.sanitized_summary),
             "Recovered full and sanitized summaries disagree",
         )
-        print(
+        logger.info(
             f"RECOVER completed evaluation for {candidate_id}; "
             "zero model loads, epochs or repeated inference",
-            flush=True,
+            extra={"flush": True},
         )
     else:
         full_summary = yolo_baseline.run_evaluation(run, output_root, rows, input_audit, training)
@@ -987,7 +989,7 @@ def run_child(args: list[str], log_path: Path) -> None:
         )
         assert completed.stdout is not None
         for line in completed.stdout:
-            print(line, end="", flush=True)
+            logger.info(line, extra={"end": '', "flush": True})
             log.write(line)
             log.flush()
         return_code = completed.wait()
@@ -999,7 +1001,7 @@ def overnight(config: dict[str, Any], data_root: Path) -> dict[str, Any]:
     preflight_report = preflight(config, data_root, full=True)
     results: list[dict[str, Any]] = []
     for candidate_id in config["run_order"]:
-        print(f"\n=== TIMING {candidate_id} ===", flush=True)
+        logger.info(f"\n=== TIMING {candidate_id} ===", extra={"flush": True})
         run_child(
             [
                 *VENV_COMMAND,
@@ -1018,7 +1020,7 @@ def overnight(config: dict[str, Any], data_root: Path) -> dict[str, Any]:
             / "timing_result.json"
         )
         timing = json.loads(timing_path.read_text(encoding="utf-8"))
-        print(f"\n=== SCIENCE {candidate_id} ===", flush=True)
+        logger.info(f"\n=== SCIENCE {candidate_id} ===", extra={"flush": True})
         run_child(
             [
                 *VENV_COMMAND,
@@ -1061,8 +1063,8 @@ def overnight(config: dict[str, Any], data_root: Path) -> dict[str, Any]:
     paste_path = project_path(config["artifacts"]["paste_ready_results"])
     paste_path.parent.mkdir(parents=True, exist_ok=True)
     paste_path.write_text(paste_ready, encoding="utf-8")
-    print("\n=== RESULTS TO COPY AND PASTE ===\n", flush=True)
-    print(paste_ready, flush=True)
+    logger.info("\n=== RESULTS TO COPY AND PASTE ===\n", extra={"flush": True})
+    logger.info(paste_ready, extra={"flush": True})
     return final
 
 
@@ -1202,23 +1204,23 @@ def main() -> None:
     args = parse_args()
     config = load_config(args.config)
     if args.sampling_audit:
-        print(json.dumps(sampling_audit(config), sort_keys=True))
+        logger.info(json.dumps(sampling_audit(config), sort_keys=True))
         return
     if args.loader_audit:
-        print(json.dumps(loader_audit(config), sort_keys=True))
+        logger.info(json.dumps(loader_audit(config), sort_keys=True))
         return
     if args.candidate:
         require(args.mode is not None, "Candidate mode is required")
         require(args.candidate in config["run_order"], "Unapproved candidate")
         result = run_candidate(config, args.candidate, args.mode)
-        print(json.dumps({"status": result["status"]}, sort_keys=True))
+        logger.info(json.dumps({"status": result["status"]}, sort_keys=True))
         return
     require(args.data_root is not None, "--data-root is required")
     if args.verify_only:
         result = preflight(config, args.data_root, full=False)
     else:
         result = overnight(config, args.data_root)
-    print(json.dumps({"status": result["status"]}, sort_keys=True))
+    logger.info(json.dumps({"status": result["status"]}, sort_keys=True))
 
 
 if __name__ == "__main__":

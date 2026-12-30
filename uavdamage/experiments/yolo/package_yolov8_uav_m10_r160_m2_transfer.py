@@ -10,7 +10,10 @@ import shutil
 import zipfile
 from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 
 CANDIDATE_ID = "Y8-UAV-COMBO-M10-R160"
@@ -35,6 +38,7 @@ FILES = (
     "uavdamage/__init__.py",
     "uavdamage/_paths.py",
     "uavdamage/_platform.py",
+    "uavdamage/_logging.py",
     "uavdamage/_compat.py",
     "uavdamage/experiments/__init__.py",
     "uavdamage/experiments/yolo/__init__.py",
@@ -141,7 +145,7 @@ def main() -> None:
         archive_sha = sha256_file(archive)
         checksum = archive.with_suffix(".zip.sha256")
         checksum.write_text(f"{archive_sha}  {archive.name}\n", encoding="utf-8")
-        print(
+        logger.info(
             json.dumps(
                 {
                     "status": "PASS",

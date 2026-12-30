@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from collections import Counter
-from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_flips_runtime as rt
+
+logger = get_logger(__name__)
 
 
 def main():
@@ -131,7 +133,7 @@ def main():
         "limitations": "Visual review verifies transformation integrity, not label correctness or model quality.",
     }
     rt.write_json(rt.OUTPUT / "geometry_visual_audit.json", result)
-    print({k: result[k] for k in ("status", "buildings", "transform_checks", "same_representative_samples")})
+    logger.info({k: result[k] for k in ("status", "buildings", "transform_checks", "same_representative_samples")})
 
 
 if __name__ == "__main__":

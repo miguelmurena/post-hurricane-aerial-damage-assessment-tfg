@@ -4,7 +4,6 @@ import argparse
 import csv
 import json
 import random
-from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +13,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader
+
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
 
 
 NUM_CLASSES = 5
@@ -208,8 +211,8 @@ def compute_class_weights(manifest_csv, device):
 
     weights = np.clip(weights, 0.25, 5.0)
 
-    print("Pixel counts by class:", counts.tolist())
-    print("Auto class weights:", weights.tolist())
+    logger.info("%s %s", "Pixel counts by class:", counts.tolist())
+    logger.info("%s %s", "Auto class weights:", weights.tolist())
 
     return torch.tensor(weights, dtype=torch.float32, device=device)
 
@@ -375,9 +378,9 @@ def _build_data_loaders(manifest_csv, args, device):
         pin_memory=(device.type == "cuda"),
     )
 
-    print(f"Train samples: {len(train_dataset)}")
-    print(f"Val samples: {len(val_dataset)}")
-    print(f"Test samples: {len(test_dataset)}")
+    logger.info(f"Train samples: {len(train_dataset)}")
+    logger.info(f"Val samples: {len(val_dataset)}")
+    logger.info(f"Test samples: {len(test_dataset)}")
     return test_loader, train_loader, val_loader
 
 
@@ -435,7 +438,7 @@ def main():
     else:
         device = torch.device("cpu")
 
-    print(f"Using device: {device}")
+    logger.info(f"Using device: {device}")
 
     test_loader, train_loader, val_loader = _build_data_loaders(manifest_csv, args, device)
 
@@ -495,7 +498,7 @@ def main():
         metrics_rows.append(row)
         save_metrics_csv(metrics_rows, args.output_dir / "metrics.csv")
 
-        print(
+        logger.info(
             f"Epoch {epoch:03d} | "
             f"train_loss={train_loss:.4f} | "
             f"val_loss={val_metrics['loss']:.4f} | "
@@ -516,8 +519,8 @@ def main():
 
             torch.save(checkpoint, args.output_dir / "best_model.pt")
 
-    print()
-    print("Loading best model for final test evaluation...")
+    logger.info("")
+    logger.info("Loading best model for final test evaluation...")
 
     checkpoint = torch.load(args.output_dir / "best_model.pt", map_location=device)
     model.load_state_dict(checkpoint["model_state_dict"])
@@ -532,16 +535,16 @@ def main():
     with (args.output_dir / "test_metrics.json").open("w", encoding="utf-8") as f:
         json.dump(test_metrics, f, indent=2)
 
-    print()
-    print("Final test metrics")
-    print("------------------")
+    logger.info("")
+    logger.info("Final test metrics")
+    logger.info("------------------")
     for key, value in test_metrics.items():
-        print(f"{key}: {value:.4f}")
+        logger.info(f"{key}: {value:.4f}")
 
-    print()
-    print(f"Saved best model to: {args.output_dir / 'best_model.pt'}")
-    print(f"Saved training metrics to: {args.output_dir / 'metrics.csv'}")
-    print(f"Saved test metrics to: {args.output_dir / 'test_metrics.json'}")
+    logger.info("")
+    logger.info(f"Saved best model to: {args.output_dir / 'best_model.pt'}")
+    logger.info(f"Saved training metrics to: {args.output_dir / 'metrics.csv'}")
+    logger.info(f"Saved test metrics to: {args.output_dir / 'test_metrics.json'}")
 
 
 if __name__ == "__main__":

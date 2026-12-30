@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import importlib
 import importlib.metadata
-import json
 import os
 import signal
 import ssl
@@ -14,10 +13,12 @@ import time
 import urllib.parse
 import urllib.request
 from contextlib import contextmanager
-from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.classification import uav_pretrained_model_screen as experiment
+
+logger = get_logger(__name__)
 
 
 class Tee:
@@ -48,7 +49,7 @@ def exclusive_lock():
 
 
 def consent(word, explanation):
-    print(explanation, flush=True)
+    logger.info(explanation, extra={"flush": True})
     experiment.require(
         sys.stdin.isatty(), "Enter authorization in Terminal. Piped or automated responses are not allowed."
     )
@@ -107,7 +108,7 @@ def setup(c):
     complete = experiment.OUT / "vendor_complete.json"
     if complete.exists():
         verify_vendor(c)
-        print("Libraries already verified. Nothing will be reinstalled.")
+        logger.info("Libraries already verified. Nothing will be reinstalled.")
         return
     experiment.require(
         not vendor.exists(),
@@ -156,7 +157,7 @@ def setup(c):
     # Three architecture checks on zeros only; these are not scientific runs.
     for model_id in experiment.MODELS:
         encoder = experiment.build_encoder(c, model_id, synthetic=True)
-        print(f"Architecture {model_id}: 160×160 input, {encoder.num_features} outputs, frozen: OK")
+        logger.info(f"Architecture {model_id}: 160×160 input, {encoder.num_features} outputs, frozen: OK")
         del encoder
     experiment.write_json(
         complete,
@@ -168,7 +169,7 @@ def setup(c):
             "scientific_runs": 0,
         },
     )
-    print("Libraries ready. Run one model at a time.")
+    logger.info("Libraries ready. Run one model at a time.")
 
 
 def acquire_weight(c, model_id):
@@ -179,7 +180,7 @@ def acquire_weight(c, model_id):
             path.stat().st_size == spec["size_bytes"] and experiment.sha256(path) == spec["sha256"],
             "Local weights do not match. Stop without deleting them.",
         )
-        print("Local weights verified. No new download.")
+        logger.info("Local weights verified. No new download.")
         return path
     url = f"https://huggingface.co/{spec['repo']}/resolve/{spec['revision']}/{spec['filename']}"
     consent(
@@ -202,7 +203,7 @@ def acquire_weight(c, model_id):
             experiment.require(size <= spec["size_bytes"], "Weight exceeds expected size")
             handle.write(chunk)
             if size - last >= 10 * 1024 * 1024:
-                print(f"Download: {size / 1e6:.1f}/{spec['size_bytes'] / 1e6:.1f} MB", flush=True)
+                logger.info(f"Download: {size / 1e6:.1f}/{spec['size_bytes'] / 1e6:.1f} MB", extra={"flush": True})
                 last = size
     experiment.require(
         size == spec["size_bytes"] and experiment.sha256(tmp) == spec["sha256"], "Weight size/hash mismatch"
@@ -218,7 +219,7 @@ def acquire_weight(c, model_id):
             "manual_consent": "DESCARGAR",
         },
     )
-    print("Download and SHA-256 digest verified.")
+    logger.info("Download and SHA-256 digest verified.")
     return path
 
 
@@ -274,13 +275,13 @@ def main(argv=None):
         folds, audit = experiment.audit_data(experiment_config, assets=True)
         experiment.make_visual_audit(experiment_config, folds, audit)
         experiment.write_json(experiment.OUT / "preparation_audit.json", audit)
-        print(f"Offline preparation: {audit['unique_samples']} buildings, 5 sources, zero final-event reads.")
+        logger.info(f"Offline preparation: {audit['unique_samples']} buildings, 5 sources, zero final-event reads.")
         return
     experiment.registration_check(experiment_config)
     with exclusive_lock():
         if args.action == "compare":
             report = experiment.comparison_report(experiment_config)
-            print(f"Report: {report}")
+            logger.info(f"Report: {report}")
             return
         vendor_path()
         if args.action == "setup":
@@ -291,7 +292,7 @@ def main(argv=None):
         folder = experiment.OUT / "models" / model_id
         if (folder / "complete.json").exists():
             experiment.verify_candidate(experiment_config, model_id)
-            print("Completed experiment verified. Training and extraction will not repeat.")
+            logger.info("Completed experiment verified. Training and extraction will not repeat.")
         else:
             experiment.require(
                 not folder.exists(),
@@ -320,7 +321,7 @@ def main(argv=None):
                 finally:
                     sys.stdout = previous
         report = experiment.comparison_report(experiment_config)
-        print(
+        logger.info(
             f"COMPLETE: {model_id}, 5/5 classifiers, epoch 30.\nReport: {report}\n"
             "Run the next model manually. It will not start automatically."
         )
@@ -335,5 +336,5 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        print(f"\nSTOPPED: {exc}\nKeep the files and share this message if the experiment had started.", file=sys.stderr)
+        logger.error(f"\nSTOPPED: {exc}\nKeep the files and share this message if the experiment had started.", extra={"stderr": True})
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

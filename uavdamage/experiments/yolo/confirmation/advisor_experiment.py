@@ -8,11 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.experiment_files import (
     ROOT,
     active_branch,
     project_path,
-    read_json,
+    read_json as read_json,
     require,
     sha256_file,
     write_json,
@@ -20,6 +21,8 @@ from uavdamage.experiments.experiment_files import (
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.run_yolov8_uav_overnight_r160 import compare_to_r160, summary_for_comparison
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import PROTOCOL_VERSION
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -142,18 +145,18 @@ class ScientificRun:
                     else "RUN_EXACTLY_ONCE_WITH_STAGE_ALL"
                 ),
             }
-            print(f"ADVISOR_{self.treatment}_SCIENTIFIC_PREFLIGHT_BEGIN")
-            print(json.dumps(result, indent=2, sort_keys=True))
-            print(f"ADVISOR_{self.treatment}_SCIENTIFIC_PREFLIGHT_END")
+            logger.info(f"ADVISOR_{self.treatment}_SCIENTIFIC_PREFLIGHT_BEGIN")
+            logger.info(json.dumps(result, indent=2, sort_keys=True))
+            logger.info(f"ADVISOR_{self.treatment}_SCIENTIFIC_PREFLIGHT_END")
             return
         try:
             result = run_scientific(config_path, config)
         except Exception as exc:
             mark_failed(config_path, exc)
             raise
-        print(f"ADVISOR_{self.treatment}_SCIENTIFIC_HANDOFF_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print(f"ADVISOR_{self.treatment}_SCIENTIFIC_HANDOFF_END")
+        logger.info(f"ADVISOR_{self.treatment}_SCIENTIFIC_HANDOFF_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info(f"ADVISOR_{self.treatment}_SCIENTIFIC_HANDOFF_END")
 
     def update_status(self, path, status, consumed, completed):
         """Close the current permission before recording treatment-specific results."""

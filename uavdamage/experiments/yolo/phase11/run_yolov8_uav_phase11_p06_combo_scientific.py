@@ -24,9 +24,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11 import audit_yolov8_uav_phase11_p06_combo as combo_audit
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -279,7 +282,7 @@ def run_seed(config_path: Path, config: dict[str, Any], seed: int, stage: str) -
     if existing_summary.is_file():
         summary = json.loads(existing_summary.read_text(encoding="utf-8"))
         require(summary.get("status") == "COMPLETE", "The existing summary is not complete")
-        print(f"PASS reused complete combo seed {seed}", flush=True)
+        logger.info(f"PASS reused complete combo seed {seed}", extra={"flush": True})
         record_completed_seed(config_path, config, seed)
         return summary
 
@@ -287,7 +290,7 @@ def run_seed(config_path: Path, config: dict[str, Any], seed: int, stage: str) -
     if training is None:
         training = yolo_baseline.run_training(run, output_root, input_audit)
     else:
-        print(f"PASS reused completed training for combo seed {seed}", flush=True)
+        logger.info(f"PASS reused completed training for combo seed {seed}", extra={"flush": True})
     if stage == "train":
         return training
 
@@ -324,7 +327,7 @@ def main() -> None:
 
     if args.stage == "approve":
         result = approve_time(args.config, config)
-        print(json.dumps(result, indent=2, sort_keys=True))
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
         return
 
     require(args.seed is not None, "A seed is required: --seed 17 or --seed 29")
@@ -344,9 +347,9 @@ def main() -> None:
             else "CONTINUE_THE_AUTHORIZED_STAGE"
         ),
     }
-    print("COMBO_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("COMBO_SCIENTIFIC_HANDOFF_END")
+    logger.info("COMBO_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(json.dumps(handoff, indent=2, sort_keys=True))
+    logger.info("COMBO_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -361,7 +364,7 @@ if __name__ == "__main__":
             "rerun_authorized": False,
             "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
         }
-        print("COMBO_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("COMBO_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("COMBO_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("COMBO_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

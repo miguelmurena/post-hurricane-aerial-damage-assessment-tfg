@@ -26,6 +26,7 @@ from PIL import Image, ImageDraw
 from rasterio.enums import Resampling
 from rasterio.windows import Window
 
+from uavdamage._logging import get_logger
 from uavdamage.validity.uav_alpha_validity import should_reject_crop
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import (
     SealRules,
@@ -33,6 +34,8 @@ from uavdamage.validity.validate_yolov8_uav_final_event_seal import (
     load_seal,
     prohibited_references,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = Path("configs/yolov8_uav_master_manifest.json")
@@ -729,9 +732,9 @@ def process_source(
                 set_excluded(row, str(exc))
             rows.append(row)
             if (record_index + 1) % 100 == 0 or record_index + 1 == len(records):
-                print(
+                logger.info(
                     f"{source_spec['orthomosaic']}: {record_index + 1}/{len(records)}",
-                    flush=True,
+                    extra={"flush": True},
                 )
     finally:
         if source_reader is not None:
@@ -801,7 +804,6 @@ def assign_duplicate_groups(
     if len(sample_ids) != len(set(sample_ids)):
         raise ValueError("Master manifest contains duplicate sample IDs.")
     union_find = UnionFind(sample_ids)
-    rows_by_id = {str(row["sample_id"]): row for row in rows}
     exact_members: dict[str, list[str]] = defaultdict(list)
     for row in rows:
         sample_id = str(row["sample_id"])
@@ -1319,7 +1321,7 @@ def main() -> int:
         json.dumps(summary, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
-    print(json.dumps(
+    logger.info(json.dumps(
         {
             "status": summary["status"],
             "raw_rows": summary["raw_row_count"],

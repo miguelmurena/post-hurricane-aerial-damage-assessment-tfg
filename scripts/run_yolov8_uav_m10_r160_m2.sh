@@ -43,6 +43,9 @@ import importlib.metadata
 import platform
 import sys
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
 expected = {
     "python": "3.13.2",
     "ultralytics": "8.4.104",
@@ -59,16 +62,16 @@ observed = {
     "Pillow": importlib.metadata.version("Pillow"),
     "numpy": importlib.metadata.version("numpy"),
 }
-print("machine:", platform.machine())
+logger.info("machine: %s", platform.machine())
 for name, value in observed.items():
-    print(f"{name}: {value}")
+    logger.info("%s: %s", name, value)
 if platform.machine() != "arm64":
     raise SystemExit("ERROR: this package is intended for an Apple Silicon Mac (arm64)")
 if observed != expected:
     raise SystemExit(f"ERROR: environment mismatch: expected {expected}, observed {observed}")
 if sys.executable.endswith("-intel64"):
     raise SystemExit("ERROR: Rosetta/x86 Python selected instead of native Apple Silicon Python")
-print("environment_status: PASS")
+logger.info("environment_status: PASS")
 PY
 
 echo "Disk space before training:"

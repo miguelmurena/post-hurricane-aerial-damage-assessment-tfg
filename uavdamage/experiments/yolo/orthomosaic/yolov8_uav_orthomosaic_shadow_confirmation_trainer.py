@@ -171,7 +171,7 @@ def loader_audit(config, fold, reference):
     from ultralytics.cfg import get_cfg
     from ultralytics.utils.torch_utils import init_seeds
     from uavdamage.experiments.yolo.orthomosaic import run_yolov8_uav_orthomosaic_resampling_seed17 as legacy
-    
+
 
     resolved = legacy.run_config(config, fold, "control")
     arguments = legacy.shared.training_arguments(resolved, Path(config["local_output_root"]) / "unexecuted")

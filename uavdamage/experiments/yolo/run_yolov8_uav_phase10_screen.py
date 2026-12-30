@@ -9,8 +9,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -238,7 +241,7 @@ def run_timing_repeat(
     }
     require(all(result["checks"].values()), "A full-conditions timing check failed")
     yolo_baseline.write_json(output_root / "result.json", result)
-    print(
+    logger.info(
         json.dumps(
             {
                 "status": "PASS",
@@ -248,7 +251,7 @@ def run_timing_repeat(
             },
             sort_keys=True,
         ),
-        flush=True,
+        extra={"flush": True},
     )
     return result
 
@@ -357,7 +360,7 @@ def main() -> None:
             )
     stage = "all" if args.stage == "evaluate" else args.stage
     result = run(args.config, args.variant, stage)
-    print(json.dumps(result, sort_keys=True))
+    logger.info(json.dumps(result, sort_keys=True))
 
 
 if __name__ == "__main__":

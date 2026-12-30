@@ -14,16 +14,19 @@ import argparse
 import csv
 import hashlib
 import json
-from collections import Counter, defaultdict
+from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 import rasterio
 
+from uavdamage._logging import get_logger
 from uavdamage.data import build_uav_cross_event_folds as cross_event
 from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
 from uavdamage.experiments.preprocessing import run_uav_p04_tiebreak_experiment as tiebreak
+
+logger = get_logger(__name__)
 
 
 EXPERIMENT_ID = "UAV-XE-01-MANIFEST-EXPANSION"
@@ -239,7 +242,7 @@ def render_signatures(
                 "phash64": base.compute_phash_array(image),
             }
             if index % 100 == 0 or index == len(samples):
-                print(f"Idalia signatures: {index}/{len(samples)}", flush=True)
+                logger.info(f"Idalia signatures: {index}/{len(samples)}", extra={"flush": True})
     finally:
         for source in sources.values():
             source.close()
@@ -585,12 +588,12 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print(f"Base samples: {len(base_rows)}")
-    print(f"Eligible {args.event} samples: {len(added_rows)}")
-    print(f"Alpha-rejected {args.event} samples: {len(rejected_rows)}")
-    print(f"Combined development samples: {len(combined_rows)}")
-    print(f"Cross-event audit status: {report['status']}")
-    print(f"Output directory: {args.output_dir}")
+    logger.info(f"Base samples: {len(base_rows)}")
+    logger.info(f"Eligible {args.event} samples: {len(added_rows)}")
+    logger.info(f"Alpha-rejected {args.event} samples: {len(rejected_rows)}")
+    logger.info(f"Combined development samples: {len(combined_rows)}")
+    logger.info(f"Cross-event audit status: {report['status']}")
+    logger.info(f"Output directory: {args.output_dir}")
 
 
 if __name__ == "__main__":

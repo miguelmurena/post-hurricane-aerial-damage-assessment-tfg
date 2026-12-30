@@ -6,6 +6,10 @@ from pathlib import Path
 
 import rasterio
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -52,7 +56,7 @@ def main():
             "nodata": src.nodata,
         }
 
-    print(json.dumps(metadata, indent=2))
+    logger.info(json.dumps(metadata, indent=2))
 
     if args.output_json:
         args.output_json.parent.mkdir(parents=True, exist_ok=True)
@@ -60,7 +64,7 @@ def main():
         with args.output_json.open("w", encoding="utf-8") as f:
             json.dump(metadata, f, indent=2)
 
-        print(f"Saved metadata to: {args.output_json}")
+        logger.info(f"Saved metadata to: {args.output_json}")
 
 
 if __name__ == "__main__":

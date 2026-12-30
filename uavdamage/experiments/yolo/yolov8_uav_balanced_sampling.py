@@ -10,7 +10,10 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 
 PROFILE_FAMILY = "balanced_class_source_sampling_r160"
@@ -227,7 +230,7 @@ def main() -> None:
     args = parser.parse_args()
     payload = json.loads(args.profile.read_text(encoding="utf-8"))
     profile = payload.get("profile", payload)
-    print(json.dumps(realized_schedule(profile, args.epochs), indent=2, sort_keys=True))
+    logger.info(json.dumps(realized_schedule(profile, args.epochs), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

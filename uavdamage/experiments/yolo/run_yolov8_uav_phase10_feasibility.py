@@ -10,10 +10,10 @@ import time
 from pathlib import Path
 from typing import Any, Mapping
 
-import numpy as np
 import psutil
 from ultralytics import YOLO, settings
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import (
@@ -25,6 +25,8 @@ from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import (
     validate_environment,
 )
 from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase10.json"
@@ -280,7 +282,7 @@ def run(config_path: Path, variant_name: str) -> dict[str, Any]:
         write_json(output_root / "draft_result.json", result)
         require(all(result["checks"].values()), "A feasibility check failed")
         write_json(result_path, result)
-        print(
+        logger.info(
             json.dumps(
                 {
                     "status": "PASS",
@@ -289,7 +291,7 @@ def run(config_path: Path, variant_name: str) -> dict[str, Any]:
                     "time_band": result["timing"]["time_band"],
                 }
             ),
-            flush=True,
+            extra={"flush": True},
         )
         return result
     except Exception:

@@ -5,7 +5,6 @@ import hashlib
 import json
 import tempfile
 import unittest
-from collections import Counter
 from pathlib import Path
 
 from uavdamage.experiments.yolo.orthomosaic.run_yolov8_uav_orthomosaic_resampling_seed17 import load_config

@@ -25,6 +25,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+lint = ["ruff==0.17.8"]
 test = ["pytest==9.2.0", "scikit-learn==1.10.0"]
 
 [tool.setuptools]
@@ -36,3 +37,11 @@ namespaces = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+# Keep staged imports after offline setup. Check correctness, whitespace and CLI logging.
+select = ["E401", "E9", "F", "W", "T20", "G101", "PLE1205", "PLE1206"]

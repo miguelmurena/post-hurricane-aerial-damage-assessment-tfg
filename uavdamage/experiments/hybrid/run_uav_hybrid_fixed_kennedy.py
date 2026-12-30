@@ -8,9 +8,12 @@ import sys
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_fixed_kennedy as experiment
 from uavdamage.experiments.hybrid.run_uav_hybrid_single import offline_execution
+
+logger = get_logger(__name__)
 
 
 def now():
@@ -123,11 +126,10 @@ def run_all(c, folds, targets):
         sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
         try:
             progress("RUNNING_MANUAL", stage="verify_shared_masks")
-            print(
+            logger.info(
                 "Fixed 4+1: 2,254 training buildings and 988 Kennedy evaluation buildings. MobileNet → "
                 "DINO, 30 epochs each, final epoch only. Reusing saved YOLO outputs and masks.",
-                flush=True,
-            )
+                extra={"flush": True}            )
             fid = folds[0]["info"]["fold_id"]
             with experiment.historical_runtime(), experiment.no_model_execution():
                 experiment.ft.segment(c, folds, targets, lambda *args, **kwargs: None)
@@ -160,12 +162,12 @@ def run_all(c, folds, targets):
             )
             verify_completed(c, folds, targets)
             progress("COMPLETED_REVIEW_PENDING", report=str(report), wall_seconds=time.perf_counter() - started)
-            print(f"COMPLETE: 4+1 comparison. Report: {report}", flush=True)
+            logger.info(f"COMPLETE: 4+1 comparison. Report: {report}", extra={"flush": True})
         except BaseException as error:
             progress("PARTIAL_REQUIRES_REVIEW", error=f"{type(error).__name__}: {error}")
-            print(
+            logger.error(
                 f"STOPPED: {error}. Keep the files and share the message. Do not repeat the command.",
-                flush=True,
+                extra={"flush": True},
             )
             raise
         finally:
@@ -186,16 +188,16 @@ def main(argv=None):
             raise RuntimeError("The experiment is already running.") from None
         if action == "prepare":
             experiment.prepare(experiment_config)
-            print("READY: fixed 4+1. No training or inference. Previous results preserved.")
+            logger.info("READY: fixed 4+1. No training or inference. Previous results preserved.")
             return
         folds, targets, _ = experiment.registration_check(experiment_config)
         if (experiment.OUT / "batch_complete.json").exists():
             report = verify_completed(experiment_config, folds, targets)
-            print(f"ALREADY COMPLETE: offline review only. No retraining. Report: {report}")
+            logger.info(f"ALREADY COMPLETE: offline review only. No retraining. Report: {report}")
         elif action == "all":
             run_all(experiment_config, folds, targets)
         else:
-            print("VERIFIED: 4+1 setup and historical masks. No models run.")
+            logger.info("VERIFIED: 4+1 setup and historical masks. No models run.")
 
 
 if __name__ == "__main__":
@@ -203,5 +205,5 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as error:
-        print(f"STOPPED: {error}\nKeep the files for review.", file=sys.stderr)
+        logger.error(f"STOPPED: {error}\nKeep the files for review.", extra={"stderr": True})
         sys.exit(1)

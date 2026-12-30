@@ -8,6 +8,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 USEFUL_LABELS = {"no damage", "minor damage", "major damage", "destroyed"}
 
@@ -174,16 +178,16 @@ def main():
             for part in reason.split(";"):
                 reason_counts[part] += 1
 
-    print("Crop filtering summary")
-    print("----------------------")
-    print(f"Input crops: {len(enriched)}")
-    print(f"Filtered crops kept: {len(filtered)}")
-    print(f"Kept rate: {len(filtered) / len(enriched):.4f}" if enriched else "Kept rate: 0")
-    print(f"All label counts: {dict(label_counts_all)}")
-    print(f"Filtered label counts: {dict(label_counts_filtered)}")
-    print(f"Filter reason counts: {dict(reason_counts)}")
-    print(f"Saved all crops with flags to: {args.output_all_csv}")
-    print(f"Saved filtered crops to: {args.output_filtered_csv}")
+    logger.info("Crop filtering summary")
+    logger.info("----------------------")
+    logger.info(f"Input crops: {len(enriched)}")
+    logger.info(f"Filtered crops kept: {len(filtered)}")
+    logger.info(f"Kept rate: {len(filtered) / len(enriched):.4f}" if enriched else "Kept rate: 0")
+    logger.info(f"All label counts: {dict(label_counts_all)}")
+    logger.info(f"Filtered label counts: {dict(label_counts_filtered)}")
+    logger.info(f"Filter reason counts: {dict(reason_counts)}")
+    logger.info(f"Saved all crops with flags to: {args.output_all_csv}")
+    logger.info(f"Saved filtered crops to: {args.output_filtered_csv}")
 
 
 if __name__ == "__main__":

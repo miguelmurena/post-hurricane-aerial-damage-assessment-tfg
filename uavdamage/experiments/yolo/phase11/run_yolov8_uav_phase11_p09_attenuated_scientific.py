@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import attenuated_exterior
@@ -22,6 +23,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import
     VARIANT_ID,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -732,9 +735,9 @@ def main() -> None:
     args = parse_args()
     if args.stage == "recover":
         result = recover_completed_reporting(args.config)
-        print("P09_ATTENUATED_SCIENTIFIC_RECOVERY_HANDOFF_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("P09_ATTENUATED_SCIENTIFIC_RECOVERY_HANDOFF_END")
+        logger.info("P09_ATTENUATED_SCIENTIFIC_RECOVERY_HANDOFF_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("P09_ATTENUATED_SCIENTIFIC_RECOVERY_HANDOFF_END")
         return
     candidate = load_candidate(args.config)
     if args.stage == "validate":
@@ -759,18 +762,18 @@ def main() -> None:
             "laura_source_reads": 0,
             "next_gate": "RUN_EXACTLY_ONCE_WITH_STAGE_ALL",
         }
-        print("P09_ATTENUATED_SCIENTIFIC_PREFLIGHT_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("P09_ATTENUATED_SCIENTIFIC_PREFLIGHT_END")
+        logger.info("P09_ATTENUATED_SCIENTIFIC_PREFLIGHT_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("P09_ATTENUATED_SCIENTIFIC_PREFLIGHT_END")
         return
     try:
         result = run_scientific(args.config, candidate)
     except Exception as exc:
         mark_failed(args.config, exc)
         raise
-    print("P09_ATTENUATED_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("P09_ATTENUATED_SCIENTIFIC_HANDOFF_END")
+    logger.info("P09_ATTENUATED_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("P09_ATTENUATED_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -785,7 +788,7 @@ if __name__ == "__main__":
             "rerun_authorized": False,
             "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
         }
-        print("P09_ATTENUATED_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("P09_ATTENUATED_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("P09_ATTENUATED_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("P09_ATTENUATED_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

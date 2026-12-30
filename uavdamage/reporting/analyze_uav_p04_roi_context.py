@@ -28,6 +28,10 @@ from PIL import Image, ImageDraw
 from rasterio.enums import Resampling
 from rasterio.windows import Window
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 DATASET_NAME = "crasar_uas_preprocessing_dev_v1"
 ALLOWED_ORTHOMOSAICS = {
@@ -959,7 +963,7 @@ def run(args: argparse.Namespace) -> None:
         encoding="utf-8",
     )
 
-    print(
+    logger.info(
         json.dumps(
             {
                 "status": "complete",

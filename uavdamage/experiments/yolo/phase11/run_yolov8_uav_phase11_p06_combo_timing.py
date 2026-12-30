@@ -9,16 +9,18 @@ only output that matters is how long one epoch took.
 from __future__ import annotations
 
 import argparse
-import copy
 import csv
 import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11 import audit_yolov8_uav_phase11_p06_combo as combo_audit
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -267,7 +269,7 @@ def main() -> None:
     config = load_candidate(args.config)
     if args.stage == "validate":
         validated = validate_only(config)
-        print(
+        logger.info(
             json.dumps(
                 {
                     "status": "PASS",
@@ -307,9 +309,9 @@ def main() -> None:
         "report_sha256": sha256_file(SANITIZED_REPORT),
         "next_gate": result["next_gate"],
     }
-    print("COMBO_TIMING_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("COMBO_TIMING_HANDOFF_END")
+    logger.info("COMBO_TIMING_HANDOFF_BEGIN")
+    logger.info(json.dumps(handoff, indent=2, sort_keys=True))
+    logger.info("COMBO_TIMING_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -324,7 +326,7 @@ if __name__ == "__main__":
             "rerun_authorized": False,
             "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
         }
-        print("COMBO_TIMING_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("COMBO_TIMING_FAILURE_HANDOFF_END")
+        logger.error("COMBO_TIMING_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("COMBO_TIMING_FAILURE_HANDOFF_END")
         raise

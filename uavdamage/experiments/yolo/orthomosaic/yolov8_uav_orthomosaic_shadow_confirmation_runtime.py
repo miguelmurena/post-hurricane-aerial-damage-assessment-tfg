@@ -1,5 +1,6 @@
 """Locked multiseed shadow preparation and per-block execution; historical files stay frozen."""
 from __future__ import annotations
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 import copy
 import gc
@@ -10,6 +11,8 @@ import shutil
 import subprocess
 import time
 from pathlib import Path
+
+logger = get_logger(__name__)
 
 OUTPUT = ROOT / "outputs/local_context/yolov8_uav_orthomosaic_shadow_confirmation"
 CONFIG = ROOT / "configs/yolov8_uav_orthomosaic_shadow_confirmation.json"
@@ -255,7 +258,7 @@ def preflight(config, guard=lambda: None):
     for fold in prep["folds"]:
         fid = fold["fold_id"]
         guard()
-        print("Checking data and both seeds: " + fid, flush=True)
+        logger.info("Checking data and both seeds: " + fid, extra={"flush": True})
         manifest = ROOT / fold["materialized_manifest"]
         require(sha256(manifest) == fold["materialized_manifest_sha256"], "Fold manifest changed")
         rows = qa.read_csv(manifest)

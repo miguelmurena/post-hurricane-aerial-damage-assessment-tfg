@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
     PROTOCOL_VERSION,
@@ -28,6 +29,8 @@ from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations im
     transform_points,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_advisor_augmentations.json"
@@ -481,7 +484,7 @@ def main() -> None:
     rows = read_csv(manifest)
     noise = training_noise_inventory(rows, manifest)
     if args.noise_proposal_only:
-        print(json.dumps(noise, indent=2, sort_keys=True))
+        logger.info(json.dumps(noise, indent=2, sort_keys=True))
         return
 
     config = json.loads(project_path(args.config).read_text(encoding="utf-8"))
@@ -583,7 +586,7 @@ def main() -> None:
     output = project_path(config["audit"]["sanitized_report"])
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"PASS: {output}")
+    logger.info(f"PASS: {output}")
 
 
 if __name__ == "__main__":

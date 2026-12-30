@@ -5,6 +5,10 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 INPUT_CSV = Path("outputs/crasar_hurricane_filter/crasar_hurricane_files.csv")
 OUTPUT_DIR = Path("outputs/crasar_hurricane_filter")
@@ -89,23 +93,23 @@ def main():
     with summary_json.open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    print("CRASAR hurricane summary")
-    print("------------------------")
-    print(f"Total hurricane-related files: {len(rows)}")
-    print(f"Hurricane imagery files: {len(imagery_rows)}")
-    print(f"Hurricane annotation files: {len(annotation_rows)}")
-    print(f"By hurricane: {dict(hurricane_counter)}")
-    print(f"By source: {dict(source_counter)}")
-    print(f"By category: {dict(category_counter)}")
-    print(f"By annotation type: {dict(annotation_type_counter)}")
-    print(f"Saved imagery CSV to: {imagery_csv}")
-    print(f"Saved annotation CSV to: {annotation_csv}")
-    print(f"Saved summary JSON to: {summary_json}")
+    logger.info("CRASAR hurricane summary")
+    logger.info("------------------------")
+    logger.info(f"Total hurricane-related files: {len(rows)}")
+    logger.info(f"Hurricane imagery files: {len(imagery_rows)}")
+    logger.info(f"Hurricane annotation files: {len(annotation_rows)}")
+    logger.info(f"By hurricane: {dict(hurricane_counter)}")
+    logger.info(f"By source: {dict(source_counter)}")
+    logger.info(f"By category: {dict(category_counter)}")
+    logger.info(f"By annotation type: {dict(annotation_type_counter)}")
+    logger.info(f"Saved imagery CSV to: {imagery_csv}")
+    logger.info(f"Saved annotation CSV to: {annotation_csv}")
+    logger.info(f"Saved summary JSON to: {summary_json}")
 
-    print()
-    print("First hurricane imagery files:")
+    logger.info("")
+    logger.info("First hurricane imagery files:")
     for row in imagery_rows[:20]:
-        print(f"- {row['source']} | {row['matched_hurricanes']} | {row['path']}")
+        logger.info(f"- {row['source']} | {row['matched_hurricanes']} | {row['path']}")
 
 
 if __name__ == "__main__":

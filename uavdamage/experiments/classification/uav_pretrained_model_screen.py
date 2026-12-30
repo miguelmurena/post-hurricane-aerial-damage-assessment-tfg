@@ -2,14 +2,10 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import importlib.metadata
-import json
 import math
 import os
 import platform
-import random
-import subprocess
 import time
 from collections import Counter
 from pathlib import Path
@@ -19,9 +15,12 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.classification import uav_mobilenet_classifier as metrics
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as split_qa
+
+logger = get_logger(__name__)
 
 CONFIG = ROOT / "configs/uav_pretrained_model_screen_seed17.json"
 OUT = ROOT / "outputs/local_context/uav_pretrained_model_screen_seed17"
@@ -256,7 +255,7 @@ def extraction(c, model_id, folds, encoder, folder, progress):
         chunks.append(features)
         if offset % (size * 10) == 0 or offset + size >= len(rows):
             progress("EXTRACTING", images=min(offset + size, len(rows)), total=len(rows))
-            print(f"[{model_id}] features: {min(offset + size, len(rows))}/{len(rows)}", flush=True)
+            logger.info(f"[{model_id}] features: {min(offset + size, len(rows))}/{len(rows)}", extra={"flush": True})
     require(metrics.state_hash(encoder) == before, "Frozen encoder state changed during extraction")
     array = np.concatenate(chunks).astype(np.float32, copy=False)
     tmp = folder / "features.npy.tmp"
@@ -336,9 +335,9 @@ def fit_head(features, rows, fold, c, folder, progress):
         )
         scheduler.step()
         progress("TRAINING_HEAD", fold_id=fold_id, epoch=epoch + 1, epochs=t["epochs"])
-        print(
+        logger.info(
             f"[{fold_id}] epoch {epoch + 1}/30 | training loss {train_loss:.4f} | validation {val_loss:.4f}",
-            flush=True,
+            extra={"flush": True},
         )
         write_json(folder / "loss_history.json", history)
     require(history[-1]["epoch"] == 30, "Final epoch missing")

@@ -9,7 +9,6 @@ import hashlib
 import json
 import shutil
 import subprocess
-import sys
 from collections import Counter
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -19,6 +18,7 @@ from typing import Any
 import numpy as np
 import yaml
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
@@ -28,6 +28,8 @@ from uavdamage.experiments.yolo.yolov8_uav_class_only_sampling import (
     expected_exposure,
     realized_schedule,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -398,7 +400,7 @@ def prepare(config: dict[str, Any]) -> dict[str, Any]:
                 "evaluation_target_summary": target_summary,
             }
         )
-        print(f"PASS prepared {fold_id}: {len(train_rows)} TRAIN, {len(validation_rows)} VALIDATION", flush=True)
+        logger.info(f"PASS prepared {fold_id}: {len(train_rows)} TRAIN, {len(validation_rows)} VALIDATION", extra={"flush": True})
 
     summary = {
         "status": "PASS",
@@ -589,7 +591,7 @@ def evaluate_fixed_run(
     }
     require(all(summary["checks"].values()), "A fixed-evaluation check failed")
     write_json(summary_path, summary)
-    print(f"PASS fixed evaluation {resolved['run_id']}", flush=True)
+    logger.info(f"PASS fixed evaluation {resolved['run_id']}", extra={"flush": True})
     return summary
 
 
@@ -859,7 +861,7 @@ def aggregate(config: dict[str, Any], preparation: dict[str, Any]) -> dict[str, 
     }
     write_json(report_root / "summary.json", summary)
     write_json(project_path(config["local_output_root"]) / "aggregate_summary.json", summary)
-    print(f"PASS aggregate decision: {decision}", flush=True)
+    logger.info(f"PASS aggregate decision: {decision}", extra={"flush": True})
     return summary
 
 
@@ -901,7 +903,7 @@ def execute(config: dict[str, Any]) -> dict[str, Any]:
             state["training_models_loaded"] += 1
             state["last_update"] = now_utc()
             write_json(state_path, state)
-            print(f"AUTHORIZED START {run_id}", flush=True)
+            logger.info(f"AUTHORIZED START {run_id}", extra={"flush": True})
             input_audit = input_audit_for_run(config, fold, condition)
             training = yolo_baseline.run_training(resolved, run_output, input_audit)
             state["scientific_epochs_completed"] += training["epochs_completed"]
@@ -945,7 +947,7 @@ def main() -> None:
         summary = execute(config)
     else:
         summary = aggregate(config, prepare(config))
-    print(json.dumps({"status": summary["status"]}, sort_keys=True), flush=True)
+    logger.info(json.dumps({"status": summary["status"]}, sort_keys=True), extra={"flush": True})
 
 
 if __name__ == "__main__":

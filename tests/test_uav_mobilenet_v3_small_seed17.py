@@ -1,7 +1,6 @@
 """Classification semantics, paired inputs, interruption safety and synthetic I/O."""
 import copy
 import csv
-import json
 import math
 import ssl
 import tempfile
@@ -14,7 +13,6 @@ from PIL import Image
 import torch
 from torch import nn
 
-from uavdamage import _platform
 from uavdamage.experiments.classification import uav_mobilenet_classifier as rt
 from uavdamage.experiments.classification import run_uav_mobilenet_v3_small_seed17 as driver
 

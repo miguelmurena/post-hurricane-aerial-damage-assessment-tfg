@@ -7,6 +7,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp"}
 
@@ -70,7 +74,7 @@ def main():
     if len(images) < 2:
         raise ValueError("Need at least two images to compare.")
 
-    print(f"Found {len(images)} images.")
+    logger.info(f"Found {len(images)} images.")
 
     hashes = {}
     for image_path in images:
@@ -120,9 +124,9 @@ def main():
                 "threshold": args.threshold,
             })
 
-    print(f"Compared {total_count} sequential image pairs.")
-    print(f"Duplicate candidates: {duplicate_count}")
-    print(f"Report saved to: {args.output_csv}")
+    logger.info(f"Compared {total_count} sequential image pairs.")
+    logger.info(f"Duplicate candidates: {duplicate_count}")
+    logger.info(f"Report saved to: {args.output_csv}")
 
 
 if __name__ == "__main__":

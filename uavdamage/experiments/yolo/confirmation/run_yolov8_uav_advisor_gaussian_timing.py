@@ -8,15 +8,18 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation.advisor_experiment import (
-    require, project_path, sha256_file, write_json, active_branch,
-    read_epoch_seconds_without_model_metrics, timing_band,
+    require, project_path as project_path, sha256_file as sha256_file, write_json, active_branch,
+    read_epoch_seconds_without_model_metrics as read_epoch_seconds_without_model_metrics, timing_band as timing_band,
     validate_inputs,
 )
 
 from uavdamage.experiments.yolo.confirmation.advisor_timing import Timing
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import validate_profile
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_advisor_gaussian_timing.json"
@@ -150,7 +153,7 @@ if __name__ == "__main__":
                 )
         except Exception:
             pass
-        print("ADVISOR_GAUSSIAN_TIMING_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("ADVISOR_GAUSSIAN_TIMING_FAILURE_HANDOFF_END")
+        logger.error("ADVISOR_GAUSSIAN_TIMING_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("ADVISOR_GAUSSIAN_TIMING_FAILURE_HANDOFF_END")
         raise

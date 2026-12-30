@@ -10,9 +10,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11 import audit_yolov8_uav_phase11_p06_combo_m10_r160 as audit
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -191,7 +194,7 @@ def main() -> None:
     config = load_candidate(args.config)
     if args.stage == "validate":
         validated = validate_only(config)
-        print(
+        logger.info(
             json.dumps(
                 {
                     "status": "PASS",
@@ -205,16 +208,16 @@ def main() -> None:
         )
         return
     result = run_timing(args.config, config)
-    print("M10_R160_TIMING_HANDOFF_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("M10_R160_TIMING_HANDOFF_END")
+    logger.info("M10_R160_TIMING_HANDOFF_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("M10_R160_TIMING_HANDOFF_END")
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print("M10_R160_TIMING_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps({"status": "FAIL", "candidate_id": CANDIDATE_ID, "error_type": type(exc).__name__, "error_message": str(exc), "rerun_authorized": False, "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK"}, indent=2))
-        print("M10_R160_TIMING_FAILURE_HANDOFF_END")
+        logger.error("M10_R160_TIMING_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps({"status": "FAIL", "candidate_id": CANDIDATE_ID, "error_type": type(exc).__name__, "error_message": str(exc), "rerun_authorized": False, "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK"}, indent=2))
+        logger.error("M10_R160_TIMING_FAILURE_HANDOFF_END")
         raise

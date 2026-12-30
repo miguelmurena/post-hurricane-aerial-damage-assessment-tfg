@@ -8,7 +8,6 @@ import copy
 import csv
 import hashlib
 import json
-import math
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
@@ -17,12 +16,15 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.validity.yolov8_uav_validity import (
     ValidOnlyBrightness,
     ValidOnlyContrast,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -841,7 +843,7 @@ def main() -> None:
     phase10_r160(config)
     if args.stage == "audit":
         result = run_pretraining_audit(config)
-        print(json.dumps({"status": result["status"]}, sort_keys=True))
+        logger.info(json.dumps({"status": result["status"]}, sort_keys=True))
         return
     results: list[dict[str, Any]] = []
     for name in names:
@@ -865,7 +867,7 @@ def main() -> None:
                 "time_band": result.get("time_band"),
             }
         )
-    print(json.dumps({"status": "PASS", "results": results}, sort_keys=True))
+    logger.info(json.dumps({"status": "PASS", "results": results}, sort_keys=True))
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ import rasterio
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from rasterio.enums import Resampling
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.data.build_yolov8_uav_master_manifest import (
@@ -33,6 +34,8 @@ from uavdamage.experiments.preprocessing.run_uav_p05_polygon_alignment_experimen
     translate_polygon,
 )
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_registry_repeat.json"
@@ -1326,9 +1329,9 @@ def run(config_path: Path, data_root: Path) -> dict[str, Any]:
     }
     write_json(inventory_json, summary)
     write_json(local_root / "preparation_details.json", summary)
-    print(
+    logger.info(
         json.dumps({"status": summary["status"], "logical_rows": len(matrix), "report": str(inventory_json)}),
-        flush=True,
+        extra={"flush": True},
     )
     return summary
 

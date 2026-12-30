@@ -10,7 +10,10 @@ from PIL import Image, ImageDraw
 
 import torch
 
+from uavdamage._logging import get_logger
 from uavdamage.legacy_satellite.train_unet_segmentation import UNet, NUM_CLASSES, ID_TO_LABEL, parse_bool
+
+logger = get_logger(__name__)
 
 
 COLOR_MAP = {
@@ -126,7 +129,7 @@ def main():
     else:
         device = torch.device("cpu")
 
-    print(f"Using device: {device}")
+    logger.info(f"Using device: {device}")
 
     model, config = load_model(args.checkpoint, device)
     rows = load_rows(
@@ -182,7 +185,7 @@ def main():
     args.output_png.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(args.output_png)
 
-    print(f"Saved prediction contact sheet to: {args.output_png}")
+    logger.info(f"Saved prediction contact sheet to: {args.output_png}")
 
 
 if __name__ == "__main__":

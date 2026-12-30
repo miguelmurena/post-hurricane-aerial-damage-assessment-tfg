@@ -3,10 +3,8 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
-import csv
 import hashlib
 import math
-from pathlib import Path
 import random
 import signal
 import shutil
@@ -16,9 +14,12 @@ import numpy as np
 import psutil
 import torch
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.rtmdet import uav_rtmdet_experiment as exp
 from uavdamage.experiments.rtmdet.uav_rtmdet_adapter import build_model, transfer_weights, batch_loss
+
+logger = get_logger(__name__)
 
 
 def gate(action, *, consume=False):
@@ -207,7 +208,7 @@ def timing(c, folds, targets):
                   config_sha256=exp.sha256(exp.CONFIG), source_pins=exp.source_pins())
     exp.write_json(path / "receipt.json", result)
     del model, optimizer
-    print(f"Projected training time: {projection / 3600:.2f} h. Budget: {ceiling / 3600:.2f} h.", flush=True)
+    logger.info(f"Projected training time: {projection / 3600:.2f} h. Budget: {ceiling / 3600:.2f} h.", extra={"flush": True})
     if result["status"] != "PASS":
         progress("TIME_BUDGET_FAILED", timing_receipt=str(path / "receipt.json"))
         raise RuntimeError("Projected cost exceeds 1.5 times the YOLO cost. The scientific experiment will not start.")
@@ -253,9 +254,9 @@ def scientific(c, folds, targets, audit):
             history.append(dict(epoch=epoch, train=train, validation=val, model_sha256=model_hash(model)))
             exp.write_json(folder / "epoch_history.json", history)
             progress("RUNNING_MANUAL", fold=index + 1, epoch=epoch, completed_folds=index)
-            print(
+            logger.info(
                 f"Round {index + 1}/5 — epoch {epoch}/30 — TRAIN loss {sum(train['loss'].values()):.4f}. VALIDATION {sum(val['loss'].values()):.4f}",
-                flush=True,
+                extra={"flush": True},
             )
         torch.save(
             dict(
@@ -379,35 +380,35 @@ def main():
     if args.action == 'technical-check':
         with exp.offline(), lock():
             technical_check(experiment_config)
-        print(
+        logger.info(
             'Official weights compatible. Synthetic step and RGB prediction verified. No scientific training.'
         )
         return
     if args.action == "prepare":
         with exp.offline():
             exp.prepare(experiment_config)
-        print("Setup verified for five rounds. No model was run.")
+        logger.info("Setup verified for five rounds. No model was run.")
         return
     with exp.offline(), lock():
-        print('Checking files, split isolation and the overall YOLO baseline…', flush=True)
+        logger.info('Checking files, split isolation and the overall YOLO baseline…', extra={"flush": True})
         folds, targets, audit, _ = exp.verify(experiment_config)
         if args.action == "verify":
             check_ready(experiment_config)
-            print("Setup verified: 3,242 buildings, five rounds, overall baseline 0.42358.")
+            logger.info("Setup verified: 3,242 buildings, five rounds, overall baseline 0.42358.")
             return
         if args.action == "verify-results":
             verify_saved(experiment_config, folds, targets)
-            print("Results rebuilt from saved masks without running models.")
+            logger.info("Results rebuilt from saved masks without running models.")
             return
         if (exp.OUT / "complete.json").exists():
             verify_saved(experiment_config, folds, targets)
-            print(f"Result already complete: {exp.OUT / 'resultado_es.md'}")
+            logger.info(f"Result already complete: {exp.OUT / 'resultado_es.md'}")
             return
         try:
             check_ready(experiment_config)
-            print(
+            logger.info(
                 'Ready. Time one technical epoch first. If within budget, run 5 rounds of 30 epochs.',
-                flush=True,
+                extra={"flush": True},
             )
             receipt_path = exp.OUT / "timing/receipt.json"
             if receipt_path.exists():
@@ -429,7 +430,7 @@ def main():
             ):
                 progress("PARTIAL_REQUIRES_REVIEW")
             raise
-    print(f"COMPLETE: RTMDet, five orthomosaics, 3,242 buildings.\n{exp.OUT / 'resultado_es.md'}")
+    logger.info(f"COMPLETE: RTMDet, five orthomosaics, 3,242 buildings.\n{exp.OUT / 'resultado_es.md'}")
 
 
 if __name__ == "__main__":

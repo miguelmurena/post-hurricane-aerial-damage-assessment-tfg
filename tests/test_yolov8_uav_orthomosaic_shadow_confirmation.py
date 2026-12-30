@@ -1,7 +1,6 @@
 """Execution denial, frozen seed extension, pairing and honest replication summaries."""
 import copy
 import hashlib
-import json
 import random
 import tempfile
 import unittest

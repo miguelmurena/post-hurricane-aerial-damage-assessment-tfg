@@ -9,6 +9,10 @@ from pathlib import Path
 
 from huggingface_hub import hf_hub_download
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 REPO_ID = "CRASAR/CRASAR-U-DROIDs"
 REPO_TYPE = "dataset"
@@ -146,18 +150,18 @@ def main():
     candidates.sort(key=lambda r: parse_size_bytes(r.get("size_bytes", "")) or 10**18)
     candidates = candidates[: args.limit]
 
-    print("Ranking hurricane crop candidates")
-    print("---------------------------------")
-    print(f"Source filter: {args.source}")
-    print(f"Max size MB: {args.max_size_mb}")
-    print(f"Candidate pairs selected for annotation inspection: {len(candidates)}")
-    print()
+    logger.info("Ranking hurricane crop candidates")
+    logger.info("---------------------------------")
+    logger.info(f"Source filter: {args.source}")
+    logger.info(f"Max size MB: {args.max_size_mb}")
+    logger.info(f"Candidate pairs selected for annotation inspection: {len(candidates)}")
+    logger.info("")
 
     output_rows = []
 
     for i, row in enumerate(candidates, start=1):
         annotation_path = row["expected_bda_annotation_path"]
-        print(f"[{i}/{len(candidates)}] Inspecting annotation: {annotation_path}")
+        logger.info(f"[{i}/{len(candidates)}] Inspecting annotation: {annotation_path}")
 
         result = load_annotation_count(annotation_path)
         label_counts = result["label_counts"]
@@ -231,12 +235,12 @@ def main():
         writer.writeheader()
         writer.writerows(output_rows)
 
-    print()
-    print(f"Saved ranked candidates to: {args.output_csv}")
-    print()
-    print("Top candidates:")
+    logger.info("")
+    logger.info(f"Saved ranked candidates to: {args.output_csv}")
+    logger.info("")
+    logger.info("Top candidates:")
     for row in output_rows[:20]:
-        print(
+        logger.info(
             f"score={row['score']:<10} "
             f"useful={row['useful_records']:<5} "
             f"rate={row['useful_rate']:<6} "

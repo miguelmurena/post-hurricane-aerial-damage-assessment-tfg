@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from uavdamage.experiments.experiment_files import (
-    ROOT,
-    active_branch,
+    ROOT as ROOT,
+    active_branch as active_branch,
     project_path,
     read_json,
     require,
-    sha256_file,
+    sha256_file as sha256_file,
     write_json,
 )
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline

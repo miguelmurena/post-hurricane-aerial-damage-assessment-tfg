@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import (
-    CLASSES, build_index_loader, planned_budget, require, sequence_hash,
+    CLASSES, build_index_loader as build_index_loader, planned_budget, require, sequence_hash,
 )
 
 VERSION = "Y8-UAV-STRATIFIED-BOOTSTRAP-v1"

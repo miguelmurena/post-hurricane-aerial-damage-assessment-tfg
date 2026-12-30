@@ -9,11 +9,14 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation import run_yolov8_uav_advisor_rot3_scientific as seed17_tools
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.run_yolov8_uav_overnight_r160 import compare_to_r160, summary_for_comparison
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import PROTOCOL_VERSION, validate_profile
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -735,14 +738,14 @@ def main() -> None:
                 "keep_allowed": False,
                 "next_gate": "RUN_ONCE_WITH_STAGE_RECOVER_NO_TRAINING",
             }
-            print("ADVISOR_ROT3_SEED43_POSTPROCESSING_RECOVERY_PREFLIGHT_BEGIN")
-            print(json.dumps(preflight, indent=2, sort_keys=True))
-            print("ADVISOR_ROT3_SEED43_POSTPROCESSING_RECOVERY_PREFLIGHT_END")
+            logger.info("ADVISOR_ROT3_SEED43_POSTPROCESSING_RECOVERY_PREFLIGHT_BEGIN")
+            logger.info(json.dumps(preflight, indent=2, sort_keys=True))
+            logger.info("ADVISOR_ROT3_SEED43_POSTPROCESSING_RECOVERY_PREFLIGHT_END")
             return
         result = recover_seed43_postprocessing(candidate_path, candidate)
-        print("ADVISOR_ROT3_SEED43_POSTPROCESSING_RECOVERY_HANDOFF_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("ADVISOR_ROT3_SEED43_POSTPROCESSING_RECOVERY_HANDOFF_END")
+        logger.info("ADVISOR_ROT3_SEED43_POSTPROCESSING_RECOVERY_HANDOFF_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("ADVISOR_ROT3_SEED43_POSTPROCESSING_RECOVERY_HANDOFF_END")
         return
     candidate = load_candidate(candidate_path, args.seed)
     if args.stage == "validate":
@@ -766,18 +769,18 @@ def main() -> None:
             "laura_source_reads": 0,
             "next_gate": f"RUN_EXACTLY_ONCE_ROT3_SEED_{args.seed}_WITH_STAGE_ALL",
         }
-        print("ADVISOR_ROT3_LATER_SEED_PREFLIGHT_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("ADVISOR_ROT3_LATER_SEED_PREFLIGHT_END")
+        logger.info("ADVISOR_ROT3_LATER_SEED_PREFLIGHT_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("ADVISOR_ROT3_LATER_SEED_PREFLIGHT_END")
         return
     try:
         result = run_seed(candidate_path, candidate, args.seed)
     except Exception as exc:
         mark_failed(candidate_path, exc, args.seed)
         raise
-    print("ADVISOR_ROT3_LATER_SEED_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("ADVISOR_ROT3_LATER_SEED_SCIENTIFIC_HANDOFF_END")
+    logger.info("ADVISOR_ROT3_LATER_SEED_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("ADVISOR_ROT3_LATER_SEED_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -792,7 +795,7 @@ if __name__ == "__main__":
             "rerun_authorized": False,
             "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
         }
-        print("ADVISOR_ROT3_LATER_SEED_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("ADVISOR_ROT3_LATER_SEED_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("ADVISOR_ROT3_LATER_SEED_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("ADVISOR_ROT3_LATER_SEED_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

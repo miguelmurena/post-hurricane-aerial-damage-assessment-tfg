@@ -1,8 +1,6 @@
 """Safety and population checks using metadata only; no model execution."""
 import copy
 import csv
-import json
-from pathlib import Path
 import unittest
 
 from uavdamage.experiments.rtmdet import prepare_uav_rtmdet_five_orthomosaics as prep

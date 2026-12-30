@@ -2,7 +2,10 @@
 """Offline input audit; no training, pretrained download or efficacy inference."""
 import os
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.classification import uav_mobilenet_classifier as rt
+
+logger = get_logger(__name__)
 
 
 def main():
@@ -82,7 +85,7 @@ def main():
         "assistant_visual_review": "PENDING",
     }
     rt.write_json(rt.OUT / "input_audit.json", audit)
-    print(f"PASS: {len(rows)} images, {transformations} reflections and {flip_draws} flip decisions.")
+    logger.info(f"PASS: {len(rows)} images, {transformations} reflections and {flip_draws} flip decisions.")
 
 
 if __name__ == "__main__":

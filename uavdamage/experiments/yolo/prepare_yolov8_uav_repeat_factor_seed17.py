@@ -9,6 +9,7 @@ import importlib.metadata
 from itertools import chain
 from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
@@ -16,6 +17,8 @@ from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import (
     CLASSES, VERSION, build_index_loader, build_schedule, planned_budget,
     require, sequence_hash, summarize_schedule, validate_preparation_config,
 )
+
+logger = get_logger(__name__)
 
 CONFIG = ROOT / 'configs/yolov8_uav_orthomosaic_repeat_factor_seed17.json'
 
@@ -209,7 +212,7 @@ def main():
                        'Reduced repetition variance is not a demonstrated cause of better predictions.',
                        'One seed, five development sources, three from Ian; Idalia destroyed support is one.'],
         'source_hashes': {p.relative_to(ROOT).as_posix(): qa.sha256_file(p) for p in source_paths}})
-    print(json.dumps({'status': 'PASS_WITH_RUNTIME_LIMITATIONS',
+    logger.info(json.dumps({'status': 'PASS_WITH_RUNTIME_LIMITATIONS',
                       'folds': [{'fold': f['fold_id'],
                                  'previous_unique_fraction': f['schedule']['previous_replacement_mean_unique_fraction_per_budget_epoch'],
                                  'new_unique_fraction': f['schedule']['mean_unique_fraction_per_budget_epoch'],

@@ -11,7 +11,6 @@ from rasterio.enums import ColorInterp
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
 
-from uavdamage.data.build_yolov8_uav_master_manifest import render_crop
 from uavdamage.data.build_yolov8_uav_phase10_variants import (
     Bounds,
     expanded_bounds,

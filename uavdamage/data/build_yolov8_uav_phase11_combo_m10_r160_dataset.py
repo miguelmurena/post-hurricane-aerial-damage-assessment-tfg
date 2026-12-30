@@ -14,9 +14,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.data import build_yolov8_uav_phase11_combo_dataset as combo
 from uavdamage.data import materialize_yolov8_uav_evaluation_targets as targets
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p06_combo_m10_r160.json"
@@ -99,7 +102,7 @@ def main() -> None:
 
     if args.stage == "validate":
         rows, _master_rows, _summary = combo.p10.validate_frozen_inputs(phase10)
-        print(
+        logger.info(
             json.dumps(
                 {
                     "status": "PASS",
@@ -132,8 +135,8 @@ def main() -> None:
         )
         target_summary = materialize_targets(args.config, config)
 
-    print("M10_R160_DATASET_HANDOFF_BEGIN")
-    print(
+    logger.info("M10_R160_DATASET_HANDOFF_BEGIN")
+    logger.info(
         json.dumps(
             {
                 "status": "PASS",
@@ -154,7 +157,7 @@ def main() -> None:
             sort_keys=True,
         )
     )
-    print("M10_R160_DATASET_HANDOFF_END")
+    logger.info("M10_R160_DATASET_HANDOFF_END")
 
 
 if __name__ == "__main__":

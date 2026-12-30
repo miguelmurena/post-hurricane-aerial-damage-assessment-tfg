@@ -7,13 +7,13 @@ import argparse
 import hashlib
 import json
 import math
-from collections import defaultdict
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11.prepare_yolov8_uav_phase11_registry import (
     Bounds,
@@ -31,6 +31,8 @@ from uavdamage.experiments.yolo.phase11.prepare_yolov8_uav_phase11_registry impo
     write_csv,
     write_json,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_parameter_proposals.json"
@@ -377,7 +379,7 @@ def _audit_training_samples(rows, dataset_root, master_rows, blur_radii, attenua
             }
         )
         if index % 500 == 0:
-            print(f"audited {index}/{len(rows)} TRAIN samples", flush=True)
+            logger.info(f"audited {index}/{len(rows)} TRAIN samples", extra={"flush": True})
     return audited
 
 
@@ -724,7 +726,7 @@ def run(config_path: Path) -> dict[str, Any]:
     write_json(project_path(config["artifacts"]["sanitized_json"]), output)
     write_csv(project_path(config["artifacts"]["sanitized_group_csv"]), groups)
     write_csv(project_path(config["artifacts"]["local_sample_csv"]), audited)
-    print(
+    logger.info(
         json.dumps(
             {
                 "status": output["status"],
@@ -733,7 +735,7 @@ def run(config_path: Path) -> dict[str, Any]:
                 "recommended_attenuation": audit_summary["UAV-P09"]["attenuation"]["recommended_exterior_multiplier"],
             }
         ),
-        flush=True,
+        extra={"flush": True},
     )
     return output
 

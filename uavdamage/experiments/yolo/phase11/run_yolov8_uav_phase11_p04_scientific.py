@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
@@ -22,6 +23,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
     building_mask_from_yolo_label,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -570,14 +573,14 @@ def main() -> None:
             "laura_references": 0,
             "laura_source_reads": 0,
         }
-        print("P04_SCIENTIFIC_PREFLIGHT_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("P04_SCIENTIFIC_PREFLIGHT_END")
+        logger.info("P04_SCIENTIFIC_PREFLIGHT_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("P04_SCIENTIFIC_PREFLIGHT_END")
         return
     result = run_scientific(candidate)
-    print("P04_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("P04_SCIENTIFIC_HANDOFF_END")
+    logger.info("P04_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("P04_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -592,7 +595,7 @@ if __name__ == "__main__":
             "rerun_authorized": False,
             "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
         }
-        print("P04_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("P04_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("P04_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("P04_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

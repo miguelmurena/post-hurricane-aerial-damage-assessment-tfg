@@ -9,14 +9,16 @@ from __future__ import annotations
 import json
 import statistics
 from collections import Counter
-from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
 from uavdamage.reporting.analyze_yolov8_uav_resampling_errors import (
     paired_category, selected_prediction, severity_state, summarize,
 )
+
+logger = get_logger(__name__)
 
 RUN = ROOT / 'outputs/local_context/yolov8_uav_orthomosaic_flips_seed17'
 OUT = ROOT / 'outputs/local_context/yolov8_uav_orthomosaic_flips_error_review'
@@ -349,7 +351,7 @@ def main():
         'registered_screen': 'FAIL_REGISTERED_CRITERIA',
     }
     write_json(OUT / 'summary.json', result)
-    print(json.dumps({'all': total, 'severe': result['severe'], 'sheets': sheets}, indent=2))
+    logger.info(json.dumps({'all': total, 'severe': result['severe'], 'sheets': sheets}, indent=2))
 
 
 if __name__ == '__main__':

@@ -18,7 +18,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_orthomosaic_looo.json"
@@ -691,11 +694,11 @@ def build_and_audit(
 def main() -> int:
     args = parse_args()
     report = build_and_audit(args.config)
-    print(f"Protocol: {report['protocol_id']}")
-    print(f"Status: {report['status']}")
-    print(f"Samples: {report['sample_count']}")
-    print(f"Folds: {report['fold_count']}")
-    print("Training authorized: no")
+    logger.info(f"Protocol: {report['protocol_id']}")
+    logger.info(f"Status: {report['status']}")
+    logger.info(f"Samples: {report['sample_count']}")
+    logger.info(f"Folds: {report['fold_count']}")
+    logger.info("Training authorized: no")
     if args.require_pass and not report["split_integrity_pass"]:
         return 2
     return 0

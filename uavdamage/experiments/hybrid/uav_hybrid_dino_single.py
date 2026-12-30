@@ -17,8 +17,11 @@ import subprocess
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 OUT = ROOT / "outputs/local_context/uav_hybrid_finetune_seed17"
 STATE = OUT.parent / "yolov8_uav_phase11_individual_candidate_state.json"
@@ -150,10 +153,10 @@ def apply():
     record(
         f"Owner scope changed: finish {KEPT} at epoch30; cancel the other four DINO folds. Original recipe/config unchanged. Existing directory guards prevent later model loading. Expect a controlled DETENIDO at the next-fold boundary. See {folder.name}/amendment.json."
     )
-    print(
+    logger.info(
         "APPLIED: DINO continues on Kennedy through epoch 30. The other four training runs are blocked. "
         "The current run will not restart or stop.",
-        flush=True,
+        extra={"flush": True},
     )
     return amendment
 
@@ -287,7 +290,7 @@ def review():
         "single_dino_scope_20261007/resultado_es.md. Original DETENIDO was the controlled next-fold "
         "guard. Scope complete, decision PENDING; review results, no remaining scientific stage."
     )
-    print("COMPLETE: one 30-epoch DINO run. Four others cancelled. Report: " + str(folder / "resultado_es.md"), flush=True)
+    logger.info("COMPLETE: one 30-epoch DINO run. Four others cancelled. Report: " + str(folder / "resultado_es.md"), extra={"flush": True})
 
 
 def watch():

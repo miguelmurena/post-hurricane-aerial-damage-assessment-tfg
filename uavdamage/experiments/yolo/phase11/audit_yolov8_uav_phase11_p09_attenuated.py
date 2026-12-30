@@ -15,6 +15,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import attenuated_exterior
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import building_mask_from_yolo_label
@@ -22,6 +23,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import
     VARIANT_ID,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p09_attenuated.json"
@@ -374,7 +377,7 @@ def main() -> None:
     write_csv(project_path(config["audit"]["local_sample_audit"]), records)
     make_visual(visual_rows, visuals, project_path(config["audit"]["local_visual"]))
     write_json(project_path(config["audit"]["sanitized_report"]), report)
-    print(f"PASS: {project_path(config['audit']['sanitized_report'])}")
+    logger.info(f"PASS: {project_path(config['audit']['sanitized_report'])}")
 
 
 if __name__ == "__main__":

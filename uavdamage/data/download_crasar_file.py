@@ -5,6 +5,10 @@ from pathlib import Path
 
 from huggingface_hub import hf_hub_download
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 REPO_ID = "CRASAR/CRASAR-U-DROIDs"
 REPO_TYPE = "dataset"
@@ -40,9 +44,9 @@ def main():
 
     args = parser.parse_args()
 
-    print("Downloading approved CRASAR files")
-    print("---------------------------------")
-    print(f"Revision: {args.revision}")
+    logger.info("Downloading approved CRASAR files")
+    logger.info("---------------------------------")
+    logger.info(f"Revision: {args.revision}")
     for repo_file in args.repo_file:
         output_path = Path(
             hf_hub_download(
@@ -53,9 +57,9 @@ def main():
                 local_dir=args.output_dir,
             )
         )
-        print(f"Repo file: {repo_file}")
-        print(f"Local path: {output_path}")
-        print(f"Size bytes: {output_path.stat().st_size}")
+        logger.info(f"Repo file: {repo_file}")
+        logger.info(f"Local path: {output_path}")
+        logger.info(f"Size bytes: {output_path.stat().st_size}")
 
 
 if __name__ == "__main__":

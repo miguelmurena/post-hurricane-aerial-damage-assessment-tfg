@@ -9,7 +9,10 @@ import os
 import zipfile
 from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 
 CANDIDATE_ID = "Y8-UAV-COMBO-M10-R160"
@@ -85,9 +88,9 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     result = collect(parse_args().output)
-    print("M10_R160_RETURN_PACKAGE_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("M10_R160_RETURN_PACKAGE_END")
+    logger.info("M10_R160_RETURN_PACKAGE_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("M10_R160_RETURN_PACKAGE_END")
 
 
 if __name__ == "__main__":

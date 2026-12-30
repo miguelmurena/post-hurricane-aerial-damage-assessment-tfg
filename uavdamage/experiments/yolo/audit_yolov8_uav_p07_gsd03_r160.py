@@ -26,11 +26,14 @@ import rasterio
 from PIL import Image, ImageDraw, ImageFont
 from rasterio.enums import Resampling
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.data.build_yolov8_uav_dataset import output_geometry, render_validity
 from uavdamage.data.build_yolov8_uav_master_manifest import Bounds, render_crop
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_p07_gsd03_r160_audit.json"
@@ -614,7 +617,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     report = run(args.config.resolve(), args.data_root.resolve())
-    print(
+    logger.info(
         json.dumps(
             {
                 "audit_id": report["audit_id"],

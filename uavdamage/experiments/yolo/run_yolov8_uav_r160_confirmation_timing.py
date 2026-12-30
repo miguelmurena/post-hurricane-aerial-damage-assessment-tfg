@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import copy
 import csv
 import hashlib
 import json
@@ -12,12 +11,15 @@ import subprocess
 from pathlib import Path
 from typing import Any, Mapping
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
     build_run_config,
     load_preparation_config,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -399,7 +401,7 @@ def main() -> None:
     authorization = load_authorization(config_path)
     if args.stage == "validate":
         validated = validate_only(authorization)
-        print(
+        logger.info(
             json.dumps(
                 {
                     "status": "PASS_AUTHORIZED_NOT_STARTED",
@@ -423,9 +425,9 @@ def main() -> None:
         )
         return
     result = run_timing(config_path, authorization)
-    print("R160_CONFIRMATION_TIMING_HANDOFF_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("R160_CONFIRMATION_TIMING_HANDOFF_END")
+    logger.info("R160_CONFIRMATION_TIMING_HANDOFF_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("R160_CONFIRMATION_TIMING_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -456,7 +458,7 @@ if __name__ == "__main__":
                 )
         except Exception:
             pass
-        print("R160_CONFIRMATION_TIMING_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("R160_CONFIRMATION_TIMING_FAILURE_HANDOFF_END")
+        logger.error("R160_CONFIRMATION_TIMING_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("R160_CONFIRMATION_TIMING_FAILURE_HANDOFF_END")
         raise

@@ -12,6 +12,7 @@ import torch
 import yaml
 from ultralytics.cfg import get_cfg
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
     flip_parameters,
@@ -20,6 +21,8 @@ from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations im
     validate_profile,
 )
 from uavdamage.validity.yolov8_uav_validity import ValidityYOLODataset
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_advisor_augmentations.json"
@@ -198,7 +201,7 @@ def main() -> None:
     output = project_path(config["audit"]["sanitized_loader_report"])
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"PASS: {output}")
+    logger.info(f"PASS: {output}")
 
 
 if __name__ == "__main__":

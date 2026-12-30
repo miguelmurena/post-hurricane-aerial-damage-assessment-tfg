@@ -17,6 +17,7 @@ import yaml
 from PIL import __version__ as PILLOW_VERSION
 from ultralytics.cfg import get_cfg
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import attenuated_exterior
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
@@ -25,6 +26,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
 )
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import VARIANT_ID, validate_profile
 from uavdamage.validity.yolov8_uav_validity import ValidityYOLODataset
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p09_attenuated.json"
@@ -308,7 +311,7 @@ def main() -> None:
     output = project_path(config["audit"]["sanitized_loader_report"])
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"PASS: {output}")
+    logger.info(f"PASS: {output}")
 
 
 if __name__ == "__main__":

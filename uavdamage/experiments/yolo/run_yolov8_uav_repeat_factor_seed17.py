@@ -2,6 +2,7 @@
 """Preflight and execute exactly five authorized RFS runs, without downloads."""
 from __future__ import annotations
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 import argparse
@@ -15,6 +16,8 @@ import shutil
 import subprocess
 import time
 from types import SimpleNamespace
+
+logger = get_logger(__name__)
 
 # Set before importing Ultralytics, which otherwise checks connectivity on import.
 os.environ["YOLO_OFFLINE"] = "true"
@@ -166,7 +169,7 @@ def preflight(config):
     schedules, results = {}, []
     for fold, previous in zip(prep["folds"], audit["folds"], strict=True):
         fid = fold["fold_id"]
-        print(f"Checking data, control and loader: {fid}", flush=True)
+        logger.info(f"Checking data, control and loader: {fid}", extra={"flush": True})
         require(fid == previous["fold_id"], "Fold order changed")
         manifest = ROOT / fold["materialized_manifest"]
         rows = qa.read_csv(manifest)
@@ -443,7 +446,7 @@ def execute(config, prep, audit, schedules, input_audit):
             output = ROOT / resolved["output_root"]
             output.mkdir(parents=True, exist_ok=True)
             action = next_run_action(state["runs"][fid], (output / "training_complete.json").is_file())
-            print(f"\n[{index}/5] {fold['held_out_source']} — {action}", flush=True)
+            logger.info(f"\n[{index}/5] {fold['held_out_source']} — {action}", extra={"flush": True})
             if action == "TRAIN":
                 state["runs"][fid] = "TRAINING"
                 state["authorization_consumed"] = True
@@ -484,7 +487,7 @@ def execute(config, prep, audit, schedules, input_audit):
         state.pop("error", None)
         write_json(STATE, state)
         synchronize_local_state(state)
-        print(f"\nCOMPLETE: five training runs and five evaluations.\nReport: {OUTPUT / 'resultado_es.md'}", flush=True)
+        logger.info(f"\nCOMPLETE: five training runs and five evaluations.\nReport: {OUTPUT / 'resultado_es.md'}", extra={"flush": True})
     except BaseException as exc:
         state.update(status="STOPPED", stopped_at=legacy.now_utc(), active_fold=active,
                      error=f"{type(exc).__name__}: {exc}")
@@ -505,7 +508,7 @@ def main():
             raise SystemExit("This experiment is already running in another terminal.")
         config = read_json(CONFIG)
         prep, audit, schedules, checked = preflight(config)
-        print("PASS: checks complete. No training during preflight.", flush=True)
+        logger.info("PASS: checks complete. No training during preflight.", extra={"flush": True})
         if args.execute:
             execute(config, prep, audit, schedules, checked)
 

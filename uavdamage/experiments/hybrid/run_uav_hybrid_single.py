@@ -8,8 +8,11 @@ from contextlib import contextmanager
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_single as experiment
+
+logger = get_logger(__name__)
 
 
 def now():
@@ -87,8 +90,8 @@ def record_launch(c, action):
                        "from saved YOLO proposals. A single linear layer will be trained for "
                        "30 epochs with seed 17. Evaluation covers the same 988 buildings, including misses. "
                        "Runtime is unknown. The encoder stays frozen and the other classifier will not run.")
-    print(description + "\nThis command starts directly without further confirmation.\n"
-          "No downloads, installations or image uploads. Hurricane Laura remains isolated.", flush=True)
+    logger.info(description + "\nThis command starts directly without further confirmation.\n"
+          "No downloads, installations or image uploads. Hurricane Laura remains isolated.", extra={"flush": True})
     experiment.require(not (experiment.OUT / f"consent_{action}.json").exists(),
                        "An existing launch record will be kept for review before any retry.")
     experiment.write_json(experiment.OUT / f"consent_{action}.json", {
@@ -160,12 +163,12 @@ def authorize_reviewed_retry(c):
     """A reviewed named command preserves failed evidence; no typed confirmation."""
     state, review = reviewed_retry_check(c)
     policy = command_launch_policy(c, state)
-    print("The second attempt ran YOLO but lost the paths. It saved no masks and did not train.\n"
+    logger.info("The second attempt ran YOLO but lost the paths. It saved no masks and did not train.\n"
           "The input fix was tested on synthetic images using full paths and batches of 16.\n"
           "Both attempts will be preserved. The failure will be archived without deleting files.\n"
           "This command starts one new attempt with the same local YOLO and the same 3,242 crops.\n"
           "No YOLO training, downloads, installation, other models or Laura access.\n"
-          "The reviewed attempt starts directly without further confirmation.", flush=True)
+          "The reviewed attempt starts directly without further confirmation.", extra={"flush": True})
     # Recheck reviewed evidence immediately before any mutation.
     state, review = reviewed_retry_check(c)
     archive = experiment.OUT / "failed_attempts/segment_source_path_failure_20261006"
@@ -273,7 +276,7 @@ def main(argv=None):
             if (experiment.OUT / "segmentation/complete.json").exists():
                 experiment.verify_segmentation(experiment_config, fold, targets)
             report = experiment.comparison(experiment_config, fold, targets)
-            print(f"OFFLINE REVIEW: no model run. Report: {report}")
+            logger.info(f"OFFLINE REVIEW: no model run. Report: {report}")
             return
         action = "segment" if args.action == "retry-segment" else args.action
         folder = experiment.OUT / ("segmentation" if action == "segment" else action)
@@ -281,7 +284,7 @@ def main(argv=None):
             experiment.verify_segmentation(experiment_config, fold, targets)
             if action != "segment":
                 experiment.verify_classifier(experiment_config, action, fold, targets)
-            print("VERIFIED COMPLETE. This stage will not repeat.")
+            logger.info("VERIFIED COMPLETE. This stage will not repeat.")
             return
         associations = None
         if action in experiment.MODELS:
@@ -310,7 +313,7 @@ def main(argv=None):
                 raise
             finally:
                 sys.stdout, sys.stderr = previous
-        print(f"COMPLETE: {args.action}. Report: {report}\nReview the result before running another stage.")
+        logger.info(f"COMPLETE: {args.action}. Report: {report}\nReview the result before running another stage.")
 
 
 if __name__ == "__main__":
@@ -318,5 +321,5 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        print(f"STOPPED: {exc}\nKeep the files. Do not repeat or resume a partial stage without review.", file=sys.stderr)
+        logger.error(f"STOPPED: {exc}\nKeep the files. Do not repeat or resume a partial stage without review.", extra={"stderr": True})
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

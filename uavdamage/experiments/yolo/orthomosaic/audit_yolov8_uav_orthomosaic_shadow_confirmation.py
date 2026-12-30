@@ -1,9 +1,12 @@
 """Audit the frozen soft-shadow profile on development inputs without a model."""
 from __future__ import annotations
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.yolo.orthomosaic.shadow_audit import audit_profile
 
 from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_shadow_confirmation_runtime as rt
+
+logger = get_logger(__name__)
 
 
 def audit_seed(seed):
@@ -22,7 +25,7 @@ def audit_seed(seed):
     out = rt.OUTPUT / f"visual_preparation_seed{seed}"
     result = {"seed": seed, **audit_profile(rt, config, out, FrozenA05ShadowTransform, a05_parameters)}
     checked, draws = result["transform_checks"], result["parameter_draws_checked"]
-    print(f"PASS seed{seed}: {checked} renders; {draws} draws; no model or training.", flush=True)
+    logger.info(f"PASS seed{seed}: {checked} renders; {draws} draws; no model or training.", extra={"flush": True})
     return result
 
 

@@ -8,9 +8,12 @@ import sys
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_finetune as experiment
 from uavdamage.experiments.hybrid.run_uav_hybrid_single import offline_execution
+
+logger = get_logger(__name__)
 
 STAGES = ("segment", "mobilenet", "dinov3")
 
@@ -141,7 +144,7 @@ def execute_action(c, action, folds, targets, *, batch=False):
         if (experiment.OUT / "segmentation_complete.json").exists():
             experiment.verify_all_caches(c, folds, targets)
         report = experiment.comparison(c, folds, targets)
-        print(f"OFFLINE REVIEW: no model run. Completed stages will not repeat. Report: {report}", flush=True)
+        logger.info(f"OFFLINE REVIEW: no model run. Completed stages will not repeat. Report: {report}", extra={"flush": True})
         return report
     preflight_action(c, action, folds, targets)
     authorization = batch_gate(c) if batch else None
@@ -160,9 +163,9 @@ def execute_action(c, action, folds, targets, *, batch=False):
             "assistant_execution": False,
         },
     )
-    print(
+    logger.info(
         f"Direct start: {action}. Sources: {len(folds)}. All classifier layers are fine-tuned for 30 epochs per source, seed 17. No YOLO training, download, installation or Laura access.",
-        flush=True,
+        extra={"flush": True},
     )
     logs = experiment.OUT / "logs"
     logs.mkdir(exist_ok=True)
@@ -188,12 +191,12 @@ def execute_action(c, action, folds, targets, *, batch=False):
             raise
         finally:
             sys.stdout, sys.stderr = previous
-    print(f"COMPLETE: {action}. Report: {report}", flush=True)
-    print(
+    logger.info(f"COMPLETE: {action}. Report: {report}", extra={"flush": True})
+    logger.info(
         "Continuing the batch after verifying saved results."
         if batch
         else "Review the result before starting another stage.",
-        flush=True,
+        extra={"flush": True},
     )
     return report
 
@@ -257,7 +260,7 @@ def execute_all(c, folds, targets):
     pending = [stage for stage in STAGES if not complete_action(c, stage, folds)]
     if not pending:
         report = execute_action(c, "verify", folds, targets)
-        print(f"BATCH ALREADY COMPLETE: offline review only. Report: {report}", flush=True)
+        logger.info(f"BATCH ALREADY COMPLETE: offline review only. Report: {report}", extra={"flush": True})
         return
     experiment.require(
         not (experiment.OUT / "launch_all.json").exists(),
@@ -297,9 +300,9 @@ def execute_all(c, folds, targets):
         sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
         try:
             batch_progress("RUNNING", stages=list(STAGES))
-            print(
+            logger.info(
                 "OVERNIGHT BATCH: masks → full MobileNet → full DINOv3. No prompts. Stops on any error.",
-                flush=True,
+                extra={"flush": True},
             )
             for stage in pending:
                 experiment.registration_check(c)
@@ -330,9 +333,9 @@ def execute_all(c, folds, targets):
                 },
             )
             batch_progress("COMPLETED", wall_seconds=elapsed)
-            print(
+            logger.info(
                 f"COMPLETE: all. All three stages finished. Report: {experiment.OUT / 'resultado_es.md'}",
-                flush=True,
+                extra={"flush": True},
             )
         except BaseException as exc:
             log.write(f"\nBATCH STOPPED: {type(exc).__name__}: {exc}\n")
@@ -366,4 +369,4 @@ if __name__=="__main__":
     signal.signal(signal.SIGTERM,lambda signum,frame:(_ for _ in ()).throw(KeyboardInterrupt("Interrupted. Keep the files.")))
     try:main()
     except (Exception,KeyboardInterrupt) as exc:
-        print(f"STOPPED: {exc}\nKeep the files. Do not repeat a partial stage without review.",file=sys.stderr);sys.exit(1)
+        logger.error(f"STOPPED: {exc}\nKeep the files. Do not repeat a partial stage without review.", extra={"stderr": True});sys.exit(1)

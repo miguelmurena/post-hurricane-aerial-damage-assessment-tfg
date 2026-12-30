@@ -12,7 +12,10 @@ import subprocess
 import sys
 from unittest.mock import patch
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 OUT = ROOT / "outputs/local_context/uav_rtmdet_five_orthomosaics_seed17"
 STATE = ROOT / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json"
@@ -193,7 +196,7 @@ def main():
         output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     except (RuntimeError, ImportError, KeyError, OSError, ValueError) as exc:
         parser.exit(1, f"STOPPED: {exc}\n")
-    print(f"CPU components verified: {len(result['checks'])} synthetic checks. No weights or UAV training.")
+    logger.info(f"CPU components verified: {len(result['checks'])} synthetic checks. No weights or UAV training.")
 
 
 if __name__ == "__main__":

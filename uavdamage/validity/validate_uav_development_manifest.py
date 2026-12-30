@@ -19,6 +19,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 DATASET_NAME = "crasar_uas_preprocessing_dev_v1"
 ALLOWED_LABELS = {
@@ -758,9 +762,9 @@ def main() -> int:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered + "\n", encoding="utf-8")
     if not args.quiet:
-        print(rendered)
+        logger.info(rendered)
     else:
-        print(
+        logger.info(
             f"Validation status: {report['status']} "
             f"({report['summary']['checks_passed']}/"
             f"{report['summary']['checks_total']} checks passed)"

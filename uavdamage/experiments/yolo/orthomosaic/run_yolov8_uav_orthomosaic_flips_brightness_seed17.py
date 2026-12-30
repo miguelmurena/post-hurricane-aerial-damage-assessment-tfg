@@ -3,9 +3,18 @@
 import sys
 
 from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import (
-    BRIGHTNESS as PILOT, ROOT, PilotCommand, update_candidate_permissions,
-    HARD_LIMIT_SECONDS, STOP_RESERVE_SECONDS, TERMINATION_GRACE_SECONDS,
-    BlockWindowEnd, Deadline, next_run_action, supervise, write_json,
+    BRIGHTNESS as PILOT,
+    ROOT,
+    PilotCommand,
+    update_candidate_permissions,
+    HARD_LIMIT_SECONDS as HARD_LIMIT_SECONDS,
+    STOP_RESERVE_SECONDS as STOP_RESERVE_SECONDS,
+    TERMINATION_GRACE_SECONDS as TERMINATION_GRACE_SECONDS,
+    BlockWindowEnd as BlockWindowEnd,
+    Deadline as Deadline,
+    next_run_action as next_run_action,
+    supervise as supervise,
+    write_json as write_json,
 )
 
 OUTPUT = PILOT.output

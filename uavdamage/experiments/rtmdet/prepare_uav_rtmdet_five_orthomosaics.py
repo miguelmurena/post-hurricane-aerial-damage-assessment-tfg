@@ -8,11 +8,13 @@ import hashlib
 import importlib.metadata
 import json
 import math
-from pathlib import Path
 import platform
 import subprocess
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 CONFIG = "configs/uav_rtmdet_five_orthomosaics_seed17.json"
 STATE = "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json"
@@ -258,10 +260,10 @@ def main():
         result = prepare(ROOT, read_json(ROOT / CONFIG), verify=args.action == "verify")
     except (RuntimeError, KeyError, OSError, ValueError) as exc:
         parser.exit(1, f"STOPPED: {exc}\n")
-    print(
+    logger.info(
         f"Setup verified: 5 orthomosaics, 3,242 buildings. Overall YOLO macro F1 {result['reference']['macro_f1']:.5f}."
     )
-    print("Pending authorization for the isolated environment. No model was installed or run.")
+    logger.info("Pending authorization for the isolated environment. No model was installed or run.")
 
 
 if __name__ == "__main__":

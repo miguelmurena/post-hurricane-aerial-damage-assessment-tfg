@@ -9,9 +9,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation.advisor_experiment import (
-    ScientificRun, require, project_path, sha256_file, write_json, active_branch,
+    ScientificRun as ScientificRun, require, project_path, sha256_file, write_json, active_branch,
     artifact_paths, compare_to_r160, summary_for_comparison,
     validate_inputs,
 )
@@ -21,6 +22,8 @@ from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations im
     PROTOCOL_VERSION,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -567,18 +570,18 @@ def main() -> None:
             "next_gate": "RUN_EXACTLY_ONCE_GAUSSIAN_SCIENTIFIC_SEED17_WITH_STAGE_ALL_AND_RETURN_HANDOFF",
         }
         mark_preflight_ready(config_path, config, result)
-        print("ADVISOR_GAUSSIAN_SCIENTIFIC_PREFLIGHT_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("ADVISOR_GAUSSIAN_SCIENTIFIC_PREFLIGHT_END")
+        logger.info("ADVISOR_GAUSSIAN_SCIENTIFIC_PREFLIGHT_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("ADVISOR_GAUSSIAN_SCIENTIFIC_PREFLIGHT_END")
         return
     try:
         result = run_scientific(config_path, config)
     except Exception as exc:
         mark_failed(config_path, exc)
         raise
-    print("ADVISOR_GAUSSIAN_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("ADVISOR_GAUSSIAN_SCIENTIFIC_HANDOFF_END")
+    logger.info("ADVISOR_GAUSSIAN_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("ADVISOR_GAUSSIAN_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -593,7 +596,7 @@ if __name__ == "__main__":
             "rerun_authorized": False,
             "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
         }
-        print("ADVISOR_GAUSSIAN_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("ADVISOR_GAUSSIAN_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("ADVISOR_GAUSSIAN_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("ADVISOR_GAUSSIAN_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

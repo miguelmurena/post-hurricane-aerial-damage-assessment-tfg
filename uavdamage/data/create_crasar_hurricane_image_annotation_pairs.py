@@ -4,6 +4,10 @@ import argparse
 import csv
 from pathlib import Path
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 def read_csv(path):
     with path.open(newline="", encoding="utf-8") as f:
@@ -20,7 +24,8 @@ def expected_bda_annotation_path(imagery_path):
     imagery_index = parts.index("imagery")
     parts[imagery_index] = "annotations"
 
-    source = parts[imagery_index + 1]
+    # Preserve the IndexError for paths missing a source after imagery.
+    _source = parts[imagery_index + 1]
 
     # Insert building_damage_assessment after source.
     parts.insert(imagery_index + 2, "building_damage_assessment")
@@ -108,21 +113,21 @@ def main():
     total = len(paired_rows)
     matched = sum(1 for r in paired_rows if r["has_bda_annotation"])
 
-    print("CRASAR hurricane image-annotation pairing")
-    print("----------------------------------------")
-    print(f"Imagery files: {total}")
-    print(f"Files with expected BDA annotation: {matched}")
-    print(f"Files without expected BDA annotation: {total - matched}")
-    print(f"Saved pairs CSV to: {args.output_csv}")
-    print()
-    print("Smallest matched pairs:")
+    logger.info("CRASAR hurricane image-annotation pairing")
+    logger.info("----------------------------------------")
+    logger.info(f"Imagery files: {total}")
+    logger.info(f"Files with expected BDA annotation: {matched}")
+    logger.info(f"Files without expected BDA annotation: {total - matched}")
+    logger.info(f"Saved pairs CSV to: {args.output_csv}")
+    logger.info("")
+    logger.info("Smallest matched pairs:")
     shown = 0
 
     for row in paired_rows:
         if not row["has_bda_annotation"]:
             continue
 
-        print(
+        logger.info(
             f"{row['size_human']:>10} | {row['source']:<9} | "
             f"{row['matched_hurricanes']:<18} | {row['imagery_path']}"
         )

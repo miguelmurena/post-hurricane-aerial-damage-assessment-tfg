@@ -4,19 +4,20 @@ from __future__ import annotations
 from contextlib import contextmanager
 from copy import deepcopy
 import math
-import platform
 import shutil
 import time
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_single as hybrid
 from uavdamage.experiments.classification import uav_mobilenet_classifier as classifier
+
+logger = get_logger(__name__)
 
 ROOT = hybrid.ROOT
 CONFIG = ROOT / "configs/uav_hybrid_finetune_seed17.json"
@@ -196,7 +197,7 @@ def prepare(c):
             "folds": population,
         },
     )
-    print(
+    logger.info(
         f"READY: {len(folds)} sources, {2 * len(folds)} full 30-epoch training runs. No training or inference during setup."
     )
     return audit
@@ -217,7 +218,7 @@ def segment(c, folds, targets, update):
         fid = f["info"]["fold_id"]
         if (cache_root(c, f) / "segmentation/complete.json").exists():
             verify_cache(c, f, targets)
-            print(f"{fid}: completed masks verified. YOLO will not repeat.", flush=True)
+            logger.info(f"{fid}: completed masks verified. YOLO will not repeat.", extra={"flush": True})
             continue
         with cache_context(c, f) as fc:
             hybrid.segment(
@@ -382,9 +383,9 @@ def train_epochs(c, model, model_id, train, validation, folder, evaluate, guard)
         )
         write_json(folder / "loss_history.json", history)
         scheduler.step()
-        print(
+        logger.info(
             f"{model_id}: epoch {epoch + 1}/{t['epochs']}, full network, TRAIN {total / len(train):.5f}; VALIDATION {val_loss}",
-            flush=True,
+            extra={"flush": True},
         )
     final_backbone = classifier.state_hash(backbone(model, model_id))
     require(final_backbone != initial_backbone, "Backbone did not change")

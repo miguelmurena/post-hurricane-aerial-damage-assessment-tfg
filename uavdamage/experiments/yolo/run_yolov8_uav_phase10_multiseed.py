@@ -9,9 +9,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo import run_yolov8_uav_phase10_screen as screen_runner
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -179,14 +182,14 @@ def run_one(
     if existing_summary.is_file():
         summary = json.loads(existing_summary.read_text(encoding="utf-8"))
         require(summary.get("status") == "COMPLETE", "Existing summary is not complete")
-        print(f"PASS reused complete {experiment} seed {seed}", flush=True)
+        logger.info(f"PASS reused complete {experiment} seed {seed}", extra={"flush": True})
         return summary
 
     training = completed_training(output_root)
     if training is None:
         training = yolo_baseline.run_training(config, output_root, input_audit)
     else:
-        print(f"PASS reused completed training for {experiment} seed {seed}", flush=True)
+        logger.info(f"PASS reused completed training for {experiment} seed {seed}", extra={"flush": True})
     if stage == "train":
         return training
 
@@ -243,7 +246,7 @@ def main() -> None:
     results: list[dict[str, Any]] = []
     for seed in seeds:
         for experiment in experiments:
-            print(f"START paired phase-10 {experiment} seed {seed}", flush=True)
+            logger.info(f"START paired phase-10 {experiment} seed {seed}", extra={"flush": True})
             result = run_one(screen, experiment, seed, args.stage)
             results.append(
                 {
@@ -252,7 +255,7 @@ def main() -> None:
                     "status": result["status"],
                 }
             )
-    print(json.dumps({"status": "PASS", "runs": results}, sort_keys=True))
+    logger.info(json.dumps({"status": "PASS", "runs": results}, sort_keys=True))
 
 
 if __name__ == "__main__":

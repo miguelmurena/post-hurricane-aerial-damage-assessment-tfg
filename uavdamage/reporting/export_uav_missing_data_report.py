@@ -18,11 +18,13 @@ from __future__ import annotations
 import csv
 import json
 import re
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 
 
@@ -566,14 +568,14 @@ def main() -> None:
     update_registry()
     update_readme()
 
-    print("UAV-P01 export complete")
-    print("-----------------------")
-    print(REPORT_PATH.relative_to(ROOT))
-    print(FIGURE_PATH.relative_to(ROOT))
-    print(FINDINGS_PATH.relative_to(ROOT))
-    print(SUMMARY_PATH.relative_to(ROOT))
-    print()
-    print("Final decision: COMPLETE — KEEP")
+    logger.info("UAV-P01 export complete")
+    logger.info("-----------------------")
+    logger.info(REPORT_PATH.relative_to(ROOT))
+    logger.info(FIGURE_PATH.relative_to(ROOT))
+    logger.info(FINDINGS_PATH.relative_to(ROOT))
+    logger.info(SUMMARY_PATH.relative_to(ROOT))
+    logger.info("")
+    logger.info("Final decision: COMPLETE — KEEP")
 
 
 if __name__ == "__main__":

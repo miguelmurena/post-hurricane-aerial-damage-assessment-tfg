@@ -7,9 +7,12 @@ import sys
 import time
 from contextlib import contextmanager
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.classification import run_uav_pretrained_model_screen as infrastructure
 from uavdamage.experiments.classification import uav_pretrained_model_screen as model_screen
 from uavdamage.experiments.classification import uav_pretrained_segmentation as experiment
+
+logger = get_logger(__name__)
 
 shared = model_screen  # Historical module alias.
 
@@ -110,13 +113,13 @@ def main(argv=None):
             experiment.grouped_metrics(yolo_records, experiment_config),
         )
         experiment.save_target_audit(experiment_config, folds, targets, audit)
-        print(f"Offline preparation: {len(targets)} exact masks. YOLO recomputed without new training.")
+        logger.info(f"Offline preparation: {len(targets)} exact masks. YOLO recomputed without new training.")
         return
     experiment.registration_check(experiment_config)
     with execution_workspace(), infrastructure.exclusive_lock():
         if args.action == "compare":
             report = experiment.comparison(experiment_config)
-            print(f"Comparison report: {report}")
+            logger.info(f"Comparison report: {report}")
             return
         infrastructure.vendor_path()
         if args.action == "setup":
@@ -124,7 +127,7 @@ def main(argv=None):
             for model_id in experiment.MODELS:
                 encoder = model_screen.build_encoder(experiment_config, model_id, synthetic=True)
                 maps = experiment.spatial_features(encoder, model_id, __import__("torch").zeros(2, 3, 160, 160))
-                print(f"{model_id}: spatial maps {tuple(maps.shape)}, segmentation: OK")
+                logger.info(f"{model_id}: spatial maps {tuple(maps.shape)}, segmentation: OK")
                 del encoder
             return
         model_id = args.action
@@ -132,7 +135,7 @@ def main(argv=None):
         folder = experiment.OUT / "models" / model_id
         if (folder / "complete.json").exists():
             experiment.verify_candidate(experiment_config, model_id)
-            print("Completed result verified. Training and extraction will not repeat.")
+            logger.info("Completed result verified. Training and extraction will not repeat.")
         else:
             assert_new_launch_allowed(experiment_config, model_id)
             experiment.data_and_targets(experiment_config, assets=True)
@@ -155,7 +158,7 @@ def main(argv=None):
                 finally:
                     sys.stdout, sys.stderr = previous_out, previous_err
         report = experiment.comparison(experiment_config)
-        print(
+        logger.info(
             f"COMPLETE: {model_id}, 5/5 segmentation and damage models, epoch 30.\nReport: {report}\n"
             "Run the next command only after verifying that this one succeeded."
         )
@@ -166,5 +169,5 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        print(f"\nSTOPPED: {exc}\nKeep the files. Review any partial experiment before continuing.", file=sys.stderr)
+        logger.error(f"\nSTOPPED: {exc}\nKeep the files. Review any partial experiment before continuing.", extra={"stderr": True})
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

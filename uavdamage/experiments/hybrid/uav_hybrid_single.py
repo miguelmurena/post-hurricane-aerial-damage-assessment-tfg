@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import importlib
 import importlib.metadata
-import json
 import math
 import os
 import platform
@@ -22,9 +21,12 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.classification import uav_pretrained_segmentation as segmentation
 from uavdamage.experiments.classification import uav_pretrained_model_screen as model_screen
+
+logger = get_logger(__name__)
 
 common = segmentation  # Historical module alias.
 shared = model_screen  # Historical module alias.
@@ -213,8 +215,8 @@ def prepare(c):
             "reference_metrics_sha256": sha256(OUT / "reference_metrics.json"),
         },
     )
-    print(
-        "READY: 2,254 TRAIN / 988 VALIDATION. Local weights verified. No UAV training or inference.", flush=True
+    logger.info(
+        "READY: 2,254 TRAIN / 988 VALIDATION. Local weights verified. No UAV training or inference.", extra={"flush": True}
     )
     return audit
 
@@ -487,7 +489,7 @@ def segment(c, fold, targets, update):
                     crop, _ = predicted_crop(rgb, valid, proposal["mask"])
                     Image.fromarray(crop).save(folder / "visuals" / f"{sid}_classifier_input.png")
         if len(seen) % 100 == 0:
-            print(f"YOLO: {len(seen)}/{len(rows_by_path)} crops", flush=True)
+            logger.info(f"YOLO: {len(seen)}/{len(rows_by_path)} crops", extra={"flush": True})
     require(seen == set(rows_by_path), "Incomplete YOLO inference")
     del model
     # The file loader sorts physical paths; persisted records follow the manifest
@@ -611,7 +613,7 @@ def build_feature_cache(c, model_id, fold, associations, folder):
             if len(pending) == c["training"]["batch_size"]:
                 flush(encoder)
         if len(items) and len(items) % 500 < c["training"]["batch_size"]:
-            print(f"{model_id}: {len(items)} features extracted", flush=True)
+            logger.info(f"{model_id}: {len(items)} features extracted", extra={"flush": True})
     flush(encoder)
     require(vectors, "Empty feature population")
     array = np.concatenate(vectors).astype(np.float32)
@@ -675,7 +677,7 @@ def fit_head(c, x_train, y_train, folder, *, validation=None):
             folder / f"epoch_{epoch + 1:02d}.pt",
         )
         scheduler.step()
-        print(f"Classifier: epoch {epoch + 1}/{t['epochs']}; loss TRAIN {total / len(y):.5f}", flush=True)
+        logger.info(f"Classifier: epoch {epoch + 1}/{t['epochs']}; loss TRAIN {total / len(y):.5f}", extra={"flush": True})
     write_json(folder / "loss_history.json", history)
     return model.eval()
 

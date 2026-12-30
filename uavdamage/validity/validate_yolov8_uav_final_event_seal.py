@@ -18,6 +18,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 DEFAULT_SEAL = Path("configs/yolov8_uav_final_event_seal.json")
 REQUIRED_PROHIBITIONS = {
@@ -207,7 +211,7 @@ def main() -> int:
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8")
-    print(rendered, end="")
+    logger.info(rendered, extra={"end": ''})
     return 0
 
 

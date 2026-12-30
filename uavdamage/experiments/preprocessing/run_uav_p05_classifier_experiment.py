@@ -27,9 +27,12 @@ import numpy as np
 import rasterio
 import torch
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
 from uavdamage.experiments.preprocessing import run_uav_p04_tiebreak_experiment as tie
 from uavdamage.experiments.preprocessing import run_uav_p05_polygon_alignment_experiment as geometry
+
+logger = get_logger(__name__)
 
 
 EXPERIMENT_ID = "UAV-P05-POLYGON-ALIGNMENT-BUFFER"
@@ -215,7 +218,7 @@ def verify_alpha_policy(
                 sample, sources[sample.orthomosaic]
             )
             if index % 100 == 0 or index == len(corrected):
-                print(f"corrected alpha audit: {index}/{len(corrected)}", flush=True)
+                logger.info(f"corrected alpha audit: {index}/{len(corrected)}", extra={"flush": True})
     finally:
         for source in sources.values():
             source.close()
@@ -360,7 +363,7 @@ def run_phase(
         )
         for seed in seeds:
             run_id = f"{variant_id}__{phase}__seed{seed}"
-            print(f"RUN {run_id}", flush=True)
+            logger.info(f"RUN {run_id}", extra={"flush": True})
             run_row, predictions, curves, matrices = base.train_and_evaluate(
                 run_id=run_id,
                 variant=VARIANTS[variant_id],
@@ -389,9 +392,9 @@ def run_phase(
             results["events"].extend(per_event)
             results["event_matrices"].extend(per_event_matrices)
             persist_results(output_dir, results)
-            print(
+            logger.info(
                 f"DONE {run_id} {PRIMARY_METRIC}={run_row[PRIMARY_METRIC]:.4f}",
-                flush=True,
+                extra={"flush": True},
             )
 
 
@@ -1040,7 +1043,7 @@ def _run_training_grid(original_samples, corrected_samples_list, image_cache, co
         paired_30: list[dict[str, Any]] = []
         buffer_30_assessment: dict[str, Any] | None = None
         if ran_confirmation:
-            print("TRAIN-10% GATE PASSED; STARTING TRAIN-30% CONFIRMATION", flush=True)
+            logger.info("TRAIN-10% GATE PASSED; STARTING TRAIN-30% CONFIRMATION", extra={"flush": True})
             run_phase(
                 "train_30pct",
                 (BASELINE_ID, BUFFER_ID),
@@ -1261,8 +1264,8 @@ def main() -> None:
     (args.output_dir / "classifier_summary.json").write_text(
         json.dumps(base.json_ready(summary), indent=2) + "\n", encoding="utf-8"
     )
-    print("UAV-P05 CLASSIFIER COMPLETE", flush=True)
-    print(
+    logger.info("UAV-P05 CLASSIFIER COMPLETE", extra={"flush": True})
+    logger.info(
         json.dumps(
             base.json_ready(
                 {
@@ -1276,7 +1279,7 @@ def main() -> None:
             ),
             indent=2,
         ),
-        flush=True,
+        extra={"flush": True},
     )
 
 

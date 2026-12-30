@@ -1,6 +1,5 @@
 """Paired-seed scope, manual block isolation, reproducibility and corruption safety."""
 import copy
-import json
 import os
 import sys
 import tempfile

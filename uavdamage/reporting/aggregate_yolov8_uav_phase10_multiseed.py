@@ -9,7 +9,10 @@ import statistics
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 
 SEEDS = (17, 29, 43)
@@ -332,7 +335,7 @@ def main() -> None:
     output = args.output if args.output.is_absolute() else ROOT / args.output
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(
+    logger.info(
         json.dumps(
             {
                 "status": result["status"],

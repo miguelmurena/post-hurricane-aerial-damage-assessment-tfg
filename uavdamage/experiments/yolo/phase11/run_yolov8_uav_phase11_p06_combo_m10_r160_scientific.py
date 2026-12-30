@@ -10,9 +10,12 @@ import statistics
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11 import audit_yolov8_uav_phase11_p06_combo_m10_r160 as audit
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -435,8 +438,8 @@ def main() -> None:
     else:
         require(args.seed is not None, "A seed is required: --seed 17, 29 or 43")
         result = run_seed(args.config, config, args.seed, args.stage)
-    print("M10_R160_SCIENTIFIC_HANDOFF_BEGIN")
-    print(
+    logger.info("M10_R160_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(
         json.dumps(
             {
                 "status": result.get("status", "PASS"),
@@ -450,14 +453,14 @@ def main() -> None:
             sort_keys=True,
         )
     )
-    print("M10_R160_SCIENTIFIC_HANDOFF_END")
+    logger.info("M10_R160_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print("M10_R160_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps({"status": "FAIL", "candidate_id": CANDIDATE_ID, "error_type": type(exc).__name__, "error_message": str(exc), "rerun_authorized": False, "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK"}, indent=2))
-        print("M10_R160_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("M10_R160_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps({"status": "FAIL", "candidate_id": CANDIDATE_ID, "error_type": type(exc).__name__, "error_message": str(exc), "rerun_authorized": False, "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK"}, indent=2))
+        logger.error("M10_R160_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

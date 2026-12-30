@@ -44,6 +44,10 @@ from sklearn.metrics import (
 )
 from torch import nn
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 DATASET_NAME = "crasar_uas_preprocessing_dev_v1"
 EVENT_IAN = "Hurricane Ian"
@@ -814,9 +818,9 @@ def build_leakage_manifest(
                 "phash": compute_phash_array(image),
             }
             if index % 50 == 0 or index == len(samples):
-                print(
+                logger.info(
                     f"leakage-audit inputs: {index}/{len(samples)}",
-                    flush=True,
+                    extra={"flush": True},
                 )
     finally:
         for source in sources.values():
@@ -1226,7 +1230,7 @@ def render_variant_images(
     image_paths: dict[str, Path],
     input_size: int,
 ) -> tuple[dict[str, np.ndarray], list[dict[str, Any]]]:
-    print(f"rendering {variant.variant_id} for {len(samples)} samples", flush=True)
+    logger.info(f"rendering {variant.variant_id} for {len(samples)} samples", extra={"flush": True})
     images: dict[str, np.ndarray] = {}
     diagnostic_rows: list[dict[str, Any]] = []
     sources = {
@@ -1241,9 +1245,9 @@ def render_variant_images(
             images[sample.sample_id] = image
             diagnostic_rows.append(diagnostics)
             if index % 100 == 0 or index == len(samples):
-                print(
+                logger.info(
                     f"rendered {variant.variant_id}: {index}/{len(samples)}",
-                    flush=True,
+                    extra={"flush": True},
                 )
     finally:
         for source in sources.values():
@@ -1314,7 +1318,7 @@ def run_grid(
                     run_id = (
                         f"{variant.variant_id}__{subset_name}__{direction}__seed{seed}"
                     )
-                    print(f"RUN {run_id} phase={phase}", flush=True)
+                    logger.info(f"RUN {run_id} phase={phase}", extra={"flush": True})
                     run_row, predictions, curves, matrices = train_and_evaluate(
                         run_id=run_id,
                         variant=variant,
@@ -1332,10 +1336,10 @@ def run_grid(
                     all_curve_rows.extend(curves)
                     all_matrix_rows.extend(matrices)
                     completed_keys.add(key)
-                    print(
+                    logger.info(
                         f"DONE {run_id} macro_f1={run_row['macro_f1']:.4f} "
                         f"seconds={run_row['duration_seconds']:.2f}",
-                        flush=True,
+                        extra={"flush": True},
                     )
         persist_raw_results(
             output_dir,
@@ -2767,7 +2771,7 @@ def _run_smoke_test(initial_seeds, samples, image_paths, config, args):
         SUBSET_FLAGS.update(original_subsets)
         DIRECTIONS.clear()
         DIRECTIONS.update(original_directions)
-    print("SMOKE TEST COMPLETE", flush=True)
+    logger.info("SMOKE TEST COMPLETE", extra={"flush": True})
 
 
 def _select_finalists(all_run_rows, initial_variants, initial_seeds, args):
@@ -2789,10 +2793,10 @@ def _select_finalists(all_run_rows, initial_variants, initial_seeds, args):
         {variant.variant_id: variant for variant in refined_variants}
     )
     finalist_variants = [variant_by_id[variant_id] for variant_id in sorted(finalist_ids)]
-    print(
+    logger.info(
         "PRELIMINARY SELECTION "
         + json.dumps(json_ready(preliminary_selection), sort_keys=True),
-        flush=True,
+        extra={"flush": True},
     )
     return (
         finalist_ids, finalist_variants, initial_aggregate,
@@ -3035,8 +3039,8 @@ def main() -> None:
         json.dumps(json_ready(summary), indent=2) + "\n",
         encoding="utf-8",
     )
-    print("EXPERIMENT COMPLETE", flush=True)
-    print(json.dumps(json_ready(summary["stability"]), indent=2), flush=True)
+    logger.info("EXPERIMENT COMPLETE", extra={"flush": True})
+    logger.info(json.dumps(json_ready(summary["stability"]), indent=2), extra={"flush": True})
 
 
 if __name__ == "__main__":

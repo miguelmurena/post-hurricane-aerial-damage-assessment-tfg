@@ -12,6 +12,10 @@ import sys
 import time
 from unittest.mock import patch
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 # Set these before importing Ultralytics, including direct module invocations.
 os.environ["YOLO_OFFLINE"] = "true"
 os.environ["YOLO_AUTOINSTALL"] = "false"
@@ -184,14 +188,14 @@ def timing(c, model_id):
         authorized_action=None, authorized_model=None, authorized_new_runs=0
     )
     experiment.write_json(experiment.STATE, state)
-    print("Timing complete. Review the projection before authorizing the five training runs.")
+    logger.info("Timing complete. Review the projection before authorizing the five training runs.")
 
 
 def scientific_run(c, model_id):
     folder = experiment.OUT / "models" / model_id
     if (folder / "complete.json").is_file():
         experiment.verify_result(c, model_id)
-        print("Completed result verified. Training and inference will not repeat.")
+        logger.info("Completed result verified. Training and inference will not repeat.")
         return
     gate = experiment.authorization(c, model_id, "run")
     experiment.require(
@@ -244,7 +248,7 @@ def scientific_run(c, model_id):
     except BaseException:
         progress(model_id, "PARTIAL_REQUIRES_REVIEW")
         raise
-    print(
+    logger.info(
         f"COMPLETE: {model_id}. {experiment.comparison(c)}\nReview the result before starting another model or seed."
     )
 
@@ -260,22 +264,22 @@ def main(argv=None):
     if args.action == "prepare":
         with exclusive_lock():
             audit = experiment.prepare(experiment_config)
-        print(
+        logger.info(
             f"READY: 3,242 buildings / 5 folds. Laura: {audit['final_event_asset_reads']} reads. New training runs: 0."
         )
         return
     experiment.registration_check(experiment_config)
     if args.action == "verify":
-        print("Preparation and all fingerprints verified. No model was run.")
+        logger.info("Preparation and all fingerprints verified. No model was run.")
         return
     with exclusive_lock(), offline_execution():
         if args.action == "compare":
-            print(experiment.comparison(experiment_config))
+            logger.info(experiment.comparison(experiment_config))
             return
         experiment.require(args.model is not None, "Specify a model")
         if args.action == "check-weights":
             experiment.authorization(experiment_config, args.model, "check-weights")
-            print(experiment.check_weights(experiment_config, args.model))
+            logger.info(experiment.check_weights(experiment_config, args.model))
         elif args.action == "timing":
             timing(experiment_config, args.model)
         else:
@@ -291,5 +295,5 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        print(f"STOPPED: {exc}", file=sys.stderr)
+        logger.error(f"STOPPED: {exc}", extra={"stderr": True})
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

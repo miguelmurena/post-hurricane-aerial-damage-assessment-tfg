@@ -2,16 +2,18 @@
 """Cached severe crop ranking at equal review budgets. No model imports or inference."""
 from __future__ import annotations
 import argparse
-from collections import Counter
 import json
 import math
 import os
 from pathlib import Path
 import subprocess
 import time
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
+
+logger = get_logger(__name__)
 
 CONFIG=ROOT/'configs/yolov8_uav_matched_workload_seed17_29.json'
 OUT=ROOT/'outputs/local_context/yolov8_uav_matched_workload_seed17_29'
@@ -629,7 +631,7 @@ def main():
         cfg, rows, scores, validation, selection, manifests, folds = preflight()
         if args.check_only:
             save(OUT / 'preflight.json', validation)
-            print('PASS: 20 caches, 3,242 buildings. No new comparisons calculated.')
+            logger.info('PASS: 20 caches, 3,242 buildings. No new comparisons calculated.')
             return
         if (OUT / 'execution_state.json').exists():
             state = qa.read_json(OUT / 'execution_state.json')
@@ -640,7 +642,7 @@ def main():
             )
             for path, digest in state['artifact_hashes'].items():
                 require(qa.sha256_file(OUT / path) == digest, 'Completed artifact changed')
-            print('COMPLETE: existing results intact. Report:', OUT / 'resultado_es.md')
+            logger.info("%s %s", 'COMPLETE: existing results intact. Report:', OUT / 'resultado_es.md')
             return
         save(OUT / 'preflight.json', validation)
         result, decisions = compute(cfg, rows, scores)
@@ -678,9 +680,9 @@ def main():
                 'next_action': 'INDEPENDENT_NUMERICAL_AND_VISUAL_REVIEW; NO_OPERATIONAL_THRESHOLD_CHANGE',
             },
         )
-        print(f'COMPLETE in {time.monotonic() - start:.1f} s. Report: {OUT / "resultado_es.md"}')
+        logger.info(f'COMPLETE in {time.monotonic() - start:.1f} s. Report: {OUT / "resultado_es.md"}')
         for seed in ('17', '29'):
-            print(
+            logger.info("%s %s %s",
                 'PRIMARY',
                 seed,
                 {

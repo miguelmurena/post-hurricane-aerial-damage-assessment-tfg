@@ -18,7 +18,7 @@ import statistics
 import subprocess
 import sys
 import time
-from collections import Counter, defaultdict
+from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Sequence
@@ -27,9 +27,12 @@ import matplotlib
 import numpy as np
 import rasterio
 import torch
-from PIL import Image, ImageDraw
 from rasterio.enums import Resampling
 from torch import nn
+
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -416,7 +419,7 @@ def run_preflight(args: argparse.Namespace) -> None:
     a01.atomic_json(args.output_dir / "preflight.json", payload)
     if payload["status"] != "pass":
         raise RuntimeError(json.dumps(payload, indent=2))
-    print(f"PREFLIGHT PASS: {args.output_dir / 'preflight.json'}", flush=True)
+    logger.info(f"PREFLIGHT PASS: {args.output_dir / 'preflight.json'}", extra={"flush": True})
 
 
 def summarize_geometry_samples(
@@ -587,9 +590,9 @@ def run_audit(args: argparse.Namespace) -> None:
                         }
                     )
                 if sample_index % 50 == 0 or sample_index == len(train_samples):
-                    print(
+                    logger.info(
                         f"audit {variant_id}: {sample_index}/{len(train_samples)}",
-                        flush=True,
+                        extra={"flush": True},
                     )
     finally:
         for source in sources.values():
@@ -653,10 +656,10 @@ def run_audit(args: argparse.Namespace) -> None:
         },
     }
     a01.atomic_json(args.output_dir / "audit_summary.json", payload)
-    print(
+    logger.info(
         "AUDIT COMPLETE: eligible="
         + ",".join(payload["eligible_training_variants"]),
-        flush=True,
+        extra={"flush": True},
     )
 
 
@@ -759,10 +762,10 @@ def _train_translation_model(seed, args, labels, phase, variant, train_samples):
                     "epoch_seconds": time.perf_counter() - epoch_started,
                 }
             )
-            print(
+            logger.info(
                 f"{run_id}: epoch {epoch:02d}/{args.epochs} "
                 f"loss={curves[-1]['train_loss']:.4f}",
-                flush=True,
+                extra={"flush": True},
             )
     finally:
         for source in sources.values():
@@ -1155,7 +1158,7 @@ def run_worker(args: argparse.Namespace) -> None:
     )
     path = run_payload_path(args.output_dir, args.phase, variants[0], seeds[0])
     a01.atomic_json(path, payload)
-    print(f"RUN COMPLETE: {path}", flush=True)
+    logger.info(f"RUN COMPLETE: {path}", extra={"flush": True})
 
 
 def collect_payloads(
@@ -1412,7 +1415,7 @@ def persist_phase(
         "raw_results_remain_local": True,
     }
     a01.atomic_json(args.output_dir / f"handoff_{phase}.json", handoff)
-    print(f"HANDOFF READY: {args.output_dir / f'handoff_{phase}.json'}", flush=True)
+    logger.info(f"HANDOFF READY: {args.output_dir / f'handoff_{phase}.json'}", extra={"flush": True})
     return handoff
 
 
@@ -1433,7 +1436,7 @@ def run_orchestrator(args: argparse.Namespace) -> None:
         if variant.variant_id not in allowed
     ]
     for variant_id in skipped:
-        print(f"SKIP geometry-rejected variant: {variant_id}", flush=True)
+        logger.info(f"SKIP geometry-rejected variant: {variant_id}", extra={"flush": True})
     seeds = base.parse_seeds(args.seeds)
     validate_configuration(args, args.phase, variants, seeds)
     import_historical_baseline(args, args.phase, seeds)
@@ -1446,10 +1449,10 @@ def run_orchestrator(args: argparse.Namespace) -> None:
             if path.is_file():
                 validate_existing_payload(path, args.phase, variant, seed, manifest_sha)
                 if args.resume:
-                    print(f"SKIP completed run: {path.name}", flush=True)
+                    logger.info(f"SKIP completed run: {path.name}", extra={"flush": True})
                     continue
                 raise FileExistsError(f"Completed run exists: {path}. Use --resume.")
-            print(f"START {args.phase} {variant.variant_id} seed={seed}", flush=True)
+            logger.info(f"START {args.phase} {variant.variant_id} seed={seed}", extra={"flush": True})
             subprocess.run(worker_command(args, args.phase, variant, seed), check=True)
     payloads = collect_payloads(args, args.phase, variants, seeds)
     persist_phase(args, args.phase, payloads, variants, seeds)
@@ -1708,9 +1711,9 @@ def run_finalize(args: argparse.Namespace) -> None:
         ],
     }
     a01.atomic_json(args.output_dir / "summary.json", summary)
-    print(
+    logger.info(
         f"UAV-A03 COMPLETE: {decision['decision']} selected={decision['selected_variant']}",
-        flush=True,
+        extra={"flush": True},
     )
 
 

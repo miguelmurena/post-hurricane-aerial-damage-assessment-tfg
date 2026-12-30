@@ -15,6 +15,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, __version__ as PILLOW_VERSION
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
     CANONICAL_ALIAS,
@@ -24,6 +25,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
     building_mask_from_yolo_label,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p04_mask.json"
@@ -433,7 +436,7 @@ def _measure_mask_effects(rows, master, dataset_root, visual_ids):
         if row["sample_id"] in visual_ids:
             visual_images[row["sample_id"]] = (b00, candidate)
         if index % 250 == 0 or index == len(rows):
-            print(f"P04 mask no-training audit: {index}/{len(rows)}", flush=True)
+            logger.info(f"P04 mask no-training audit: {index}/{len(rows)}", extra={"flush": True})
     elapsed = time.perf_counter() - start
     return (
         determinism_failures, elapsed, records, transform_seconds,
@@ -553,10 +556,10 @@ def _write_mask_handoff(
         "visual": config["audit"]["local_visual"],
         "next_gate": report["next_gate"],
     }
-    print(f"PASS: {report_path}")
-    print("P04_MASK_AUDIT_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("P04_MASK_AUDIT_HANDOFF_END")
+    logger.info(f"PASS: {report_path}")
+    logger.info("P04_MASK_AUDIT_HANDOFF_BEGIN")
+    logger.info(json.dumps(handoff, indent=2, sort_keys=True))
+    logger.info("P04_MASK_AUDIT_HANDOFF_END")
 
 
 def _verify_visual_inputs(config, rows):

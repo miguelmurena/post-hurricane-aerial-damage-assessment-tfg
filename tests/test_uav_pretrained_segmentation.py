@@ -1,6 +1,5 @@
 """Offline endpoint/segmentation guards, using artificial arrays only."""
 import contextlib
-import copy
 import inspect
 import io
 import tempfile

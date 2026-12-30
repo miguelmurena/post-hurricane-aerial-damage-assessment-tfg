@@ -15,8 +15,11 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.classification import uav_pretrained_model_screen as model_screen
 from uavdamage.reporting import yolov8_uav_phase9_metrics as evaluator
+
+logger = get_logger(__name__)
 
 shared = model_screen  # Historical module alias.
 
@@ -442,7 +445,7 @@ def build_feature_cache(c, model_id, encoder, folds, folder, progress):
         cache[offset:offset+len(x)] = x
         if offset % (size * 10) == 0 or offset + size >= len(rows):
             progress("EXTRACTING", images=min(offset+size, len(rows)))
-            print(f"[{model_id}] spatial maps: {min(offset+size,len(rows))}/{len(rows)}", flush=True)
+            logger.info(f"[{model_id}] spatial maps: {min(offset+size,len(rows))}/{len(rows)}", extra={"flush": True})
     cache.flush()
     require(model_screen.metrics.state_hash(encoder) == before, "Frozen encoder changed")
     info = {"shape": list(cache.shape), "sha256": sha256(cache_path), "encoder_sha256": before,
@@ -501,7 +504,7 @@ def fit_fold(c, cache, target_arrays, rows, fold, folder, progress):
         schedule.step()
         write_json(folder / "loss_history.json", history)
         progress("TRAINING", fold_id=fold["info"]["fold_id"], epoch=epoch+1)
-        print(f"[{fold['info']['fold_id']}] epoch {epoch+1}/30 | train {loss_sum/pixel_count:.4f} | val {validation_loss:.4f}", flush=True)
+        logger.info(f"[{fold['info']['fold_id']}] epoch {epoch+1}/30 | train {loss_sum/pixel_count:.4f} | val {validation_loss:.4f}", extra={"flush": True})
     decoder.eval()
     torch.save({"decoder": decoder.state_dict(), "epoch":30,"seed":17}, folder / "decoder_epoch30.pt")
     return decoder

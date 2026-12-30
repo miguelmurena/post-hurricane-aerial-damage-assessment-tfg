@@ -11,9 +11,12 @@ import statistics
 from collections import Counter
 from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
+
+logger = get_logger(__name__)
 
 OUT = ROOT / 'outputs/local_context/yolov8_uav_resampling_error_review'
 NAMES = ('no damage', 'minor damage', 'major damage', 'destroyed', 'missed')
@@ -275,7 +278,7 @@ def main():
                 'experiment.'
             )}
     write_json(OUT/'diagnosis.json',result)
-    print(json.dumps({k:result[k] for k in ('total','by_fold','by_class','diagnostics','geometry_descriptive_only','sampling_audit','visual_sheets')},indent=2))
+    logger.info(json.dumps({k:result[k] for k in ('total','by_fold','by_class','diagnostics','geometry_descriptive_only','sampling_audit','visual_sheets')},indent=2))
 
 
 if __name__=='__main__':

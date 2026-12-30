@@ -8,6 +8,10 @@ from pathlib import Path
 
 from huggingface_hub import HfApi, hf_hub_download
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 REPO_ID = "CRASAR/CRASAR-U-DROIDs"
 REPO_TYPE = "dataset"
@@ -93,23 +97,23 @@ def main():
     files = list_bda_json_files(source=args.source)
     files_to_load = files[: args.max_json]
 
-    print(f"Source filter: {args.source}")
-    print(f"Building damage assessment JSON files found: {len(files)}")
-    print(f"JSON files selected for sample analysis: {len(files_to_load)}")
+    logger.info(f"Source filter: {args.source}")
+    logger.info(f"Building damage assessment JSON files found: {len(files)}")
+    logger.info(f"JSON files selected for sample analysis: {len(files_to_load)}")
 
     records = []
 
     for repo_file in files_to_load:
-        print(f"Loading: {repo_file}")
+        logger.info(f"Loading: {repo_file}")
 
         try:
             data = load_json_from_hf(repo_file, cache_dir=cache_dir)
         except Exception as exc:
-            print(f"Failed to load {repo_file}: {exc}")
+            logger.error(f"Failed to load {repo_file}: {exc}")
             continue
 
         if not isinstance(data, list):
-            print(f"Skipping {repo_file}: expected list, got {type(data)}")
+            logger.warning(f"Skipping {repo_file}: expected list, got {type(data)}")
             continue
 
         for entry in data:
@@ -216,18 +220,18 @@ def main():
     with summary_json.open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    print("\nCRASAR building-view summary")
-    print("----------------------------")
-    print(f"Annotation records: {len(records)}")
-    print(f"Unique buildings: {len(building_to_records)}")
-    print(f"Repeated buildings: {len(repeated_buildings)}")
-    print(f"Repeated buildings with multiple views: {repeated_with_multiple_views}")
-    print(f"Repeated buildings with multiple labels: {repeated_with_multiple_labels}")
-    print(f"Repeated buildings with multiple filenames: {repeated_with_multiple_filenames}")
-    print(f"Label counts: {dict(label_counts)}")
-    print(f"Saved records CSV to: {records_csv}")
-    print(f"Saved repeated buildings CSV to: {repeated_csv}")
-    print(f"Saved summary JSON to: {summary_json}")
+    logger.info("\nCRASAR building-view summary")
+    logger.info("----------------------------")
+    logger.info(f"Annotation records: {len(records)}")
+    logger.info(f"Unique buildings: {len(building_to_records)}")
+    logger.info(f"Repeated buildings: {len(repeated_buildings)}")
+    logger.info(f"Repeated buildings with multiple views: {repeated_with_multiple_views}")
+    logger.info(f"Repeated buildings with multiple labels: {repeated_with_multiple_labels}")
+    logger.info(f"Repeated buildings with multiple filenames: {repeated_with_multiple_filenames}")
+    logger.info(f"Label counts: {dict(label_counts)}")
+    logger.info(f"Saved records CSV to: {records_csv}")
+    logger.info(f"Saved repeated buildings CSV to: {repeated_csv}")
+    logger.info(f"Saved summary JSON to: {summary_json}")
 
 
 if __name__ == "__main__":

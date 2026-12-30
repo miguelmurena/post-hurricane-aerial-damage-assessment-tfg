@@ -1,6 +1,5 @@
 """Scientific budget, trainer dispatch, and five-run orchestration regressions."""
 import copy
-import json
 import tempfile
 import unittest
 from pathlib import Path

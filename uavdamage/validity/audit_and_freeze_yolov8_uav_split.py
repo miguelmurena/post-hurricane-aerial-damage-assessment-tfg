@@ -18,11 +18,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
+from uavdamage._logging import get_logger
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import (
     audit_manifest,
     load_seal,
     sha256_file,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = Path("configs/yolov8_uav_split_freeze.json")
@@ -575,7 +578,7 @@ def main() -> int:
     config = load_config(args.config)
     report = audit_split(config)
     write_outputs(report, args.output_dir)
-    print(json.dumps(report, indent=2, sort_keys=True))
+    logger.info(json.dumps(report, indent=2, sort_keys=True))
     return 0
 
 

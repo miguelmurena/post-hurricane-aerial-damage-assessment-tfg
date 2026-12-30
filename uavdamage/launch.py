@@ -5,8 +5,11 @@ from pathlib import Path
 import subprocess
 import sys
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage._platform import venv_python
+
+logger = get_logger(__name__)
 
 DIRECT = {
     "evaluate_yolov8_uav_flips_or_alerts_seed17",
@@ -91,10 +94,10 @@ def command(name, args):
 
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
-        print("Usage: python -m uavdamage.launch NAME [ARGS]")
-        print("Like the shell launchers, * starts execution with --execute.")
+        logger.info("Usage: python -m uavdamage.launch NAME [ARGS]")
+        logger.info("Like the shell launchers, * starts execution with --execute.")
         for name in sorted(LAUNCHERS):
-            print("*" if name in LOGGED else " ", name)
+            logger.info("%s %s", "*" if name in LOGGED else " ", name)
         return 0
     name = argv[0]
     cmd, env, folder = command(name, argv[1:])
@@ -108,7 +111,7 @@ def main(argv):
     logs.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     path = logs / (f"{argv[1]}_{stamp}.log" if name == SHADOW else f"terminal_{stamp}_{os.getpid()}.log")
-    print(f"Log: {path}", flush=True)
+    logger.info(f"Log: {path}", extra={"flush": True})
     with path.open("xb") as log, subprocess.Popen(
         cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
     ) as child:

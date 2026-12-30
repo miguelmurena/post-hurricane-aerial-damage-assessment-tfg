@@ -12,9 +12,12 @@ from typing import Any
 
 import yaml
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -329,7 +332,7 @@ def main() -> None:
         config["no_training_result"]["status"] = "STATIC_PASS_NEEDS_LOADER"
         config["no_training_result"]["report_sha256"] = sha256_file(path)
         args.config.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps(report, indent=2, sort_keys=True))
+        logger.info(json.dumps(report, indent=2, sort_keys=True))
         return
 
     require(config["no_training_result"]["status"] == "STATIC_PASS_NEEDS_LOADER", "Run static first")
@@ -342,7 +345,7 @@ def main() -> None:
     config["no_training_result"]["loader_report_sha256"] = sha256_file(path)
     config["status"] = "NO_TRAINING_AUDIT_PASSED_TIMING_EPOCH_AUTHORIZED_NOT_STARTED"
     args.config.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, indent=2, sort_keys=True))
+    logger.info(json.dumps(report, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

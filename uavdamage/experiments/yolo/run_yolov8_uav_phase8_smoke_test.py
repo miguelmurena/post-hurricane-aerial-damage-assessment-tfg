@@ -22,8 +22,11 @@ import torch
 import yaml
 from ultralytics import YOLO, __version__ as ultralytics_version, settings
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = Path("configs/yolov8_uav_phase8_smoke_test.json")
@@ -597,7 +600,7 @@ def run(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     require(all(technical_checks.values()), "At least one technical phase-8 exit check failed")
     summary_path = output_root / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps(summary, indent=2, sort_keys=True))
+    logger.info(json.dumps(summary, indent=2, sort_keys=True))
     return summary
 
 

@@ -65,6 +65,33 @@ native RTMDet adapter and two-session equivalence tests use the separate
 files record environments used by older tools and experiments. Run experiment commands from a checkout
 with its matching configuration and local inputs.
 
+## Development checks
+
+With the virtual environment active, run the same checks as
+[GitHub Actions](.github/workflows/ci.yml) from the checkout root.
+
+```console
+python -m pip install -e ".[test,lint]"
+python -m pip check
+python -m ruff check .
+python scripts/check_research_snapshot.py
+python -m pytest -q
+```
+
+Pushes and pull requests run on macOS with Python 3.12. The workflow uses
+the portable tests and needs no research data or credentials. Ruff checks
+imports, undefined names, unused variables, whitespace and console logging.
+Review automatic fixes before committing. Some drivers re-export names
+that are used by other modules.
+
+For command messages use `get_logger(__name__)` from
+[`uavdamage._logging`](uavdamage/_logging.py). Use `info` for progress,
+`warning` for recoverable problems and `error` for failures. The
+`uavdamage.console` logger defaults to INFO and leaves the root logger alone.
+The console preserves message text without prefixes so JSON stays parseable.
+Use `extra={"stderr": True}` for diagnostics that belong on standard error
+and `extra={"flush": True}` for live progress.
+
 ## Code layout
 
 [Follow a fold from configuration to report](docs/code-guide.md) for a worked

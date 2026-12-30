@@ -6,6 +6,10 @@ from pathlib import Path
 
 from huggingface_hub import HfApi
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 REPO_ID = "CRASAR/CRASAR-U-DROIDs"
 REPO_TYPE = "dataset"
@@ -54,7 +58,7 @@ def main():
 
     hurricane_paths = {row["path"] for row in hurricane_rows}
 
-    print("Listing repository tree with file metadata...")
+    logger.info("Listing repository tree with file metadata...")
     api = HfApi()
     tree = api.list_repo_tree(
         repo_id=REPO_ID,
@@ -96,11 +100,11 @@ def main():
         writer.writeheader()
         writer.writerows(output_rows)
 
-    print(f"Saved file sizes to: {args.output_csv}")
-    print()
-    print("Smallest hurricane imagery files:")
+    logger.info(f"Saved file sizes to: {args.output_csv}")
+    logger.info("")
+    logger.info("Smallest hurricane imagery files:")
     for row in output_rows[:20]:
-        print(
+        logger.info(
             f"{row['size_human']:>10} | {row['source']:<9} | "
             f"{row['matched_hurricanes']:<18} | {row['path']}"
         )

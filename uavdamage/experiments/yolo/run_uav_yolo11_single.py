@@ -11,7 +11,10 @@ import ssl
 import sys
 import time
 import urllib.request
-from pathlib import Path
+
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
 
 os.environ["YOLO_OFFLINE"] = "true"
 os.environ["YOLO_AUTOINSTALL"] = "false"
@@ -258,11 +261,11 @@ def setup_weights(spec, c):
     require(not (OUT / "setup_failure.json").exists(), "Technical check failed previously; review before retry")
     if not native.weight_path(c, "yolo11n").exists():
         require(sys.stdin.isatty(), "Run this command yourself in Terminal to authorize the download")
-        print("Official YOLO11n-seg weights are missing (~6 MB).")
-        print(
+        logger.info("Official YOLO11n-seg weights are missing (~6 MB).")
+        logger.info(
             "Only that public GitHub file will be downloaded to outputs/local_context/. No packages will be installed."
         )
-        print("AGENTS.md requires explicit download authorization. Type DESCARGAR to authorize this file.")
+        logger.info("AGENTS.md requires explicit download authorization. Type DESCARGAR to authorize this file.")
         acquire_weight(c, input("Authorization: ").strip())
     native.verified_weight(c, "yolo11n")
     with engine.offline_execution():
@@ -277,7 +280,7 @@ def setup_weights(spec, c):
                 write_json(OUT / "setup_failure.json", {"status": "WEIGHT_CHECK_FAILED_REQUIRES_REVIEW"})
                 raise
         write_json(OUT / "weight_check.json", receipt)
-    print("Weights and compatibility verified. Starting the single 30-epoch training run.")
+    logger.info("Weights and compatibility verified. Starting the single 30-epoch training run.")
 
 
 def progress(spec, status, **details):
@@ -490,7 +493,7 @@ def run_one(spec, c):
         fold = selected_fold(spec, folds)
         metrics = verify_result(spec, c, fold, targets)
         write_comparison(spec, c, metrics, read_json(folder / "runtime.json"))
-        print(f"COMPLETE RESULT VERIFIED. No rerun. Report: {OUT / 'resultado_es.md'}")
+        logger.info(f"COMPLETE RESULT VERIFIED. No rerun. Report: {OUT / 'resultado_es.md'}")
         return
     authorization(spec)
     require(
@@ -536,7 +539,7 @@ def run_one(spec, c):
     except BaseException:
         progress(spec, "PARTIAL_REQUIRES_REVIEW")
         raise
-    print(f"COMPLETE: one 30-epoch YOLO11 training run. Report: {OUT / 'resultado_es.md'}")
+    logger.info(f"COMPLETE: one 30-epoch YOLO11 training run. Report: {OUT / 'resultado_es.md'}")
 
 
 def main(argv=None):
@@ -550,11 +553,11 @@ def main(argv=None):
         if args.action == "prepare":
             with engine.offline_execution():
                 prepare(spec, c)
-            print("READY: one manual training run, 2,254 TRAIN / 988 VALIDATION. No models run.")
+            logger.info("READY: one manual training run, 2,254 TRAIN / 988 VALIDATION. No models run.")
         elif args.action == "verify":
             with engine.offline_execution():
                 registration_check(c)
-            print("Setup verified for one training run. No model was run.")
+            logger.info("Setup verified for one training run. No model was run.")
         else:
             with engine.offline_execution():
                 registration_check(c)
@@ -572,5 +575,5 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        print(f"STOPPED: {exc}", file=sys.stderr)
+        logger.error(f"STOPPED: {exc}", extra={"stderr": True})
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation.advisor_experiment import (
     require, project_path, sha256_file, write_json, active_branch,
@@ -21,6 +22,8 @@ from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations im
     PROTOCOL_VERSION,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -426,7 +429,7 @@ def main() -> None:
     candidate = load_candidate(config_path)
     if args.stage == "validate":
         validated = validate_only(candidate)
-        print(
+        logger.info(
             json.dumps(
                 {
                     "status": "PASS",
@@ -451,8 +454,8 @@ def main() -> None:
         )
         return
     result = run_timing(config_path, candidate)
-    print("ADVISOR_FLIPS_HV_TIMING_HANDOFF_BEGIN")
-    print(
+    logger.info("ADVISOR_FLIPS_HV_TIMING_HANDOFF_BEGIN")
+    logger.info(
         json.dumps(
             {
                 "status": result["status"],
@@ -480,7 +483,7 @@ def main() -> None:
             sort_keys=True,
         )
     )
-    print("ADVISOR_FLIPS_HV_TIMING_HANDOFF_END")
+    logger.info("ADVISOR_FLIPS_HV_TIMING_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -511,7 +514,7 @@ if __name__ == "__main__":
                 )
         except Exception:
             pass
-        print("ADVISOR_FLIPS_HV_TIMING_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("ADVISOR_FLIPS_HV_TIMING_FAILURE_HANDOFF_END")
+        logger.error("ADVISOR_FLIPS_HV_TIMING_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("ADVISOR_FLIPS_HV_TIMING_FAILURE_HANDOFF_END")
         raise

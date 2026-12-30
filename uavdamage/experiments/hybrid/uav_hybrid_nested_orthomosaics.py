@@ -19,9 +19,12 @@ from PIL import Image
 import torch
 from torch import nn
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_finetune as fine_tuning
 from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
+
+logger = get_logger(__name__)
 
 ft = fine_tuning  # Historical module alias.
 
@@ -546,9 +549,9 @@ def train_classifier(c, model, train, inner, folder, guard):
                 temporary,
             )
             temporary.replace(folder / "selected.pt")
-        print(
+        logger.info(
             f"Epoch {epoch}/30: TRAIN {total / len(train):.5f}; INNER {inner_loss:.5f}, selected epoch {selection.best_epoch}",
-            flush=True,
+            extra={"flush": True},
         )
         scheduler.step()
         if stop:

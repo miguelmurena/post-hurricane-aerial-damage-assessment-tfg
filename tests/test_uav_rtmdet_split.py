@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from copy import deepcopy
-import json
 import os
 from pathlib import Path
 import random
@@ -18,7 +17,6 @@ from PIL import Image
 import torch
 
 from uavdamage.experiments.rtmdet import run_uav_rtmdet_split as split
-from uavdamage.experiments.rtmdet import run_uav_rtmdet as engine
 from uavdamage.experiments.rtmdet import uav_rtmdet_experiment as exp
 
 

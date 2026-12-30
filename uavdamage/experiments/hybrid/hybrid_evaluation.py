@@ -12,8 +12,11 @@ import subprocess
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 NAMES = ['no damage', 'minor damage', 'major damage', 'destroyed']
 
@@ -209,7 +212,7 @@ class CachedEvaluation:
             from uavdamage.experiments.hybrid import uav_hybrid_five_orthomosaics as baseline
             from uavdamage.experiments.hybrid.run_uav_hybrid_single import offline_execution
             with offline_execution(), baseline.no_model_execution():
-                print('Verifying saved five-source inputs; models cannot run.', flush=True)
+                logger.info('Verifying saved five-source inputs; models cannot run.', extra={"flush": True})
                 experiment_config = baseline.load_config(); folds, targets, registration = baseline.registration_check(experiment_config)
                 yolo, mobile = [], []
                 for fold in folds:
@@ -223,7 +226,7 @@ class CachedEvaluation:
                 for name in systems:
                     for key in ['pooled', 'source_file', 'event', 'imagery_modality', 'equal_source_macro_f1']:
                         require(summaries[name][key] == previous['models'][name][key], 'Baseline changed: ' + name + '/' + key)
-                print('Baselines reproduced; applying one prediction-only rule.', flush=True)
+                logger.info('Baselines reproduced; applying one prediction-only rule.', extra={"flush": True})
                 systems[self.name] = self.fuse_records(yolo, mobile)
                 summaries[self.name] = baseline.ft.hybrid.common.grouped_metrics(systems[self.name], experiment_config)
                 candidate = summaries[self.name]['pooled']

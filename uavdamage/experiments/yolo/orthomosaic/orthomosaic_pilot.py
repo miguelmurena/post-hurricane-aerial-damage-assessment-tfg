@@ -9,12 +9,14 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
-from pathlib import Path
 from types import ModuleType
 from typing import Callable
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -296,13 +298,13 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
                         * config["block_budget"]["training_admission_multiplier"]
                         + config["block_budget"]["training_admission_extra_seconds"])
             if not deadline.can_start(estimate):
-                print("Too little time for another full run. Evaluating completed models.", flush=True)
+                logger.info("Too little time for another full run. Evaluating completed models.", extra={"flush": True})
                 break
             state["active_fold"], state["runs"][fid] = fid, "TRAINING"
             persist()
             output.mkdir(parents=True, exist_ok=True)
             rt.write_json(output / "resolved_config.json", resolved)
-            print(f"\nTRAINING {index}/5 — {fold['held_out_source']}. {deadline.remaining()/60:.1f} minutes left in this block.", flush=True)
+            logger.info(f"\nTRAINING {index}/5 — {fold['held_out_source']}. {deadline.remaining()/60:.1f} minutes left in this block.", extra={"flush": True})
             rt.run_training(resolved, schedules[fid], references[fid], checked, deadline.check)
             state["runs"][fid] = "TRAINED"
             persist()
@@ -318,7 +320,7 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
             cached_only = state["runs"][fid] == "COMPLETE"
             state["active_fold"], state["runs"][fid] = fid, "EVALUATING"
             persist()
-            print(f"\nEVALUATION {index}/5 — epoch 30, confidence 0.50.", flush=True)
+            logger.info(f"\nEVALUATION {index}/5 — epoch 30, confidence 0.50.", extra={"flush": True})
             rt.evaluate_run(config, fold, resolved, training, cached_only=cached_only)
             state["runs"][fid] = "COMPLETE"
             persist()
@@ -331,17 +333,17 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
                      scientific_epochs_completed=150, fixed_evaluations_completed=5,
                      pilot_screen=result["pilot_screen"], scientific_decision="PENDING")
         persist()
-        print(
+        logger.info(
             f"\nCOMPLETE: five training runs and five evaluations {pilot.scope}."
             f"\nReport: {state_path.parent / 'resultado_es.md'}"
             f"\nThis command will not start {pilot.next_runs}.",
-            flush=True,
+            extra={"flush": True},
         )
         return 0
     except BlockWindowEnd as exc:
         state.update(status="PAUSED_BUDGET", error=str(exc))
         persist()
-        print(f"\nBLOCK PAUSED AT TIME LIMIT. Status: {state_path.parent / 'estado_es.md'}", flush=True)
+        logger.info(f"\nBLOCK PAUSED AT TIME LIMIT. Status: {state_path.parent / 'estado_es.md'}", extra={"flush": True})
         return 75
     except BaseException as exc:
         state.update(status="STOPPED", error=f"{type(exc).__name__}: {exc}")
@@ -421,7 +423,7 @@ def main(pilot, description, load_runtime, execute, save_state):
         if not args.execute:
             rt = load_runtime()
             rt.preflight(rt.read_json(config_path))
-            print(f"PASS: preflight {pilot.scope}. No new models, training or inference.", flush=True)
+            logger.info(f"PASS: preflight {pilot.scope}. No new models, training or inference.", extra={"flush": True})
             return 0
         started = time.time()
         env = os.environ.copy()
@@ -451,12 +453,12 @@ def main(pilot, description, load_runtime, execute, save_state):
                     error="The supervisor stopped the process. Artifacts preserved. Partial runs will not be retried.",
                 )
                 save_state(state)
-            print(f"Review completed and pending work: {output / 'estado_es.md'}", flush=True)
+            logger.info(f"Review completed and pending work: {output / 'estado_es.md'}", extra={"flush": True})
         elif result != 0:
             (output / "estado_es.md").write_text(
                 f"# {pilot.title} sin iniciar\n\nLas comprobaciones previas no terminaron. No se inició ningún entrenamiento. Revisa el registro de la terminal.\n"
             )
-            print(f"Training did not start. Status: {output / 'estado_es.md'}", flush=True)
+            logger.info(f"Training did not start. Status: {output / 'estado_es.md'}", extra={"flush": True})
         return result
 
 

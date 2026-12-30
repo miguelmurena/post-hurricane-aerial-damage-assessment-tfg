@@ -13,12 +13,15 @@ import subprocess
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
     PROTOCOL_VERSION,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -327,9 +330,9 @@ def main() -> None:
     args = parse_args()
     config = load_preparation_config(args.config.resolve())
     result = validate_preparation(config)
-    print("R160_FLIPS_FIVE_SEED_PREPARATION_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("R160_FLIPS_FIVE_SEED_PREPARATION_END")
+    logger.info("R160_FLIPS_FIVE_SEED_PREPARATION_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("R160_FLIPS_FIVE_SEED_PREPARATION_END")
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ import yaml
 from PIL import __version__ as PILLOW_VERSION
 from ultralytics.cfg import get_cfg
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
     CANONICAL_ALIAS,
@@ -26,6 +27,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
     validate_profile,
 )
 from uavdamage.validity.yolov8_uav_validity import ValidityYOLODataset
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p04_mask.json"
@@ -334,10 +337,10 @@ def main() -> None:
         "report_sha256": sha256_file(output),
         "next_gate": report["next_gate"],
     }
-    print(f"PASS: {output}")
-    print("P04_MASK_LOADER_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("P04_MASK_LOADER_HANDOFF_END")
+    logger.info(f"PASS: {output}")
+    logger.info("P04_MASK_LOADER_HANDOFF_BEGIN")
+    logger.info(json.dumps(handoff, indent=2, sort_keys=True))
+    logger.info("P04_MASK_LOADER_HANDOFF_END")
 
 
 if __name__ == "__main__":

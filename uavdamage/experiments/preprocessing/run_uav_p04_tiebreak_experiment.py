@@ -31,7 +31,10 @@ import numpy as np
 import rasterio
 import torch
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
+
+logger = get_logger(__name__)
 
 
 EXPERIMENT_ID = "UAV-P04-CLASSIFIER-TIEBREAK"
@@ -295,7 +298,7 @@ def calculate_alpha_invalid_fractions(
                 sample, sources[sample.orthomosaic]
             )
             if index % 100 == 0 or index == len(samples):
-                print(f"alpha audit: {index}/{len(samples)}", flush=True)
+                logger.info(f"alpha audit: {index}/{len(samples)}", extra={"flush": True})
     finally:
         for source in sources.values():
             source.close()
@@ -449,8 +452,8 @@ def build_leakage_audit(
             exact_hashes[sample.sample_id] = hashlib.sha256(image.tobytes()).hexdigest()
             perceptual_hashes[sample.sample_id] = base.compute_phash_array(image)
             if index % 100 == 0 or index == len(active_samples):
-                print(
-                    f"duplicate audit inputs: {index}/{len(active_samples)}", flush=True
+                logger.info(
+                    f"duplicate audit inputs: {index}/{len(active_samples)}", extra={"flush": True}
                 )
     finally:
         for source in sources.values():
@@ -1347,7 +1350,7 @@ def _run_training_grid(train_samples, evaluation_samples, image_paths, config, s
             roi_rows.extend(diagnostics)
             for seed in seeds:
                 run_id = f"{variant.variant_id}__{SUBSET}__{DIRECTION}__seed{seed}"
-                print(f"RUN {run_id}", flush=True)
+                logger.info(f"RUN {run_id}", extra={"flush": True})
                 run_row, predictions, curves, matrices = base.train_and_evaluate(
                     run_id=run_id,
                     variant=variant,
@@ -1378,10 +1381,10 @@ def _run_training_grid(train_samples, evaluation_samples, image_paths, config, s
                     event_rows,
                     event_matrix_rows,
                 )
-                print(
+                logger.info(
                     f"DONE {run_id} equal_event_macro_f1="
                     f"{run_row[PRIMARY_METRIC]:.4f}",
-                    flush=True,
+                    extra={"flush": True},
                 )
     finally:
         if original_direction is None:
@@ -1457,7 +1460,7 @@ def main() -> None:
         aggregate_roi_diagnostics(roi_rows),
     )
     if args.smoke_test:
-        print("SMOKE TEST COMPLETE", flush=True)
+        logger.info("SMOKE TEST COMPLETE", extra={"flush": True})
         return
 
     aggregate_rows = aggregate_runs(run_rows)
@@ -1523,8 +1526,8 @@ def main() -> None:
     (args.output_dir / "summary.json").write_text(
         json.dumps(base.json_ready(summary), indent=2) + "\n", encoding="utf-8"
     )
-    print("EXPERIMENT COMPLETE", flush=True)
-    print(json.dumps(base.json_ready(selection), indent=2), flush=True)
+    logger.info("EXPERIMENT COMPLETE", extra={"flush": True})
+    logger.info(json.dumps(base.json_ready(selection), indent=2), extra={"flush": True})
 
 
 if __name__ == "__main__":

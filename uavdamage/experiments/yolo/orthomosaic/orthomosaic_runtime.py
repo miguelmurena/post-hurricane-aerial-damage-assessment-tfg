@@ -13,6 +13,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.yolo.orthomosaic.orthomosaic_pilot import ROOT, BRIGHTNESS, BOOTSTRAP, FLIPS, write_json
 from uavdamage.experiments.yolo.orthomosaic import run_yolov8_uav_orthomosaic_resampling_seed17 as legacy
@@ -20,6 +21,8 @@ from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosa
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import planned_budget, require, sequence_hash
 from uavdamage.validity.yolov8_uav_validity import set_phase11_dataset_epoch
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer import assert_control_arguments
+
+logger = get_logger(__name__)
 
 shared = legacy.shared
 VERSION = "PINNED_NATIVE_ORDINARY_NO_REPLACEMENT"
@@ -240,7 +243,7 @@ def preflight(
         guard()
         fid = fold["fold_id"]
         require(fid == audited["fold_id"], "Fold order changed")
-        print(f"Checking {description}: {fid}", flush=True)
+        logger.info(f"Checking {description}: {fid}", extra={"flush": True})
         manifest = ROOT / fold["materialized_manifest"]
         rows = qa.read_csv(manifest)
         for row in rows:

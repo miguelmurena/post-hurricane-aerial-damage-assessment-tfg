@@ -1,6 +1,9 @@
 """Check the frozen shadow transform and prepare the same representative sheets."""
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from collections import defaultdict
+
+logger = get_logger(__name__)
 
 
 def audit_profile(rt, config, out, transform_class, parameters):
@@ -87,7 +90,7 @@ def audit_profile(rt, config, out, transform_class, parameters):
         if sid in selected:
             tiles[sid] = row, [Image.fromarray(a) for a in rendered]
         if (index + 1) % 500 == 0:
-            print(f"Shadows audited: {index + 1}/{len(rows)} buildings", flush=True)
+            logger.info(f"Shadows audited: {index + 1}/{len(rows)} buildings", extra={"flush": True})
     rt.require(len(rows) == 3242 and checked == 9726 and draws == 97260 and len(tiles) == 50, "Incomplete audit")
     out.mkdir(parents=True, exist_ok=True)
     font = ImageFont.truetype(_platform.arial_font(), 13)

@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p03_median3 import (
     FINAL_EVENT,
@@ -23,6 +24,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p03_median3 import (
     apply_median3,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p03_median3.json"
@@ -595,7 +598,7 @@ def main() -> None:
         if row["sample_id"] in visual_ids:
             visual_images[row["sample_id"]] = (b00, candidate)
         if index % 250 == 0 or index == len(rows):
-            print(f"P03 no-training audit: {index}/{len(rows)}", flush=True)
+            logger.info(f"P03 no-training audit: {index}/{len(rows)}", extra={"flush": True})
     elapsed = time.perf_counter() - start
 
     require(determinism_failures == 0, "P03 transform is not deterministic")
@@ -654,10 +657,10 @@ def main() -> None:
         "visual": config["audit"]["local_visual"],
         "next_gate": report["next_gate"],
     }
-    print(f"PASS: {report_path}")
-    print("P03_AUDIT_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("P03_AUDIT_HANDOFF_END")
+    logger.info(f"PASS: {report_path}")
+    logger.info("P03_AUDIT_HANDOFF_BEGIN")
+    logger.info(json.dumps(handoff, indent=2, sort_keys=True))
+    logger.info("P03_AUDIT_HANDOFF_END")
 
 
 if __name__ == "__main__":

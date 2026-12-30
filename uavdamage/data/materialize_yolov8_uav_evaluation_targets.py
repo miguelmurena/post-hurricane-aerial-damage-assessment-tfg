@@ -14,6 +14,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, __version__ as pillow_version
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 def require(condition: bool, message: str) -> None:
     if not condition:
@@ -126,7 +130,7 @@ def main() -> None:
         args.expected_count,
         args.input_size,
     )
-    print(json.dumps({"status": summary["status"], "mask_count": summary["mask_count"]}))
+    logger.info(json.dumps({"status": summary["status"], "mask_count": summary["mask_count"]}))
 
 
 if __name__ == "__main__":

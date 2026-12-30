@@ -10,17 +10,20 @@ import gzip
 import hashlib
 import importlib.metadata
 import json
-import math
 import platform
 import shutil
 import subprocess
 import sys
 import time
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable
 
 import matplotlib
+
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -457,9 +460,9 @@ def run_training(config: dict[str, Any], output_root: Path, input_audit: dict[st
             all(path.is_file() for path in expected_checkpoints(run_dir, config["training"]["epochs"])),
             "An epoch checkpoint is missing",
         )
-        print(
+        logger.info(
             f"REUSE completed phase-{config['phase']} training for {config['experiment_id']}",
-            flush=True,
+            extra={"flush": True},
         )
         return completion
     require(not run_dir.exists(), f"Refusing to overwrite incomplete or unregistered run: {run_dir}")
@@ -477,10 +480,10 @@ def run_training(config: dict[str, Any], output_root: Path, input_audit: dict[st
     if augmentation_profile(config) is not None:
         model.add_callback("on_train_epoch_start", set_phase11_dataset_epoch)
 
-    print(
+    logger.info(
         f"START phase-{config['phase']} full training for "
         f"{config['experiment_id']}: {config['training']['epochs']} epochs on CPU",
-        flush=True,
+        extra={"flush": True},
     )
     wall_started = time.perf_counter()
     model.train(
@@ -542,10 +545,10 @@ def run_training(config: dict[str, Any], output_root: Path, input_audit: dict[st
         "alpha_validity_loss_adapter": "MaskedV8SegmentationLoss",
     }
     write_json(completion_path, completion)
-    print(
+    logger.info(
         f"PASS phase-{config['phase']} training for {config['experiment_id']} "
         f"in {wall_seconds / 60.0:.2f} minutes",
-        flush=True,
+        extra={"flush": True},
     )
     return completion
 
@@ -1207,7 +1210,7 @@ def _evaluate_checkpoints(
         )
         for threshold in evaluation["confidence_thresholds"]:
             selection_rows.append(selection_row(epoch, threshold, samples, ignore_ap, match_iou))
-        print(f"PASS evaluated epoch {epoch:02d}/30", flush=True)
+        logger.info(f"PASS evaluated epoch {epoch:02d}/30", extra={"flush": True})
 
     selected, selection_rule = select_authoritative_candidate(
         selection_rows, evaluation["similar_primary_band"]
@@ -1340,10 +1343,10 @@ def _write_evaluation_report(
         dangerous_summary_rows,
         ["true_label", "outcome", "source_file", "event", "count"],
     )
-    print(
+    logger.info(
         f"PASS phase-{config['phase']} evaluation for {config['experiment_id']}: "
         f"selected epoch {selected_epoch}, threshold {selected_threshold:.2f}",
-        flush=True,
+        extra={"flush": True},
     )
 
 
@@ -1537,7 +1540,7 @@ def main() -> None:
         output_root = project_path(config["output_root"])
         require((output_root / "training_complete.json").is_file(), "Evaluation requires completed training")
     summary = run(args.config, stage=stage)
-    print(json.dumps({"status": summary["status"]}, sort_keys=True))
+    logger.info(json.dumps({"status": summary["status"]}, sort_keys=True))
 
 
 if __name__ == "__main__":

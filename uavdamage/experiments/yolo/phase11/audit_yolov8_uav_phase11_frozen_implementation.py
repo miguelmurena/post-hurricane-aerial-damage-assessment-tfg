@@ -14,6 +14,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.phase11.prepare_yolov8_uav_phase11_registry import baseline_building_mask
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
@@ -31,6 +32,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms imp
     validate_profile,
     write_a03_cache_item,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_frozen_implementation.json"
@@ -730,13 +733,13 @@ def main() -> None:
     require(visual_ids <= effective.keys(), "Visual sample is absent from effective data")
     visual_effective_rows = [effective[row["sample_id"]] for row in visual_rows]
 
-    print("AUDIT UAV-P09 over TRAIN and VALIDATION", flush=True)
+    logger.info("AUDIT UAV-P09 over TRAIN and VALIDATION", extra={"flush": True})
     p09_report, p09_visuals = audit_p09(rows, master, dataset_root, visual_ids)
-    print("AUDIT UAV-A03 source-window rendering over TRAIN", flush=True)
+    logger.info("AUDIT UAV-A03 source-window rendering over TRAIN", extra={"flush": True})
     a03_report, a03_visuals, a03_sample_rows, a03_geometry_rows = audit_a03(
         train, config, data_root, dataset_root, visual_ids
     )
-    print("AUDIT UAV-A05 deterministic TRAIN-only draws", flush=True)
+    logger.info("AUDIT UAV-A05 deterministic TRAIN-only draws", extra={"flush": True})
     a05_report, a05_visuals, a05_sample_rows = audit_a05(
         train, master, dataset_root, config, visual_ids
     )
@@ -826,8 +829,8 @@ def main() -> None:
     }
     report_path = project_path(config["audit"]["sanitized_report"])
     write_json(report_path, report)
-    print(f"PASS: {report_path}", flush=True)
-    print(f"LOCAL VISUAL: {visual_path}", flush=True)
+    logger.info(f"PASS: {report_path}", extra={"flush": True})
+    logger.info(f"LOCAL VISUAL: {visual_path}", extra={"flush": True})
 
 
 if __name__ == "__main__":

@@ -1,6 +1,9 @@
 """Paired seed-29 control and flip trainers with both sample streams traced."""
 from uavdamage.experiments.yolo.orthomosaic import orthomosaic_trainer
-from uavdamage.experiments.yolo.orthomosaic.orthomosaic_trainer import IdentityDataset, ordinary_schedule
+from uavdamage.experiments.yolo.orthomosaic.orthomosaic_trainer import (
+    IdentityDataset as IdentityDataset,
+    ordinary_schedule as ordinary_schedule,
+)
 from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_trainer import check_batch
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import validate_profile
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import require

@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_trainer import (
     trainer_class as flips_trainer_class,
-    ordinary_schedule,
+    ordinary_schedule as ordinary_schedule,
 )
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import FrozenFlipHVTransform
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import require

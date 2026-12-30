@@ -7,10 +7,13 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.yolo.confirmation.advisor_experiment import (
     BASELINE_CONFIG, PROTOCOL_VERSION, ROOT, project_path, read_epoch_seconds_without_model_metrics,
     require, sha256_file, shared, timing_band, write_json,
 )
+
+logger = get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -82,7 +85,7 @@ class Timing:
         candidate = load_candidate(config_path, require_timing_authorization=args.stage == "timing")
         if args.stage == "validate":
             validated = validate_only(candidate)
-            print(
+            logger.info(
                 json.dumps(
                     {
                         "status": "PASS",
@@ -108,8 +111,8 @@ class Timing:
             )
             return
         result = run_timing(config_path, candidate)
-        print(f"ADVISOR_{self.name.upper()}_TIMING_HANDOFF_BEGIN")
-        print(
+        logger.info(f"ADVISOR_{self.name.upper()}_TIMING_HANDOFF_BEGIN")
+        logger.info(
             json.dumps(
                 {
                     "status": result["status"],
@@ -135,7 +138,7 @@ class Timing:
                 sort_keys=True,
             )
         )
-        print(f"ADVISOR_{self.name.upper()}_TIMING_HANDOFF_END")
+        logger.info(f"ADVISOR_{self.name.upper()}_TIMING_HANDOFF_END")
 
     def update_authorization_state(
         self,

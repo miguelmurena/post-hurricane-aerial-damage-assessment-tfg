@@ -16,8 +16,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -542,14 +545,14 @@ def main() -> None:
             "laura_source_reads": 0,
             "next_gate": "RUN_EXACTLY_ONCE_WITH_STAGE_ALL",
         }
-        print("R256_SCIENTIFIC_PREFLIGHT_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("R256_SCIENTIFIC_PREFLIGHT_END")
+        logger.info("R256_SCIENTIFIC_PREFLIGHT_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("R256_SCIENTIFIC_PREFLIGHT_END")
         return
     result = run_scientific(args.config, candidate)
-    print("R256_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("R256_SCIENTIFIC_HANDOFF_END")
+    logger.info("R256_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("R256_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -564,7 +567,7 @@ if __name__ == "__main__":
             "rerun_authorized": False,
             "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
         }
-        print("R256_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("R256_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("R256_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("R256_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

@@ -34,6 +34,10 @@ from numpy.lib.format import open_memmap
 from rasterio.enums import Resampling
 from torch import nn
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -569,9 +573,9 @@ def ensure_cache(
             digest.update(image.tobytes())
             diagnostics.append(row)
             if (index + 1) % 50 == 0 or index + 1 == len(samples):
-                print(
+                logger.info(
                     f"render {variant.variant_id}: {index + 1}/{len(samples)}",
-                    flush=True,
+                    extra={"flush": True},
                 )
         rendered.flush()
     finally:
@@ -755,7 +759,7 @@ def run_audit(args: argparse.Namespace) -> None:
         "manifest_rows_validated": len(manifest_rows),
     }
     atomic_json(args.output_dir / "audit_summary.json", payload)
-    print(f"AUDIT COMPLETE: {args.output_dir / 'audit_summary.json'}", flush=True)
+    logger.info(f"AUDIT COMPLETE: {args.output_dir / 'audit_summary.json'}", extra={"flush": True})
 
 
 def peak_rss_bytes() -> int:
@@ -832,10 +836,10 @@ def _train_resolution_model(seed, args, labels, phase, variant, epochs, train_in
                 "epoch_seconds": time.perf_counter() - epoch_started,
             }
         )
-        print(
+        logger.info(
             f"{run_id}: epoch {epoch:02d}/{epochs} "
             f"loss={curve_rows[-1]['train_loss']:.4f}",
-            flush=True,
+            extra={"flush": True},
         )
     training_seconds = time.perf_counter() - training_started
     return (
@@ -1258,7 +1262,7 @@ def run_worker(args: argparse.Namespace) -> None:
     )
     path = run_payload_path(args.output_dir, args.phase, variant, seeds[0], args.epochs)
     atomic_json(path, payload)
-    print(f"RUN COMPLETE: {path}", flush=True)
+    logger.info(f"RUN COMPLETE: {path}", extra={"flush": True})
 
 
 def collect_payloads(
@@ -1614,7 +1618,7 @@ def persist_phase_tables(
     }
     path = args.output_dir / f"handoff_{phase}.json"
     atomic_json(path, handoff)
-    print(f"HANDOFF READY: {path.resolve()}", flush=True)
+    logger.info(f"HANDOFF READY: {path.resolve()}", extra={"flush": True})
     return handoff
 
 
@@ -1665,14 +1669,14 @@ def run_orchestrator(args: argparse.Namespace) -> None:
                     path, phase, variant, seed, epochs, manifest_sha
                 )
                 if args.resume:
-                    print(f"SKIP completed run: {path.name}", flush=True)
+                    logger.info(f"SKIP completed run: {path.name}", extra={"flush": True})
                     continue
                 raise FileExistsError(
                     f"Completed run already exists: {path}. Use --resume."
                 )
-            print(
+            logger.info(
                 f"START {phase} {variant.variant_id} seed={seed} epochs={epochs}",
-                flush=True,
+                extra={"flush": True},
             )
             subprocess.run(
                 worker_command(args, phase, variant, seed, epochs), check=True
@@ -2215,9 +2219,9 @@ def run_finalize(args: argparse.Namespace) -> None:
     plot_screen_confusions(
         payloads, args.assets_dir / "UAV-P06_confusion-matrix.png",
     )
-    print(
+    logger.info(
         f"UAV-P06 COMPLETE: KEEP 96x96; summary={args.output_dir / 'summary.json'}",
-        flush=True,
+        extra={"flush": True},
     )
 
 
@@ -2246,7 +2250,7 @@ def run_preflight(args: argparse.Namespace) -> None:
         "cache_headroom_factor": free_bytes / estimated_cache,
     }
     atomic_json(args.output_dir / "preflight.json", payload)
-    print(json.dumps(payload, indent=2), flush=True)
+    logger.info(json.dumps(payload, indent=2), extra={"flush": True})
     if payload["status"] != "pass":
         raise RuntimeError(
             "Insufficient cache-disk headroom for the requested variants."

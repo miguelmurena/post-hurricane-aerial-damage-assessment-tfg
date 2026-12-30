@@ -9,6 +9,10 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 def dct_matrix(n):
     matrix = np.empty((n, n), dtype=np.float64)
@@ -107,7 +111,7 @@ def read_metadata(metadata_csv):
             if crop_path.exists():
                 rows.append(row)
             else:
-                print(f"Warning: crop path not found: {crop_path}")
+                logger.warning(f"Warning: crop path not found: {crop_path}")
 
     return rows
 
@@ -186,7 +190,7 @@ def main():
 
     enriched = []
 
-    print(f"Processing {len(rows)} crop candidates...")
+    logger.info(f"Processing {len(rows)} crop candidates...")
 
     for row in rows:
         crop_path = Path(row["crop_path"])
@@ -252,11 +256,11 @@ def main():
         writer.writeheader()
         writer.writerows(best_rows)
 
-    print(f"Crop candidates processed: {len(enriched)}")
-    print(f"Buildings found: {len(by_building)}")
-    print(f"Best crops selected: {len(best_rows)}")
-    print(f"Saved all metrics to: {args.output_all_csv}")
-    print(f"Saved best crops to: {args.output_best_csv}")
+    logger.info(f"Crop candidates processed: {len(enriched)}")
+    logger.info(f"Buildings found: {len(by_building)}")
+    logger.info(f"Best crops selected: {len(best_rows)}")
+    logger.info(f"Saved all metrics to: {args.output_all_csv}")
+    logger.info(f"Saved best crops to: {args.output_best_csv}")
 
 
 if __name__ == "__main__":

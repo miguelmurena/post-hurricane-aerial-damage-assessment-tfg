@@ -25,9 +25,12 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.validity.validate_yolov8_uav_final_event_seal import audit_manifest, load_seal
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -379,7 +382,7 @@ def main() -> None:
         path = project_path(config["audit"]["sanitized_report"])
         yolo_baseline.write_json(path, report)
         register_static(args.config, config, path)
-        print(json.dumps(report, indent=2, sort_keys=True))
+        logger.info(json.dumps(report, indent=2, sort_keys=True))
         return
 
     require(
@@ -396,7 +399,7 @@ def main() -> None:
     path = project_path(config["audit"]["sanitized_loader_report"])
     yolo_baseline.write_json(path, report)
     register_loader(args.config, config, path)
-    print(json.dumps(report, indent=2, sort_keys=True))
+    logger.info(json.dumps(report, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

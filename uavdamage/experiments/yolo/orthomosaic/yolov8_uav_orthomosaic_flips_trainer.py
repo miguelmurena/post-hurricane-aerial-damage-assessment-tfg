@@ -10,7 +10,10 @@ from pathlib import Path
 import torch
 
 from uavdamage.experiments.yolo.orthomosaic import orthomosaic_trainer
-from uavdamage.experiments.yolo.orthomosaic.orthomosaic_trainer import IdentityDataset, ordinary_schedule
+from uavdamage.experiments.yolo.orthomosaic.orthomosaic_trainer import (
+    IdentityDataset as IdentityDataset,
+    ordinary_schedule as ordinary_schedule,
+)
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import validate_profile
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import require
 

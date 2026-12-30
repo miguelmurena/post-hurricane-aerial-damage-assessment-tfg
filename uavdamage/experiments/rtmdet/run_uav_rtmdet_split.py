@@ -5,9 +5,7 @@ import argparse
 from contextlib import contextmanager
 import hashlib
 import importlib.metadata
-import json
 import math
-from pathlib import Path
 import shutil
 import signal
 import time
@@ -15,8 +13,11 @@ import time
 import numpy as np
 import torch
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.rtmdet import run_uav_rtmdet as engine
 from uavdamage.experiments.rtmdet import uav_rtmdet_experiment as exp
+
+logger = get_logger(__name__)
 
 CONFIG = exp.ROOT / 'configs/uav_rtmdet_split_seed17.json'
 SCOPE = 'split_execution_20261020'
@@ -136,7 +137,7 @@ def train_fold(c, fold, targets, folder, representatives, on_epoch):
         history.append(dict(epoch=epoch, train=train, validation=val, model_sha256=engine.model_hash(model)))
         exp.write_json(folder / 'epoch_history.json', history)
         on_epoch(epoch)
-        print(f"{fold['info']['fold_id']} — epoch {epoch}/30 — TRAIN {sum(train['loss'].values()):.4f}. VALIDATION {sum(val['loss'].values()):.4f}", flush=True)
+        logger.info(f"{fold['info']['fold_id']} — epoch {epoch}/30 — TRAIN {sum(train['loss'].values()):.4f}. VALIDATION {sum(val['loss'].values()):.4f}", extra={"flush": True})
     torch.save(dict(state_dict=model.state_dict(), optimizer=optimizer.state_dict(), epoch=30, seed=17,
                     fold=fold['info']['fold_id'], config_sha256=exp.sha256(exp.CONFIG)), folder / 'epoch30.pt')
     exp.write_json(folder / 'checkpoint_hash.json', dict(sha256=exp.sha256(folder / 'epoch30.pt'),
@@ -333,11 +334,11 @@ def verify_complete(p, c, out, folds, targets):
 def run_part(p, c, out, folds, targets, audit, part):
     if (out / 'complete.json').exists():
         verify_complete(p,c,out,folds,targets)
-        print(f"Experiment already complete. Training will not repeat.\n{out/'resultado_es.md'}")
+        logger.info(f"Experiment already complete. Training will not repeat.\n{out/'resultado_es.md'}")
         return
     if (out / f'{part}_complete.json').exists():
         verify_part(p,c,out,folds,targets,part)
-        print(f'{part} already complete and verified. No rerun.')
+        logger.info(f'{part} already complete and verified. No rerun.')
         return
     if part == 'parte2':
         exp.require((out/'parte1_complete.json').exists(), 'Finish parte1 successfully first')
@@ -355,10 +356,10 @@ def run_part(p, c, out, folds, targets, audit, part):
         exp.write_json(out/f'{part}_complete.json',receipt)
         if part == 'parte1':
             update(p,out,'WAITING_FOR_PART2',completed_folds=3,completed_epochs=90)
-            print('PART 1 COMPLETE: 3 rounds finished. You can close Terminal.\nWhen ready, run bash scripts/run_uav_rtmdet_split.sh parte2')
+            logger.info('PART 1 COMPLETE: 3 rounds finished. You can close Terminal.\nWhen ready, run bash scripts/run_uav_rtmdet_split.sh parte2')
         else:
             aggregate(p,c,out,folds,targets)
-            print(f"COMPLETE: 5 rounds, 150 epochs, 3,242 buildings.\n{out/'resultado_es.md'}")
+            logger.info(f"COMPLETE: 5 rounds, 150 epochs, 3,242 buildings.\n{out/'resultado_es.md'}")
     except BaseException:
         update(p,out,'PARTIAL_REQUIRES_REVIEW',part=part)
         raise
@@ -372,9 +373,9 @@ def main():
     with exp.offline(),engine.lock():
         if args.action=='prepare':
             prepare(p,c,out)
-            print('3+2 setup verified. No scientific training.')
+            logger.info('3+2 setup verified. No scientific training.')
             return
-        print('Checking the recipe, inputs, weights and saved files…',flush=True)
+        logger.info('Checking the recipe, inputs, weights and saved files…', extra={"flush": True})
         folds,targets,audit=verify(p,c,out)
         if args.action=='verify':
             s,b=scope(p)
@@ -382,10 +383,10 @@ def main():
                 verify_part(p,c,out,folds,targets,'parte1')
             if (out/'complete.json').exists():
                 verify_complete(p,c,out,folds,targets)
-            print('Verified the same recipe across 5 rounds in 2 sessions without running models.')
+            logger.info('Verified the same recipe across 5 rounds in 2 sessions without running models.')
         elif args.action=='verify-results':
             verify_complete(p,c,out,folds,targets)
-            print('Results rebuilt from saved masks without running models.')
+            logger.info('Results rebuilt from saved masks without running models.')
         else:
             run_part(p,c,out,folds,targets,audit,args.action)
 

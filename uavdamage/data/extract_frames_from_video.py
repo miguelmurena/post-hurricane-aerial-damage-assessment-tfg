@@ -6,6 +6,10 @@ from typing import Optional
 
 import cv2
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 def extract_frames(
     video_path: Path,
@@ -62,10 +66,10 @@ def extract_frames(
 
     capture.release()
 
-    print(f"Video: {video_path}")
-    print(f"Total frames read: {frame_index}")
-    print(f"Frames saved: {saved_count}")
-    print(f"Output directory: {output_dir}")
+    logger.info(f"Video: {video_path}")
+    logger.info(f"Total frames read: {frame_index}")
+    logger.info(f"Frames saved: {saved_count}")
+    logger.info(f"Output directory: {output_dir}")
 
 
 def main() -> None:

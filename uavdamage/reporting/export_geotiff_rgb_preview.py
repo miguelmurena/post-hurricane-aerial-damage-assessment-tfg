@@ -7,6 +7,10 @@ import numpy as np
 import rasterio
 from PIL import Image
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 def normalize_to_uint8(array):
     array = array.astype("float32")
@@ -82,9 +86,9 @@ def main():
     args.output_png.parent.mkdir(parents=True, exist_ok=True)
     image.save(args.output_png)
 
-    print(f"Saved RGB preview to: {args.output_png}")
-    print(f"Original size: {width} x {height}")
-    print(f"Preview size: {image.size[0]} x {image.size[1]}")
+    logger.info(f"Saved RGB preview to: {args.output_png}")
+    logger.info(f"Original size: {width} x {height}")
+    logger.info(f"Preview size: {image.size[0]} x {image.size[1]}")
 
 
 if __name__ == "__main__":

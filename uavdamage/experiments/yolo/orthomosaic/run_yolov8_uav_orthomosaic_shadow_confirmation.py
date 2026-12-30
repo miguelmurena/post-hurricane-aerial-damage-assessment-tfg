@@ -2,18 +2,19 @@
 """One explicitly authorized five-fold shadow replication block per manual launch."""
 from __future__ import annotations
 import argparse
-import json
 import os
 import subprocess
 import sys
 import time
-from pathlib import Path
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic.run_yolov8_uav_orthomosaic_shadow_seed17 import (
     Deadline, BlockWindowEnd, next_run_action, supervise,
     HARD_LIMIT_SECONDS, STOP_RESERVE_SECONDS,
 )
+
+logger = get_logger(__name__)
 
 OUTPUT = ROOT / "outputs/local_context/yolov8_uav_orthomosaic_shadow_confirmation"
 CONFIG = ROOT / "configs/yolov8_uav_orthomosaic_shadow_confirmation.json"
@@ -124,7 +125,7 @@ def execute(config, prep, schedules, references, checked, block, deadline):
         report.verify_report(block)
         if all(v == "COMPLETE" for v in state["blocks"].values()):
             report.verify_report("summary")
-        print(f"{block} already complete and verified. Reports preserved.", flush=True)
+        logger.info(f"{block} already complete and verified. Reports preserved.", extra={"flush": True})
         return 0
     seed, condition = rt.BLOCKS[block]
     state.update(status="IN_PROGRESS", active_run=None, invocations=state["invocations"] + 1)
@@ -178,7 +179,7 @@ def execute(config, prep, schedules, references, checked, block, deadline):
             persist()
             output.mkdir(parents=True, exist_ok=True)
             rt.write_json(output / "resolved_config.json", resolved)
-            print(f"TRAINING {block}: {fid}, final epoch 30", flush=True)
+            logger.info(f"TRAINING {block}: {fid}, final epoch 30", extra={"flush": True})
             rt.run_training(resolved, schedules[(seed, fid)], paired[fid], checked, deadline.check)
             state["runs"][key] = "TRAINED"
             persist()
@@ -213,7 +214,7 @@ def execute(config, prep, schedules, references, checked, block, deadline):
             state["status"] = "BLOCK_COMPLETE"
         state["active_run"] = None
         persist()
-        print(f"COMPLETE {block}. No other block will start automatically.", flush=True)
+        logger.info(f"COMPLETE {block}. No other block will start automatically.", extra={"flush": True})
         return 0
     except BlockWindowEnd as exc:
         state.update(status="PAUSED_BUDGET", error=str(exc))
@@ -259,7 +260,7 @@ def main():
             raise SystemExit("This confirmation is already running in another terminal.")
         if not args.execute:
             rt.preflight(config)
-            print("PASS: setup verified. No new models, training or inference.")
+            logger.info("PASS: setup verified. No new models, training or inference.")
             return 0
         started = time.time()
         env = dict(

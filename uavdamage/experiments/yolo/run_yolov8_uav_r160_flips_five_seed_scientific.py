@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
@@ -22,6 +23,8 @@ from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirma
     paired_t_interval_95,
     validate_preparation,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -514,12 +517,12 @@ def run_one(
             "laura_source_reads": 0,
         },
     )
-    print("PHASE12_RUN_HANDOFF_BEGIN", flush=True)
-    print(
+    logger.info("PHASE12_RUN_HANDOFF_BEGIN", extra={"flush": True})
+    logger.info(
         json.dumps({"status": "PASS", "completed_runs": completed, "run": record}, indent=2, sort_keys=True),
-        flush=True,
+        extra={"flush": True},
     )
-    print("PHASE12_RUN_HANDOFF_END", flush=True)
+    logger.info("PHASE12_RUN_HANDOFF_END", extra={"flush": True})
     return record
 
 
@@ -709,9 +712,9 @@ def main() -> None:
     config, parent = load_authorization(path)
     if args.stage == "validate":
         result = validate_preflight(config, parent)
-        print("R160_FLIPS_FIVE_SEED_SCIENTIFIC_PREFLIGHT_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("R160_FLIPS_FIVE_SEED_SCIENTIFIC_PREFLIGHT_END")
+        logger.info("R160_FLIPS_FIVE_SEED_SCIENTIFIC_PREFLIGHT_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("R160_FLIPS_FIVE_SEED_SCIENTIFIC_PREFLIGHT_END")
         return
     try:
         if config["status"] == AUTHORIZED:
@@ -730,16 +733,16 @@ def main() -> None:
     except Exception as exc:
         mark_failed(path, config, exc)
         raise
-    print("R160_FLIPS_FIVE_SEED_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("R160_FLIPS_FIVE_SEED_SCIENTIFIC_HANDOFF_END")
+    logger.info("R160_FLIPS_FIVE_SEED_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(json.dumps(handoff, indent=2, sort_keys=True))
+    logger.info("R160_FLIPS_FIVE_SEED_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print("R160_FLIPS_FIVE_SEED_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps({"status": "FAIL", "error_type": type(exc).__name__, "error_message": str(exc), "retry_authorized": False}, indent=2, sort_keys=True))
-        print("R160_FLIPS_FIVE_SEED_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("R160_FLIPS_FIVE_SEED_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps({"status": "FAIL", "error_type": type(exc).__name__, "error_message": str(exc), "retry_authorized": False}, indent=2, sort_keys=True))
+        logger.error("R160_FLIPS_FIVE_SEED_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

@@ -9,6 +9,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 ID_TO_LABEL = {
     0: "background",
@@ -87,19 +91,19 @@ def main():
     with args.output_json.open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    print("Segmentation class balance")
-    print("--------------------------")
+    logger.info("Segmentation class balance")
+    logger.info("--------------------------")
 
     for split, split_summary in summary.items():
-        print()
-        print(split)
-        print("Image label counts:", split_summary["image_label_counts"])
-        print("Pixel fractions:")
+        logger.info("")
+        logger.info(split)
+        logger.info("%s %s", "Image label counts:", split_summary["image_label_counts"])
+        logger.info("Pixel fractions:")
         for label, fraction in split_summary["pixel_fractions"].items():
-            print(f"  {label}: {fraction:.6f}")
+            logger.info(f"  {label}: {fraction:.6f}")
 
-    print()
-    print(f"Saved class balance summary to: {args.output_json}")
+    logger.info("")
+    logger.info(f"Saved class balance summary to: {args.output_json}")
 
 
 if __name__ == "__main__":

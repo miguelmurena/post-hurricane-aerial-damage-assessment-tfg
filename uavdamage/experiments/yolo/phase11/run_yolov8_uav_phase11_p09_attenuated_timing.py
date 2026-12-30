@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import (
@@ -18,6 +19,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import
     VARIANT_ID,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -373,7 +376,7 @@ def main() -> None:
     candidate = load_candidate(args.config)
     if args.stage == "validate":
         validated = validate_only(candidate)
-        print(json.dumps({
+        logger.info(json.dumps({
             "status": "PASS",
             "candidate_id": VARIANT_ID,
             "transform_protocol_version": PROTOCOL_VERSION,
@@ -393,8 +396,8 @@ def main() -> None:
         }, indent=2, sort_keys=True))
         return
     result = run_timing(args.config, candidate)
-    print("P09_ATTENUATED_TIMING_HANDOFF_BEGIN")
-    print(json.dumps({
+    logger.info("P09_ATTENUATED_TIMING_HANDOFF_BEGIN")
+    logger.info(json.dumps({
         "status": result["status"],
         "candidate_id": VARIANT_ID,
         "complete_timing_epochs": 1,
@@ -412,7 +415,7 @@ def main() -> None:
         "report_sha256": sha256_file(SANITIZED_REPORT),
         "next_gate": result["next_gate"],
     }, indent=2, sort_keys=True))
-    print("P09_ATTENUATED_TIMING_HANDOFF_END")
+    logger.info("P09_ATTENUATED_TIMING_HANDOFF_END")
 
 
 if __name__ == "__main__":
@@ -435,7 +438,7 @@ if __name__ == "__main__":
                 update_authorization_state(DEFAULT_CONFIG, candidate, "TIMING_ATTEMPT_FAILED_AUTHORIZATION_CONSUMED", False)
         except Exception:
             pass
-        print("P09_ATTENUATED_TIMING_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("P09_ATTENUATED_TIMING_FAILURE_HANDOFF_END")
+        logger.error("P09_ATTENUATED_TIMING_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("P09_ATTENUATED_TIMING_FAILURE_HANDOFF_END")
         raise

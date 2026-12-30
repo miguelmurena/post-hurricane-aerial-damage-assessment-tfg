@@ -8,9 +8,12 @@ import sys
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_five_orthomosaics as experiment
 from uavdamage.experiments.hybrid.run_uav_hybrid_single import offline_execution
+
+logger = get_logger(__name__)
 
 
 def now():
@@ -120,10 +123,10 @@ def run_all(c, folds, targets):
         sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
         try:
             progress('RUNNING_MANUAL', trainings=4, epochs=120)
-            print(
+            logger.info(
                 'Five orthomosaics. Only four DINO runs of 30 epochs remain. YOLO, MobileNet and Kennedy '
                 'will not repeat.',
-                flush=True,
+                extra={"flush": True},
             )
             for f in folds[1:]:
                 state_gate(c, running=True)
@@ -152,10 +155,10 @@ def run_all(c, folds, targets):
             )
             verify_completed(c, folds, targets)
             progress('COMPLETED_REVIEW_PENDING', report=str(report))
-            print(f'COMPLETE: five orthomosaics, 3,242 buildings. Report: {report}', flush=True)
+            logger.info(f'COMPLETE: five orthomosaics, 3,242 buildings. Report: {report}', extra={"flush": True})
         except BaseException as error:
             progress('PARTIAL_REQUIRES_REVIEW', error=f'{type(error).__name__}: {error}')
-            print(f'STOPPED: {error}. Keep the files. Do not repeat the command.', flush=True)
+            logger.error(f'STOPPED: {error}. Keep the files. Do not repeat the command.', extra={"flush": True})
             raise
         finally:
             sys.stdout, sys.stderr = previous
@@ -182,19 +185,19 @@ def main(argv=None):
             experiment.prepare(experiment_config)
             folds, targets, _ = experiment.registration_check(experiment_config)
             report = experiment.comparison(experiment_config, folds, targets)
-            print(
+            logger.info(
                 f'READY: all 3,242 buildings. Four DINO runs pending. No new training or inference. Report: {report}'
             )
             return
         folds, targets, _ = experiment.registration_check(experiment_config)
         if (experiment.OUT / 'batch_complete.json').exists():
             report = verify_completed(experiment_config, folds, targets)
-            print(f'ALREADY COMPLETE: offline review without retraining. Report: {report}')
+            logger.info(f'ALREADY COMPLETE: offline review without retraining. Report: {report}')
         elif action == 'all':
             run_all(experiment_config, folds, targets)
         else:
             report = experiment.comparison(experiment_config, folds, targets)
-            print(
+            logger.info(
                 f'VERIFIED: setup and completed results available. Overall DINO results pending. Report: {report}'
             )
 
@@ -203,4 +206,4 @@ if __name__=='__main__':
     signal.signal(signal.SIGTERM,lambda *_:(_ for _ in ()).throw(KeyboardInterrupt('Interrupted. Keep the files.')))
     try:main()
     except (Exception,KeyboardInterrupt) as error:
-        print(f'STOPPED: {error}\nKeep the files for review.',file=sys.stderr);sys.exit(1)
+        logger.error(f'STOPPED: {error}\nKeep the files for review.', extra={"stderr": True});sys.exit(1)

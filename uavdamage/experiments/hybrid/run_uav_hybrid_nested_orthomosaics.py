@@ -8,9 +8,12 @@ import sys
 import time
 from zoneinfo import ZoneInfo
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage.experiments.hybrid import uav_hybrid_nested_orthomosaics as experiment
 from uavdamage.experiments.hybrid.run_uav_hybrid_single import offline_execution
+
+logger = get_logger(__name__)
 
 
 def now():
@@ -115,11 +118,11 @@ def run_all(c, folds, targets):
         sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
         try:
             progress("RUNNING_MANUAL", planned_trainings=15, maximum_epochs=450)
-            print(
+            logger.info(
                 "Five orthomosaics: new YOLO → MobileNet → DINO. INNER selection and OUTER evaluation at "
                 "the end of each fold. Stop after five epochs without improvement, up to 30. No "
                 "downloads.",
-                flush=True,
+                extra={"flush": True},
             )
 
             def guard():
@@ -157,12 +160,12 @@ def run_all(c, folds, targets):
                 trainings=15,
                 wall_seconds=time.perf_counter() - started,
             )
-            print(f"COMPLETE: 3,242 buildings, five orthomosaics, three systems. Report: {report}", flush=True)
+            logger.info(f"COMPLETE: 3,242 buildings, five orthomosaics, three systems. Report: {report}", extra={"flush": True})
         except BaseException as error:
             progress("PARTIAL_REQUIRES_REVIEW", error=f"{type(error).__name__}: {error}")
-            print(
+            logger.error(
                 f"STOPPED: {error}. Keep the files and share the message. Do not run the command again.",
-                flush=True,
+                extra={"flush": True},
             )
             raise
         finally:
@@ -179,7 +182,7 @@ def main(argv=None):
         experiment.environment_check(experiment_config)
         if action == "prepare":
             experiment.prepare(experiment_config)
-            print("READY: five folds, 3,242 buildings. No training, inference or Laura reads.")
+            logger.info("READY: five folds, 3,242 buildings. No training, inference or Laura reads.")
             return
         folds, targets = experiment.registration_check(experiment_config)
         if action == "all":
@@ -196,7 +199,7 @@ def main(argv=None):
                         "Completed receipt changed",
                     )
                 experiment.comparison(experiment_config, folds, targets)
-                print("ALREADY COMPLETE: results verified. Training and inference will not repeat.")
+                logger.info("ALREADY COMPLETE: results verified. Training and inference will not repeat.")
             else:
                 run_all(experiment_config, folds, targets)
         else:
@@ -205,7 +208,7 @@ def main(argv=None):
             ]
             for f in complete:
                 experiment.verify_fold(experiment_config, f, targets)
-            print(f"VERIFIED: setup and {len(complete)}/5 folds complete. No new training or inference.")
+            logger.info(f"VERIFIED: setup and {len(complete)}/5 folds complete. No new training or inference.")
 
 
 if __name__ == "__main__":

@@ -9,11 +9,19 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation.advisor_experiment import (
-    ScientificRun, active_branch, scientific_seed, sha256_file, validate_inputs, write_json,
+    ScientificRun,
+    active_branch as active_branch,
+    scientific_seed,
+    sha256_file as sha256_file,
+    validate_inputs,
+    write_json,
 )
 from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import validate_profile
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_advisor_rot3_scientific.json"
@@ -130,7 +138,7 @@ if __name__ == "__main__":
             "rerun_authorized": False,
             "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
         }
-        print("ADVISOR_ROT3_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(json.dumps(failure, indent=2, sort_keys=True))
-        print("ADVISOR_ROT3_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("ADVISOR_ROT3_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.error(json.dumps(failure, indent=2, sort_keys=True))
+        logger.error("ADVISOR_ROT3_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

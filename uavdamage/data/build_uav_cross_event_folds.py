@@ -18,6 +18,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 PROTOCOL_ID = "UAV-XE-01"
 EXPECTED_LABELS = (
@@ -550,14 +554,14 @@ def main() -> int:
                 rows_for_fold,
             )
 
-    print(f"Cross-event audit status: {report['status']}")
-    print(
+    logger.info(f"Cross-event audit status: {report['status']}")
+    logger.info(
         "Development events: "
         f"{report['development_event_count']} / "
         f"{report['minimum_development_events']} required"
     )
-    print(f"Allowed use: {report['allowed_use']}")
-    print(f"Audit written to: {audit_path}")
+    logger.info(f"Allowed use: {report['allowed_use']}")
+    logger.info(f"Audit written to: {audit_path}")
 
     if args.require_ready and report["status"] != "READY":
         return 2

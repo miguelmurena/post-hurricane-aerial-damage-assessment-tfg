@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p02_autocontrast import (
@@ -21,6 +22,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p02_autocontrast impo
     apply_autocontrast_luts,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -400,7 +403,7 @@ def main() -> None:
         }
     else:
         result = run_scientific(candidate)
-    print(json.dumps(result, indent=2, sort_keys=True))
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

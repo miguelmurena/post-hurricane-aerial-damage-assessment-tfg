@@ -8,6 +8,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 REQUIRED_CLASS_NAMES = [
     "no damage",
@@ -174,7 +178,7 @@ def main() -> None:
     with args.protocol.open("r", encoding="utf-8") as handle:
         protocol = json.load(handle)
     validate_protocol(protocol)
-    print(f"PASS: {args.protocol}")
+    logger.info(f"PASS: {args.protocol}")
 
 
 if __name__ == "__main__":

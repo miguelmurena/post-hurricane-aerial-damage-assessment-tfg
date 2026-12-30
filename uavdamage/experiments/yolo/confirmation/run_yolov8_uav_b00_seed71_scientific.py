@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.confirmation.seed_confirmation import (
     Confirmation, active_branch, project_path, read_json, require, sha256_file, write_json,
@@ -19,6 +20,8 @@ from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirma
     load_preparation_config,
     validate_frozen_evidence,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -353,26 +356,26 @@ def main() -> None:
             "laura_source_reads": 0,
             "next_gate": config["next_gate"],
         }
-        print("B00_SEED71_SCIENTIFIC_PREFLIGHT_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("B00_SEED71_SCIENTIFIC_PREFLIGHT_END")
+        logger.info("B00_SEED71_SCIENTIFIC_PREFLIGHT_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("B00_SEED71_SCIENTIFIC_PREFLIGHT_END")
         return
     try:
         result = run_scientific(config_path, config, parent)
     except Exception as exc:
         mark_failed(config_path, exc)
         raise
-    print("B00_SEED71_SCIENTIFIC_HANDOFF_BEGIN")
-    print(json.dumps(result, indent=2, sort_keys=True))
-    print("B00_SEED71_SCIENTIFIC_HANDOFF_END")
+    logger.info("B00_SEED71_SCIENTIFIC_HANDOFF_BEGIN")
+    logger.info(json.dumps(result, indent=2, sort_keys=True))
+    logger.info("B00_SEED71_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
-        print("B00_SEED71_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        print(
+        logger.error("B00_SEED71_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
+        logger.info(
             json.dumps(
                 {
                     "status": "FAIL",
@@ -386,5 +389,5 @@ if __name__ == "__main__":
                 sort_keys=True,
             )
         )
-        print("B00_SEED71_SCIENTIFIC_FAILURE_HANDOFF_END")
+        logger.error("B00_SEED71_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

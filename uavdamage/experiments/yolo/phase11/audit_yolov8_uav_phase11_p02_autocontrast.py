@@ -10,7 +10,7 @@ import io
 import json
 import time
 import zipfile
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -18,6 +18,7 @@ import numpy as np
 import rasterio
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.data.build_yolov8_uav_master_manifest import alpha_band_index
 from uavdamage.experiments.yolo.phase11.prepare_yolov8_uav_phase11_registry import (
@@ -33,6 +34,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p02_autocontrast impo
     registry_sha256,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 
 DEFAULT_CONFIG = ROOT / "configs/yolov8_uav_phase11_p02_autocontrast.json"
@@ -550,8 +553,8 @@ def _write_audit_report(
     }
     report_path = project_path(config["audit"]["sanitized_report"])
     write_json(report_path, report)
-    print(f"PASS: {report_path}")
-    print(f"P02 LUT registry SHA-256: {registry_hash}")
+    logger.info(f"PASS: {report_path}")
+    logger.info(f"P02 LUT registry SHA-256: {registry_hash}")
 
 
 def main() -> None:
@@ -620,7 +623,7 @@ def main() -> None:
             if row["sample_id"] in visual_ids:
                 visual_images[row["sample_id"]] = (b00, candidate)
             if index % 250 == 0 or index == len(rows):
-                print(f"P02 no-training audit: {index}/{len(rows)}", flush=True)
+                logger.info(f"P02 no-training audit: {index}/{len(rows)}", extra={"flush": True})
     finally:
         for source in sources.values():
             source.close()
@@ -632,7 +635,8 @@ def main() -> None:
     require(len(records) == 3242 and len(luts) == 3242, "P02 did not audit every building")
     require(len(visual_images) == 20, "P02 did not render all visual samples")
 
-    output_root = project_path(config["audit"]["local_output_root"])
+    # Validate the configured root before writing the registry.
+    project_path(config["audit"]["local_output_root"])
     registry_path = project_path(config["audit"]["local_lut_registry"])
     write_deterministic_registry(
         registry_path,

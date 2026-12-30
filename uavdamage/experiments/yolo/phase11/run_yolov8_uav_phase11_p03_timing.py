@@ -11,9 +11,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p03_median3 import VARIANT_ID, validate_profile
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -292,7 +295,7 @@ def main() -> None:
             "epochs_started": 0,
             "next_gate": "RUN_EXACTLY_ONE_AUTHORIZED_TIMING_EPOCH",
         }
-        print(json.dumps(result, indent=2, sort_keys=True))
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
         return
     result = run_timing(candidate)
     handoff = {
@@ -318,9 +321,9 @@ def main() -> None:
         "report_sha256": sha256_file(SANITIZED_REPORT),
         "next_gate": result["next_gate"],
     }
-    print("P03_TIMING_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("P03_TIMING_HANDOFF_END")
+    logger.info("P03_TIMING_HANDOFF_BEGIN")
+    logger.info(json.dumps(handoff, indent=2, sort_keys=True))
+    logger.info("P03_TIMING_HANDOFF_END")
 
 
 if __name__ == "__main__":

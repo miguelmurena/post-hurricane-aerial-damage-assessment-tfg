@@ -7,13 +7,15 @@ import os
 import subprocess
 import sys
 import time
-from pathlib import Path
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic.run_yolov8_uav_orthomosaic_flips_seed17 import (
     Deadline, BlockWindowEnd, next_run_action, supervise, write_json,
     HARD_LIMIT_SECONDS, STOP_RESERVE_SECONDS,
 )
+
+logger = get_logger(__name__)
 OUTPUT = ROOT / 'outputs/local_context/yolov8_uav_paired_seed29'
 CONFIG = ROOT / 'configs/yolov8_uav_paired_seed29.json'
 STATE = OUTPUT / 'execution_state.json'
@@ -131,7 +133,7 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
                 resolved = rt.resolved_config(config, fold, c)
                 training = rt.verify_training(resolved, schedules[fold['fold_id']])
                 rt.evaluate_run(config, fold, resolved, training, cached_only=True)
-        print(f"COMPLETE: all ten models and reports were already verified. {OUTPUT / 'resultado_es.md'}", flush=True)
+        logger.info(f"COMPLETE: all ten models and reports were already verified. {OUTPUT / 'resultado_es.md'}", extra={"flush": True})
         return 0
     state.update(status='IN_PROGRESS', invocations=state['invocations']+1, active_run=None)
     state['blocks'][condition] = 'IN_PROGRESS'
@@ -173,13 +175,13 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
                         * config['block_budget']['training_admission_multiplier']
                         + config['block_budget']['training_admission_extra_seconds'])
             if not deadline.can_start(estimate):
-                print('Too little time for another run. Evaluating completed models.', flush=True)
+                logger.info('Too little time for another run. Evaluating completed models.', extra={"flush": True})
                 break
             state['active_run'], state['runs'][key] = key, 'TRAINING'
             persist()
             output.mkdir(parents=True, exist_ok=True)
             write_json(output / 'resolved_config.json', resolved)
-            print(f'\nTRAINING {index}/5 — {condition}, seed 29, {fold["held_out_source"]}. {deadline.remaining()/60:.1f} minutes remaining.', flush=True)
+            logger.info(f'\nTRAINING {index}/5 — {condition}, seed 29, {fold["held_out_source"]}. {deadline.remaining()/60:.1f} minutes remaining.', extra={"flush": True})
             rt.run_training(resolved, schedules[fid], paired_references[fid], checked, deadline.check)
             state['runs'][key] = 'TRAINED'
             persist()
@@ -197,7 +199,7 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
             if status != 'COMPLETE':
                 state['active_run'], state['runs'][key] = key, 'EVALUATING'
                 persist()
-            print(f'\nEVALUATION {index}/5 — {condition}, epoch 30, confidence 0.50.', flush=True)
+            logger.info(f'\nEVALUATION {index}/5 — {condition}, epoch 30, confidence 0.50.', extra={"flush": True})
             rt.evaluate_run(config, fold, resolved, training, cached_only=status == 'COMPLETE')
             state['runs'][key] = 'COMPLETE'
             persist()
@@ -211,14 +213,14 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
         state.update(status='COMPLETE' if condition == 'flips_hv' else 'CONTROL_BLOCK_COMPLETE', active_run=None)
         persist()
         filename = 'control_resultado_es.md' if condition == 'control' else 'resultado_es.md'
-        print(f'\nCOMPLETE: five training runs and five evaluations for {condition}, seed 29.\nReport: {OUTPUT / filename}', flush=True)
-        print('No other block will start automatically.' if condition == 'control' else
-              'Comparison of seeds 17 and 29 complete. No more training will start.', flush=True)
+        logger.info(f'\nCOMPLETE: five training runs and five evaluations for {condition}, seed 29.\nReport: {OUTPUT / filename}', extra={"flush": True})
+        logger.info('No other block will start automatically.' if condition == 'control' else
+              'Comparison of seeds 17 and 29 complete. No more training will start.', extra={"flush": True})
         return 0
     except BlockWindowEnd as exc:
         state.update(status='PAUSED_BUDGET', error=str(exc))
         persist()
-        print(f'\nBLOCK PAUSED AT TIME LIMIT. Status: {OUTPUT / "estado_es.md"}', flush=True)
+        logger.info(f'\nBLOCK PAUSED AT TIME LIMIT. Status: {OUTPUT / "estado_es.md"}', extra={"flush": True})
         return 75
     except BaseException as exc:
         state.update(status='STOPPED', error=f'{type(exc).__name__}: {exc}')
@@ -260,7 +262,7 @@ def main():
             from uavdamage.experiments.yolo import yolov8_uav_paired_seed29_runtime as rt
 
             rt.preflight(rt.read_json(CONFIG))
-            print('PASS: both seed 29 models checked. No model loading, training or inference.', flush=True)
+            logger.info('PASS: both seed 29 models checked. No model loading, training or inference.', extra={"flush": True})
             return 0
         started = time.time()
         env = dict(
@@ -293,7 +295,7 @@ def main():
                 write_json(STATE, state)
                 synchronize_local_state(state)
                 write_progress(state)
-            print(f'Status: {OUTPUT / "estado_es.md"}', flush=True)
+            logger.info(f'Status: {OUTPUT / "estado_es.md"}', extra={"flush": True})
         return result
 
 

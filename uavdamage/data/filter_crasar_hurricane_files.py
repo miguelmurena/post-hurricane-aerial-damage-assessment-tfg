@@ -6,6 +6,10 @@ from pathlib import Path
 
 from huggingface_hub import HfApi
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 REPO_ID = "CRASAR/CRASAR-U-DROIDs"
 REPO_TYPE = "dataset"
@@ -171,17 +175,17 @@ def main():
         by_source[row["source"]] = by_source.get(row["source"], 0) + 1
         by_category[row["category"]] = by_category.get(row["category"], 0) + 1
 
-    print("CRASAR hurricane file filter")
-    print("----------------------------")
-    print(f"Total files listed: {len(all_rows)}")
-    print(f"Hurricane-related files matched: {len(hurricane_rows)}")
-    print(f"By hurricane: {by_hurricane}")
-    print(f"By source: {by_source}")
-    print(f"By category: {by_category}")
-    print(f"Saved full inventory to: {all_csv}")
-    print(f"Saved hurricane file list to: {hurricane_csv}")
-    print()
-    print("Note: this is a filename/keyword-based filter and should be manually checked.")
+    logger.info("CRASAR hurricane file filter")
+    logger.info("----------------------------")
+    logger.info(f"Total files listed: {len(all_rows)}")
+    logger.info(f"Hurricane-related files matched: {len(hurricane_rows)}")
+    logger.info(f"By hurricane: {by_hurricane}")
+    logger.info(f"By source: {by_source}")
+    logger.info(f"By category: {by_category}")
+    logger.info(f"Saved full inventory to: {all_csv}")
+    logger.info(f"Saved hurricane file list to: {hurricane_csv}")
+    logger.info("")
+    logger.info("Note: this is a filename/keyword-based filter and should be manually checked.")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,10 @@
 import subprocess
 import sys
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
+
+logger = get_logger(__name__)
 
 MODULES = (
     'test_yolov8_uav_protocol.py',
@@ -17,7 +20,7 @@ MODULES = (
 def main():
     failed = []
     for name in MODULES:
-        print(f'\nChecking {name}', flush=True)
+        logger.info(f'\nChecking {name}', extra={"flush": True})
         result = subprocess.run(
             [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-p', name, '-v'],
             cwd=ROOT,
@@ -26,9 +29,9 @@ def main():
         if result.returncode:
             failed.append(name)
     if failed:
-        print('\nFailed modules: ' + ', '.join(failed), file=sys.stderr)
+        logger.error('\nFailed modules: ' + ', '.join(failed), extra={"stderr": True})
         return 1
-    print('\nAll five data-free test modules passed.')
+    logger.info('\nAll five data-free test modules passed.')
     return 0
 
 

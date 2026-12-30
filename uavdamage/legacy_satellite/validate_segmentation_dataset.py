@@ -9,6 +9,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 VALID_MASK_VALUES = {0, 1, 2, 3, 4, 255}
 
@@ -169,19 +173,19 @@ def main():
     with output_json.open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    print("Segmentation dataset validation summary")
-    print("---------------------------------------")
-    print(f"Dataset root: {args.dataset_root}")
-    print(f"Total manifest rows: {len(rows)}")
-    print(f"Split counts with augmentation: {dict(split_counts)}")
-    print(f"Split counts original only: {dict(split_counts_original_only)}")
-    print(f"Label counts original only: {summary['label_counts_original_only']}")
-    print(f"Augmentation counts by split: {dict(augmentation_counts)}")
-    print(f"Mask values seen: {sorted(mask_values_seen)}")
-    print(f"Leakage: {summary['leakage']}")
-    print(f"Errors: {len(errors)}")
-    print(f"Warnings: {len(warnings)}")
-    print(f"Saved validation summary to: {output_json}")
+    logger.info("Segmentation dataset validation summary")
+    logger.info("---------------------------------------")
+    logger.info(f"Dataset root: {args.dataset_root}")
+    logger.info(f"Total manifest rows: {len(rows)}")
+    logger.info(f"Split counts with augmentation: {dict(split_counts)}")
+    logger.info(f"Split counts original only: {dict(split_counts_original_only)}")
+    logger.info(f"Label counts original only: {summary['label_counts_original_only']}")
+    logger.info(f"Augmentation counts by split: {dict(augmentation_counts)}")
+    logger.info(f"Mask values seen: {sorted(mask_values_seen)}")
+    logger.info(f"Leakage: {summary['leakage']}")
+    logger.info(f"Errors: {len(errors)}")
+    logger.info(f"Warnings: {len(warnings)}")
+    logger.info(f"Saved validation summary to: {output_json}")
 
     if errors:
         raise SystemExit(1)

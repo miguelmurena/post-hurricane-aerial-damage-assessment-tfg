@@ -12,11 +12,13 @@ import json
 import math
 import subprocess
 import time
-from pathlib import Path
 
+from uavdamage._logging import get_logger
 from uavdamage import _platform
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo.orthomosaic import validate_yolov8_uav_orthomosaic_resampling_seed17_results as qa
+
+logger = get_logger(__name__)
 
 CONFIG = ROOT / 'configs/yolov8_uav_flips_or_alerts_seed17.json'
 THRESHOLD = .5
@@ -437,10 +439,10 @@ def main():
     )
     args = parser.parse_args()
     started = time.monotonic()
-    print('1/3 — Checking saved predictions, protocol and orthomosaic isolation.', flush=True)
+    logger.info('1/3 — Checking saved predictions, protocol and orthomosaic isolation.', extra={"flush": True})
     cfg, out, original, samples, manifests, folds, visual, validation = preflight()
     if args.check_only:
-        print(
+        logger.info(
             f"PASS: ten caches, 3,242 buildings and 56 examples. No new results calculated. {time.monotonic() - started:.2f} s."
         )
         return
@@ -460,14 +462,13 @@ def main():
             )
             for name, sha in previous['artifact_hashes'].items():
                 qa.require(qa.sha256_file(out / name) == sha, 'Existing completed output changed: ' + name)
-            print('COMPLETE: analysis already finished. Results intact.')
-            print('Report: ' + str(out / 'resultado_es.md'))
+            logger.info('COMPLETE: analysis already finished. Results intact.')
+            logger.info('Report: ' + str(out / 'resultado_es.md'))
             return
-        print(
-            '2/3 — Evaluating R160, flips and combined alerts. Original classification preserved.', flush=True
-        )
+        logger.info(
+            '2/3 — Evaluating R160, flips and combined alerts. Original classification preserved.', extra={"flush": True}       )
         rows, result = evaluate(samples, original)
-        print('3/3 — Preparing the report and the same 56 visual examples.', flush=True)
+        logger.info('3/3 — Preparing the report and the same 56 visual examples.', extra={"flush": True})
         pages = render_visuals(out, rows, manifests, folds, visual)
         summary = {
             'experiment_id': cfg['experiment_id'],
@@ -500,9 +501,9 @@ def main():
                 'next_action': 'MIGUEL_REVIEWS_ALERT_BENEFIT_FALSE_ALARMS_AND_VISUALS; NO_AUTOMATIC_CONFIRMATION',
             },
         )
-        print('COMPLETE: alert comparison using saved predictions.')
-        print('Report: ' + str(out / 'resultado_es.md'))
-        print(f'Time: {time.monotonic() - started:.1f} seconds. No training or inference started.')
+        logger.info('COMPLETE: alert comparison using saved predictions.')
+        logger.info('Report: ' + str(out / 'resultado_es.md'))
+        logger.info(f'Time: {time.monotonic() - started:.1f} seconds. No training or inference started.')
 
 
 if __name__ == '__main__':

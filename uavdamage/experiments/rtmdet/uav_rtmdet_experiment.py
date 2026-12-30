@@ -2,11 +2,9 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-import csv
 import hashlib
 import importlib.metadata
 import json
-import os
 from pathlib import Path
 import platform
 from unittest.mock import patch
@@ -15,8 +13,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 import torch
 
+from uavdamage._logging import get_logger
 from uavdamage.experiments.classification import uav_pretrained_segmentation as segmentation
-from uavdamage.experiments.rtmdet import prepare_uav_rtmdet_five_orthomosaics as metadata_audit
+from uavdamage.experiments.rtmdet import prepare_uav_rtmdet_five_orthomosaics as metadata_audit  # noqa: F401 - keep the original module import and its initialization.
+
+logger = get_logger(__name__)
 
 common = segmentation  # Historical module alias.
 
@@ -96,7 +97,8 @@ def environment_check():
 
 def source_pins():
     paths = [ROOT / name for name in SOURCES]
-    import mmdet, mmcv
+    import mmdet
+    import mmcv
     package = Path(mmdet.__file__).parent
     paths += [package / name for name in ("models/dense_heads/rtmdet_ins_head.py",
               "models/dense_heads/rtmdet_head.py", "models/losses/dice_loss.py",
@@ -226,7 +228,7 @@ def evaluate(c, model, rows, fold, targets, folder, representatives):
                 sheet.paste(Image.fromarray(picture), (i * 160, 20))
             sheet.save(folder / f"representative_{row['sample_id']}.png")
         if (index + 1) % 100 == 0:
-            print(f"Evaluation: {index + 1}/{len(rows)}", flush=True)
+            logger.info(f"Evaluation: {index + 1}/{len(rows)}", extra={"flush": True})
     write_json(folder / "predictions.json", records)
     write_json(folder / "mask_hashes.json", mask_pins)
     return records

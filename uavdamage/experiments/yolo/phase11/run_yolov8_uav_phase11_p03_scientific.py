@@ -13,6 +13,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
+from uavdamage._logging import get_logger
 from uavdamage._paths import ROOT
 from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
 from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p03_median3 import (
@@ -20,6 +21,8 @@ from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p03_median3 import (
     apply_median3,
     validate_profile,
 )
+
+logger = get_logger(__name__)
 
 shared = yolo_baseline  # Historical module alias.
 
@@ -460,14 +463,14 @@ def main() -> None:
             "later_seed_authorized": False,
             "p04_preparation_authorized": False,
         }
-        print("P03_SCIENTIFIC_PREFLIGHT_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("P03_SCIENTIFIC_PREFLIGHT_END")
+        logger.info("P03_SCIENTIFIC_PREFLIGHT_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("P03_SCIENTIFIC_PREFLIGHT_END")
     else:
         result = run_scientific(candidate)
-        print("P03_SCIENTIFIC_HANDOFF_BEGIN")
-        print(json.dumps(result, indent=2, sort_keys=True))
-        print("P03_SCIENTIFIC_HANDOFF_END")
+        logger.info("P03_SCIENTIFIC_HANDOFF_BEGIN")
+        logger.info(json.dumps(result, indent=2, sort_keys=True))
+        logger.info("P03_SCIENTIFIC_HANDOFF_END")
 
 
 if __name__ == "__main__":

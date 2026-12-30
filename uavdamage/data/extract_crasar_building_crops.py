@@ -9,6 +9,10 @@ import numpy as np
 import rasterio
 from PIL import Image
 
+from uavdamage._logging import get_logger
+
+logger = get_logger(__name__)
+
 
 def normalize_to_uint8(array):
     array = array.astype("float32")
@@ -167,13 +171,13 @@ def main():
     args.output_crops_dir.mkdir(parents=True, exist_ok=True)
     args.output_metadata_csv.parent.mkdir(parents=True, exist_ok=True)
 
-    print("Reading GeoTIFF...")
+    logger.info("Reading GeoTIFF...")
     rgb, geotiff_metadata = read_geotiff_rgb(args.geotiff_path)
 
     image_height, image_width = rgb.shape[:2]
     image = Image.fromarray(rgb)
 
-    print(f"GeoTIFF image size: {image_width} x {image_height}")
+    logger.info(f"GeoTIFF image size: {image_width} x {image_height}")
 
     with args.annotation_json.open("r", encoding="utf-8") as f:
         annotations = json.load(f)
@@ -183,13 +187,13 @@ def main():
 
     rows = []
 
-    print(f"Annotation records: {len(annotations)}")
+    logger.info(f"Annotation records: {len(annotations)}")
 
     for index, record in enumerate(annotations):
         pixels = record.get("pixels")
 
         if not isinstance(pixels, list):
-            print(f"Skipping record {index}: pixels field is not a list")
+            logger.warning(f"Skipping record {index}: pixels field is not a list")
             continue
 
         bbox = polygon_bbox_from_pixels(
@@ -200,7 +204,7 @@ def main():
         )
 
         if bbox is None:
-            print(f"Skipping record {index}: could not compute valid bounding box")
+            logger.warning(f"Skipping record {index}: could not compute valid bounding box")
             continue
 
         crop = image.crop((
@@ -264,11 +268,11 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
 
-    print("Building crop extraction summary")
-    print("--------------------------------")
-    print(f"Crops saved: {len(rows)}")
-    print(f"Output crops directory: {args.output_crops_dir}")
-    print(f"Output metadata CSV: {args.output_metadata_csv}")
+    logger.info("Building crop extraction summary")
+    logger.info("--------------------------------")
+    logger.info(f"Crops saved: {len(rows)}")
+    logger.info(f"Output crops directory: {args.output_crops_dir}")
+    logger.info(f"Output metadata CSV: {args.output_metadata_csv}")
 
 
 if __name__ == "__main__":
