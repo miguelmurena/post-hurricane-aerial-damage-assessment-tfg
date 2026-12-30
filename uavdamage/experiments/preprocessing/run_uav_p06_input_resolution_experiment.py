@@ -784,30 +784,8 @@ def event_outputs(
     return event_rows, matrix_rows
 
 
-def train_once(
-    args: argparse.Namespace,
-    samples: Sequence[base.Sample],
-    cache: np.memmap,
-    cache_metadata: dict[str, Any],
-    variant: InputVariant,
-    seed: int,
-    phase: str,
-    epochs: int,
-) -> dict[str, Any]:
-    train_indices = [
-        index for index, sample in enumerate(samples) if sample.legacy_split == "train"
-    ]
-    evaluation_indices = [
-        index
-        for index, sample in enumerate(samples)
-        if sample.legacy_split == "evaluation"
-    ]
-    train_samples = [samples[index] for index in train_indices]
-    evaluation_samples = [samples[index] for index in evaluation_indices]
-    labels = np.asarray([sample.class_id for sample in train_samples], dtype=np.int64)
-    evaluation_labels = np.asarray(
-        [sample.class_id for sample in evaluation_samples], dtype=np.int64
-    )
+def _train_resolution_model(seed, args, labels, phase, variant, epochs, train_indices, cache):
+    """Train at the selected resolution and retain the loss curve and initialization hash."""
     base.seed_everything(seed)
     model = base.SmallDamageCNN(dropout=args.dropout)
     initialization_hash = base.model_initialization_hash(model)
@@ -860,6 +838,72 @@ def train_once(
             flush=True,
         )
     training_seconds = time.perf_counter() - training_started
+    return (
+        curve_rows, initialization_hash, model, run_id,
+        training_seconds,
+    )
+
+
+def _collect_predictions(
+    evaluation_samples, predicted, probabilities, run_id, phase, variant, seed,
+    prediction_rows,
+):
+    for sample, prediction, probability in zip(
+        evaluation_samples, predicted, probabilities
+    ):
+        row: dict[str, Any] = {
+            "run_id": run_id,
+            "phase": phase,
+            "variant": variant.variant_id,
+            "subset": SUBSET,
+            "seed": seed,
+            "sample_id": sample.sample_id,
+            "building_id": sample.building_id,
+            "event": sample.event,
+            "orthomosaic": sample.orthomosaic,
+            "true_class_id": sample.class_id,
+            "true_label": sample.label,
+            "predicted_class_id": int(prediction),
+            "predicted_label": base.LABELS[int(prediction)],
+            "correct": int(prediction) == sample.class_id,
+        }
+        for class_index, label in enumerate(base.LABELS):
+            row[f"probability_{label.replace(' ', '_')}"] = float(
+                probability[class_index]
+            )
+        prediction_rows.append(row)
+    matrix_rows: list[dict[str, Any]] = []
+    return matrix_rows
+
+
+def train_once(
+    args: argparse.Namespace,
+    samples: Sequence[base.Sample],
+    cache: np.memmap,
+    cache_metadata: dict[str, Any],
+    variant: InputVariant,
+    seed: int,
+    phase: str,
+    epochs: int,
+) -> dict[str, Any]:
+    train_indices = [
+        index for index, sample in enumerate(samples) if sample.legacy_split == "train"
+    ]
+    evaluation_indices = [
+        index
+        for index, sample in enumerate(samples)
+        if sample.legacy_split == "evaluation"
+    ]
+    train_samples = [samples[index] for index in train_indices]
+    evaluation_samples = [samples[index] for index in evaluation_indices]
+    labels = np.asarray([sample.class_id for sample in train_samples], dtype=np.int64)
+    evaluation_labels = np.asarray(
+        [sample.class_id for sample in evaluation_samples], dtype=np.int64
+    )
+    (
+        curve_rows, initialization_hash, model, run_id,
+        training_seconds,
+    ) = _train_resolution_model(seed, args, labels, phase, variant, epochs, train_indices, cache)
 
     model.eval()
     probability_batches: list[np.ndarray] = []
@@ -909,31 +953,9 @@ def train_once(
         **metrics,
     }
     prediction_rows: list[dict[str, Any]] = []
-    for sample, prediction, probability in zip(
-        evaluation_samples, predicted, probabilities
-    ):
-        row: dict[str, Any] = {
-            "run_id": run_id,
-            "phase": phase,
-            "variant": variant.variant_id,
-            "subset": SUBSET,
-            "seed": seed,
-            "sample_id": sample.sample_id,
-            "building_id": sample.building_id,
-            "event": sample.event,
-            "orthomosaic": sample.orthomosaic,
-            "true_class_id": sample.class_id,
-            "true_label": sample.label,
-            "predicted_class_id": int(prediction),
-            "predicted_label": base.LABELS[int(prediction)],
-            "correct": int(prediction) == sample.class_id,
-        }
-        for class_index, label in enumerate(base.LABELS):
-            row[f"probability_{label.replace(' ', '_')}"] = float(
-                probability[class_index]
-            )
-        prediction_rows.append(row)
-    matrix_rows: list[dict[str, Any]] = []
+    matrix_rows = _collect_predictions(
+        evaluation_samples, predicted, probabilities, run_id, phase, variant, seed, prediction_rows
+    )
     for true_index, true_label in enumerate(base.LABELS):
         for predicted_index, predicted_label in enumerate(base.LABELS):
             matrix_rows.append(
@@ -1010,14 +1032,7 @@ def validate_existing_payload(
         raise RuntimeError(f"Existing run is incompatible: {path}: {mismatches}")
 
 
-def import_historical_baseline(
-    args: argparse.Namespace, phase: str, seeds: Sequence[int]
-) -> None:
-    variant = parse_variant(BASELINE_ID)
-    baseline_config = json.loads(
-        (args.baseline_dir / "training_config.json").read_text(encoding="utf-8")
-    )
-    frozen = baseline_config["config"]
+def _check_baseline_config(frozen, args):
     config_checks = {
         "input_size_96": int(frozen["input_size"]) == 96,
         "epochs_25": int(frozen["epochs"]) == 25,
@@ -1040,6 +1055,18 @@ def import_historical_baseline(
         for row in p05_timing
         if row["variant"] == "original_0pct" and row["operation"] == "roi_rendering"
     )
+    return config_checks, historical_render_hash
+
+
+def import_historical_baseline(
+    args: argparse.Namespace, phase: str, seeds: Sequence[int]
+) -> None:
+    variant = parse_variant(BASELINE_ID)
+    baseline_config = json.loads(
+        (args.baseline_dir / "training_config.json").read_text(encoding="utf-8")
+    )
+    frozen = baseline_config["config"]
+    config_checks, historical_render_hash = _check_baseline_config(frozen, args)
     manifest_sha = sha256_file(args.manifest)
     _, cache_metadata_path = cache_paths(args.cache_dir, variant, manifest_sha)
     if not cache_metadata_path.is_file():
@@ -1686,6 +1713,74 @@ def _stored_confusion(
     )
 
 
+def _verify_prediction_metrics(predictions, checks, compare_metric, run, payload):
+    """Recompute scores from saved predictions and update the caller's checks in place."""
+    labels = np.asarray(
+        [int(row["true_class_id"]) for row in predictions], dtype=np.int64
+    )
+    predicted = np.asarray(
+        [int(row["predicted_class_id"]) for row in predictions], dtype=np.int64
+    )
+    probabilities = np.asarray(
+        [
+            [
+                float(row[f"probability_{label.replace(' ', '_')}"])
+                for label in base.LABELS
+            ]
+            for row in predictions
+        ],
+        dtype=np.float64,
+    )
+    checks["probabilities_are_finite_and_normalized"] &= bool(
+        np.isfinite(probabilities).all()
+        and (probabilities >= 0).all()
+        and (probabilities <= 1).all()
+        and np.allclose(probabilities.sum(axis=1), 1.0, atol=1e-6)
+    )
+    checks["predicted_class_matches_probability_argmax"] &= bool(
+        np.array_equal(predicted, probabilities.argmax(axis=1))
+    )
+
+    recomputed, matrix = base.evaluate_predictions(labels, predicted, probabilities)
+    recomputed["ordinal_mae"] = float(np.mean(np.abs(predicted - labels)))
+    for metric, value in recomputed.items():
+        try:
+            compare_metric(run[metric], value)
+        except (KeyError, TypeError, ValueError):
+            checks["overall_metrics_recomputed"] = False
+    checks["confusion_matrices_recomputed"] &= bool(
+        np.array_equal(matrix, _stored_confusion(payload["confusion"]))
+    )
+
+    recomputed_events: list[dict[str, Any]] = []
+    for event in (base.EVENT_IAN, base.EVENT_IDA):
+        event_mask = np.asarray(
+            [row["event"] == event for row in predictions], dtype=bool
+        )
+        event_metrics, event_matrix = base.evaluate_predictions(
+            labels[event_mask], predicted[event_mask], probabilities[event_mask]
+        )
+        event_metrics["ordinal_mae"] = float(
+            np.mean(np.abs(predicted[event_mask] - labels[event_mask]))
+        )
+        stored_event = next(
+            row for row in payload["events"] if row["event"] == event
+        )
+        for metric, value in event_metrics.items():
+            try:
+                compare_metric(stored_event[metric], value)
+            except (KeyError, TypeError, ValueError):
+                checks["event_metrics_recomputed"] = False
+        checks["event_confusion_matrices_recomputed"] &= bool(
+            np.array_equal(
+                event_matrix,
+                _stored_confusion(payload["event_confusion"], event=event),
+            )
+        )
+        recomputed_events.append(event_metrics)
+    return recomputed_events
+
+
 def validate_screen_predictions(
     payloads: Sequence[dict[str, Any]],
     variants: Sequence[InputVariant],
@@ -1788,69 +1883,7 @@ def validate_screen_predictions(
                 truth == reference_truth
             )
 
-        labels = np.asarray(
-            [int(row["true_class_id"]) for row in predictions], dtype=np.int64
-        )
-        predicted = np.asarray(
-            [int(row["predicted_class_id"]) for row in predictions], dtype=np.int64
-        )
-        probabilities = np.asarray(
-            [
-                [
-                    float(row[f"probability_{label.replace(' ', '_')}"])
-                    for label in base.LABELS
-                ]
-                for row in predictions
-            ],
-            dtype=np.float64,
-        )
-        checks["probabilities_are_finite_and_normalized"] &= bool(
-            np.isfinite(probabilities).all()
-            and (probabilities >= 0).all()
-            and (probabilities <= 1).all()
-            and np.allclose(probabilities.sum(axis=1), 1.0, atol=1e-6)
-        )
-        checks["predicted_class_matches_probability_argmax"] &= bool(
-            np.array_equal(predicted, probabilities.argmax(axis=1))
-        )
-
-        recomputed, matrix = base.evaluate_predictions(labels, predicted, probabilities)
-        recomputed["ordinal_mae"] = float(np.mean(np.abs(predicted - labels)))
-        for metric, value in recomputed.items():
-            try:
-                compare_metric(run[metric], value)
-            except (KeyError, TypeError, ValueError):
-                checks["overall_metrics_recomputed"] = False
-        checks["confusion_matrices_recomputed"] &= bool(
-            np.array_equal(matrix, _stored_confusion(payload["confusion"]))
-        )
-
-        recomputed_events: list[dict[str, Any]] = []
-        for event in (base.EVENT_IAN, base.EVENT_IDA):
-            event_mask = np.asarray(
-                [row["event"] == event for row in predictions], dtype=bool
-            )
-            event_metrics, event_matrix = base.evaluate_predictions(
-                labels[event_mask], predicted[event_mask], probabilities[event_mask]
-            )
-            event_metrics["ordinal_mae"] = float(
-                np.mean(np.abs(predicted[event_mask] - labels[event_mask]))
-            )
-            stored_event = next(
-                row for row in payload["events"] if row["event"] == event
-            )
-            for metric, value in event_metrics.items():
-                try:
-                    compare_metric(stored_event[metric], value)
-                except (KeyError, TypeError, ValueError):
-                    checks["event_metrics_recomputed"] = False
-            checks["event_confusion_matrices_recomputed"] &= bool(
-                np.array_equal(
-                    event_matrix,
-                    _stored_confusion(payload["event_confusion"], event=event),
-                )
-            )
-            recomputed_events.append(event_metrics)
+        recomputed_events = _verify_prediction_metrics(predictions, checks, compare_metric, run, payload)
 
         equal_event_metrics = (
             "macro_f1",

@@ -305,16 +305,8 @@ def fold_group_overlaps(
     return overlaps
 
 
-def build_and_audit(
-    config_path: Path, *, repository_root: Path = ROOT
-) -> dict[str, Any]:
-    config = json.loads(config_path.read_text(encoding="utf-8"))
-    config_hash = sha256_file(config_path)
-    input_path = resolve_path(config["input_manifest"], repository_root)
-    master_path = resolve_path(config["master_manifest"], repository_root)
-    seal_path = resolve_path(config["final_event_seal"], repository_root)
-    output_dir = resolve_path(config["output_dir"], repository_root)
-
+def _audit_source_rows(input_path, master_path, seal_path, config):
+    """Check manifest identities, source isolation and the frozen input hashes before building folds."""
     input_hash = sha256_file(input_path)
     master_hash = sha256_file(master_path)
     seal_hash = sha256_file(seal_path)
@@ -437,7 +429,28 @@ def build_and_audit(
         "sealed_final_event_absent": not sealed_references,
     }
     blocking_reasons = [name for name, passed in checks.items() if not passed]
+    audit_details = {
+        "repeated_r160_sample_ids": repeated_r160_ids,
+        "repeated_master_sample_ids": repeated_master_ids,
+        "unexpected_r160_sample_ids": unexpected_r160_ids,
+        "r160_master_metadata_mismatches": metadata_mismatches,
+        "invalid_labels": invalid_labels,
+        "label_class_id_mismatches": label_id_mismatches,
+        "ineligible_rows": ineligible_rows,
+        "unapproved_official_test_rows": unapproved_test_rows,
+        "fixed_profile_mismatches": fixed_profile_mismatches,
+        "cross_source_groups": cross_source_groups,
+        "sealed_final_event_references": sealed_references,
+    }
+    return (
+        blocking_reasons, checks, expected_sources, input_hash,
+        labels, master_hash, materialization_exclusion_ids_hash,
+        materialization_exclusions, rows, seal_hash, audit_details,
+    )
 
+
+def _audit_folds(blocking_reasons, rows, config, labels, output_dir, repository_root):
+    """Collect fold files and occurrence counts only if input validation permits it."""
     fold_reports: list[dict[str, Any]] = []
     output_files: list[dict[str, Any]] = []
     validation_occurrences: Counter[str] = Counter()
@@ -539,7 +552,16 @@ def build_and_audit(
                     "files": fold_files,
                 }
             )
+    return (
+        fold_reports, output_files, train_occurrences,
+        under_supported, validation_occurrences,
+    )
 
+
+def _assess_fold_coverage(
+    fold_reports, rows, blocking_reasons, under_supported, validation_occurrences,
+    train_occurrences,
+):
     cross_fold_checks = {
         "five_folds_created": len(fold_reports) == 5,
         "each_sample_is_validation_once": bool(rows)
@@ -563,6 +585,38 @@ def build_and_audit(
         else "PASS"
         if split_integrity_pass
         else "BLOCKED"
+    )
+    return (
+        cross_fold_checks, split_integrity_pass, status,
+    )
+
+
+def build_and_audit(
+    config_path: Path, *, repository_root: Path = ROOT
+) -> dict[str, Any]:
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config_hash = sha256_file(config_path)
+    input_path = resolve_path(config["input_manifest"], repository_root)
+    master_path = resolve_path(config["master_manifest"], repository_root)
+    seal_path = resolve_path(config["final_event_seal"], repository_root)
+    output_dir = resolve_path(config["output_dir"], repository_root)
+
+    (
+        blocking_reasons, checks, expected_sources, input_hash,
+        labels, master_hash, materialization_exclusion_ids_hash,
+        materialization_exclusions, rows, seal_hash, audit_details,
+    ) = _audit_source_rows(input_path, master_path, seal_path, config)
+
+    (
+        fold_reports, output_files, train_occurrences,
+        under_supported, validation_occurrences,
+    ) = _audit_folds(blocking_reasons, rows, config, labels, output_dir, repository_root)
+
+    (
+        cross_fold_checks, split_integrity_pass, status,
+    ) = _assess_fold_coverage(
+        fold_reports, rows, blocking_reasons, under_supported, validation_occurrences,
+        train_occurrences,
     )
     assignment_lines = [
         f"{fold['fold_id']}|{fold['held_out_source']}|"
@@ -622,19 +676,7 @@ def build_and_audit(
         "future_experiment": config["future_experiment"],
         "authorization": config["authorization"],
         "claim_boundary": config["claim_boundary"],
-        "audit_details": {
-            "repeated_r160_sample_ids": repeated_r160_ids,
-            "repeated_master_sample_ids": repeated_master_ids,
-            "unexpected_r160_sample_ids": unexpected_r160_ids,
-            "r160_master_metadata_mismatches": metadata_mismatches,
-            "invalid_labels": invalid_labels,
-            "label_class_id_mismatches": label_id_mismatches,
-            "ineligible_rows": ineligible_rows,
-            "unapproved_official_test_rows": unapproved_test_rows,
-            "fixed_profile_mismatches": fixed_profile_mismatches,
-            "cross_source_groups": cross_source_groups,
-            "sealed_final_event_references": sealed_references,
-        },
+        "audit_details": audit_details,
     }
     output_dir.mkdir(parents=True, exist_ok=True)
     audit_path = output_dir / "split_audit.json"

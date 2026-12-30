@@ -326,7 +326,7 @@ def save_metrics_csv(metrics_rows, output_csv):
         writer.writerows(metrics_rows)
 
 
-def main():
+def _parse_training_args():
     parser = argparse.ArgumentParser(description="Train a baseline U-Net segmentation model.")
 
     parser.add_argument("--dataset-root", required=True, type=Path)
@@ -341,25 +341,10 @@ def main():
     parser.add_argument("--num-workers", type=int, default=0)
 
     args = parser.parse_args()
+    return args
 
-    set_seed(args.seed)
 
-    manifest_csv = args.dataset_root / "metadata" / "manifest.csv"
-
-    if not manifest_csv.exists():
-        raise FileNotFoundError(f"Manifest not found: {manifest_csv}")
-
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-
-    if torch.cuda.is_available():
-        device = torch.device("cuda")
-    elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
-        device = torch.device("mps")
-    else:
-        device = torch.device("cpu")
-
-    print(f"Using device: {device}")
-
+def _build_data_loaders(manifest_csv, args, device):
     train_dataset = SegmentationDataset(manifest_csv, split="train")
     val_dataset = SegmentationDataset(manifest_csv, split="val")
     test_dataset = SegmentationDataset(manifest_csv, split="test")
@@ -391,7 +376,10 @@ def main():
     print(f"Train samples: {len(train_dataset)}")
     print(f"Val samples: {len(val_dataset)}")
     print(f"Test samples: {len(test_dataset)}")
+    return test_loader, train_loader, val_loader
 
+
+def _configure_model(args, device, manifest_csv):
     model = UNet(
         in_channels=3,
         num_classes=NUM_CLASSES,
@@ -422,6 +410,33 @@ def main():
         lr=args.learning_rate,
         weight_decay=1e-4,
     )
+    return criterion, model, optimizer
+
+
+def main():
+    args = _parse_training_args()
+
+    set_seed(args.seed)
+
+    manifest_csv = args.dataset_root / "metadata" / "manifest.csv"
+
+    if not manifest_csv.exists():
+        raise FileNotFoundError(f"Manifest not found: {manifest_csv}")
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+
+    if torch.cuda.is_available():
+        device = torch.device("cuda")
+    elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        device = torch.device("mps")
+    else:
+        device = torch.device("cpu")
+
+    print(f"Using device: {device}")
+
+    test_loader, train_loader, val_loader = _build_data_loaders(manifest_csv, args, device)
+
+    criterion, model, optimizer = _configure_model(args, device, manifest_csv)
 
     best_val_miou = -1.0
     metrics_rows = []

@@ -18,14 +18,17 @@ EPOCHS = 30
 
 
 def scientific_seed(config: dict[str, Any]) -> int:
+    """Return the single seed allowed by the experiment configuration."""
     return int(config["allowed_scientific_seed"])
 
 
 def comparison_filename(config: dict[str, Any]) -> str:
+    """Name the R160 comparison file for the permitted scientific seed."""
     return f"comparison_to_r160_seed{scientific_seed(config)}.json"
 
 
 def artifact_paths(config: dict[str, Any]) -> tuple[Path, Path, Path]:
+    """Resolve the output directory, report directory and failure report in that order."""
     artifacts = config["artifacts"]
     return (
         project_path(artifacts["output_root"]),
@@ -35,6 +38,7 @@ def artifact_paths(config: dict[str, Any]) -> tuple[Path, Path, Path]:
 
 
 def read_epoch_seconds_without_model_metrics(path: Path) -> float:
+    """Read elapsed time from a single-epoch CSV and reject missing or extra epochs."""
     with path.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.reader(handle)
         header = [name.strip() for name in next(reader)]
@@ -45,6 +49,7 @@ def read_epoch_seconds_without_model_metrics(path: Path) -> float:
 
 
 def timing_band(projected_minutes: float, candidate: dict[str, Any]) -> str:
+    """Classify a runtime projection against the target and hard stop in minutes."""
     target = float(candidate["cost"]["target_minutes"])
     hard_stop = float(candidate["cost"]["hard_stop_above_minutes"])
     if projected_minutes < target:

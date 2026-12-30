@@ -1285,6 +1285,97 @@ def validate_artifacts(
     return result
 
 
+def _write_summary(
+    *,
+    decision, audit_conclusion, classifier_permitted, metric_rows, source_metadata, gate,
+    buffer_selection, summary_rows, leakage_audit, artifact_validation, visual_comparison,
+    metric_figure, visual_rows, start, args,
+):
+    summary = {
+        "experiment_id": EXPERIMENT_ID,
+        "created_date": CREATED_DATE,
+        "phase": "geometry_audit",
+        "status": "complete",
+        "decision": decision,
+        "audit_conclusion": audit_conclusion,
+        "classifier_permitted": classifier_permitted,
+        "scope": {
+            "manifest": "UAV-P04 fixed tie-break manifest",
+            "audit_role": "train",
+            "audit_count": len(metric_rows),
+            "train_10pct_count_reserved_for_classifier": EXPECTED_TRAIN_10_ROWS,
+            "train_20pct_removed_before_results": True,
+            "train_30pct_count": EXPECTED_AUDIT_ROWS,
+            "fixed_evaluation_count_reserved_for_classifier": EXPECTED_EVALUATION_ROWS,
+            "official_partition": "Train only",
+            "events": sorted({row["event"] for row in metric_rows}),
+            "orthomosaics": sorted({row["orthomosaic"] for row in metric_rows}),
+        },
+        "method": {
+            "released_polygon_state": "unadjusted coordinates in building_damage_assessment pixels",
+            "correction_rule": "translate each polygon by the adjustment whose start is nearest to the polygon",
+            "adjustment_direction": "first point (unadjusted) to second point (aligned)",
+            "direct_adjustment_tolerance_pixels": DIRECT_ADJUSTMENT_TOLERANCE_PIXELS,
+            "polygon_iou": f"deterministic {IOU_SUPERSAMPLE}x supersampled raster approximation",
+            "containment": "continuous polygon clipped to the inclusive UAV-P04 pixel-window rectangle",
+            "inference_availability": "reference/oracle only; adjustment vectors are not assumed for a new orthomosaic",
+            "chart_contract": CHART_CONTRACT,
+        },
+        "source_metadata": source_metadata,
+        "material_problem_gate": gate,
+        "buffer_selection": buffer_selection,
+        "overall_geometry": next(
+            row
+            for row in summary_rows
+            if row["group_type"] == "overall" and row["group_value"] == "all"
+        ),
+        "leakage_audit": leakage_audit,
+        "artifact_validation": artifact_validation,
+        "visual_evidence": {
+            "local_only": True,
+            "visual_comparison_filename": visual_comparison.name,
+            "metric_figure_filename": metric_figure.name,
+            "sample_ids": [row["sample_id"] for row in visual_rows],
+        },
+        "test_access": {
+            "legacy_internal_test_manifest_rows_read": 0,
+            "legacy_internal_test_annotation_objects_decoded": 0,
+            "legacy_internal_test_pixel_reads": 0,
+            "official_test_files_read": 0,
+            "final_event_reads": 0,
+        },
+        "execution": {
+            "duration_seconds": time.perf_counter() - start,
+            "device": "cpu",
+        },
+        "limitations": [
+            "The main audit contains 207 buildings from two orthomosaics and two events.",
+            "Adjustment JSON files contain spatial vectors but no building IDs; direct availability is determined by a two-pixel polygon-distance tolerance.",
+            "Polygon IoU is a deterministic 4x supersampled approximation; containment and area use continuous polygon geometry.",
+            "The manually curated correction vectors are development references and are not automatically available for a new disaster orthomosaic.",
+            "Classifier evidence is intentionally absent until the material-problem gate is reviewed.",
+        ],
+    }
+    (args.output_dir / "summary.json").write_text(
+        json.dumps(json_ready(summary), indent=2) + "\n", encoding="utf-8"
+    )
+    print("GEOMETRY AUDIT COMPLETE", flush=True)
+    print(
+        json.dumps(
+            json_ready(
+                {
+                    "decision": decision,
+                    "classifier_permitted": classifier_permitted,
+                    "material_problem_gate": gate,
+                    "buffer_selection": buffer_selection,
+                }
+            ),
+            indent=2,
+        ),
+        flush=True,
+    )
+
+
 def main() -> None:
     args = parse_args()
     if args.data_root.name != p04.DATASET_NAME:
@@ -1391,88 +1482,22 @@ def main() -> None:
         json.dumps(json_ready(artifact_validation), indent=2) + "\n",
         encoding="utf-8",
     )
-    summary = {
-        "experiment_id": EXPERIMENT_ID,
-        "created_date": CREATED_DATE,
-        "phase": "geometry_audit",
-        "status": "complete",
-        "decision": decision,
-        "audit_conclusion": audit_conclusion,
-        "classifier_permitted": classifier_permitted,
-        "scope": {
-            "manifest": "UAV-P04 fixed tie-break manifest",
-            "audit_role": "train",
-            "audit_count": len(metric_rows),
-            "train_10pct_count_reserved_for_classifier": EXPECTED_TRAIN_10_ROWS,
-            "train_20pct_removed_before_results": True,
-            "train_30pct_count": EXPECTED_AUDIT_ROWS,
-            "fixed_evaluation_count_reserved_for_classifier": EXPECTED_EVALUATION_ROWS,
-            "official_partition": "Train only",
-            "events": sorted({row["event"] for row in metric_rows}),
-            "orthomosaics": sorted({row["orthomosaic"] for row in metric_rows}),
-        },
-        "method": {
-            "released_polygon_state": "unadjusted coordinates in building_damage_assessment pixels",
-            "correction_rule": "translate each polygon by the adjustment whose start is nearest to the polygon",
-            "adjustment_direction": "first point (unadjusted) to second point (aligned)",
-            "direct_adjustment_tolerance_pixels": DIRECT_ADJUSTMENT_TOLERANCE_PIXELS,
-            "polygon_iou": f"deterministic {IOU_SUPERSAMPLE}x supersampled raster approximation",
-            "containment": "continuous polygon clipped to the inclusive UAV-P04 pixel-window rectangle",
-            "inference_availability": "reference/oracle only; adjustment vectors are not assumed for a new orthomosaic",
-            "chart_contract": CHART_CONTRACT,
-        },
-        "source_metadata": source_metadata,
-        "material_problem_gate": gate,
-        "buffer_selection": buffer_selection,
-        "overall_geometry": next(
-            row
-            for row in summary_rows
-            if row["group_type"] == "overall" and row["group_value"] == "all"
-        ),
-        "leakage_audit": leakage_audit,
-        "artifact_validation": artifact_validation,
-        "visual_evidence": {
-            "local_only": True,
-            "visual_comparison_filename": visual_comparison.name,
-            "metric_figure_filename": metric_figure.name,
-            "sample_ids": [row["sample_id"] for row in visual_rows],
-        },
-        "test_access": {
-            "legacy_internal_test_manifest_rows_read": 0,
-            "legacy_internal_test_annotation_objects_decoded": 0,
-            "legacy_internal_test_pixel_reads": 0,
-            "official_test_files_read": 0,
-            "final_event_reads": 0,
-        },
-        "execution": {
-            "duration_seconds": time.perf_counter() - start,
-            "device": "cpu",
-        },
-        "limitations": [
-            "The main audit contains 207 buildings from two orthomosaics and two events.",
-            "Adjustment JSON files contain spatial vectors but no building IDs; direct availability is determined by a two-pixel polygon-distance tolerance.",
-            "Polygon IoU is a deterministic 4x supersampled approximation; containment and area use continuous polygon geometry.",
-            "The manually curated correction vectors are development references and are not automatically available for a new disaster orthomosaic.",
-            "Classifier evidence is intentionally absent until the material-problem gate is reviewed.",
-        ],
-    }
-    (args.output_dir / "summary.json").write_text(
-        json.dumps(json_ready(summary), indent=2) + "\n", encoding="utf-8"
-    )
-    print("GEOMETRY AUDIT COMPLETE", flush=True)
-    print(
-        json.dumps(
-            json_ready(
-                {
-                    "decision": decision,
-                    "classifier_permitted": classifier_permitted,
-                    "material_problem_gate": gate,
-                    "buffer_selection": buffer_selection,
-                }
-            ),
-            indent=2,
-        ),
-        flush=True,
+    _write_summary(
+        decision=decision,
+        audit_conclusion=audit_conclusion,
+        classifier_permitted=classifier_permitted,
+        metric_rows=metric_rows,
+        source_metadata=source_metadata,
+        gate=gate,
+        buffer_selection=buffer_selection,
+        summary_rows=summary_rows,
+        leakage_audit=leakage_audit,
+        artifact_validation=artifact_validation,
+        visual_comparison=visual_comparison,
+        metric_figure=metric_figure,
+        visual_rows=visual_rows,
+        start=start,
+        args=args,
     )
 
 

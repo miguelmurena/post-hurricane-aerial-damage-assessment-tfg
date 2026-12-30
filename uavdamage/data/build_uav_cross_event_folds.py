@@ -241,41 +241,7 @@ def slug(value: str) -> str:
     return "_".join(part for part in "".join(characters).split("_") if part)
 
 
-def audit_manifest(
-    rows: Iterable[dict[str, str]],
-    *,
-    reserved_final_event: str | None,
-    minimum_development_events: int = 3,
-    minimum_evaluation_samples_per_class: int = 20,
-    development_event_overrides: Iterable[str] = (),
-) -> dict[str, Any]:
-    if minimum_development_events < 2:
-        raise ValueError("minimum_development_events must be at least 2.")
-    if minimum_evaluation_samples_per_class < 1:
-        raise ValueError(
-            "minimum_evaluation_samples_per_class must be at least 1."
-        )
-
-    checked_rows = normalized_rows(rows)
-    events = sorted({row["event"] for row in checked_rows})
-    repeated_sample_ids = duplicates(row["sample_id"] for row in checked_rows)
-    cross_event_groups = {
-        field: values_crossing_events(checked_rows, field)
-        for field in ISOLATION_GROUP_COLUMNS
-    }
-    cross_event_groups = {
-        field: values for field, values in cross_event_groups.items() if values
-    }
-    final_event = (reserved_final_event or "").strip()
-    approved_overrides = {
-        event.strip().casefold(): event.strip()
-        for event in development_event_overrides
-        if event.strip()
-    }
-    final_event_present = bool(
-        final_event
-        and any(event.casefold() == final_event.casefold() for event in events)
-    )
+def _find_invalid_rows(checked_rows, approved_overrides):
     invalid_label_rows = [
         row["sample_id"]
         for row in checked_rows
@@ -309,26 +275,21 @@ def audit_manifest(
             and row["event"].casefold() in approved_overrides
         }
     )
-    folds = (
-        build_fold_summaries(
-            checked_rows,
-            minimum_evaluation_samples_per_class,
-        )
-        if len(events) >= 2
-        else []
+    return (
+        invalid_label_rows, label_class_mismatches,
+        official_test_rows, unapproved_official_test_manifest_rows,
+        used_override_events,
     )
-    folds_missing_classes = [
-        fold["fold_id"]
-        for fold in folds
-        if fold["train_missing_classes"]
-        or fold["evaluation_missing_classes"]
-    ]
-    folds_with_insufficient_class_support = {
-        fold["fold_id"]: fold["evaluation_under_supported_classes"]
-        for fold in folds
-        if fold["evaluation_under_supported_classes"]
-    }
 
+
+def _assess_fold_readiness(
+    *,
+    checked_rows, repeated_sample_ids, invalid_label_rows, label_class_mismatches,
+    unapproved_official_test_manifest_rows, cross_event_groups, final_event_present, events,
+    final_event, minimum_development_events, folds_missing_classes,
+    folds_with_insufficient_class_support, minimum_evaluation_samples_per_class,
+):
+    """Separate integrity failures from evidence gaps that prevent a cross-event evaluation."""
     blocking_reasons: list[str] = []
     readiness_reasons: list[str] = []
     if not checked_rows:
@@ -384,6 +345,88 @@ def audit_manifest(
         status = "NEEDS_FULL_DATA"
     else:
         status = "READY"
+    return (
+        blocking_reasons, readiness_reasons, status,
+    )
+
+
+def audit_manifest(
+    rows: Iterable[dict[str, str]],
+    *,
+    reserved_final_event: str | None,
+    minimum_development_events: int = 3,
+    minimum_evaluation_samples_per_class: int = 20,
+    development_event_overrides: Iterable[str] = (),
+) -> dict[str, Any]:
+    if minimum_development_events < 2:
+        raise ValueError("minimum_development_events must be at least 2.")
+    if minimum_evaluation_samples_per_class < 1:
+        raise ValueError(
+            "minimum_evaluation_samples_per_class must be at least 1."
+        )
+
+    checked_rows = normalized_rows(rows)
+    events = sorted({row["event"] for row in checked_rows})
+    repeated_sample_ids = duplicates(row["sample_id"] for row in checked_rows)
+    cross_event_groups = {
+        field: values_crossing_events(checked_rows, field)
+        for field in ISOLATION_GROUP_COLUMNS
+    }
+    cross_event_groups = {
+        field: values for field, values in cross_event_groups.items() if values
+    }
+    final_event = (reserved_final_event or "").strip()
+    approved_overrides = {
+        event.strip().casefold(): event.strip()
+        for event in development_event_overrides
+        if event.strip()
+    }
+    final_event_present = bool(
+        final_event
+        and any(event.casefold() == final_event.casefold() for event in events)
+    )
+    (
+        invalid_label_rows, label_class_mismatches,
+        official_test_rows, unapproved_official_test_manifest_rows,
+        used_override_events,
+    ) = _find_invalid_rows(checked_rows, approved_overrides)
+    folds = (
+        build_fold_summaries(
+            checked_rows,
+            minimum_evaluation_samples_per_class,
+        )
+        if len(events) >= 2
+        else []
+    )
+    folds_missing_classes = [
+        fold["fold_id"]
+        for fold in folds
+        if fold["train_missing_classes"]
+        or fold["evaluation_missing_classes"]
+    ]
+    folds_with_insufficient_class_support = {
+        fold["fold_id"]: fold["evaluation_under_supported_classes"]
+        for fold in folds
+        if fold["evaluation_under_supported_classes"]
+    }
+
+    (
+        blocking_reasons, readiness_reasons, status,
+    ) = _assess_fold_readiness(
+        checked_rows=checked_rows,
+        repeated_sample_ids=repeated_sample_ids,
+        invalid_label_rows=invalid_label_rows,
+        label_class_mismatches=label_class_mismatches,
+        unapproved_official_test_manifest_rows=unapproved_official_test_manifest_rows,
+        cross_event_groups=cross_event_groups,
+        final_event_present=final_event_present,
+        events=events,
+        final_event=final_event,
+        minimum_development_events=minimum_development_events,
+        folds_missing_classes=folds_missing_classes,
+        folds_with_insufficient_class_support=folds_with_insufficient_class_support,
+        minimum_evaluation_samples_per_class=minimum_evaluation_samples_per_class,
+    )
 
     return {
         "protocol_id": PROTOCOL_ID,

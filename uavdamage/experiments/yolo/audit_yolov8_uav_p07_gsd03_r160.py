@@ -349,34 +349,7 @@ def write_visual(
     canvas.save(path, format="PNG", compress_level=9)
 
 
-def run(config_path: Path, data_root: Path) -> dict[str, Any]:
-    config = load_config(config_path)
-    require(data_root.is_dir(), "The approved local data root is missing")
-    frozen_inputs = verify_frozen_inputs(config)
-    master_config = json.loads(project_path(config["inputs"]["master_config"]).read_text(encoding="utf-8"))
-    specs = {item["orthomosaic"]: item for item in master_config["sources"]}
-    master_rows = {
-        row["sample_id"]: row
-        for row in read_csv(project_path(config["inputs"]["master_manifest"]))
-    }
-    r160_rows = read_csv(project_path(config["inputs"]["r160_manifest"]))
-    visual_ids = {
-        row["sample_id"] for row in read_csv(project_path(config["inputs"]["visual_samples"]))
-    }
-    require(len(r160_rows) == config["population"]["total"], "R160 population changed")
-    require(Counter(row["future_split"] for row in r160_rows) == {"TRAIN": 2270, "VALIDATION": 972}, "R160 roles changed")
-    require(len({row["source_file"] for row in r160_rows}) == 5, "Source count changed")
-    require(len({row["class_id"] for row in r160_rows}) == 4, "Class count changed")
-    require(len(visual_ids) == 20, "Representative visual population changed")
-
-    seal, rules = load_seal(project_path(config["inputs"]["final_event_seal"]))
-    seal_audits = [
-        audit_manifest(project_path(config["inputs"]["master_manifest"]), rules),
-        audit_manifest(project_path(config["inputs"]["r160_manifest"]), rules),
-        audit_manifest(project_path(config["inputs"]["visual_samples"]), rules),
-    ]
-    require(seal["status"] == "DECLARED_AND_SEALED", "Final event seal opened")
-
+def _audit_image_samples(r160_rows, config, data_root, specs, master_rows, visual_ids):
     rows_by_source: dict[str, list[dict[str, str]]] = defaultdict(list)
     for row in r160_rows:
         rows_by_source[row["source_file"]].append(row)
@@ -455,6 +428,42 @@ def run(config_path: Path, data_root: Path) -> dict[str, Any]:
 
     require(len(sample_audit) == 3242, "Not every frozen building was audited")
     require(len(visual_images) == 20, "Not every representative TRAIN building was rendered")
+    return (
+        sample_audit, target_gsd_m, tolerance, visual_images,
+    )
+
+
+def run(config_path: Path, data_root: Path) -> dict[str, Any]:
+    config = load_config(config_path)
+    require(data_root.is_dir(), "The approved local data root is missing")
+    frozen_inputs = verify_frozen_inputs(config)
+    master_config = json.loads(project_path(config["inputs"]["master_config"]).read_text(encoding="utf-8"))
+    specs = {item["orthomosaic"]: item for item in master_config["sources"]}
+    master_rows = {
+        row["sample_id"]: row
+        for row in read_csv(project_path(config["inputs"]["master_manifest"]))
+    }
+    r160_rows = read_csv(project_path(config["inputs"]["r160_manifest"]))
+    visual_ids = {
+        row["sample_id"] for row in read_csv(project_path(config["inputs"]["visual_samples"]))
+    }
+    require(len(r160_rows) == config["population"]["total"], "R160 population changed")
+    require(Counter(row["future_split"] for row in r160_rows) == {"TRAIN": 2270, "VALIDATION": 972}, "R160 roles changed")
+    require(len({row["source_file"] for row in r160_rows}) == 5, "Source count changed")
+    require(len({row["class_id"] for row in r160_rows}) == 4, "Class count changed")
+    require(len(visual_ids) == 20, "Representative visual population changed")
+
+    seal, rules = load_seal(project_path(config["inputs"]["final_event_seal"]))
+    seal_audits = [
+        audit_manifest(project_path(config["inputs"]["master_manifest"]), rules),
+        audit_manifest(project_path(config["inputs"]["r160_manifest"]), rules),
+        audit_manifest(project_path(config["inputs"]["visual_samples"]), rules),
+    ]
+    require(seal["status"] == "DECLARED_AND_SEALED", "Final event seal opened")
+
+    (
+        sample_audit, target_gsd_m, tolerance, visual_images,
+    ) = _audit_image_samples(r160_rows, config, data_root, specs, master_rows, visual_ids)
     local_sample_path = project_path(config["outputs"]["local_sample_audit"])
     visual_path = project_path(config["outputs"]["local_visual"])
     write_csv(local_sample_path, sample_audit)

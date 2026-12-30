@@ -878,16 +878,7 @@ def validate_artifacts(
     return result
 
 
-def main() -> None:
-    args = parse_args()
-    if args.data_root.name != base.DATASET_NAME:
-        raise ValueError(f"--data-root must be the {base.DATASET_NAME} directory.")
-    geometry_summary = validate_geometry_gate(args.geometry_summary)
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    args.local_output_dir.mkdir(parents=True, exist_ok=True)
-    torch.set_num_threads(max(1, min(4, torch.get_num_threads())))
-    experiment_start = time.perf_counter()
-
+def _load_original_samples(args):
     manifest_rows = geometry.load_manifest(args.manifest)
     leakage_audit = geometry.validate_manifest_leakage(manifest_rows)
     train_10_ids = nested_train_10_ids(args.source_manifest)
@@ -902,14 +893,10 @@ def main() -> None:
     missing = [str(path) for path in image_paths.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError("Missing approved local imagery: " + ", ".join(missing))
-    adjustments, source_metadata = geometry.load_and_validate_adjustments(
-        args.data_root
-    )
-    corrected_samples_list, correction_mapping = corrected_samples(
-        original_samples, adjustments, image_paths
-    )
-    alpha_audit = verify_alpha_policy(corrected_samples_list, image_paths)
+    return image_paths, leakage_audit, manifest_rows, original_samples, train_10_ids
 
+
+def _configure_training(source_metadata, args):
     config = base.ExperimentConfig(
         input_size=96,
         epochs=25,
@@ -996,25 +983,11 @@ def main() -> None:
         json.dumps(base.json_ready(configuration), indent=2) + "\n",
         encoding="utf-8",
     )
-    base.write_csv(args.output_dir / "classifier_correction_mapping.csv", correction_mapping)
-    (args.output_dir / "classifier_alpha_audit.json").write_text(
-        json.dumps(base.json_ready(alpha_audit), indent=2) + "\n", encoding="utf-8"
-    )
+    return config, configuration
 
-    image_cache, roi_rows, timing_rows = render_inputs(
-        original_samples, corrected_samples_list, image_paths, config.input_size
-    )
-    _, evaluation_samples = samples_for_phase(original_samples, "train_10pct")
-    timing_rows.extend(
-        inference_benchmark(image_cache, evaluation_samples, config)
-    )
-    base.write_csv(args.output_dir / "classifier_roi_diagnostics.csv", roi_rows)
-    base.write_csv(
-        args.output_dir / "classifier_roi_diagnostic_summary.csv",
-        tie.aggregate_roi_diagnostics(roi_rows),
-    )
-    base.write_csv(args.output_dir / "classifier_timing.csv", timing_rows)
 
+def _run_training_grid(original_samples, corrected_samples_list, image_cache, config, args):
+    """Run the scheduled comparisons and restore the original direction mapping on exit."""
     original_direction = base.DIRECTIONS.get(DIRECTION)
     base.DIRECTIONS[DIRECTION] = {
         "train_event": "Hurricane Ian + Hurricane Ida",
@@ -1100,7 +1073,16 @@ def main() -> None:
     base.write_csv(args.output_dir / "classifier_comparison.csv", aggregate_rows)
     base.write_csv(args.output_dir / "classifier_event_comparison.csv", event_aggregate_rows)
     base.write_csv(args.output_dir / "classifier_paired_differences.csv", paired_rows)
+    return (
+        aggregate_10, aggregate_30, aggregate_rows,
+        buffer_10_assessment, buffer_30_assessment,
+        corrected_10_assessment, paired_rows, ran_confirmation,
+        results,
+    )
 
+
+def _assess_confirmation(ran_confirmation, buffer_30_assessment, corrected_10_assessment):
+    """Apply the prespecified confirmation rule to the two candidate adjustments."""
     if ran_confirmation and buffer_30_assessment is not None:
         if buffer_30_assessment["eligible_for_keep"]:
             decision = "KEEP"
@@ -1128,15 +1110,12 @@ def main() -> None:
     else:
         decision = "REJECT"
         conclusion = "NO PRACTICAL CANDIDATE PASSED THE PREREGISTERED TRAIN-10% GATE"
+    return (
+        conclusion, decision,
+    )
 
-    artifact_validation = validate_artifacts(
-        results, ran_confirmation, manifest_rows, train_10_ids, alpha_audit
-    )
-    (args.output_dir / "classifier_artifact_validation.json").write_text(
-        json.dumps(base.json_ready(artifact_validation), indent=2) + "\n",
-        encoding="utf-8",
-    )
-    phases = ["train_10pct"] + (["train_30pct"] if ran_confirmation else [])
+
+def _plot_results(args, aggregate_rows, paired_rows, phases, ran_confirmation, results):
     create_result_figure(
         args.local_output_dir / "UAV-P05_classifier_results.png",
         aggregate_rows,
@@ -1155,6 +1134,69 @@ def main() -> None:
         confusion_phase,
         confusion_variants,
     )
+
+
+def main() -> None:
+    args = parse_args()
+    if args.data_root.name != base.DATASET_NAME:
+        raise ValueError(f"--data-root must be the {base.DATASET_NAME} directory.")
+    geometry_summary = validate_geometry_gate(args.geometry_summary)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    args.local_output_dir.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(max(1, min(4, torch.get_num_threads())))
+    experiment_start = time.perf_counter()
+
+    image_paths, leakage_audit, manifest_rows, original_samples, train_10_ids = _load_original_samples(
+        args
+    )
+    adjustments, source_metadata = geometry.load_and_validate_adjustments(
+        args.data_root
+    )
+    corrected_samples_list, correction_mapping = corrected_samples(
+        original_samples, adjustments, image_paths
+    )
+    alpha_audit = verify_alpha_policy(corrected_samples_list, image_paths)
+
+    config, configuration = _configure_training(source_metadata, args)
+    base.write_csv(args.output_dir / "classifier_correction_mapping.csv", correction_mapping)
+    (args.output_dir / "classifier_alpha_audit.json").write_text(
+        json.dumps(base.json_ready(alpha_audit), indent=2) + "\n", encoding="utf-8"
+    )
+
+    image_cache, roi_rows, timing_rows = render_inputs(
+        original_samples, corrected_samples_list, image_paths, config.input_size
+    )
+    _, evaluation_samples = samples_for_phase(original_samples, "train_10pct")
+    timing_rows.extend(
+        inference_benchmark(image_cache, evaluation_samples, config)
+    )
+    base.write_csv(args.output_dir / "classifier_roi_diagnostics.csv", roi_rows)
+    base.write_csv(
+        args.output_dir / "classifier_roi_diagnostic_summary.csv",
+        tie.aggregate_roi_diagnostics(roi_rows),
+    )
+    base.write_csv(args.output_dir / "classifier_timing.csv", timing_rows)
+
+    (
+        aggregate_10, aggregate_30, aggregate_rows,
+        buffer_10_assessment, buffer_30_assessment,
+        corrected_10_assessment, paired_rows, ran_confirmation,
+        results,
+    ) = _run_training_grid(original_samples, corrected_samples_list, image_cache, config, args)
+
+    (
+        conclusion, decision,
+    ) = _assess_confirmation(ran_confirmation, buffer_30_assessment, corrected_10_assessment)
+
+    artifact_validation = validate_artifacts(
+        results, ran_confirmation, manifest_rows, train_10_ids, alpha_audit
+    )
+    (args.output_dir / "classifier_artifact_validation.json").write_text(
+        json.dumps(base.json_ready(artifact_validation), indent=2) + "\n",
+        encoding="utf-8",
+    )
+    phases = ["train_10pct"] + (["train_30pct"] if ran_confirmation else [])
+    _plot_results(args, aggregate_rows, paired_rows, phases, ran_confirmation, results)
     summary = {
         "experiment_id": EXPERIMENT_ID,
         "created_date": CREATED_DATE,

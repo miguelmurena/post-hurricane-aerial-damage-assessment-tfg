@@ -1050,14 +1050,94 @@ def verify_sources(
     return results
 
 
-def build_dataset(
-    data_root: Path,
-    config_path: Path = DEFAULT_CONFIG,
-    output_dir: Path = DEFAULT_OUTPUT_DIR,
-) -> dict[str, Any]:
-    config = load_config(config_path)
-    _require(data_root.is_dir(), f"Data root does not exist: {data_root}")
-    _require(not output_dir.exists(), f"Output directory already exists: {output_dir}")
+def _materialize_source_rows(role_rows, source_specs, data_root, config, work_root):
+    materialized: list[dict[str, Any]] = []
+    exclusions: list[dict[str, Any]] = []
+    rows_by_source_role: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
+    for role_name, rows in role_rows.items():
+        for row in rows:
+            rows_by_source_role[(row["source_file"], role_name)].append(row)
+    completed = 0
+    for source_spec in source_specs:
+        source_name = str(source_spec["orthomosaic"])
+        imagery_path = data_root / str(source_spec["imagery_path"])
+        with rasterio.open(imagery_path) as source:
+            alpha_band_index(source)
+            for role_name in ("TRAIN", "VALIDATION"):
+                role_directory = str(config["roles"][role_name])
+                for row in sorted(rows_by_source_role[(source_name, role_name)], key=lambda item: item["sample_id"]):
+                    exclusion = materialization_exclusion(
+                        source,
+                        row,
+                        int(config["materialization"]["input_size"]),
+                        config["multipart_visible_target_policy"],
+                    )
+                    if exclusion is not None:
+                        exclusions.append(exclusion)
+                        continue
+                    materialized.append(
+                        materialize_sample(
+                            source,
+                            row,
+                            role_name,
+                            role_directory,
+                            work_root,
+                            int(config["materialization"]["input_size"]),
+                            str(config["materialization"]["validity_sidecar_suffix"]),
+                        )
+                    )
+                    completed += 1
+                    if completed % 250 == 0:
+                        print(
+                            "Materialized samples: "
+                            f"{completed}/{config['expected_counts']['materialized_total']}",
+                            flush=True,
+                        )
+    _require(
+        len(materialized) == config["expected_counts"]["materialized_total"],
+        "Materialized count changed",
+    )
+    _require(
+        len(exclusions)
+        == config["expected_counts"]["materialization_exclusions"],
+        "Materialization exclusion count changed",
+    )
+    expected_excluded_ids = set(
+        config["multipart_visible_target_policy"]["expected_excluded_sample_ids"]
+    )
+    _require(
+        {str(row["sample_id"]) for row in exclusions} == expected_excluded_ids,
+        "The automatic exclusion rule selected an unexpected sample",
+    )
+    materialized.sort(key=lambda row: (str(row["dataset_role"]), str(row["sample_id"])))
+    exclusions.sort(key=lambda row: str(row["sample_id"]))
+    return (
+        exclusions, materialized,
+    )
+
+
+def _audit_materialized_files(work_root, materialized, config, manifest_path, exclusions_path):
+    """Check the dataset structure and scan both manifests for reserved-event references."""
+    structural_validation = validate_materialized_dataset(work_root, materialized, config)
+    _, seal_rules = load_seal(Path(config["final_event_seal"]))
+    final_event_audit = audit_manifest(manifest_path, seal_rules)
+    exclusion_final_event_audit = audit_manifest(exclusions_path, seal_rules)
+    _require(final_event_audit["status"] == "PASS", "Materialized manifest references the final event")
+    _require(final_event_audit["sealed_references"] == 0, "Final-event reference found")
+    _require(
+        exclusion_final_event_audit["status"] == "PASS"
+        and exclusion_final_event_audit["sealed_references"] == 0,
+        "Materialization exclusions reference the final event",
+    )
+    final_event_audit["path"] = "materialized_manifest.csv"
+    exclusion_final_event_audit["path"] = "materialization_exclusions.csv"
+    return (
+        exclusion_final_event_audit, final_event_audit,
+        structural_validation,
+    )
+
+
+def _load_frozen_inputs(config, data_root):
     freeze_config = load_freeze_config(Path(config["split_freeze_config"]))
     freeze_audit = audit_split(freeze_config)
     _require(freeze_audit["status"] == "FROZEN", "Phase-6 split is not frozen")
@@ -1088,6 +1168,38 @@ def build_dataset(
         == config["expected_counts"]["frozen_validation"],
         "Frozen validation count changed",
     )
+    return freeze_audit, role_rows, source_specs, source_verification
+
+
+def _check_render_counts(materialized, config):
+    """Verify split sizes and return crop clipping counts and invalid pixel fractions."""
+    counts = Counter(str(row["future_split"]) for row in materialized)
+    _require(
+        counts["TRAIN"] == config["expected_counts"]["materialized_train"],
+        "Effective train count changed",
+    )
+    _require(
+        counts["VALIDATION"]
+        == config["expected_counts"]["materialized_validation"],
+        "Effective validation count changed",
+    )
+    invalid_fractions = np.asarray(
+        [float(row["rendered_polygon_invalid_fraction"]) for row in materialized],
+        dtype=np.float64,
+    )
+    clipped_count = sum(bool(row["source_crop_clipped_to_raster"]) for row in materialized)
+    return clipped_count, counts, invalid_fractions
+
+
+def build_dataset(
+    data_root: Path,
+    config_path: Path = DEFAULT_CONFIG,
+    output_dir: Path = DEFAULT_OUTPUT_DIR,
+) -> dict[str, Any]:
+    config = load_config(config_path)
+    _require(data_root.is_dir(), f"Data root does not exist: {data_root}")
+    _require(not output_dir.exists(), f"Output directory already exists: {output_dir}")
+    freeze_audit, role_rows, source_specs, source_verification = _load_frozen_inputs(config, data_root)
 
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=f".{output_dir.name}-", dir=output_dir.parent) as temporary:
@@ -1096,66 +1208,9 @@ def build_dataset(
         for directory in ("images", "labels", "validity"):
             for role_directory in config["roles"].values():
                 (dataset_root / directory / role_directory).mkdir(parents=True, exist_ok=True)
-        materialized: list[dict[str, Any]] = []
-        exclusions: list[dict[str, Any]] = []
-        rows_by_source_role: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
-        for role_name, rows in role_rows.items():
-            for row in rows:
-                rows_by_source_role[(row["source_file"], role_name)].append(row)
-        completed = 0
-        for source_spec in source_specs:
-            source_name = str(source_spec["orthomosaic"])
-            imagery_path = data_root / str(source_spec["imagery_path"])
-            with rasterio.open(imagery_path) as source:
-                alpha_band_index(source)
-                for role_name in ("TRAIN", "VALIDATION"):
-                    role_directory = str(config["roles"][role_name])
-                    for row in sorted(rows_by_source_role[(source_name, role_name)], key=lambda item: item["sample_id"]):
-                        exclusion = materialization_exclusion(
-                            source,
-                            row,
-                            int(config["materialization"]["input_size"]),
-                            config["multipart_visible_target_policy"],
-                        )
-                        if exclusion is not None:
-                            exclusions.append(exclusion)
-                            continue
-                        materialized.append(
-                            materialize_sample(
-                                source,
-                                row,
-                                role_name,
-                                role_directory,
-                                work_root,
-                                int(config["materialization"]["input_size"]),
-                                str(config["materialization"]["validity_sidecar_suffix"]),
-                            )
-                        )
-                        completed += 1
-                        if completed % 250 == 0:
-                            print(
-                                "Materialized samples: "
-                                f"{completed}/{config['expected_counts']['materialized_total']}",
-                                flush=True,
-                            )
-        _require(
-            len(materialized) == config["expected_counts"]["materialized_total"],
-            "Materialized count changed",
-        )
-        _require(
-            len(exclusions)
-            == config["expected_counts"]["materialization_exclusions"],
-            "Materialization exclusion count changed",
-        )
-        expected_excluded_ids = set(
-            config["multipart_visible_target_policy"]["expected_excluded_sample_ids"]
-        )
-        _require(
-            {str(row["sample_id"]) for row in exclusions} == expected_excluded_ids,
-            "The automatic exclusion rule selected an unexpected sample",
-        )
-        materialized.sort(key=lambda row: (str(row["dataset_role"]), str(row["sample_id"])))
-        exclusions.sort(key=lambda row: str(row["sample_id"]))
+        (
+            exclusions, materialized,
+        ) = _materialize_source_rows(role_rows, source_specs, data_root, config, work_root)
         manifest_path = work_root / "materialized_manifest.csv"
         exclusions_path = work_root / "materialization_exclusions.csv"
         write_csv(manifest_path, materialized, MATERIALIZED_FIELDS)
@@ -1165,39 +1220,16 @@ def build_dataset(
             config["classes"],
             output_dir / "dataset",
         )
-        structural_validation = validate_materialized_dataset(work_root, materialized, config)
-        _, seal_rules = load_seal(Path(config["final_event_seal"]))
-        final_event_audit = audit_manifest(manifest_path, seal_rules)
-        exclusion_final_event_audit = audit_manifest(exclusions_path, seal_rules)
-        _require(final_event_audit["status"] == "PASS", "Materialized manifest references the final event")
-        _require(final_event_audit["sealed_references"] == 0, "Final-event reference found")
-        _require(
-            exclusion_final_event_audit["status"] == "PASS"
-            and exclusion_final_event_audit["sealed_references"] == 0,
-            "Materialization exclusions reference the final event",
-        )
-        final_event_audit["path"] = "materialized_manifest.csv"
-        exclusion_final_event_audit["path"] = "materialization_exclusions.csv"
+        (
+            exclusion_final_event_audit, final_event_audit,
+            structural_validation,
+        ) = _audit_materialized_files(work_root, materialized, config, manifest_path, exclusions_path)
         sources = [str(item["orthomosaic"]) for item in source_specs]
         selected = select_visual_examples(materialized, config, sources)
         sheet_path, review_manifest_path = write_visual_review(
             work_root, selected, config, sources
         )
-        counts = Counter(str(row["future_split"]) for row in materialized)
-        _require(
-            counts["TRAIN"] == config["expected_counts"]["materialized_train"],
-            "Effective train count changed",
-        )
-        _require(
-            counts["VALIDATION"]
-            == config["expected_counts"]["materialized_validation"],
-            "Effective validation count changed",
-        )
-        invalid_fractions = np.asarray(
-            [float(row["rendered_polygon_invalid_fraction"]) for row in materialized],
-            dtype=np.float64,
-        )
-        clipped_count = sum(bool(row["source_crop_clipped_to_raster"]) for row in materialized)
+        clipped_count, counts, invalid_fractions = _check_render_counts(materialized, config)
         summary = {
             "dataset_id": config["dataset_id"],
             "protocol_id": config["protocol_id"],

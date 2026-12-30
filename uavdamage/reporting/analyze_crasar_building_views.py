@@ -52,7 +52,7 @@ def load_json_from_hf(repo_file: str, cache_dir: Path):
         return json.load(f)
 
 
-def main():
+def _parse_analysis_args():
     parser = argparse.ArgumentParser(
         description="Analyze repeated building IDs and view IDs in CRASAR-U-DROIDs."
     )
@@ -81,6 +81,11 @@ def main():
     args = parser.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    return args
+
+
+def main():
+    args = _parse_analysis_args()
     cache_dir = args.output_dir / "hf_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
 

@@ -111,6 +111,45 @@ def load_frozen_phase10(config: dict[str, Any]) -> dict[str, Any]:
     return phase10
 
 
+def _materialize_sources(
+    rows_by_source, source_specs, data_root, source_fingerprints, materialized, variant,
+    master_rows, temporary,
+):
+    for source_name in sorted(rows_by_source):
+        spec = source_specs[source_name]
+        source_path = data_root / spec["imagery_path"]
+        require(source_path.is_file(), f"Missing approved source: {source_path}")
+        require(
+            source_path.stat().st_size == int(spec["imagery_size_bytes"]),
+            f"Source size changed: {source_name}",
+        )
+        digest = p10.sha256_file(source_path)
+        require(digest == spec["imagery_sha256"], f"Source SHA-256 changed: {source_name}")
+        source_fingerprints.append(
+            {
+                "source_file": source_name,
+                "size_bytes": source_path.stat().st_size,
+                "sha256": digest,
+            }
+        )
+        with rasterio.open(source_path) as source:
+            alpha_band_index(source)
+            ordered = sorted(rows_by_source[source_name], key=lambda item: item["sample_id"])
+            for index, baseline_row in enumerate(ordered, start=1):
+                materialized.append(
+                    p10.materialize_one(
+                        variant,
+                        source,
+                        master_rows[baseline_row["sample_id"]],
+                        baseline_row,
+                        temporary,
+                        {},
+                    )
+                )
+                if index % 200 == 0 or index == len(ordered):
+                    print(f"combo: {source_name} {index}/{len(ordered)}", flush=True)
+
+
 def materialize(config: dict[str, Any], phase10: dict[str, Any], data_root: Path) -> dict[str, Any]:
     variant = config["variant"]
     output_root = project_path(config["dataset"]["output_root"])
@@ -136,39 +175,10 @@ def materialize(config: dict[str, Any], phase10: dict[str, Any], data_root: Path
         rows_by_source[row["source_file"]].append(row)
 
     try:
-        for source_name in sorted(rows_by_source):
-            spec = source_specs[source_name]
-            source_path = data_root / spec["imagery_path"]
-            require(source_path.is_file(), f"Missing approved source: {source_path}")
-            require(
-                source_path.stat().st_size == int(spec["imagery_size_bytes"]),
-                f"Source size changed: {source_name}",
-            )
-            digest = p10.sha256_file(source_path)
-            require(digest == spec["imagery_sha256"], f"Source SHA-256 changed: {source_name}")
-            source_fingerprints.append(
-                {
-                    "source_file": source_name,
-                    "size_bytes": source_path.stat().st_size,
-                    "sha256": digest,
-                }
-            )
-            with rasterio.open(source_path) as source:
-                alpha_band_index(source)
-                ordered = sorted(rows_by_source[source_name], key=lambda item: item["sample_id"])
-                for index, baseline_row in enumerate(ordered, start=1):
-                    materialized.append(
-                        p10.materialize_one(
-                            variant,
-                            source,
-                            master_rows[baseline_row["sample_id"]],
-                            baseline_row,
-                            temporary,
-                            {},
-                        )
-                    )
-                    if index % 200 == 0 or index == len(ordered):
-                        print(f"combo: {source_name} {index}/{len(ordered)}", flush=True)
+        _materialize_sources(
+            rows_by_source, source_specs, data_root, source_fingerprints, materialized,
+            variant, master_rows, temporary,
+        )
 
         materialized.sort(key=lambda row: str(row["sample_id"]))
         require(

@@ -413,35 +413,7 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> None:
-    args = parse_args()
-    config = load_config(args.config)
-    rows, master, dataset_root, overlap_count = load_inputs(config)
-    shared_path = project_path(config["shared_evidence"]["registry_preparation_report"])
-    require(
-        sha256_file(shared_path)
-        == config["shared_evidence"]["expected_registry_preparation_sha256"],
-        "Shared registry preparation report changed",
-    )
-    validate_shared_evidence(json.loads(shared_path.read_text(encoding="utf-8")))
-    baseline_variability = project_path(config["shared_evidence"]["baseline_variability"])
-    require(
-        sha256_file(baseline_variability)
-        == config["shared_evidence"]["expected_baseline_variability_sha256"],
-        "Frozen B00 variability report changed",
-    )
-    visual_path = project_path(config["audit"]["visual_manifest"])
-    require(
-        sha256_file(visual_path)
-        == config["shared_evidence"]["expected_visual_manifest_sha256"],
-        "P04 visual manifest changed",
-    )
-    visual_rows = read_csv(visual_path)
-    require(len(visual_rows) == 20, "P04 visual sample count changed")
-    require(all(row["future_split"] == "TRAIN" for row in visual_rows), "P04 visual uses non-TRAIN data")
-    visual_ids = {row["sample_id"] for row in visual_rows}
-    require(visual_ids <= {row["sample_id"] for row in rows}, "P04 visual sample left population")
-
+def _measure_mask_effects(rows, master, dataset_root, visual_ids):
     records: list[dict[str, Any]] = []
     visual_images: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     determinism_failures = 0
@@ -462,7 +434,14 @@ def main() -> None:
         if index % 250 == 0 or index == len(rows):
             print(f"P04 mask no-training audit: {index}/{len(rows)}", flush=True)
     elapsed = time.perf_counter() - start
+    return (
+        determinism_failures, elapsed, records, transform_seconds,
+        visual_images,
+    )
 
+
+def _validate_mask_effects(determinism_failures, records, visual_images, config):
+    """Reject inconsistent transforms or raster changes outside the configured tolerance."""
     require(determinism_failures == 0, "P04 mask is not deterministic")
     require(len(records) == 3242, "P04 did not audit every building")
     require(len(visual_images) == 20, "P04 did not render all visual samples")
@@ -498,6 +477,126 @@ def main() -> None:
         == raster_diagnostic["expected_maximum_absolute_pixel_count_delta"],
         "P04 frozen-label boundary-pixel delta changed",
     )
+    return (
+        maximum_raster_count_delta, raster_count_mismatches,
+        raster_diagnostic,
+    )
+
+
+def _write_mask_handoff(
+    report, raster_count_mismatches, maximum_raster_count_delta, overlap_count, report_path,
+    config,
+):
+    handoff = {
+        "status": report["status"],
+        "candidate_id": VARIANT_ID,
+        "canonical_alias": CANONICAL_ALIAS,
+        "transform_protocol_version": report["transform_protocol_version"],
+        "samples": report["scope"]["samples"],
+        "train": report["scope"]["train"],
+        "validation": report["scope"]["validation"],
+        "severe_samples": report["scope"]["severe_samples"],
+        "changed_samples": report["pixel_effect"]["changed_samples"],
+        "median_valid_exterior_pixel_fraction": report["pixel_effect"]["valid_exterior_pixel_fraction"]["median"],
+        "median_removed_context_pixel_fraction": report["pixel_effect"]["removed_context_pixel_fraction"]["median"],
+        "median_rgb_mae": report["pixel_effect"]["mean_absolute_rgb_difference"]["median"],
+        "severe_median_valid_exterior_pixel_fraction": report["pixel_effect"]["severe_classes"]["valid_exterior_pixel_fraction"]["median"],
+        "severe_median_rgb_mae": report["pixel_effect"]["severe_classes"]["mean_absolute_rgb_difference"]["median"],
+        "pixel_effect_by_class": {
+            key: {
+                "samples": value["samples"],
+                "changed_samples": value["changed_samples"],
+                "median_valid_exterior_pixel_fraction": value[
+                    "valid_exterior_pixel_fraction"
+                ]["median"],
+                "median_removed_context_pixel_fraction": value[
+                    "removed_context_pixel_fraction"
+                ]["median"],
+                "median_rgb_mae": value["mean_absolute_rgb_difference"]["median"],
+            }
+            for key, value in report["pixel_effect"]["by_class"].items()
+        },
+        "pixel_effect_by_source": {
+            key: {
+                "samples": value["samples"],
+                "changed_samples": value["changed_samples"],
+                "median_valid_exterior_pixel_fraction": value[
+                    "valid_exterior_pixel_fraction"
+                ]["median"],
+                "median_removed_context_pixel_fraction": value[
+                    "removed_context_pixel_fraction"
+                ]["median"],
+                "median_rgb_mae": value["mean_absolute_rgb_difference"]["median"],
+            }
+            for key, value in report["pixel_effect"]["by_source"].items()
+        },
+        "building_rgb_maximum_absolute_difference": 0,
+        "pillow_version": PILLOW_VERSION,
+        "stored_polygon_count_mismatch_rows": raster_count_mismatches,
+        "maximum_absolute_stored_polygon_pixel_count_delta": maximum_raster_count_delta,
+        "exterior_nonblack_pixels_after": 0,
+        "invalid_rgb_nonblack_pixels": 0,
+        "labels_or_geometry_changed": 0,
+        "leakage_overlaps": overlap_count,
+        "laura_references": 0,
+        "laura_source_reads": 0,
+        "model_loaded": False,
+        "epoch_started": False,
+        "report": str(report_path.relative_to(ROOT)),
+        "report_sha256": sha256_file(report_path),
+        "visual": config["audit"]["local_visual"],
+        "next_gate": report["next_gate"],
+    }
+    print(f"PASS: {report_path}")
+    print("P04_MASK_AUDIT_HANDOFF_BEGIN")
+    print(json.dumps(handoff, indent=2, sort_keys=True))
+    print("P04_MASK_AUDIT_HANDOFF_END")
+
+
+def _verify_visual_inputs(config, rows):
+    """Check the frozen baseline and verify the identities selected for visual inspection."""
+    shared_path = project_path(config["shared_evidence"]["registry_preparation_report"])
+    require(
+        sha256_file(shared_path)
+        == config["shared_evidence"]["expected_registry_preparation_sha256"],
+        "Shared registry preparation report changed",
+    )
+    validate_shared_evidence(json.loads(shared_path.read_text(encoding="utf-8")))
+    baseline_variability = project_path(config["shared_evidence"]["baseline_variability"])
+    require(
+        sha256_file(baseline_variability)
+        == config["shared_evidence"]["expected_baseline_variability_sha256"],
+        "Frozen B00 variability report changed",
+    )
+    visual_path = project_path(config["audit"]["visual_manifest"])
+    require(
+        sha256_file(visual_path)
+        == config["shared_evidence"]["expected_visual_manifest_sha256"],
+        "P04 visual manifest changed",
+    )
+    visual_rows = read_csv(visual_path)
+    require(len(visual_rows) == 20, "P04 visual sample count changed")
+    require(all(row["future_split"] == "TRAIN" for row in visual_rows), "P04 visual uses non-TRAIN data")
+    visual_ids = {row["sample_id"] for row in visual_rows}
+    require(visual_ids <= {row["sample_id"] for row in rows}, "P04 visual sample left population")
+    return visual_ids, visual_rows
+
+
+def main() -> None:
+    args = parse_args()
+    config = load_config(args.config)
+    rows, master, dataset_root, overlap_count = load_inputs(config)
+    visual_ids, visual_rows = _verify_visual_inputs(config, rows)
+
+    (
+        determinism_failures, elapsed, records, transform_seconds,
+        visual_images,
+    ) = _measure_mask_effects(rows, master, dataset_root, visual_ids)
+
+    (
+        maximum_raster_count_delta, raster_count_mismatches,
+        raster_diagnostic,
+    ) = _validate_mask_effects(determinism_failures, records, visual_images, config)
 
     write_csv(project_path(config["audit"]["local_sample_audit"]), records)
     effects = {record["sample_id"]: record for record in records}
@@ -621,70 +720,10 @@ def main() -> None:
     }
     report_path = project_path(config["audit"]["sanitized_report"])
     write_json(report_path, report)
-    handoff = {
-        "status": report["status"],
-        "candidate_id": VARIANT_ID,
-        "canonical_alias": CANONICAL_ALIAS,
-        "transform_protocol_version": report["transform_protocol_version"],
-        "samples": report["scope"]["samples"],
-        "train": report["scope"]["train"],
-        "validation": report["scope"]["validation"],
-        "severe_samples": report["scope"]["severe_samples"],
-        "changed_samples": report["pixel_effect"]["changed_samples"],
-        "median_valid_exterior_pixel_fraction": report["pixel_effect"]["valid_exterior_pixel_fraction"]["median"],
-        "median_removed_context_pixel_fraction": report["pixel_effect"]["removed_context_pixel_fraction"]["median"],
-        "median_rgb_mae": report["pixel_effect"]["mean_absolute_rgb_difference"]["median"],
-        "severe_median_valid_exterior_pixel_fraction": report["pixel_effect"]["severe_classes"]["valid_exterior_pixel_fraction"]["median"],
-        "severe_median_rgb_mae": report["pixel_effect"]["severe_classes"]["mean_absolute_rgb_difference"]["median"],
-        "pixel_effect_by_class": {
-            key: {
-                "samples": value["samples"],
-                "changed_samples": value["changed_samples"],
-                "median_valid_exterior_pixel_fraction": value[
-                    "valid_exterior_pixel_fraction"
-                ]["median"],
-                "median_removed_context_pixel_fraction": value[
-                    "removed_context_pixel_fraction"
-                ]["median"],
-                "median_rgb_mae": value["mean_absolute_rgb_difference"]["median"],
-            }
-            for key, value in report["pixel_effect"]["by_class"].items()
-        },
-        "pixel_effect_by_source": {
-            key: {
-                "samples": value["samples"],
-                "changed_samples": value["changed_samples"],
-                "median_valid_exterior_pixel_fraction": value[
-                    "valid_exterior_pixel_fraction"
-                ]["median"],
-                "median_removed_context_pixel_fraction": value[
-                    "removed_context_pixel_fraction"
-                ]["median"],
-                "median_rgb_mae": value["mean_absolute_rgb_difference"]["median"],
-            }
-            for key, value in report["pixel_effect"]["by_source"].items()
-        },
-        "building_rgb_maximum_absolute_difference": 0,
-        "pillow_version": PILLOW_VERSION,
-        "stored_polygon_count_mismatch_rows": raster_count_mismatches,
-        "maximum_absolute_stored_polygon_pixel_count_delta": maximum_raster_count_delta,
-        "exterior_nonblack_pixels_after": 0,
-        "invalid_rgb_nonblack_pixels": 0,
-        "labels_or_geometry_changed": 0,
-        "leakage_overlaps": overlap_count,
-        "laura_references": 0,
-        "laura_source_reads": 0,
-        "model_loaded": False,
-        "epoch_started": False,
-        "report": str(report_path.relative_to(ROOT)),
-        "report_sha256": sha256_file(report_path),
-        "visual": config["audit"]["local_visual"],
-        "next_gate": report["next_gate"],
-    }
-    print(f"PASS: {report_path}")
-    print("P04_MASK_AUDIT_HANDOFF_BEGIN")
-    print(json.dumps(handoff, indent=2, sort_keys=True))
-    print("P04_MASK_AUDIT_HANDOFF_END")
+    _write_mask_handoff(
+        report, raster_count_mismatches, maximum_raster_count_delta, overlap_count,
+        report_path, config,
+    )
 
 
 if __name__ == "__main__":

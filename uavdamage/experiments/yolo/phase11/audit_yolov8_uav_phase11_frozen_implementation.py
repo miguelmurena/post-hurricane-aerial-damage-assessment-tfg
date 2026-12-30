@@ -255,6 +255,113 @@ def enrich_a03_profile(
     return result
 
 
+def _audit_rendered_samples(
+    *,
+    train, renderer, geometry_rows, variant_id, profile, dataset_root, visual_ids, epochs,
+    cache_root, visuals, sample_rows,
+):
+    """Compare rendered training samples with the frozen geometry and collect visual evidence."""
+    records: list[dict[str, Any]] = []
+    direction_records: list[dict[str, Any]] = []
+    try:
+        for row in train:
+            sample_id = row["sample_id"]
+            master_row = renderer.master[sample_id]
+            for direction in DIRECTIONS:
+                topology_maximum, topology_retention = renderer._maximum_step(
+                    sample_id, master_row, direction
+                )
+                retention_maximum, _ = renderer._retention_only_limits[
+                    (sample_id, direction)
+                ]
+                direction_records.append(
+                    {
+                        "sample_id": sample_id,
+                        "source_file": row["source_file"],
+                        "label": row["label"],
+                        "direction": list(direction),
+                        "retention_only_maximum": retention_maximum,
+                        "topology_safe_maximum": topology_maximum,
+                        "topology_reduction": retention_maximum
+                        - topology_maximum,
+                        "topology_retention": topology_retention,
+                        "changed": retention_maximum != topology_maximum,
+                    }
+                )
+                geometry_rows.append(
+                    {
+                        "variant_id": variant_id,
+                        "sample_id": sample_id,
+                        "source_file": row["source_file"],
+                        "label": row["label"],
+                        "direction_dx": direction[0],
+                        "direction_dy": direction[1],
+                        "retention_only_maximum_step_source_px": retention_maximum,
+                        "topology_safe_maximum_step_source_px": topology_maximum,
+                        "topology_reduction_source_px": retention_maximum
+                        - topology_maximum,
+                        "retention_at_topology_safe_maximum": topology_retention,
+                        "target_retention": profile["target_retention"],
+                    }
+                )
+            rendered = renderer.render(sample_id, 0)
+            parameters = rendered["parameters"]
+            require(parameters["selected_retention"] + 1e-12 >= profile["target_retention"], f"{variant_id} retention failed")
+            require(bool(np.all(rendered["image"][~rendered["valid"]] == 0)), f"{variant_id} invalid RGB failed")
+            require(np.isfinite(rendered["normalized_polygon"]).all(), f"{variant_id} polygon contains non-finite values")
+            require(bool(np.all((rendered["normalized_polygon"] >= 0.0) & (rendered["normalized_polygon"] <= 1.0))), f"{variant_id} polygon escaped the canvas")
+            if parameters["step_source_px"] == 0:
+                baseline, baseline_valid = load_materialized(row, dataset_root)
+                require(np.array_equal(rendered["image"], baseline), f"{variant_id} zero-step RGB differs from B00")
+                require(np.array_equal(rendered["valid"], baseline_valid), f"{variant_id} zero-step validity differs from B00")
+            record = {
+                "source_file": row["source_file"],
+                "label": row["label"],
+                "changed": parameters["step_source_px"] > 0,
+                **parameters,
+            }
+            records.append(record)
+            if sample_id in visual_ids:
+                first = rendered
+                repeated = renderer.render(sample_id, 0)
+                require(
+                    sha256_arrays(first["image"], first["valid"], first["normalized_polygon"])
+                    == sha256_arrays(repeated["image"], repeated["valid"], repeated["normalized_polygon"]),
+                    f"{variant_id} source render is not deterministic",
+                )
+                for epoch in epochs:
+                    item = renderer.render(sample_id, epoch)
+                    write_a03_cache_item(cache_root, variant_id, item)
+                    if epoch == 0:
+                        visuals[sample_id][variant_id] = item["image"]
+                sample_rows.append(
+                    {
+                        "sample_id": sample_id,
+                        "variant_id": variant_id,
+                        "audit_epoch": 0,
+                        "applied": True,
+                        "direction": json.dumps(parameters["direction"], separators=(",", ":")),
+                        "step_source_px": parameters["step_source_px"],
+                        "maximum_step_source_px": parameters["maximum_step_source_px"],
+                        "retention_only_maximum_step_source_px": parameters[
+                            "retention_only_maximum_step_source_px"
+                        ],
+                        "topology_reduction_source_px": parameters[
+                            "topology_reduction_source_px"
+                        ],
+                        "selected_retention": parameters["selected_retention"],
+                        "building_coverage": "",
+                        "transmission": "",
+                        "gaussian_radius_px": "",
+                    }
+                )
+    finally:
+        renderer.close()
+    return (
+        direction_records, records,
+    )
+
+
 def audit_a03(
     train: Sequence[Mapping[str, str]],
     config: Mapping[str, Any],
@@ -276,102 +383,21 @@ def audit_a03(
     for variant_id in ("Y8-UAV-A03-CROP90", "Y8-UAV-A03-CROP80"):
         profile = enrich_a03_profile(config["profiles"][variant_id], config, data_root)
         renderer = FrozenA03SourceRenderer(profile)
-        records: list[dict[str, Any]] = []
-        direction_records: list[dict[str, Any]] = []
-        try:
-            for row in train:
-                sample_id = row["sample_id"]
-                master_row = renderer.master[sample_id]
-                for direction in DIRECTIONS:
-                    topology_maximum, topology_retention = renderer._maximum_step(
-                        sample_id, master_row, direction
-                    )
-                    retention_maximum, _ = renderer._retention_only_limits[
-                        (sample_id, direction)
-                    ]
-                    direction_records.append(
-                        {
-                            "sample_id": sample_id,
-                            "source_file": row["source_file"],
-                            "label": row["label"],
-                            "direction": list(direction),
-                            "retention_only_maximum": retention_maximum,
-                            "topology_safe_maximum": topology_maximum,
-                            "topology_reduction": retention_maximum
-                            - topology_maximum,
-                            "topology_retention": topology_retention,
-                            "changed": retention_maximum != topology_maximum,
-                        }
-                    )
-                    geometry_rows.append(
-                        {
-                            "variant_id": variant_id,
-                            "sample_id": sample_id,
-                            "source_file": row["source_file"],
-                            "label": row["label"],
-                            "direction_dx": direction[0],
-                            "direction_dy": direction[1],
-                            "retention_only_maximum_step_source_px": retention_maximum,
-                            "topology_safe_maximum_step_source_px": topology_maximum,
-                            "topology_reduction_source_px": retention_maximum
-                            - topology_maximum,
-                            "retention_at_topology_safe_maximum": topology_retention,
-                            "target_retention": profile["target_retention"],
-                        }
-                    )
-                rendered = renderer.render(sample_id, 0)
-                parameters = rendered["parameters"]
-                require(parameters["selected_retention"] + 1e-12 >= profile["target_retention"], f"{variant_id} retention failed")
-                require(bool(np.all(rendered["image"][~rendered["valid"]] == 0)), f"{variant_id} invalid RGB failed")
-                require(np.isfinite(rendered["normalized_polygon"]).all(), f"{variant_id} polygon contains non-finite values")
-                require(bool(np.all((rendered["normalized_polygon"] >= 0.0) & (rendered["normalized_polygon"] <= 1.0))), f"{variant_id} polygon escaped the canvas")
-                if parameters["step_source_px"] == 0:
-                    baseline, baseline_valid = load_materialized(row, dataset_root)
-                    require(np.array_equal(rendered["image"], baseline), f"{variant_id} zero-step RGB differs from B00")
-                    require(np.array_equal(rendered["valid"], baseline_valid), f"{variant_id} zero-step validity differs from B00")
-                record = {
-                    "source_file": row["source_file"],
-                    "label": row["label"],
-                    "changed": parameters["step_source_px"] > 0,
-                    **parameters,
-                }
-                records.append(record)
-                if sample_id in visual_ids:
-                    first = rendered
-                    repeated = renderer.render(sample_id, 0)
-                    require(
-                        sha256_arrays(first["image"], first["valid"], first["normalized_polygon"])
-                        == sha256_arrays(repeated["image"], repeated["valid"], repeated["normalized_polygon"]),
-                        f"{variant_id} source render is not deterministic",
-                    )
-                    for epoch in epochs:
-                        item = renderer.render(sample_id, epoch)
-                        write_a03_cache_item(cache_root, variant_id, item)
-                        if epoch == 0:
-                            visuals[sample_id][variant_id] = item["image"]
-                    sample_rows.append(
-                        {
-                            "sample_id": sample_id,
-                            "variant_id": variant_id,
-                            "audit_epoch": 0,
-                            "applied": True,
-                            "direction": json.dumps(parameters["direction"], separators=(",", ":")),
-                            "step_source_px": parameters["step_source_px"],
-                            "maximum_step_source_px": parameters["maximum_step_source_px"],
-                            "retention_only_maximum_step_source_px": parameters[
-                                "retention_only_maximum_step_source_px"
-                            ],
-                            "topology_reduction_source_px": parameters[
-                                "topology_reduction_source_px"
-                            ],
-                            "selected_retention": parameters["selected_retention"],
-                            "building_coverage": "",
-                            "transmission": "",
-                            "gaussian_radius_px": "",
-                        }
-                    )
-        finally:
-            renderer.close()
+        (
+            direction_records, records,
+        ) = _audit_rendered_samples(
+            train=train,
+            renderer=renderer,
+            geometry_rows=geometry_rows,
+            variant_id=variant_id,
+            profile=profile,
+            dataset_root=dataset_root,
+            visual_ids=visual_ids,
+            epochs=epochs,
+            cache_root=cache_root,
+            visuals=visuals,
+            sample_rows=sample_rows,
+        )
         cached_profile = dict(profile)
         cached_profile["source_window_cache_root"] = str(cache_root)
         cached = FrozenA03CachedRenderer(cached_profile)

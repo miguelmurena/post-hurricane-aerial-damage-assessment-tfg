@@ -412,6 +412,49 @@ def training_arguments(config: dict[str, Any], dataset_yaml: Path, output_root: 
     return args
 
 
+def _train_smoke_model(weights, config, dataset_yaml, output_root):
+    settings.update({"sync": False})
+    monitor = RuntimeMonitor()
+    model = YOLO(str(weights))
+    require(model.task == "segment", f"Unexpected model task: {model.task}")
+    model.add_callback("on_train_epoch_start", monitor.on_train_epoch_start)
+    model.add_callback("on_train_batch_end", monitor.on_train_batch_end)
+    model.add_callback("on_train_epoch_end", monitor.on_train_epoch_end)
+    model.add_callback("on_val_start", monitor.on_val_start)
+    model.add_callback("on_val_batch_end", monitor.on_val_batch_end)
+    model.add_callback("on_val_end", monitor.on_val_end)
+
+    args = training_arguments(config, dataset_yaml, output_root)
+    wall_started = time.perf_counter()
+    model.train(trainer=ValiditySegmentationTrainer, **args)
+    wall_seconds = time.perf_counter() - wall_started
+    return model, monitor, wall_seconds
+
+
+def _describe_determinism(is_mps):
+    determinism_record = (
+        {
+            "backend": "mps",
+            "requested": True,
+            "bitwise_repeatability_status": "NOT GUARANTEED",
+            "unsupported_operations_observed": [
+                "index_put_with_accumulate_mps",
+                "scatter_reduce_mps",
+            ],
+            "consequence": "MPS is best-effort deterministic; strict paired reproducibility requires a controlled CPU check or another deterministic backend before scientific comparisons.",
+        }
+        if is_mps
+        else {
+            "backend": "cpu",
+            "requested": True,
+            "bitwise_repeatability_status": "PENDING PAIRED COMPARISON",
+            "unsupported_operations_observed": [],
+            "consequence": "This run must be compared with an identical isolated CPU repeat before determinism can be accepted.",
+        }
+    )
+    return determinism_record
+
+
 def run(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     config = load_config(config_path)
     output_root = Path(config["output_root"])
@@ -442,21 +485,7 @@ def run(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
         json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
 
-    settings.update({"sync": False})
-    monitor = RuntimeMonitor()
-    model = YOLO(str(weights))
-    require(model.task == "segment", f"Unexpected model task: {model.task}")
-    model.add_callback("on_train_epoch_start", monitor.on_train_epoch_start)
-    model.add_callback("on_train_batch_end", monitor.on_train_batch_end)
-    model.add_callback("on_train_epoch_end", monitor.on_train_epoch_end)
-    model.add_callback("on_val_start", monitor.on_val_start)
-    model.add_callback("on_val_batch_end", monitor.on_val_batch_end)
-    model.add_callback("on_val_end", monitor.on_val_end)
-
-    args = training_arguments(config, dataset_yaml, output_root)
-    wall_started = time.perf_counter()
-    model.train(trainer=ValiditySegmentationTrainer, **args)
-    wall_seconds = time.perf_counter() - wall_started
+    model, monitor, wall_seconds = _train_smoke_model(weights, config, dataset_yaml, output_root)
 
     trainer = model.trainer
     actual_run_dir = Path(trainer.save_dir)
@@ -481,26 +510,7 @@ def run(config_path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     actual_device = str(trainer.device)
     requested_device = config["environment"]["device"]
     is_mps = actual_device == "mps"
-    determinism_record = (
-        {
-            "backend": "mps",
-            "requested": True,
-            "bitwise_repeatability_status": "NOT GUARANTEED",
-            "unsupported_operations_observed": [
-                "index_put_with_accumulate_mps",
-                "scatter_reduce_mps",
-            ],
-            "consequence": "MPS is best-effort deterministic; strict paired reproducibility requires a controlled CPU check or another deterministic backend before scientific comparisons.",
-        }
-        if is_mps
-        else {
-            "backend": "cpu",
-            "requested": True,
-            "bitwise_repeatability_status": "PENDING PAIRED COMPARISON",
-            "unsupported_operations_observed": [],
-            "consequence": "This run must be compared with an identical isolated CPU repeat before determinism can be accepted.",
-        }
-    )
+    determinism_record = _describe_determinism(is_mps)
     summary = {
         "experiment_id": config["experiment_id"],
         "phase": 8,

@@ -19,10 +19,12 @@ MISSED_COLUMN = 4
 
 
 def safe_divide(numerator: float, denominator: float) -> float:
+    """Return a ratio, using zero for an empty denominator."""
     return float(numerator / denominator) if denominator else 0.0
 
 
 def _eligible_predictions(sample: dict[str, Any], confidence_threshold: float) -> list[dict[str, Any]]:
+    """Keep detections at or above the threshold, breaking confidence ties by class ID."""
     return sorted(
         (
             prediction
@@ -42,6 +44,50 @@ def _greedy_target_match(
         if float(prediction[iou_field]) >= match_iou:
             return index
     return None
+
+
+def _summarize_classes(confusion, true_counts, false_positives, per_class_foreground, samples):
+    """Compute per-class scores, macro and weighted F1, support and balanced accuracy.
+
+    Include unmatched predictions in false positives and weight F1 by true class counts."""
+    class_metrics: dict[str, dict[str, float | int]] = {}
+    f1_values = []
+    recalls = []
+    weighted_f1_numerator = 0.0
+    for class_id, class_name in CLASS_NAMES.items():
+        true_positive = int(confusion[class_id, class_id])
+        false_negative = int(true_counts[class_id] - true_positive)
+        wrong_class_predictions = int(confusion[:, class_id].sum() - true_positive)
+        false_positive = wrong_class_predictions + int(false_positives[class_id])
+        precision = safe_divide(true_positive, true_positive + false_positive)
+        recall = safe_divide(true_positive, true_positive + false_negative)
+        f1 = safe_divide(2.0 * precision * recall, precision + recall)
+        support = int(true_counts[class_id])
+        class_metrics[class_name] = {
+            "class_id": class_id,
+            "support": support,
+            "true_positive": true_positive,
+            "false_positive": false_positive,
+            "false_negative": false_negative,
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
+            "ignore_aware_foreground_iou": float(
+                np.mean(per_class_foreground[class_id]) if per_class_foreground[class_id] else 0.0
+            ),
+        }
+        f1_values.append(f1)
+        recalls.append(recall)
+        weighted_f1_numerator += f1 * support
+
+    target_count = len(samples)
+    macro_f1 = float(np.mean(f1_values)) if f1_values else 0.0
+    weighted_f1 = safe_divide(weighted_f1_numerator, int(true_counts.sum()))
+    balanced_accuracy = float(np.mean(recalls)) if recalls else 0.0
+    return (
+        balanced_accuracy, class_metrics, macro_f1, target_count,
+        weighted_f1,
+    )
 
 
 def threshold_metrics(
@@ -136,40 +182,10 @@ def threshold_metrics(
                     }
                 )
 
-    class_metrics: dict[str, dict[str, float | int]] = {}
-    f1_values = []
-    recalls = []
-    weighted_f1_numerator = 0.0
-    for class_id, class_name in CLASS_NAMES.items():
-        true_positive = int(confusion[class_id, class_id])
-        false_negative = int(true_counts[class_id] - true_positive)
-        wrong_class_predictions = int(confusion[:, class_id].sum() - true_positive)
-        false_positive = wrong_class_predictions + int(false_positives[class_id])
-        precision = safe_divide(true_positive, true_positive + false_positive)
-        recall = safe_divide(true_positive, true_positive + false_negative)
-        f1 = safe_divide(2.0 * precision * recall, precision + recall)
-        support = int(true_counts[class_id])
-        class_metrics[class_name] = {
-            "class_id": class_id,
-            "support": support,
-            "true_positive": true_positive,
-            "false_positive": false_positive,
-            "false_negative": false_negative,
-            "precision": precision,
-            "recall": recall,
-            "f1": f1,
-            "ignore_aware_foreground_iou": float(
-                np.mean(per_class_foreground[class_id]) if per_class_foreground[class_id] else 0.0
-            ),
-        }
-        f1_values.append(f1)
-        recalls.append(recall)
-        weighted_f1_numerator += f1 * support
-
-    target_count = len(samples)
-    macro_f1 = float(np.mean(f1_values)) if f1_values else 0.0
-    weighted_f1 = safe_divide(weighted_f1_numerator, int(true_counts.sum()))
-    balanced_accuracy = float(np.mean(recalls)) if recalls else 0.0
+    (
+        balanced_accuracy, class_metrics, macro_f1, target_count,
+        weighted_f1,
+    ) = _summarize_classes(confusion, true_counts, false_positives, per_class_foreground, samples)
     return {
         "confidence_threshold": float(confidence_threshold),
         "target_count": target_count,
@@ -202,6 +218,7 @@ def threshold_metrics(
 
 
 def _interpolated_average_precision(tp_flags: list[int], fp_flags: list[int], gt_count: int) -> float:
+    """Average the precision envelope at 101 recall levels, returning zero for empty inputs."""
     if gt_count == 0:
         return 0.0
     if not tp_flags:
@@ -374,6 +391,7 @@ def detection_calibration(
 def filtered_samples(
     samples: list[dict[str, Any]], field: str, value: str
 ) -> list[dict[str, Any]]:
+    """Return rows whose field matches the requested value after string conversion."""
     return [sample for sample in samples if str(sample[field]) == str(value)]
 
 
@@ -383,6 +401,7 @@ def equal_group_macro_f1(
     confidence_threshold: float,
     match_iou: float = 0.5,
 ) -> tuple[float, dict[str, float]]:
+    """Return the unweighted mean of group macro F1 scores and the individual group scores."""
     groups = sorted({str(sample[group_field]) for sample in samples})
     by_group = {
         group: float(

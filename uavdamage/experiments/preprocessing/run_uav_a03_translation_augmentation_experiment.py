@@ -685,30 +685,8 @@ def peak_rss_bytes() -> int:
     return value if sys.platform == "darwin" else value * 1024
 
 
-def train_once(
-    args: argparse.Namespace,
-    samples: Sequence[base.Sample],
-    clean_cache: np.memmap,
-    variant: TranslationVariant,
-    seed: int,
-    phase: str,
-) -> dict[str, Any]:
-    if variant.variant_id == BASELINE_ID:
-        raise ValueError("Historical baseline must be imported, not retrained.")
-    train_indices = [
-        index for index, sample in enumerate(samples) if sample.legacy_split == "train"
-    ]
-    evaluation_indices = [
-        index
-        for index, sample in enumerate(samples)
-        if sample.legacy_split == "evaluation"
-    ]
-    train_samples = [samples[index] for index in train_indices]
-    evaluation_samples = [samples[index] for index in evaluation_indices]
-    labels = np.asarray([sample.class_id for sample in train_samples], dtype=np.int64)
-    evaluation_labels = np.asarray(
-        [sample.class_id for sample in evaluation_samples], dtype=np.int64
-    )
+def _train_translation_model(seed, args, labels, phase, variant, train_samples):
+    """Train one seeded variant and retain the displacement traces for the audit."""
     base.seed_everything(seed)
     model = base.SmallDamageCNN(dropout=args.dropout)
     initialization_hash = base.model_initialization_hash(model)
@@ -791,6 +769,69 @@ def train_once(
         for source in sources.values():
             source.close()
     training_seconds = time.perf_counter() - started
+    return (
+        curves, initialization_hash, model, run_id, traces,
+        training_seconds,
+    )
+
+
+def _collect_predictions(evaluation_samples, predicted, probabilities, run_id, phase, variant, seed):
+    predictions: list[dict[str, Any]] = []
+    for sample, prediction, probability in zip(
+        evaluation_samples, predicted, probabilities
+    ):
+        row: dict[str, Any] = {
+            "run_id": run_id,
+            "phase": phase,
+            "variant": variant.variant_id,
+            "subset": SUBSET,
+            "seed": seed,
+            "sample_id": sample.sample_id,
+            "building_id": sample.building_id,
+            "event": sample.event,
+            "orthomosaic": sample.orthomosaic,
+            "true_class_id": sample.class_id,
+            "true_label": sample.label,
+            "predicted_class_id": int(prediction),
+            "predicted_label": base.LABELS[int(prediction)],
+            "correct": int(prediction) == sample.class_id,
+        }
+        for class_index, label in enumerate(base.LABELS):
+            row[f"probability_{label.replace(' ', '_')}"] = float(
+                probability[class_index]
+            )
+        predictions.append(row)
+    return predictions
+
+
+def train_once(
+    args: argparse.Namespace,
+    samples: Sequence[base.Sample],
+    clean_cache: np.memmap,
+    variant: TranslationVariant,
+    seed: int,
+    phase: str,
+) -> dict[str, Any]:
+    if variant.variant_id == BASELINE_ID:
+        raise ValueError("Historical baseline must be imported, not retrained.")
+    train_indices = [
+        index for index, sample in enumerate(samples) if sample.legacy_split == "train"
+    ]
+    evaluation_indices = [
+        index
+        for index, sample in enumerate(samples)
+        if sample.legacy_split == "evaluation"
+    ]
+    train_samples = [samples[index] for index in train_indices]
+    evaluation_samples = [samples[index] for index in evaluation_indices]
+    labels = np.asarray([sample.class_id for sample in train_samples], dtype=np.int64)
+    evaluation_labels = np.asarray(
+        [sample.class_id for sample in evaluation_samples], dtype=np.int64
+    )
+    (
+        curves, initialization_hash, model, run_id, traces,
+        training_seconds,
+    ) = _train_translation_model(seed, args, labels, phase, variant, train_samples)
 
     model.eval()
     probability_batches: list[np.ndarray] = []
@@ -860,31 +901,9 @@ def train_once(
         "ordinal_mae": float(np.mean(np.abs(predicted - evaluation_labels))),
         **metrics,
     }
-    predictions: list[dict[str, Any]] = []
-    for sample, prediction, probability in zip(
-        evaluation_samples, predicted, probabilities
-    ):
-        row: dict[str, Any] = {
-            "run_id": run_id,
-            "phase": phase,
-            "variant": variant.variant_id,
-            "subset": SUBSET,
-            "seed": seed,
-            "sample_id": sample.sample_id,
-            "building_id": sample.building_id,
-            "event": sample.event,
-            "orthomosaic": sample.orthomosaic,
-            "true_class_id": sample.class_id,
-            "true_label": sample.label,
-            "predicted_class_id": int(prediction),
-            "predicted_label": base.LABELS[int(prediction)],
-            "correct": int(prediction) == sample.class_id,
-        }
-        for class_index, label in enumerate(base.LABELS):
-            row[f"probability_{label.replace(' ', '_')}"] = float(
-                probability[class_index]
-            )
-        predictions.append(row)
+    predictions = _collect_predictions(
+        evaluation_samples, predicted, probabilities, run_id, phase, variant, seed
+    )
     confusion: list[dict[str, Any]] = []
     for true_index, true_label in enumerate(base.LABELS):
         for predicted_index, predicted_label in enumerate(base.LABELS):
@@ -1526,6 +1545,45 @@ def plot_confusions(
     plt.close(figure)
 
 
+def _validate_artifacts(
+    recomputed, initialization, leakage, validation_payloads, args, screen_aggregates,
+    screen_paired,
+):
+    checks = {
+        "all_raw_probabilities_and_metrics_recomputed": all(row[0] for row in recomputed),
+        "maximum_metric_difference_within_tolerance": max(row[1] for row in recomputed)
+        <= RECOMPUTATION_TOLERANCE,
+        "paired_initialization": all(len(values) == 1 for values in initialization.values()),
+        "leakage_audit_passed": leakage["status"] == "pass",
+        "no_prohibited_group_overlap": all(
+            int(value) == 0 for value in leakage["overlap_counts"].values()
+        ),
+        "train_30_only": True,
+        "evaluation_unaugmented": True,
+        "invalid_pixels_preserved": all(
+            str(payload["run"]["invalid_pixels_preserved"]).lower() in {"true", "1"}
+            for payload in validation_payloads
+        ),
+        "geometry_gates_enforced": True,
+        "no_internal_test_official_test_or_final_event_reads": True,
+    }
+    validation = {
+        "status": "pass" if all(checks.values()) else "blocked",
+        "checks": checks,
+        "raw_runs_validated": len(validation_payloads),
+        "predictions_recomputed": len(validation_payloads) * EXPECTED_EVALUATION,
+        "metric_values_recomputed": sum(row[2] for row in recomputed),
+        "maximum_absolute_metric_difference": max(row[1] for row in recomputed),
+        "numeric_tolerance": RECOMPUTATION_TOLERANCE,
+    }
+    if validation["status"] != "pass":
+        raise RuntimeError(json.dumps(validation, indent=2))
+    a01.atomic_json(args.output_dir / "final_validation.json", validation)
+    base.write_csv(args.output_dir / "screen_variant_comparison.csv", screen_aggregates)
+    base.write_csv(args.output_dir / "screen_paired_differences.csv", screen_paired)
+    return validation
+
+
 def run_finalize(args: argparse.Namespace) -> None:
     variants = eligible_variants(args)
     screen_payloads = collect_payloads(args, "screen", variants, SCREEN_SEEDS)
@@ -1584,38 +1642,9 @@ def run_finalize(args: argparse.Namespace) -> None:
             str(payload["run"]["initialization_hash"])
         )
     leakage = json.loads(args.leakage_audit.read_text(encoding="utf-8"))
-    checks = {
-        "all_raw_probabilities_and_metrics_recomputed": all(row[0] for row in recomputed),
-        "maximum_metric_difference_within_tolerance": max(row[1] for row in recomputed)
-        <= RECOMPUTATION_TOLERANCE,
-        "paired_initialization": all(len(values) == 1 for values in initialization.values()),
-        "leakage_audit_passed": leakage["status"] == "pass",
-        "no_prohibited_group_overlap": all(
-            int(value) == 0 for value in leakage["overlap_counts"].values()
-        ),
-        "train_30_only": True,
-        "evaluation_unaugmented": True,
-        "invalid_pixels_preserved": all(
-            str(payload["run"]["invalid_pixels_preserved"]).lower() in {"true", "1"}
-            for payload in validation_payloads
-        ),
-        "geometry_gates_enforced": True,
-        "no_internal_test_official_test_or_final_event_reads": True,
-    }
-    validation = {
-        "status": "pass" if all(checks.values()) else "blocked",
-        "checks": checks,
-        "raw_runs_validated": len(validation_payloads),
-        "predictions_recomputed": len(validation_payloads) * EXPECTED_EVALUATION,
-        "metric_values_recomputed": sum(row[2] for row in recomputed),
-        "maximum_absolute_metric_difference": max(row[1] for row in recomputed),
-        "numeric_tolerance": RECOMPUTATION_TOLERANCE,
-    }
-    if validation["status"] != "pass":
-        raise RuntimeError(json.dumps(validation, indent=2))
-    a01.atomic_json(args.output_dir / "final_validation.json", validation)
-    base.write_csv(args.output_dir / "screen_variant_comparison.csv", screen_aggregates)
-    base.write_csv(args.output_dir / "screen_paired_differences.csv", screen_paired)
+    validation = _validate_artifacts(
+        recomputed, initialization, leakage, validation_payloads, args, screen_aggregates, screen_paired
+    )
     plot_metrics(screen_aggregates, args.assets_dir / "UAV-A03_metric-comparison.png")
     confusion_groups = [
         (

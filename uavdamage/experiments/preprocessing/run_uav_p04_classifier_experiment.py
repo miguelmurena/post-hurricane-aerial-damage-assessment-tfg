@@ -734,50 +734,8 @@ def hamming_distance(left: str, right: str) -> int:
     return bin(int(left, 16) ^ int(right, 16)).count("1")
 
 
-def build_leakage_manifest(
-    samples: Sequence[Sample],
-    image_paths: dict[str, Path],
-    input_size: int,
-) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
-    bbox_variant = margin_variant(0.0)
-    hashes: dict[str, dict[str, Any]] = {}
-    invalid_fractions: dict[str, float] = {}
-    sources = {
-        orthomosaic: rasterio.open(path)
-        for orthomosaic, path in image_paths.items()
-    }
-    try:
-        for index, sample in enumerate(samples, start=1):
-            source = sources[sample.orthomosaic]
-            invalid_fraction = polygon_invalid_fraction(sample, source)
-            invalid_fractions[sample.sample_id] = invalid_fraction
-            if invalid_fraction > 0.50:
-                continue
-            image = render_model_input(sample, bbox_variant, source, input_size)
-            hashes[sample.sample_id] = {
-                "exact_hash": hashlib.sha256(image.tobytes()).hexdigest(),
-                "phash": compute_phash_array(image),
-            }
-            if index % 50 == 0 or index == len(samples):
-                print(
-                    f"leakage-audit inputs: {index}/{len(samples)}",
-                    flush=True,
-                )
-    finally:
-        for source in sources.values():
-            source.close()
-
-    rejected = [
-        sample_id
-        for sample_id, fraction in invalid_fractions.items()
-        if fraction > 0.50
-    ]
-    if rejected:
-        raise ValueError(
-            "Active development samples exceeded the confirmed alpha-invalid "
-            f"threshold: {rejected}"
-        )
-
+def _find_near_duplicates(hashes, samples):
+    """Compare sample hashes and group linked buildings before assigning splits."""
     sample_ids = sorted(hashes)
     union_find = UnionFind(sample_ids)
     duplicate_pairs: list[dict[str, Any]] = []
@@ -828,6 +786,54 @@ def build_leakage_manifest(
             row["sample_id_2"],
         ),
     )[:50]
+    return cross_event_nearest, duplicate_pairs, sample_ids, union_find
+
+
+def build_leakage_manifest(
+    samples: Sequence[Sample],
+    image_paths: dict[str, Path],
+    input_size: int,
+) -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
+    bbox_variant = margin_variant(0.0)
+    hashes: dict[str, dict[str, Any]] = {}
+    invalid_fractions: dict[str, float] = {}
+    sources = {
+        orthomosaic: rasterio.open(path)
+        for orthomosaic, path in image_paths.items()
+    }
+    try:
+        for index, sample in enumerate(samples, start=1):
+            source = sources[sample.orthomosaic]
+            invalid_fraction = polygon_invalid_fraction(sample, source)
+            invalid_fractions[sample.sample_id] = invalid_fraction
+            if invalid_fraction > 0.50:
+                continue
+            image = render_model_input(sample, bbox_variant, source, input_size)
+            hashes[sample.sample_id] = {
+                "exact_hash": hashlib.sha256(image.tobytes()).hexdigest(),
+                "phash": compute_phash_array(image),
+            }
+            if index % 50 == 0 or index == len(samples):
+                print(
+                    f"leakage-audit inputs: {index}/{len(samples)}",
+                    flush=True,
+                )
+    finally:
+        for source in sources.values():
+            source.close()
+
+    rejected = [
+        sample_id
+        for sample_id, fraction in invalid_fractions.items()
+        if fraction > 0.50
+    ]
+    if rejected:
+        raise ValueError(
+            "Active development samples exceeded the confirmed alpha-invalid "
+            f"threshold: {rejected}"
+        )
+
+    cross_event_nearest, duplicate_pairs, sample_ids, union_find = _find_near_duplicates(hashes, samples)
 
     root_members: dict[str, list[str]] = defaultdict(list)
     for sample_id in sample_ids:
@@ -1863,40 +1869,7 @@ def aggregate_confusion_for_plot(
     return np.divide(matrix, row_totals, out=np.zeros_like(matrix), where=row_totals > 0)
 
 
-def create_professor_summary_figure(
-    assets_dir: Path,
-    final_aggregate: Sequence[dict[str, Any]],
-    event_rows: Sequence[dict[str, Any]],
-    variant_by_id: dict[str, Variant],
-) -> None:
-    """Create the single decision figure used by the concise UAV-P04 report."""
-    ink = "#24323d"
-    muted = "#5d6d78"
-    blue = "#2d6f8e"
-    blue_light = "#8eb9cc"
-    gold = "#d69f35"
-    neutral = "#aeb8bf"
-
-    final_rows_30 = {
-        row["variant"]: row
-        for row in final_aggregate
-        if row["subset"] == "train_30pct"
-    }
-    ordered_variants = [
-        "masked_building",
-        "margin_0",
-        "margin_5",
-        "margin_10",
-        "margin_12p5",
-        "margin_15",
-        "margin_17p5",
-        "margin_50",
-    ]
-
-    figure, axes = plt.subplots(2, 2, figsize=(15, 8.5))
-    figure.patch.set_facecolor("white")
-
-    # Panel A: conceptual ROI treatments without reproducing source imagery.
+def _draw_crop_diagram(axes, ink, gold, muted, blue_light, blue):
     axis = axes[0, 0]
     axis.set_title("A. ROI treatments (conceptual)", loc="left", color=ink)
     axis.set_xlim(0, 3)
@@ -1945,7 +1918,11 @@ def create_professor_summary_figure(
         va="top",
     )
 
-    # Panel B: final TRAIN-30% comparison with uncertainty.
+
+def _plot_paired_scores(
+    *,
+    axes, ordered_variants, final_rows_30, blue, gold, neutral, variant_by_id, ink, muted,
+):
     axis = axes[0, 1]
     positions = np.arange(len(ordered_variants))
     means = np.asarray(
@@ -2007,7 +1984,8 @@ def create_professor_summary_figure(
     )
     axis.grid(axis="x", alpha=0.2)
 
-    # Panel C: the two held-out events disagree.
+
+def _plot_event_scores(axes, event_rows, blue, gold, ink, muted):
     axis = axes[1, 0]
     event_lookup = {
         (row["variant"], row["direction"]): row
@@ -2050,6 +2028,60 @@ def create_professor_summary_figure(
     )
     axis.grid(axis="y", alpha=0.2)
     axis.legend(frameon=False, loc="upper left")
+    return width
+
+
+def create_professor_summary_figure(
+    assets_dir: Path,
+    final_aggregate: Sequence[dict[str, Any]],
+    event_rows: Sequence[dict[str, Any]],
+    variant_by_id: dict[str, Variant],
+) -> None:
+    """Create the single decision figure used by the concise UAV-P04 report."""
+    ink = "#24323d"
+    muted = "#5d6d78"
+    blue = "#2d6f8e"
+    blue_light = "#8eb9cc"
+    gold = "#d69f35"
+    neutral = "#aeb8bf"
+
+    final_rows_30 = {
+        row["variant"]: row
+        for row in final_aggregate
+        if row["subset"] == "train_30pct"
+    }
+    ordered_variants = [
+        "masked_building",
+        "margin_0",
+        "margin_5",
+        "margin_10",
+        "margin_12p5",
+        "margin_15",
+        "margin_17p5",
+        "margin_50",
+    ]
+
+    figure, axes = plt.subplots(2, 2, figsize=(15, 8.5))
+    figure.patch.set_facecolor("white")
+
+    # Panel A: conceptual ROI treatments without reproducing source imagery.
+    _draw_crop_diagram(axes, ink, gold, muted, blue_light, blue)
+
+    # Panel B: final TRAIN-30% comparison with uncertainty.
+    _plot_paired_scores(
+        axes=axes,
+        ordered_variants=ordered_variants,
+        final_rows_30=final_rows_30,
+        blue=blue,
+        gold=gold,
+        neutral=neutral,
+        variant_by_id=variant_by_id,
+        ink=ink,
+        muted=muted,
+    )
+
+    # Panel C: the two held-out events disagree.
+    width = _plot_event_scores(axes, event_rows, blue, gold, ink, muted)
 
     # Panel D: the numerical leader violates the minority-recall guardrail.
     axis = axes[1, 1]
@@ -2113,27 +2145,7 @@ def create_professor_summary_figure(
     plt.close(figure)
 
 
-def create_figures(
-    assets_dir: Path,
-    initial_aggregate: Sequence[dict[str, Any]],
-    final_aggregate: Sequence[dict[str, Any]],
-    event_rows: Sequence[dict[str, Any]],
-    matrix_rows: Sequence[dict[str, Any]],
-    curve_rows: Sequence[dict[str, Any]],
-    stability: dict[str, Any],
-    finalist_ids: set[str],
-    final_seeds: set[int],
-    variant_by_id: dict[str, Variant],
-) -> None:
-    assets_dir.mkdir(parents=True, exist_ok=True)
-    create_professor_summary_figure(
-        assets_dir=assets_dir,
-        final_aggregate=final_aggregate,
-        event_rows=event_rows,
-        variant_by_id=variant_by_id,
-    )
-    palette = {"train_10pct": "#9ec4d8", "train_20pct": "#4f8fad", "train_30pct": "#174f6b"}
-
+def _plot_margin_comparison(initial_aggregate, final_aggregate, palette, variant_by_id, assets_dir):
     figure, axes = plt.subplots(1, 2, figsize=(15, 6))
     for axis, rows, title in (
         (axes[0], initial_aggregate, "Initial coarse search"),
@@ -2193,69 +2205,8 @@ def create_figures(
     )
     plt.close(figure)
 
-    final_rows_30 = [
-        row for row in event_rows if row["subset"] == "train_30pct"
-    ]
-    variants = sorted(
-        finalist_ids,
-        key=lambda variant_id: (
-            variant_by_id[variant_id].margin_fraction is not None,
-            variant_by_id[variant_id].margin_fraction
-            if variant_by_id[variant_id].margin_fraction is not None
-            else -1,
-        ),
-    )
-    x = np.arange(len(variants))
-    width = 0.36
-    figure, axis = plt.subplots(figsize=(13, 6))
-    direction_colors = {"ian_to_ida": "#d69f35", "ida_to_ian": "#285f7a"}
-    direction_hatches = {"ian_to_ida": "//", "ida_to_ian": ""}
-    for offset, direction in zip((-width / 2, width / 2), DIRECTIONS):
-        lookup = {
-            row["variant"]: row
-            for row in final_rows_30
-            if row["direction"] == direction
-        }
-        values = [lookup[variant_id]["macro_f1_mean"] for variant_id in variants]
-        errors = [lookup[variant_id]["macro_f1_std"] for variant_id in variants]
-        axis.bar(
-            x + offset,
-            values,
-            width=width,
-            yerr=errors,
-            capsize=3,
-            color=direction_colors[direction],
-            edgecolor="#263238",
-            hatch=direction_hatches[direction],
-            label=f"{DIRECTIONS[direction]['train_event'].replace('Hurricane ', '')}→{DIRECTIONS[direction]['eval_event'].replace('Hurricane ', '')}",
-        )
-    axis.set_xticks(
-        x,
-        [variant_by_id[variant_id].display_name for variant_id in variants],
-        rotation=45,
-        ha="right",
-    )
-    axis.set_ylim(0, 0.50)
-    axis.set_ylabel("Macro F1")
-    axis.set_title("UAV-P04 TRAIN-30% performance by held-out orthomosaic")
-    axis.text(
-        0.5,
-        1.02,
-        "Five paired seeds; bars are event-specific means; error bars are ±1 standard deviation",
-        transform=axis.transAxes,
-        ha="center",
-        color="#455a64",
-    )
-    axis.grid(axis="y", alpha=0.2)
-    axis.legend(frameon=False)
-    figure.tight_layout()
-    figure.savefig(
-        assets_dir / "UAV-P04_classifier_event-comparison.png",
-        dpi=180,
-        bbox_inches="tight",
-    )
-    plt.close(figure)
 
+def _plot_final_metrics(final_aggregate, variants, x, variant_by_id, assets_dir):
     figure, axes = plt.subplots(1, 2, figsize=(14, 5.5), sharey=True)
     final_lookup = {
         row["variant"]: row
@@ -2310,9 +2261,11 @@ def create_figures(
     )
     plt.close(figure)
 
-    winner = stability[
-        "selected_variant_30pct_after_guardrail_and_tie_rule"
-    ]
+
+def _plot_confusion_and_curves(
+    matrix_rows, winner, final_seeds, variant_by_id, assets_dir, curve_rows,
+    direction_colors,
+):
     figure, axes = plt.subplots(1, 2, figsize=(14, 5.5))
     for axis, direction in zip(axes, DIRECTIONS):
         matrix = aggregate_confusion_for_plot(
@@ -2416,6 +2369,103 @@ def create_figures(
         bbox_inches="tight",
     )
     plt.close(figure)
+
+
+def create_figures(
+    assets_dir: Path,
+    initial_aggregate: Sequence[dict[str, Any]],
+    final_aggregate: Sequence[dict[str, Any]],
+    event_rows: Sequence[dict[str, Any]],
+    matrix_rows: Sequence[dict[str, Any]],
+    curve_rows: Sequence[dict[str, Any]],
+    stability: dict[str, Any],
+    finalist_ids: set[str],
+    final_seeds: set[int],
+    variant_by_id: dict[str, Variant],
+) -> None:
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    create_professor_summary_figure(
+        assets_dir=assets_dir,
+        final_aggregate=final_aggregate,
+        event_rows=event_rows,
+        variant_by_id=variant_by_id,
+    )
+    palette = {"train_10pct": "#9ec4d8", "train_20pct": "#4f8fad", "train_30pct": "#174f6b"}
+
+    _plot_margin_comparison(initial_aggregate, final_aggregate, palette, variant_by_id, assets_dir)
+
+    final_rows_30 = [
+        row for row in event_rows if row["subset"] == "train_30pct"
+    ]
+    variants = sorted(
+        finalist_ids,
+        key=lambda variant_id: (
+            variant_by_id[variant_id].margin_fraction is not None,
+            variant_by_id[variant_id].margin_fraction
+            if variant_by_id[variant_id].margin_fraction is not None
+            else -1,
+        ),
+    )
+    x = np.arange(len(variants))
+    width = 0.36
+    figure, axis = plt.subplots(figsize=(13, 6))
+    direction_colors = {"ian_to_ida": "#d69f35", "ida_to_ian": "#285f7a"}
+    direction_hatches = {"ian_to_ida": "//", "ida_to_ian": ""}
+    for offset, direction in zip((-width / 2, width / 2), DIRECTIONS):
+        lookup = {
+            row["variant"]: row
+            for row in final_rows_30
+            if row["direction"] == direction
+        }
+        values = [lookup[variant_id]["macro_f1_mean"] for variant_id in variants]
+        errors = [lookup[variant_id]["macro_f1_std"] for variant_id in variants]
+        axis.bar(
+            x + offset,
+            values,
+            width=width,
+            yerr=errors,
+            capsize=3,
+            color=direction_colors[direction],
+            edgecolor="#263238",
+            hatch=direction_hatches[direction],
+            label=f"{DIRECTIONS[direction]['train_event'].replace('Hurricane ', '')}→{DIRECTIONS[direction]['eval_event'].replace('Hurricane ', '')}",
+        )
+    axis.set_xticks(
+        x,
+        [variant_by_id[variant_id].display_name for variant_id in variants],
+        rotation=45,
+        ha="right",
+    )
+    axis.set_ylim(0, 0.50)
+    axis.set_ylabel("Macro F1")
+    axis.set_title("UAV-P04 TRAIN-30% performance by held-out orthomosaic")
+    axis.text(
+        0.5,
+        1.02,
+        "Five paired seeds; bars are event-specific means; error bars are ±1 standard deviation",
+        transform=axis.transAxes,
+        ha="center",
+        color="#455a64",
+    )
+    axis.grid(axis="y", alpha=0.2)
+    axis.legend(frameon=False)
+    figure.tight_layout()
+    figure.savefig(
+        assets_dir / "UAV-P04_classifier_event-comparison.png",
+        dpi=180,
+        bbox_inches="tight",
+    )
+    plt.close(figure)
+
+    _plot_final_metrics(final_aggregate, variants, x, variant_by_id, assets_dir)
+
+    winner = stability[
+        "selected_variant_30pct_after_guardrail_and_tie_rule"
+    ]
+    _plot_confusion_and_curves(
+        matrix_rows, winner, final_seeds, variant_by_id, assets_dir, curve_rows,
+        direction_colors,
+    )
 
 
 def json_ready(value: Any) -> Any:
@@ -2530,8 +2580,7 @@ def validate_completed_artifacts(
     return result
 
 
-def main() -> None:
-    args = parse_args()
+def _configure_experiment(args):
     if args.data_root.name != DATASET_NAME:
         raise ValueError(f"--data-root must be the {DATASET_NAME} directory.")
     initial_seeds = parse_seeds(args.initial_seeds)
@@ -2569,7 +2618,10 @@ def main() -> None:
     )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     args.assets_dir.mkdir(parents=True, exist_ok=True)
+    return config, final_seeds, initial_seeds
 
+
+def _load_audited_samples(args, config):
     rows, legacy_counts = load_development_rows(args.manifest)
     annotations, annotation_paths = load_selected_annotations(rows, args.data_root)
     image_paths = image_paths_from_rows(rows, args.data_root)
@@ -2593,7 +2645,13 @@ def main() -> None:
     eligible_ids = {row["sample_id"] for row in manifest_rows}
     samples = [sample for sample in samples if sample.sample_id in eligible_ids]
     validate_sample_counts(samples)
+    return (
+        annotation_paths, image_paths, leakage_audit, legacy_counts,
+        manifest_rows, samples,
+    )
 
+
+def _write_training_config(config, legacy_counts, args, image_paths, annotation_paths):
     configuration = {
         "experiment_id": "UAV-P04-CLASSIFIER-LOOO",
         "created_date": "2026-07-31",
@@ -2656,77 +2714,55 @@ def main() -> None:
         json.dumps(json_ready(configuration), indent=2) + "\n",
         encoding="utf-8",
     )
+    return configuration
 
-    initial_variants = [variant_from_tuple(values) for values in INITIAL_VARIANTS]
-    if args.smoke_test:
-        initial_variants = [margin_variant(0.0)]
-        initial_seeds = initial_seeds[:1]
-        original_subsets = dict(SUBSET_FLAGS)
-        original_directions = dict(DIRECTIONS)
-        try:
-            SUBSET_FLAGS.clear()
-            SUBSET_FLAGS["train_10pct"] = "in_train_10pct"
-            DIRECTIONS.clear()
-            DIRECTIONS["ian_to_ida"] = original_directions["ian_to_ida"]
-            run_rows: list[dict[str, Any]] = []
-            prediction_rows: list[dict[str, Any]] = []
-            curve_rows: list[dict[str, Any]] = []
-            matrix_rows: list[dict[str, Any]] = []
-            roi_diagnostic_rows: list[dict[str, Any]] = []
-            run_grid(
-                initial_variants,
-                initial_seeds,
-                "smoke_test",
-                samples,
-                image_paths,
-                config,
-                args.output_dir,
-                run_rows,
-                prediction_rows,
-                curve_rows,
-                matrix_rows,
-                set(),
-                {},
-                roi_diagnostic_rows,
-            )
-            write_csv(
-                args.output_dir / "roi_diagnostic_summary.csv",
-                aggregate_roi_diagnostics(roi_diagnostic_rows),
-            )
-        finally:
-            SUBSET_FLAGS.clear()
-            SUBSET_FLAGS.update(original_subsets)
-            DIRECTIONS.clear()
-            DIRECTIONS.update(original_directions)
-        print("SMOKE TEST COMPLETE", flush=True)
-        return
 
-    all_run_rows: list[dict[str, Any]] = []
-    all_prediction_rows: list[dict[str, Any]] = []
-    all_curve_rows: list[dict[str, Any]] = []
-    all_matrix_rows: list[dict[str, Any]] = []
-    all_roi_diagnostic_rows: list[dict[str, Any]] = []
-    completed_keys: set[tuple[str, str, str, int]] = set()
-    image_cache: dict[str, dict[str, np.ndarray]] = {}
+def _run_smoke_test(initial_seeds, samples, image_paths, config, args):
+    """Run a single seed and restore the full subset and direction definitions on exit."""
+    initial_variants = [margin_variant(0.0)]
+    initial_seeds = initial_seeds[:1]
+    original_subsets = dict(SUBSET_FLAGS)
+    original_directions = dict(DIRECTIONS)
+    try:
+        SUBSET_FLAGS.clear()
+        SUBSET_FLAGS["train_10pct"] = "in_train_10pct"
+        DIRECTIONS.clear()
+        DIRECTIONS["ian_to_ida"] = original_directions["ian_to_ida"]
+        run_rows: list[dict[str, Any]] = []
+        prediction_rows: list[dict[str, Any]] = []
+        curve_rows: list[dict[str, Any]] = []
+        matrix_rows: list[dict[str, Any]] = []
+        roi_diagnostic_rows: list[dict[str, Any]] = []
+        run_grid(
+            initial_variants,
+            initial_seeds,
+            "smoke_test",
+            samples,
+            image_paths,
+            config,
+            args.output_dir,
+            run_rows,
+            prediction_rows,
+            curve_rows,
+            matrix_rows,
+            set(),
+            {},
+            roi_diagnostic_rows,
+        )
+        write_csv(
+            args.output_dir / "roi_diagnostic_summary.csv",
+            aggregate_roi_diagnostics(roi_diagnostic_rows),
+        )
+    finally:
+        SUBSET_FLAGS.clear()
+        SUBSET_FLAGS.update(original_subsets)
+        DIRECTIONS.clear()
+        DIRECTIONS.update(original_directions)
+    print("SMOKE TEST COMPLETE", flush=True)
 
-    experiment_start = time.perf_counter()
-    run_grid(
-        variants=initial_variants,
-        seeds=initial_seeds,
-        phase="initial_search",
-        samples=samples,
-        image_paths=image_paths,
-        config=config,
-        output_dir=args.output_dir,
-        all_run_rows=all_run_rows,
-        all_prediction_rows=all_prediction_rows,
-        all_curve_rows=all_curve_rows,
-        all_matrix_rows=all_matrix_rows,
-        completed_keys=completed_keys,
-        image_cache=image_cache,
-        all_roi_diagnostic_rows=all_roi_diagnostic_rows,
-    )
 
+def _select_finalists(all_run_rows, initial_variants, initial_seeds, args):
+    """Rank the initial margins, persist their scores and prepare the refinement grid."""
     initial_seed_rows = equal_direction_seed_rows(
         all_run_rows,
         {variant.variant_id for variant in initial_variants},
@@ -2749,24 +2785,13 @@ def main() -> None:
         + json.dumps(json_ready(preliminary_selection), sort_keys=True),
         flush=True,
     )
-
-    run_grid(
-        variants=finalist_variants,
-        seeds=final_seeds,
-        phase="finalist_and_refinement",
-        samples=samples,
-        image_paths=image_paths,
-        config=config,
-        output_dir=args.output_dir,
-        all_run_rows=all_run_rows,
-        all_prediction_rows=all_prediction_rows,
-        all_curve_rows=all_curve_rows,
-        all_matrix_rows=all_matrix_rows,
-        completed_keys=completed_keys,
-        image_cache=image_cache,
-        all_roi_diagnostic_rows=all_roi_diagnostic_rows,
+    return (
+        finalist_ids, finalist_variants, initial_aggregate,
+        preliminary_selection, variant_by_id,
     )
 
+
+def _compare_finalists(all_run_rows, finalist_ids, final_seeds, variant_by_id):
     final_seed_rows = equal_direction_seed_rows(
         all_run_rows, finalist_ids, set(final_seeds)
     )
@@ -2796,35 +2821,17 @@ def main() -> None:
                         "macro_f1",
                     )
                 )
-    write_csv(args.output_dir / "final_equal_direction_seed_metrics.csv", final_seed_rows)
-    write_csv(args.output_dir / "final_margin_comparison.csv", final_aggregate)
-    write_csv(args.output_dir / "event_metrics.csv", event_rows)
-    write_csv(args.output_dir / "paired_differences.csv", paired_rows)
-    write_csv(
-        args.output_dir / "roi_diagnostic_summary.csv",
-        aggregate_roi_diagnostics(all_roi_diagnostic_rows),
-    )
-    persist_raw_results(
-        args.output_dir,
-        all_run_rows,
-        all_prediction_rows,
-        all_curve_rows,
-        all_matrix_rows,
+    return (
+        best_by_subset, event_rows, final_aggregate,
+        final_seed_rows, paired_rows, stability,
     )
 
-    create_figures(
-        assets_dir=args.assets_dir,
-        initial_aggregate=initial_aggregate,
-        final_aggregate=final_aggregate,
-        event_rows=event_rows,
-        matrix_rows=all_matrix_rows,
-        curve_rows=all_curve_rows,
-        stability=stability,
-        finalist_ids=finalist_ids,
-        final_seeds=set(final_seeds),
-        variant_by_id=variant_by_id,
-    )
 
+def _validate_run_artifacts(
+    all_run_rows, all_prediction_rows, all_curve_rows, all_matrix_rows, manifest_rows,
+    initial_variants, finalist_ids, initial_seeds, final_seeds, config, args,
+):
+    """Check seed pairing and saved outputs before publishing the comparison summary."""
     initialization_hashes: dict[str, set[str]] = defaultdict(set)
     for row in all_run_rows:
         initialization_hashes[str(row["seed"])].add(row["initialization_hash"])
@@ -2848,6 +2855,126 @@ def main() -> None:
     (args.output_dir / "artifact_validation.json").write_text(
         json.dumps(json_ready(artifact_validation), indent=2) + "\n",
         encoding="utf-8",
+    )
+    return (
+        artifact_validation, initialization_hashes,
+    )
+
+
+def _export_final_results(
+    args, final_seed_rows, final_aggregate, event_rows, paired_rows,
+    all_roi_diagnostic_rows, all_run_rows, all_prediction_rows, all_curve_rows,
+    all_matrix_rows,
+):
+    write_csv(args.output_dir / "final_equal_direction_seed_metrics.csv", final_seed_rows)
+    write_csv(args.output_dir / "final_margin_comparison.csv", final_aggregate)
+    write_csv(args.output_dir / "event_metrics.csv", event_rows)
+    write_csv(args.output_dir / "paired_differences.csv", paired_rows)
+    write_csv(
+        args.output_dir / "roi_diagnostic_summary.csv",
+        aggregate_roi_diagnostics(all_roi_diagnostic_rows),
+    )
+    persist_raw_results(
+        args.output_dir,
+        all_run_rows,
+        all_prediction_rows,
+        all_curve_rows,
+        all_matrix_rows,
+    )
+
+
+def main() -> None:
+    args = parse_args()
+    config, final_seeds, initial_seeds = _configure_experiment(args)
+
+    (
+        annotation_paths, image_paths, leakage_audit, legacy_counts,
+        manifest_rows, samples,
+    ) = _load_audited_samples(args, config)
+
+    configuration = _write_training_config(config, legacy_counts, args, image_paths, annotation_paths)
+
+    initial_variants = [variant_from_tuple(values) for values in INITIAL_VARIANTS]
+    if args.smoke_test:
+        _run_smoke_test(initial_seeds, samples, image_paths, config, args)
+        return
+
+    all_run_rows: list[dict[str, Any]] = []
+    all_prediction_rows: list[dict[str, Any]] = []
+    all_curve_rows: list[dict[str, Any]] = []
+    all_matrix_rows: list[dict[str, Any]] = []
+    all_roi_diagnostic_rows: list[dict[str, Any]] = []
+    completed_keys: set[tuple[str, str, str, int]] = set()
+    image_cache: dict[str, dict[str, np.ndarray]] = {}
+
+    experiment_start = time.perf_counter()
+    run_grid(
+        variants=initial_variants,
+        seeds=initial_seeds,
+        phase="initial_search",
+        samples=samples,
+        image_paths=image_paths,
+        config=config,
+        output_dir=args.output_dir,
+        all_run_rows=all_run_rows,
+        all_prediction_rows=all_prediction_rows,
+        all_curve_rows=all_curve_rows,
+        all_matrix_rows=all_matrix_rows,
+        completed_keys=completed_keys,
+        image_cache=image_cache,
+        all_roi_diagnostic_rows=all_roi_diagnostic_rows,
+    )
+
+    (
+        finalist_ids, finalist_variants, initial_aggregate,
+        preliminary_selection, variant_by_id,
+    ) = _select_finalists(all_run_rows, initial_variants, initial_seeds, args)
+
+    run_grid(
+        variants=finalist_variants,
+        seeds=final_seeds,
+        phase="finalist_and_refinement",
+        samples=samples,
+        image_paths=image_paths,
+        config=config,
+        output_dir=args.output_dir,
+        all_run_rows=all_run_rows,
+        all_prediction_rows=all_prediction_rows,
+        all_curve_rows=all_curve_rows,
+        all_matrix_rows=all_matrix_rows,
+        completed_keys=completed_keys,
+        image_cache=image_cache,
+        all_roi_diagnostic_rows=all_roi_diagnostic_rows,
+    )
+
+    (
+        best_by_subset, event_rows, final_aggregate,
+        final_seed_rows, paired_rows, stability,
+    ) = _compare_finalists(all_run_rows, finalist_ids, final_seeds, variant_by_id)
+    _export_final_results(
+        args, final_seed_rows, final_aggregate, event_rows, paired_rows,
+        all_roi_diagnostic_rows, all_run_rows, all_prediction_rows, all_curve_rows,
+        all_matrix_rows,
+    )
+
+    create_figures(
+        assets_dir=args.assets_dir,
+        initial_aggregate=initial_aggregate,
+        final_aggregate=final_aggregate,
+        event_rows=event_rows,
+        matrix_rows=all_matrix_rows,
+        curve_rows=all_curve_rows,
+        stability=stability,
+        finalist_ids=finalist_ids,
+        final_seeds=set(final_seeds),
+        variant_by_id=variant_by_id,
+    )
+
+    (
+        artifact_validation, initialization_hashes,
+    ) = _validate_run_artifacts(
+        all_run_rows, all_prediction_rows, all_curve_rows, all_matrix_rows, manifest_rows,
+        initial_variants, finalist_ids, initial_seeds, final_seeds, config, args,
     )
 
     summary = {

@@ -377,6 +377,46 @@ def assign_groups(values_by_id: dict[str, str], prefix: str) -> dict[str, str]:
     return assigned
 
 
+def _find_near_duplicates(ids, active_samples, train_samples, exact_hashes, perceptual_hashes):
+    """Compare sample hashes and group linked buildings before assigning splits."""
+    union_find = UnionFind(ids)
+    sample_by_id = {sample.sample_id: sample for sample in active_samples}
+    role_by_id = {
+        sample.sample_id: ("train" if sample in train_samples else "evaluation")
+        for sample in active_samples
+    }
+    duplicate_rows: list[dict[str, Any]] = []
+    for left_index, left_id in enumerate(ids):
+        for right_id in ids[left_index + 1 :]:
+            exact = exact_hashes[left_id] == exact_hashes[right_id]
+            distance = base.hamming_distance(
+                perceptual_hashes[left_id], perceptual_hashes[right_id]
+            )
+            perceptual = distance <= base.PHASH_THRESHOLD
+            if not (exact or perceptual):
+                continue
+            union_find.union(left_id, right_id)
+            duplicate_rows.append(
+                {
+                    "sample_id_1": left_id,
+                    "role_1": role_by_id[left_id],
+                    "event_1": sample_by_id[left_id].event,
+                    "orthomosaic_1": sample_by_id[left_id].orthomosaic,
+                    "sample_id_2": right_id,
+                    "role_2": role_by_id[right_id],
+                    "event_2": sample_by_id[right_id].event,
+                    "orthomosaic_2": sample_by_id[right_id].orthomosaic,
+                    "exact_duplicate": exact,
+                    "phash_distance": distance,
+                    "perceptual_candidate": perceptual,
+                    "cross_split": role_by_id[left_id] != role_by_id[right_id],
+                }
+            )
+    return (
+        duplicate_rows, union_find,
+    )
+
+
 def build_leakage_audit(
     train_samples: Sequence[base.Sample],
     evaluation_samples: Sequence[base.Sample],
@@ -416,39 +456,9 @@ def build_leakage_audit(
         for source in sources.values():
             source.close()
 
-    union_find = UnionFind(ids)
-    sample_by_id = {sample.sample_id: sample for sample in active_samples}
-    role_by_id = {
-        sample.sample_id: ("train" if sample in train_samples else "evaluation")
-        for sample in active_samples
-    }
-    duplicate_rows: list[dict[str, Any]] = []
-    for left_index, left_id in enumerate(ids):
-        for right_id in ids[left_index + 1 :]:
-            exact = exact_hashes[left_id] == exact_hashes[right_id]
-            distance = base.hamming_distance(
-                perceptual_hashes[left_id], perceptual_hashes[right_id]
-            )
-            perceptual = distance <= base.PHASH_THRESHOLD
-            if not (exact or perceptual):
-                continue
-            union_find.union(left_id, right_id)
-            duplicate_rows.append(
-                {
-                    "sample_id_1": left_id,
-                    "role_1": role_by_id[left_id],
-                    "event_1": sample_by_id[left_id].event,
-                    "orthomosaic_1": sample_by_id[left_id].orthomosaic,
-                    "sample_id_2": right_id,
-                    "role_2": role_by_id[right_id],
-                    "event_2": sample_by_id[right_id].event,
-                    "orthomosaic_2": sample_by_id[right_id].orthomosaic,
-                    "exact_duplicate": exact,
-                    "phash_distance": distance,
-                    "perceptual_candidate": perceptual,
-                    "cross_split": role_by_id[left_id] != role_by_id[right_id],
-                }
-            )
+    (
+        duplicate_rows, union_find,
+    ) = _find_near_duplicates(ids, active_samples, train_samples, exact_hashes, perceptual_hashes)
 
     root_by_id = {sample_id: union_find.find(sample_id) for sample_id in ids}
     perceptual_groups = assign_groups(root_by_id, "phash_group")
@@ -1110,17 +1120,7 @@ def validate_artifacts(
     return result
 
 
-def main() -> None:
-    args = parse_args()
-    if args.data_root.name != base.DATASET_NAME:
-        raise ValueError(f"--data-root must be the {base.DATASET_NAME} directory.")
-    seeds = base.parse_seeds(args.seeds)
-    if not args.smoke_test and len(seeds) != 5:
-        raise ValueError("The tie-break requires exactly five paired seeds.")
-    if args.smoke_test:
-        seeds = seeds[:1]
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    args.assets_dir.mkdir(parents=True, exist_ok=True)
+def _validate_inputs(args):
     torch.set_num_threads(max(1, min(4, torch.get_num_threads())))
 
     image_paths = {
@@ -1165,7 +1165,10 @@ def main() -> None:
             "The new annotation download does not match the approved source "
             f"revision: {wrong_annotation_sizes}"
         )
+    return image_paths
 
+
+def _select_eligible_samples(args, image_paths):
     train_samples, _ = load_fixed_training_samples(args.source_manifest, args.data_root)
     evaluation_candidates = load_evaluation_candidates(args.data_root)
     all_alpha_fractions = calculate_alpha_invalid_fractions(
@@ -1196,23 +1199,19 @@ def main() -> None:
     )
     train_counts = validate_class_counts(train_samples, "training")
     evaluation_counts = validate_class_counts(evaluation_samples, "evaluation")
-
-    manifest_rows, leakage_audit, duplicate_rows = build_leakage_audit(
-        train_samples,
-        evaluation_samples,
-        image_paths,
-        all_alpha_fractions,
-        args.input_size,
-        selection_metadata,
+    return (
+        all_alpha_fractions, evaluation_candidates,
+        evaluation_counts, evaluation_samples,
+        rejected_evaluation_candidates, selection_metadata,
+        train_counts, train_samples,
     )
-    base.write_csv(args.output_dir / "uav_p04_tiebreak_manifest.csv", manifest_rows)
-    write_duplicate_audit(args.output_dir / "duplicate_audit_pairs.csv", duplicate_rows)
-    (args.output_dir / "leakage_audit.json").write_text(
-        json.dumps(base.json_ready(leakage_audit), indent=2) + "\n", encoding="utf-8"
-    )
-    if leakage_audit["status"] != "pass":
-        raise RuntimeError("Leakage audit blocked training; see leakage_audit.json.")
 
+
+def _configure_training(
+    *,
+    args, seeds, train_samples, train_counts, evaluation_candidates,
+    rejected_evaluation_candidates, evaluation_samples, evaluation_counts, image_paths,
+):
     config = base.ExperimentConfig(
         input_size=args.input_size,
         epochs=1 if args.smoke_test else args.epochs,
@@ -1312,7 +1311,13 @@ def main() -> None:
     (args.output_dir / "training_config.json").write_text(
         json.dumps(base.json_ready(configuration), indent=2) + "\n", encoding="utf-8"
     )
+    return (
+        config, configuration,
+    )
 
+
+def _run_training_grid(train_samples, evaluation_samples, image_paths, config, seeds, args):
+    """Run the scheduled comparisons and restore the original direction mapping on exit."""
     original_direction = base.DIRECTIONS.get(DIRECTION)
     base.DIRECTIONS[DIRECTION] = {
         "train_event": "Hurricane Ian + Hurricane Ida",
@@ -1380,6 +1385,68 @@ def main() -> None:
             base.DIRECTIONS.pop(DIRECTION, None)
         else:
             base.DIRECTIONS[DIRECTION] = original_direction
+    return (
+        curve_rows, event_matrix_rows, event_rows, experiment_start,
+        image_cache, matrix_rows, prediction_rows, roi_rows,
+        run_rows,
+    )
+
+
+def main() -> None:
+    args = parse_args()
+    if args.data_root.name != base.DATASET_NAME:
+        raise ValueError(f"--data-root must be the {base.DATASET_NAME} directory.")
+    seeds = base.parse_seeds(args.seeds)
+    if not args.smoke_test and len(seeds) != 5:
+        raise ValueError("The tie-break requires exactly five paired seeds.")
+    if args.smoke_test:
+        seeds = seeds[:1]
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    args.assets_dir.mkdir(parents=True, exist_ok=True)
+    image_paths = _validate_inputs(args)
+
+    (
+        all_alpha_fractions, evaluation_candidates,
+        evaluation_counts, evaluation_samples,
+        rejected_evaluation_candidates, selection_metadata,
+        train_counts, train_samples,
+    ) = _select_eligible_samples(args, image_paths)
+
+    manifest_rows, leakage_audit, duplicate_rows = build_leakage_audit(
+        train_samples,
+        evaluation_samples,
+        image_paths,
+        all_alpha_fractions,
+        args.input_size,
+        selection_metadata,
+    )
+    base.write_csv(args.output_dir / "uav_p04_tiebreak_manifest.csv", manifest_rows)
+    write_duplicate_audit(args.output_dir / "duplicate_audit_pairs.csv", duplicate_rows)
+    (args.output_dir / "leakage_audit.json").write_text(
+        json.dumps(base.json_ready(leakage_audit), indent=2) + "\n", encoding="utf-8"
+    )
+    if leakage_audit["status"] != "pass":
+        raise RuntimeError("Leakage audit blocked training; see leakage_audit.json.")
+
+    (
+        config, configuration,
+    ) = _configure_training(
+        args=args,
+        seeds=seeds,
+        train_samples=train_samples,
+        train_counts=train_counts,
+        evaluation_candidates=evaluation_candidates,
+        rejected_evaluation_candidates=rejected_evaluation_candidates,
+        evaluation_samples=evaluation_samples,
+        evaluation_counts=evaluation_counts,
+        image_paths=image_paths,
+    )
+
+    (
+        curve_rows, event_matrix_rows, event_rows, experiment_start,
+        image_cache, matrix_rows, prediction_rows, roi_rows,
+        run_rows,
+    ) = _run_training_grid(train_samples, evaluation_samples, image_paths, config, seeds, args)
 
     base.write_csv(args.output_dir / "roi_diagnostics.csv", roi_rows)
     base.write_csv(

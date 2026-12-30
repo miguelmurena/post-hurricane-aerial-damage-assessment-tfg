@@ -427,107 +427,11 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> None:
-    args = parse_args()
-    config = load_config(args.config)
-    data_root = args.data_root.expanduser().resolve()
-    require(data_root.is_dir(), f"P02 data root is missing: {data_root}")
-    rows, master, dataset_root, source_config = load_inputs(config, data_root)
-    shared = json.loads(
-        project_path(config["shared_evidence"]["registry_preparation_report"]).read_text(
-            encoding="utf-8"
-        )
-    )
-    require(shared["status"] == "INDIVIDUAL_CANDIDATE_WORKFLOW_READY", "Shared phase-11 evidence is stale")
-    require(shared["population"]["total"] == 3242, "Shared population changed")
-    require(shared["leakage_and_final_event"]["cross_role_group_overlap"] == 0, "Shared leakage gate failed")
-    require(shared["leakage_and_final_event"]["sealed_references"] == 0, "Shared Laura reference gate failed")
-    require(shared["leakage_and_final_event"]["final_event_source_reads"] == 0, "Shared Laura read gate failed")
-
-    visual_rows = read_csv(project_path(config["audit"]["visual_manifest"]))
-    require(len(visual_rows) == 20, "P02 visual sample count changed")
-    require(all(row["future_split"] == "TRAIN" for row in visual_rows), "P02 visual uses non-TRAIN data")
-    visual_ids = {row["sample_id"] for row in visual_rows}
-    require(visual_ids <= {row["sample_id"] for row in rows}, "P02 visual sample left the population")
-
-    specs = {source["orthomosaic"]: source for source in source_config["sources"]}
-    sources: dict[str, rasterio.io.DatasetReader] = {}
-    records: list[dict[str, Any]] = []
-    luts: list[np.ndarray] = []
-    visual_images: dict[str, tuple[np.ndarray, np.ndarray]] = {}
-    pillow_parity_failures = 0
-    determinism_failures = 0
-    start = time.perf_counter()
-    apply_seconds = 0.0
-    try:
-        for index, row in enumerate(rows, start=1):
-            source_file = row["source_file"]
-            if source_file not in sources:
-                sources[source_file] = rasterio.open(data_root / specs[source_file]["imagery_path"])
-            source = sources[source_file]
-            master_row = master[row["sample_id"]]
-            require(master_row["event"] != FINAL_EVENT, "Laura entered a P02 source crop")
-            raw, raw_valid = native_crop(source, master_row)
-            tables = pillow_rgb_autocontrast_luts(raw)
-            reference = np.asarray(
-                ImageOps.autocontrast(
-                    Image.fromarray(raw, mode="RGB"),
-                    cutoff=0,
-                    ignore=None,
-                    preserve_tone=False,
-                ),
-                dtype=np.uint8,
-            )
-            raw_transformed = apply_autocontrast_luts(raw, raw_valid, tables)
-            if not np.array_equal(raw_transformed, reference):
-                pillow_parity_failures += 1
-            b00, valid = load_b00(row, dataset_root)
-            apply_start = time.perf_counter()
-            candidate = apply_autocontrast_luts(b00, valid, tables)
-            apply_seconds += time.perf_counter() - apply_start
-            if not np.array_equal(candidate, apply_autocontrast_luts(b00, valid, tables)):
-                determinism_failures += 1
-            record = sample_record(row, master_row, b00, valid, candidate, tables)
-            records.append(record)
-            luts.append(tables)
-            if row["sample_id"] in visual_ids:
-                visual_images[row["sample_id"]] = (b00, candidate)
-            if index % 250 == 0 or index == len(rows):
-                print(f"P02 no-training audit: {index}/{len(rows)}", flush=True)
-    finally:
-        for source in sources.values():
-            source.close()
-    elapsed = time.perf_counter() - start
-
-    require(pillow_parity_failures == 0, "P02 LUTs do not match Pillow ImageOps.autocontrast")
-    require(determinism_failures == 0, "P02 transform is not deterministic")
-    require(all(record["invalid_rgb_nonblack_pixels"] == 0 for record in records), "P02 changed invalid black")
-    require(len(records) == 3242 and len(luts) == 3242, "P02 did not audit every building")
-    require(len(visual_images) == 20, "P02 did not render all visual samples")
-
-    output_root = project_path(config["audit"]["local_output_root"])
-    registry_path = project_path(config["audit"]["local_lut_registry"])
-    write_deterministic_registry(
-        registry_path,
-        [row["sample_id"] for row in rows],
-        np.stack(luts, axis=0),
-        config["dataset"]["expected_materialized_manifest_sha256"],
-    )
-    registry_hash = registry_sha256(registry_path)
-    with np.load(registry_path, allow_pickle=False) as registry:
-        require(str(registry["protocol_version"]) == PROTOCOL_VERSION, "Written P02 protocol changed")
-        require(str(registry["variant_id"]) == VARIANT_ID, "Written P02 variant changed")
-        require(registry["luts"].shape == (3242, 3, 256), "Written P02 LUT shape changed")
-    write_csv(project_path(config["audit"]["local_sample_audit"]), records)
-    effects = {record["sample_id"]: record for record in records}
-    create_visual(
-        project_path(config["audit"]["local_visual"]),
-        visual_rows,
-        visual_images,
-        effects,
-    )
-
-    severe = [record for record in records if record["label"] in {"major damage", "destroyed"}]
+def _write_audit_report(
+    *,
+    config, records, visual_rows, pillow_parity_failures, determinism_failures,
+    registry_path, registry_hash, severe, elapsed, apply_seconds,
+):
     report = {
         "audit_id": config["audit_id"],
         "candidate_id": VARIANT_ID,
@@ -647,6 +551,121 @@ def main() -> None:
     write_json(report_path, report)
     print(f"PASS: {report_path}")
     print(f"P02 LUT registry SHA-256: {registry_hash}")
+
+
+def main() -> None:
+    args = parse_args()
+    config = load_config(args.config)
+    data_root = args.data_root.expanduser().resolve()
+    require(data_root.is_dir(), f"P02 data root is missing: {data_root}")
+    rows, master, dataset_root, source_config = load_inputs(config, data_root)
+    shared = json.loads(
+        project_path(config["shared_evidence"]["registry_preparation_report"]).read_text(
+            encoding="utf-8"
+        )
+    )
+    require(shared["status"] == "INDIVIDUAL_CANDIDATE_WORKFLOW_READY", "Shared phase-11 evidence is stale")
+    require(shared["population"]["total"] == 3242, "Shared population changed")
+    require(shared["leakage_and_final_event"]["cross_role_group_overlap"] == 0, "Shared leakage gate failed")
+    require(shared["leakage_and_final_event"]["sealed_references"] == 0, "Shared Laura reference gate failed")
+    require(shared["leakage_and_final_event"]["final_event_source_reads"] == 0, "Shared Laura read gate failed")
+
+    visual_rows = read_csv(project_path(config["audit"]["visual_manifest"]))
+    require(len(visual_rows) == 20, "P02 visual sample count changed")
+    require(all(row["future_split"] == "TRAIN" for row in visual_rows), "P02 visual uses non-TRAIN data")
+    visual_ids = {row["sample_id"] for row in visual_rows}
+    require(visual_ids <= {row["sample_id"] for row in rows}, "P02 visual sample left the population")
+
+    specs = {source["orthomosaic"]: source for source in source_config["sources"]}
+    sources: dict[str, rasterio.io.DatasetReader] = {}
+    records: list[dict[str, Any]] = []
+    luts: list[np.ndarray] = []
+    visual_images: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    pillow_parity_failures = 0
+    determinism_failures = 0
+    start = time.perf_counter()
+    apply_seconds = 0.0
+    try:
+        for index, row in enumerate(rows, start=1):
+            source_file = row["source_file"]
+            if source_file not in sources:
+                sources[source_file] = rasterio.open(data_root / specs[source_file]["imagery_path"])
+            source = sources[source_file]
+            master_row = master[row["sample_id"]]
+            require(master_row["event"] != FINAL_EVENT, "Laura entered a P02 source crop")
+            raw, raw_valid = native_crop(source, master_row)
+            tables = pillow_rgb_autocontrast_luts(raw)
+            reference = np.asarray(
+                ImageOps.autocontrast(
+                    Image.fromarray(raw, mode="RGB"),
+                    cutoff=0,
+                    ignore=None,
+                    preserve_tone=False,
+                ),
+                dtype=np.uint8,
+            )
+            raw_transformed = apply_autocontrast_luts(raw, raw_valid, tables)
+            if not np.array_equal(raw_transformed, reference):
+                pillow_parity_failures += 1
+            b00, valid = load_b00(row, dataset_root)
+            apply_start = time.perf_counter()
+            candidate = apply_autocontrast_luts(b00, valid, tables)
+            apply_seconds += time.perf_counter() - apply_start
+            if not np.array_equal(candidate, apply_autocontrast_luts(b00, valid, tables)):
+                determinism_failures += 1
+            record = sample_record(row, master_row, b00, valid, candidate, tables)
+            records.append(record)
+            luts.append(tables)
+            if row["sample_id"] in visual_ids:
+                visual_images[row["sample_id"]] = (b00, candidate)
+            if index % 250 == 0 or index == len(rows):
+                print(f"P02 no-training audit: {index}/{len(rows)}", flush=True)
+    finally:
+        for source in sources.values():
+            source.close()
+    elapsed = time.perf_counter() - start
+
+    require(pillow_parity_failures == 0, "P02 LUTs do not match Pillow ImageOps.autocontrast")
+    require(determinism_failures == 0, "P02 transform is not deterministic")
+    require(all(record["invalid_rgb_nonblack_pixels"] == 0 for record in records), "P02 changed invalid black")
+    require(len(records) == 3242 and len(luts) == 3242, "P02 did not audit every building")
+    require(len(visual_images) == 20, "P02 did not render all visual samples")
+
+    output_root = project_path(config["audit"]["local_output_root"])
+    registry_path = project_path(config["audit"]["local_lut_registry"])
+    write_deterministic_registry(
+        registry_path,
+        [row["sample_id"] for row in rows],
+        np.stack(luts, axis=0),
+        config["dataset"]["expected_materialized_manifest_sha256"],
+    )
+    registry_hash = registry_sha256(registry_path)
+    with np.load(registry_path, allow_pickle=False) as registry:
+        require(str(registry["protocol_version"]) == PROTOCOL_VERSION, "Written P02 protocol changed")
+        require(str(registry["variant_id"]) == VARIANT_ID, "Written P02 variant changed")
+        require(registry["luts"].shape == (3242, 3, 256), "Written P02 LUT shape changed")
+    write_csv(project_path(config["audit"]["local_sample_audit"]), records)
+    effects = {record["sample_id"]: record for record in records}
+    create_visual(
+        project_path(config["audit"]["local_visual"]),
+        visual_rows,
+        visual_images,
+        effects,
+    )
+
+    severe = [record for record in records if record["label"] in {"major damage", "destroyed"}]
+    _write_audit_report(
+        config=config,
+        records=records,
+        visual_rows=visual_rows,
+        pillow_parity_failures=pillow_parity_failures,
+        determinism_failures=determinism_failures,
+        registry_path=registry_path,
+        registry_hash=registry_hash,
+        severe=severe,
+        elapsed=elapsed,
+        apply_seconds=apply_seconds,
+    )
 
 
 if __name__ == "__main__":

@@ -1135,13 +1135,7 @@ def sanitized_summary(full: dict[str, Any]) -> dict[str, Any]:
     return summary
 
 
-def run_evaluation(
-    config: dict[str, Any],
-    output_root: Path,
-    all_rows: list[dict[str, str]],
-    input_audit: dict[str, Any],
-    training: dict[str, Any],
-) -> dict[str, Any]:
+def _load_validation_images(all_rows, config, output_root):
     validation_rows = sorted(
         (row for row in all_rows if row["future_split"] == "VALIDATION"),
         key=lambda row: row["sample_id"],
@@ -1155,12 +1149,14 @@ def run_evaluation(
     validation_image_list.write_text(
         "\n".join(validation_image_paths) + "\n", encoding="utf-8"
     )
-    run_dir = Path(training["run_directory"])
-    results = normalized_results(Path(training["results_csv"]), config["training"]["epochs"])
-    evaluation = config["evaluation"]
-    match_iou = evaluation["instance_match_mask_iou"]
-    prediction_root = output_root / "predictions"
-    target_root, target_rasterization = prepare_evaluation_targets(config, output_root)
+    return validation_image_list, validation_rows
+
+
+def _evaluate_checkpoints(
+    run_dir, config, prediction_root, validation_rows, target_root, validation_image_list,
+    evaluation, match_iou,
+):
+    """Evaluate candidate epochs on validation images and apply the configured selection rule."""
     selection_rows: list[dict[str, Any]] = []
     epoch_ap_rows: list[dict[str, Any]] = []
     cached_prediction_count = 0
@@ -1204,19 +1200,17 @@ def run_evaluation(
     selected_epoch = int(selected["epoch"])
     selected_threshold = float(selected["confidence_threshold"])
     selected_prediction_path = prediction_root / f"epoch{selected_epoch:02d}.jsonl.gz"
-    samples = read_prediction_records(selected_prediction_path, len(validation_rows))
-    pooled = detailed_slice(samples, selected_threshold, config)
-    by_source = {
-        source: detailed_slice(filtered_samples(samples, "source_file", source), selected_threshold, config)
-        for source in sorted({sample["source_file"] for sample in samples})
-    }
-    by_event = {
-        event: detailed_slice(filtered_samples(samples, "event", event), selected_threshold, config)
-        for event in sorted({sample["event"] for sample in samples})
-    }
-    damage_metrics = pooled["damage_and_ignore_aware_segmentation"]
-    calibration = detection_calibration(samples, selected_threshold, "mask_iou_ignore", match_iou)
-    dangerous_rows = damage_metrics.pop("dangerous_false_negatives")
+    return (
+        cached_prediction_count, epoch_ap_rows, evaluation_started,
+        selected, selected_epoch, selected_prediction_path,
+        selected_threshold, selection_rows, selection_rule,
+    )
+
+
+def _export_evaluation_metrics(
+    output_root, selection_rows, epoch_ap_rows, samples, dangerous_rows, damage_metrics,
+    results, config,
+):
     local_selection_path = output_root / "checkpoint_threshold_selection.csv"
     local_ap_path = output_root / "epoch_ap_metrics.csv"
     write_csv(local_selection_path, selection_rows)
@@ -1250,7 +1244,12 @@ def run_evaluation(
         output_root / "selected_confusion_matrix.png",
         config["experiment_id"],
     )
+    return (
+        confusion_rows, local_ap_path, local_selection_path,
+    )
 
+
+def _describe_augmentation(run_dir, selected_epoch, results, config, training):
     selected_checkpoint = run_dir / "weights" / f"epoch{selected_epoch - 1}.pt"
     selected_ultralytics = results[selected_epoch - 1]
     phase11_profile = augmentation_profile(config)
@@ -1288,6 +1287,94 @@ def run_evaluation(
             ),
         }
     )
+    return (
+        augmentation_checks, augmentation_label, phase11_profile,
+        selected_checkpoint, selected_ultralytics,
+    )
+
+
+def _write_evaluation_report(
+    config, full_summary, selection_rows, epoch_ap_rows, confusion_rows, dangerous_rows,
+    selected_epoch, selected_threshold,
+):
+    report_root = project_path(config["sanitized_report_root"])
+    report_root.mkdir(parents=True, exist_ok=True)
+    write_json(report_root / "summary.json", sanitized_summary(full_summary))
+    write_csv(report_root / "checkpoint_threshold_selection.csv", selection_rows)
+    write_csv(report_root / "epoch_ap_metrics.csv", epoch_ap_rows)
+    write_csv(report_root / "confusion_matrix.csv", confusion_rows)
+    dangerous_summary_counter = Counter(
+        (row["true_label"], row["outcome"], row["source_file"], row["event"])
+        for row in dangerous_rows
+    )
+    dangerous_summary_rows = [
+        {
+            "true_label": key[0],
+            "outcome": key[1],
+            "source_file": key[2],
+            "event": key[3],
+            "count": count,
+        }
+        for key, count in sorted(dangerous_summary_counter.items())
+    ]
+    write_csv(
+        report_root / "dangerous_false_negative_summary.csv",
+        dangerous_summary_rows,
+        ["true_label", "outcome", "source_file", "event", "count"],
+    )
+    print(
+        f"PASS phase-{config['phase']} evaluation for {config['experiment_id']}: "
+        f"selected epoch {selected_epoch}, threshold {selected_threshold:.2f}",
+        flush=True,
+    )
+
+
+def run_evaluation(
+    config: dict[str, Any],
+    output_root: Path,
+    all_rows: list[dict[str, str]],
+    input_audit: dict[str, Any],
+    training: dict[str, Any],
+) -> dict[str, Any]:
+    validation_image_list, validation_rows = _load_validation_images(all_rows, config, output_root)
+    run_dir = Path(training["run_directory"])
+    results = normalized_results(Path(training["results_csv"]), config["training"]["epochs"])
+    evaluation = config["evaluation"]
+    match_iou = evaluation["instance_match_mask_iou"]
+    prediction_root = output_root / "predictions"
+    target_root, target_rasterization = prepare_evaluation_targets(config, output_root)
+    (
+        cached_prediction_count, epoch_ap_rows, evaluation_started,
+        selected, selected_epoch, selected_prediction_path,
+        selected_threshold, selection_rows, selection_rule,
+    ) = _evaluate_checkpoints(
+        run_dir, config, prediction_root, validation_rows, target_root,
+        validation_image_list, evaluation, match_iou,
+    )
+    samples = read_prediction_records(selected_prediction_path, len(validation_rows))
+    pooled = detailed_slice(samples, selected_threshold, config)
+    by_source = {
+        source: detailed_slice(filtered_samples(samples, "source_file", source), selected_threshold, config)
+        for source in sorted({sample["source_file"] for sample in samples})
+    }
+    by_event = {
+        event: detailed_slice(filtered_samples(samples, "event", event), selected_threshold, config)
+        for event in sorted({sample["event"] for sample in samples})
+    }
+    damage_metrics = pooled["damage_and_ignore_aware_segmentation"]
+    calibration = detection_calibration(samples, selected_threshold, "mask_iou_ignore", match_iou)
+    dangerous_rows = damage_metrics.pop("dangerous_false_negatives")
+    (
+        confusion_rows, local_ap_path, local_selection_path,
+    ) = _export_evaluation_metrics(
+        output_root, selection_rows, epoch_ap_rows, samples, dangerous_rows, damage_metrics,
+        results, config,
+    )
+
+    (
+        augmentation_checks, augmentation_label, phase11_profile,
+        selected_checkpoint, selected_ultralytics,
+    ) = _describe_augmentation(run_dir, selected_epoch, results, config, training)
     full_summary = {
         "experiment_id": config["experiment_id"],
         "run_id": config["run_id"],
@@ -1383,35 +1470,9 @@ def run_evaluation(
     require(all(full_summary["checks"].values()), "At least one phase-9 exit check failed")
     write_json(output_root / "summary.json", full_summary)
 
-    report_root = project_path(config["sanitized_report_root"])
-    report_root.mkdir(parents=True, exist_ok=True)
-    write_json(report_root / "summary.json", sanitized_summary(full_summary))
-    write_csv(report_root / "checkpoint_threshold_selection.csv", selection_rows)
-    write_csv(report_root / "epoch_ap_metrics.csv", epoch_ap_rows)
-    write_csv(report_root / "confusion_matrix.csv", confusion_rows)
-    dangerous_summary_counter = Counter(
-        (row["true_label"], row["outcome"], row["source_file"], row["event"])
-        for row in dangerous_rows
-    )
-    dangerous_summary_rows = [
-        {
-            "true_label": key[0],
-            "outcome": key[1],
-            "source_file": key[2],
-            "event": key[3],
-            "count": count,
-        }
-        for key, count in sorted(dangerous_summary_counter.items())
-    ]
-    write_csv(
-        report_root / "dangerous_false_negative_summary.csv",
-        dangerous_summary_rows,
-        ["true_label", "outcome", "source_file", "event", "count"],
-    )
-    print(
-        f"PASS phase-{config['phase']} evaluation for {config['experiment_id']}: "
-        f"selected epoch {selected_epoch}, threshold {selected_threshold:.2f}",
-        flush=True,
+    _write_evaluation_report(
+        config, full_summary, selection_rows, epoch_ap_rows, confusion_rows, dangerous_rows,
+        selected_epoch, selected_threshold,
     )
     return full_summary
 

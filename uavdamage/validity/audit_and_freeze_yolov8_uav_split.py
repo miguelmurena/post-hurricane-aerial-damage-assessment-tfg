@@ -321,30 +321,10 @@ def combined_fingerprint(fingerprints: Mapping[str, Mapping[str, Any]]) -> str:
     return hashlib.sha256(rendered.encode("utf-8")).hexdigest()
 
 
-def audit_split(config: Mapping[str, Any]) -> dict[str, Any]:
-    loaded, _fields, fingerprints = validate_manifest_hashes(config)
-    split_rows = loaded["split"]
-    train_rows = loaded["train"]
-    validation_rows = loaded["validation"]
-    split_by_id = rows_by_sample(split_rows, "split manifest")
-    train_by_id = rows_by_sample(train_rows, "train manifest")
-    validation_by_id = rows_by_sample(validation_rows, "validation manifest")
-
-    expected_counts = config["expected_counts"]
-    _require(len(split_rows) == expected_counts["raw_rows"], "Raw row count changed")
-    eligible = [row for row in split_rows if row["eligibility_status"] == "ELIGIBLE"]
-    excluded = [row for row in split_rows if row["eligibility_status"] == "EXCLUDED"]
-    _require(len(eligible) == expected_counts["eligible_rows"], "Eligible row count changed")
-    _require(len(excluded) == expected_counts["excluded_rows"], "Excluded row count changed")
-    _require(
-        all(row["future_split"] == "EXCLUDED" for row in excluded),
-        "An excluded row entered train or validation",
-    )
-    _require(
-        all(row["future_split"] in ROLES for row in eligible),
-        "An eligible row is not assigned to train or validation",
-    )
-
+def _validate_split_rows(
+    eligible, train_by_id, validation_by_id, train_rows, expected_counts, validation_rows,
+    split_by_id, config,
+):
     split_train = {row["sample_id"] for row in eligible if row["future_split"] == "TRAIN"}
     split_validation = {
         row["sample_id"] for row in eligible if row["future_split"] == "VALIDATION"
@@ -397,6 +377,8 @@ def audit_split(config: Mapping[str, Any]) -> dict[str, Any]:
             "Split assignment rule changed",
         )
 
+
+def _check_protected_fields(config, train_rows, validation_rows, split_rows):
     protected_overlaps = {
         field: overlap_values(train_rows, validation_rows, field)
         for field in config["protected_overlap_fields"]
@@ -423,6 +405,43 @@ def audit_split(config: Mapping[str, Any]) -> dict[str, Any]:
             all(false_flag(row[field], field) for row in split_rows),
             f"Rejected processing was reintroduced: {field}",
         )
+    return (
+        protected_overlaps, validation_augmentations,
+    )
+
+
+def audit_split(config: Mapping[str, Any]) -> dict[str, Any]:
+    loaded, _fields, fingerprints = validate_manifest_hashes(config)
+    split_rows = loaded["split"]
+    train_rows = loaded["train"]
+    validation_rows = loaded["validation"]
+    split_by_id = rows_by_sample(split_rows, "split manifest")
+    train_by_id = rows_by_sample(train_rows, "train manifest")
+    validation_by_id = rows_by_sample(validation_rows, "validation manifest")
+
+    expected_counts = config["expected_counts"]
+    _require(len(split_rows) == expected_counts["raw_rows"], "Raw row count changed")
+    eligible = [row for row in split_rows if row["eligibility_status"] == "ELIGIBLE"]
+    excluded = [row for row in split_rows if row["eligibility_status"] == "EXCLUDED"]
+    _require(len(eligible) == expected_counts["eligible_rows"], "Eligible row count changed")
+    _require(len(excluded) == expected_counts["excluded_rows"], "Excluded row count changed")
+    _require(
+        all(row["future_split"] == "EXCLUDED" for row in excluded),
+        "An excluded row entered train or validation",
+    )
+    _require(
+        all(row["future_split"] in ROLES for row in eligible),
+        "An eligible row is not assigned to train or validation",
+    )
+
+    _validate_split_rows(
+        eligible, train_by_id, validation_by_id, train_rows, expected_counts,
+        validation_rows, split_by_id, config,
+    )
+
+    (
+        protected_overlaps, validation_augmentations,
+    ) = _check_protected_fields(config, train_rows, validation_rows, split_rows)
 
     strata = audit_strata(eligible, config)
     actual_sources = {row["source_file"] for row in eligible}

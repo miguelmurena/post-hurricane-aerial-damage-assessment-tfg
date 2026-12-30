@@ -69,7 +69,7 @@ def load_annotation_count(repo_file):
     }
 
 
-def main():
+def _parse_ranking_args():
     parser = argparse.ArgumentParser(
         description="Rank hurricane-related CRASAR GeoTIFF/annotation pairs by usefulness for building-crop extraction."
     )
@@ -110,6 +110,11 @@ def main():
     )
 
     args = parser.parse_args()
+    return args
+
+
+def main():
+    args = _parse_ranking_args()
 
     if not args.pairs_csv.exists():
         raise FileNotFoundError(f"Missing pairs CSV: {args.pairs_csv}")

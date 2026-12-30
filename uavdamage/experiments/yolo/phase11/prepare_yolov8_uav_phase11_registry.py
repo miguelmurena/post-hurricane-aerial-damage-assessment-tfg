@@ -753,37 +753,11 @@ def centered_scaled_bounds(bounds: Bounds, zoom: float, width: int, height: int)
     return result
 
 
-def create_visual_evidence(
-    config: Mapping[str, Any],
-    data_root: Path,
-    rows: Sequence[Mapping[str, str]],
-    master_rows: Mapping[str, Mapping[str, str]],
-    source_rows: Sequence[Mapping[str, Any]],
-    train_stats: Mapping[str, Any],
-    output_root: Path,
-) -> dict[str, Any]:
-    selected = select_visual_rows(rows)
-    selected_ids = [row["sample_id"] for row in selected]
-    master_config = json.loads(project_path(config["dataset"]["master_manifest_config"]).read_text(encoding="utf-8"))
-    specs = {spec["orthomosaic"]: spec for spec in master_config["sources"]}
-    gsd = {row["source_file"]: float(row["gsd_x_cm_per_pixel"]) for row in source_rows}
-    all_adjustments, _alignment_metadata = load_and_validate_adjustments(data_root)
-    rows_by_source: dict[str, list[Mapping[str, str]]] = defaultdict(list)
-    for row in selected:
-        rows_by_source[row["source_file"]].append(row)
-    row_labels = [f"{row['source_file'][:21]}\n{row['label']}\n{row['sample_id'][:8]}" for row in selected]
-    visual_paths: list[str] = []
-    family_tiles: dict[str, list[list[Image.Image]]] = {
-        "P00_P02_P03": [],
-        "P04": [],
-        "P05_P09": [],
-        "P06_P07": [],
-        "A01": [],
-        "A02": [],
-        "A03": [],
-        "A04": [],
-    }
-    ordered: dict[str, dict[str, Any]] = {}
+def _render_evidence_tiles(
+    *,
+    rows_by_source, data_root, specs, selected, master_rows, ordered, family_tiles,
+    all_adjustments, train_stats, gsd,
+):
     with ExitStack() as stack:
         sources = {
             name: stack.enter_context(rasterio.open(data_root / specs[name]["imagery_path"]))
@@ -913,6 +887,51 @@ def create_visual_evidence(
             a04_row.append(overlay_tile(degraded, local, class_id, "degrade 0.75"))
             a04_row.append(blocked_tile("combined conditional"))
             family_tiles["A04"].append(a04_row)
+
+
+def create_visual_evidence(
+    config: Mapping[str, Any],
+    data_root: Path,
+    rows: Sequence[Mapping[str, str]],
+    master_rows: Mapping[str, Mapping[str, str]],
+    source_rows: Sequence[Mapping[str, Any]],
+    train_stats: Mapping[str, Any],
+    output_root: Path,
+) -> dict[str, Any]:
+    selected = select_visual_rows(rows)
+    selected_ids = [row["sample_id"] for row in selected]
+    master_config = json.loads(project_path(config["dataset"]["master_manifest_config"]).read_text(encoding="utf-8"))
+    specs = {spec["orthomosaic"]: spec for spec in master_config["sources"]}
+    gsd = {row["source_file"]: float(row["gsd_x_cm_per_pixel"]) for row in source_rows}
+    all_adjustments, _alignment_metadata = load_and_validate_adjustments(data_root)
+    rows_by_source: dict[str, list[Mapping[str, str]]] = defaultdict(list)
+    for row in selected:
+        rows_by_source[row["source_file"]].append(row)
+    row_labels = [f"{row['source_file'][:21]}\n{row['label']}\n{row['sample_id'][:8]}" for row in selected]
+    visual_paths: list[str] = []
+    family_tiles: dict[str, list[list[Image.Image]]] = {
+        "P00_P02_P03": [],
+        "P04": [],
+        "P05_P09": [],
+        "P06_P07": [],
+        "A01": [],
+        "A02": [],
+        "A03": [],
+        "A04": [],
+    }
+    ordered: dict[str, dict[str, Any]] = {}
+    _render_evidence_tiles(
+        rows_by_source=rows_by_source,
+        data_root=data_root,
+        specs=specs,
+        selected=selected,
+        master_rows=master_rows,
+        ordered=ordered,
+        family_tiles=family_tiles,
+        all_adjustments=all_adjustments,
+        train_stats=train_stats,
+        gsd=gsd,
+    )
 
     definitions = {
         "P00_P02_P03": ("UAV-P00/P02/P03 - same 20 TRAIN buildings", ["B00", "dark overlay", "auto-contrast", "median 3x3"]),

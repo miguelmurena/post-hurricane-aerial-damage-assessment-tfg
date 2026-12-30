@@ -69,6 +69,42 @@ def load_candidate(path: Path) -> dict[str, Any]:
     return config
 
 
+def _check_combo_geometry(rows, control_by_id):
+    """Verify the paired control rows and count changes in crop and polygon size."""
+    for row in rows:
+        require(row["augmentation_applied"] == "False", "Augmented sample entered the combo")
+        require(row["dark_rgb_validity_used"] == "False", "Dark-RGB validity reappeared")
+        require(row["global_auto_contrast_applied"] == "False", "Rejected auto-contrast reappeared")
+        require(row["median_3x3_applied"] == "False", "Rejected median denoising reappeared")
+        require(int(row["width"]) == 160 and int(row["height"]) == 160, "Combo canvas is not 160x160")
+        require(
+            float(row["context_margin_fraction"]) == 0.125,
+            "A combo row does not carry the 12.5 percent margin",
+        )
+
+    larger_crops = sum(
+        1
+        for row in rows
+        if int(row["source_crop_width"]) > int(control_by_id[row["sample_id"]]["source_crop_width"])
+        or int(row["source_crop_height"]) > int(control_by_id[row["sample_id"]]["source_crop_height"])
+    )
+    require(
+        larger_crops >= int(0.95 * len(rows)),
+        "The margin did not enlarge the source crop for almost every building",
+    )
+    smaller_polygon = sum(
+        1
+        for row in rows
+        if float(row["polygon_area_fraction"])
+        < float(control_by_id[row["sample_id"]]["polygon_area_fraction"])
+    )
+    require(
+        smaller_polygon >= int(0.95 * len(rows)),
+        "The margin did not shrink the building inside the canvas, so it was not applied",
+    )
+    return larger_crops, smaller_polygon
+
+
 def static_audit(config: dict[str, Any]) -> dict[str, Any]:
     summary_path = project_path(config["dataset"]["dataset_summary"])
     manifest_path = project_path(config["dataset"]["materialized_manifest"])
@@ -129,37 +165,7 @@ def static_audit(config: dict[str, Any]) -> dict[str, Any]:
         "The combo changed a class label",
     )
 
-    for row in rows:
-        require(row["augmentation_applied"] == "False", "Augmented sample entered the combo")
-        require(row["dark_rgb_validity_used"] == "False", "Dark-RGB validity reappeared")
-        require(row["global_auto_contrast_applied"] == "False", "Rejected auto-contrast reappeared")
-        require(row["median_3x3_applied"] == "False", "Rejected median denoising reappeared")
-        require(int(row["width"]) == 160 and int(row["height"]) == 160, "Combo canvas is not 160x160")
-        require(
-            float(row["context_margin_fraction"]) == 0.125,
-            "A combo row does not carry the 12.5 percent margin",
-        )
-
-    larger_crops = sum(
-        1
-        for row in rows
-        if int(row["source_crop_width"]) > int(control_by_id[row["sample_id"]]["source_crop_width"])
-        or int(row["source_crop_height"]) > int(control_by_id[row["sample_id"]]["source_crop_height"])
-    )
-    require(
-        larger_crops >= int(0.95 * len(rows)),
-        "The margin did not enlarge the source crop for almost every building",
-    )
-    smaller_polygon = sum(
-        1
-        for row in rows
-        if float(row["polygon_area_fraction"])
-        < float(control_by_id[row["sample_id"]]["polygon_area_fraction"])
-    )
-    require(
-        smaller_polygon >= int(0.95 * len(rows)),
-        "The margin did not shrink the building inside the canvas, so it was not applied",
-    )
+    larger_crops, smaller_polygon = _check_combo_geometry(rows, control_by_id)
 
     train_ids = {row["sample_id"] for row in rows if row["future_split"] == "TRAIN"}
     validation_ids = {row["sample_id"] for row in rows if row["future_split"] == "VALIDATION"}

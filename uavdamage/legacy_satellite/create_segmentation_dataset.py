@@ -339,79 +339,7 @@ def save_pair(image, mask, output_root, split, sample_id):
     return image_path, mask_path
 
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Create a leakage-safe stratified segmentation dataset from one CRASAR GeoTIFF and annotation JSON."
-    )
-
-    parser.add_argument("--geotiff-path", required=True, type=Path)
-    parser.add_argument("--annotation-json", required=True, type=Path)
-    parser.add_argument("--output-root", required=True, type=Path)
-
-    parser.add_argument("--image-size", type=int, default=256)
-    parser.add_argument("--margin", type=int, default=20)
-
-    parser.add_argument("--train-ratio", type=float, default=0.70)
-    parser.add_argument("--val-ratio", type=float, default=0.15)
-    parser.add_argument("--test-ratio", type=float, default=0.15)
-    parser.add_argument("--seed", type=int, default=42)
-
-    parser.add_argument("--min-crop-width", type=int, default=30)
-    parser.add_argument("--min-crop-height", type=int, default=30)
-    parser.add_argument("--max-black-fraction", type=float, default=0.45)
-
-    parser.add_argument("--enhance-contrast", action="store_true")
-    parser.add_argument("--denoise", action="store_true")
-
-    parser.add_argument("--augment-train", action="store_true")
-    parser.add_argument("--augmentations-per-image", type=int, default=2)
-
-    args = parser.parse_args()
-
-    if not args.geotiff_path.exists():
-        raise FileNotFoundError(f"GeoTIFF not found: {args.geotiff_path}")
-
-    if not args.annotation_json.exists():
-        raise FileNotFoundError(f"Annotation JSON not found: {args.annotation_json}")
-
-    args.output_root.mkdir(parents=True, exist_ok=True)
-    metadata_dir = args.output_root / "metadata"
-    metadata_dir.mkdir(parents=True, exist_ok=True)
-
-    print("Reading GeoTIFF...")
-    rgb_array, geotiff_metadata = read_geotiff_rgb(args.geotiff_path)
-    rgb_image = Image.fromarray(rgb_array).convert("RGB")
-
-    image_width, image_height = rgb_image.size
-    print(f"GeoTIFF image size: {image_width} x {image_height}")
-
-    print("Building original records...")
-    records = build_records(
-        annotation_json=args.annotation_json,
-        image_width=image_width,
-        image_height=image_height,
-        margin=args.margin,
-        min_crop_width=args.min_crop_width,
-        min_crop_height=args.min_crop_height,
-    )
-
-    print(f"Usable annotation records before split: {len(records)}")
-    print(f"Label counts before split: {dict(Counter(r['label'] for r in records))}")
-
-    print("Creating stratified leakage-safe split...")
-    records = stratified_group_split(
-        records=records,
-        train_ratio=args.train_ratio,
-        val_ratio=args.val_ratio,
-        test_ratio=args.test_ratio,
-        seed=args.seed,
-    )
-
-    output_rows = []
-    counters = Counter()
-
-    print("Extracting image/mask crops and applying preprocessing...")
-
+def _export_segmentation_samples(records, rgb_image, args, counters, geotiff_metadata, output_rows):
     for record in records:
         split = record["split"]
 
@@ -489,6 +417,82 @@ def main():
                 aug_row["augmentation"] = aug_name
 
                 output_rows.append(aug_row)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Create a leakage-safe stratified segmentation dataset from one CRASAR GeoTIFF and annotation JSON."
+    )
+
+    parser.add_argument("--geotiff-path", required=True, type=Path)
+    parser.add_argument("--annotation-json", required=True, type=Path)
+    parser.add_argument("--output-root", required=True, type=Path)
+
+    parser.add_argument("--image-size", type=int, default=256)
+    parser.add_argument("--margin", type=int, default=20)
+
+    parser.add_argument("--train-ratio", type=float, default=0.70)
+    parser.add_argument("--val-ratio", type=float, default=0.15)
+    parser.add_argument("--test-ratio", type=float, default=0.15)
+    parser.add_argument("--seed", type=int, default=42)
+
+    parser.add_argument("--min-crop-width", type=int, default=30)
+    parser.add_argument("--min-crop-height", type=int, default=30)
+    parser.add_argument("--max-black-fraction", type=float, default=0.45)
+
+    parser.add_argument("--enhance-contrast", action="store_true")
+    parser.add_argument("--denoise", action="store_true")
+
+    parser.add_argument("--augment-train", action="store_true")
+    parser.add_argument("--augmentations-per-image", type=int, default=2)
+
+    args = parser.parse_args()
+
+    if not args.geotiff_path.exists():
+        raise FileNotFoundError(f"GeoTIFF not found: {args.geotiff_path}")
+
+    if not args.annotation_json.exists():
+        raise FileNotFoundError(f"Annotation JSON not found: {args.annotation_json}")
+
+    args.output_root.mkdir(parents=True, exist_ok=True)
+    metadata_dir = args.output_root / "metadata"
+    metadata_dir.mkdir(parents=True, exist_ok=True)
+
+    print("Reading GeoTIFF...")
+    rgb_array, geotiff_metadata = read_geotiff_rgb(args.geotiff_path)
+    rgb_image = Image.fromarray(rgb_array).convert("RGB")
+
+    image_width, image_height = rgb_image.size
+    print(f"GeoTIFF image size: {image_width} x {image_height}")
+
+    print("Building original records...")
+    records = build_records(
+        annotation_json=args.annotation_json,
+        image_width=image_width,
+        image_height=image_height,
+        margin=args.margin,
+        min_crop_width=args.min_crop_width,
+        min_crop_height=args.min_crop_height,
+    )
+
+    print(f"Usable annotation records before split: {len(records)}")
+    print(f"Label counts before split: {dict(Counter(r['label'] for r in records))}")
+
+    print("Creating stratified leakage-safe split...")
+    records = stratified_group_split(
+        records=records,
+        train_ratio=args.train_ratio,
+        val_ratio=args.val_ratio,
+        test_ratio=args.test_ratio,
+        seed=args.seed,
+    )
+
+    output_rows = []
+    counters = Counter()
+
+    print("Extracting image/mask crops and applying preprocessing...")
+
+    _export_segmentation_samples(records, rgb_image, args, counters, geotiff_metadata, output_rows)
 
     manifest_csv = metadata_dir / "manifest.csv"
     split_summary_json = metadata_dir / "split_summary.json"

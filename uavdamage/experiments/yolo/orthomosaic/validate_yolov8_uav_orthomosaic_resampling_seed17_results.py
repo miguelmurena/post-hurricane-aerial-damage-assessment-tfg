@@ -352,18 +352,7 @@ def validate_training(
     }
 
 
-def main() -> None:
-    config = read_json(CONFIG_PATH)
-    report = read_json(REPORT_PATH)
-    local_root = project_path(config["local_output_root"])
-    preparation = read_json(local_root / "preparation_summary.json")
-    execution = read_json(local_root / "execution_state.json")
-    require(preparation["status"] == "PASS", "Preparation did not pass")
-    require(execution["config_sha256"] == sha256_file(CONFIG_PATH), "Execution config hash changed")
-    require(report["status"] == "COMPLETE", "Aggregate report is incomplete")
-
-    manifests, split_profile = validate_split(config, preparation)
-    training_profile = validate_training(config, execution, preparation)
+def _collect_fold_metrics(preparation, manifests, local_root):
     samples_by_condition: dict[str, list[dict[str, Any]]] = {condition: [] for condition in CONDITIONS}
     prediction_hashes: list[dict[str, Any]] = []
     paired_metadata: dict[str, tuple[str, str, int]] | None = None
@@ -416,18 +405,12 @@ def main() -> None:
             paired_metadata = metadata
         else:
             require(metadata == paired_metadata, "Control and candidate OOF populations are not paired")
+    return (
+        fold_metrics, prediction_hashes, samples_by_condition,
+    )
 
-    independent_by_condition = {
-        condition: independently_compute_metrics(samples)
-        for condition, samples in samples_by_condition.items()
-    }
-    for condition in CONDITIONS:
-        compare_metrics(
-            independent_by_condition[condition],
-            report[condition]["pooled"]["damage_and_ignore_aware_segmentation"],
-            f"aggregate {condition}",
-        )
 
+def _compare_conditions(independent_by_condition, preparation, report, fold_metrics):
     control = independent_by_condition["control"]
     candidate = independent_by_condition["class_only_resampling"]
     equal_orthomosaic_macro = {
@@ -465,7 +448,14 @@ def main() -> None:
     }
     for key, value in deltas.items():
         close(value, report["candidate_minus_control"][key], f"aggregate delta {key}")
+    return (
+        candidate, control, deltas, equal_orthomosaic_macro,
+        mean_exact_severe_recall,
+    )
 
+
+def _assess_guardrails(preparation, fold_metrics, config, deltas, mean_exact_severe_recall, report):
+    """Compare the independently computed decision with the saved evaluation."""
     guardrails: list[dict[str, Any]] = []
     for fold in preparation["folds"]:
         fold_id = fold["fold_id"]
@@ -526,6 +516,46 @@ def main() -> None:
         else "REJECT_AT_SEED17_GUARDRAIL_FAILURE"
     )
     require(decision == report["decision"], "Independent decision differs from report")
+    return (
+        checks, decision, supported_failures,
+    )
+
+
+def main() -> None:
+    config = read_json(CONFIG_PATH)
+    report = read_json(REPORT_PATH)
+    local_root = project_path(config["local_output_root"])
+    preparation = read_json(local_root / "preparation_summary.json")
+    execution = read_json(local_root / "execution_state.json")
+    require(preparation["status"] == "PASS", "Preparation did not pass")
+    require(execution["config_sha256"] == sha256_file(CONFIG_PATH), "Execution config hash changed")
+    require(report["status"] == "COMPLETE", "Aggregate report is incomplete")
+
+    manifests, split_profile = validate_split(config, preparation)
+    training_profile = validate_training(config, execution, preparation)
+    (
+        fold_metrics, prediction_hashes, samples_by_condition,
+    ) = _collect_fold_metrics(preparation, manifests, local_root)
+
+    independent_by_condition = {
+        condition: independently_compute_metrics(samples)
+        for condition, samples in samples_by_condition.items()
+    }
+    for condition in CONDITIONS:
+        compare_metrics(
+            independent_by_condition[condition],
+            report[condition]["pooled"]["damage_and_ignore_aware_segmentation"],
+            f"aggregate {condition}",
+        )
+
+    (
+        candidate, control, deltas, equal_orthomosaic_macro,
+        mean_exact_severe_recall,
+    ) = _compare_conditions(independent_by_condition, preparation, report, fold_metrics)
+
+    (
+        checks, decision, supported_failures,
+    ) = _assess_guardrails(preparation, fold_metrics, config, deltas, mean_exact_severe_recall, report)
 
     output = {
         "status": "PASS",

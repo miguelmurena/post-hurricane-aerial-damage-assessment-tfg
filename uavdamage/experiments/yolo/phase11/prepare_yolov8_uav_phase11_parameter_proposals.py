@@ -270,18 +270,8 @@ def summarize_group(rows: Sequence[Mapping[str, Any]], source_file: str, label: 
     return result
 
 
-def audit_train(
-    config: Mapping[str, Any],
-    rows: Sequence[Mapping[str, str]],
-    master_rows: Mapping[str, Mapping[str, str]],
-    dataset_root: Path,
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    blur_radii = [float(value) for value in config["UAV-P09"]["blur"]["candidate_gaussian_radius_px"]]
-    attenuation = [float(value) for value in config["UAV-P09"]["attenuation"]["candidate_multipliers"]]
-    targets = [float(value) for value in config["UAV-A03"]["targets"]]
-    require(blur_radii == [1.5, 3.0, 5.0], "P09 blur grid changed")
-    require(attenuation == [0.75, 0.5, 0.25], "P09 attenuation grid changed")
-    require(targets == [0.9, 0.8], "A03 targets changed")
+def _audit_training_samples(rows, dataset_root, master_rows, blur_radii, attenuation, targets):
+    """Measure candidate transform effects on training samples for parameter selection."""
     audited: list[dict[str, Any]] = []
     for index, row in enumerate(rows, start=1):
         image, valid = load_materialized(row, dataset_root)
@@ -373,6 +363,22 @@ def audit_train(
         )
         if index % 500 == 0:
             print(f"audited {index}/{len(rows)} TRAIN samples", flush=True)
+    return audited
+
+
+def audit_train(
+    config: Mapping[str, Any],
+    rows: Sequence[Mapping[str, str]],
+    master_rows: Mapping[str, Mapping[str, str]],
+    dataset_root: Path,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    blur_radii = [float(value) for value in config["UAV-P09"]["blur"]["candidate_gaussian_radius_px"]]
+    attenuation = [float(value) for value in config["UAV-P09"]["attenuation"]["candidate_multipliers"]]
+    targets = [float(value) for value in config["UAV-A03"]["targets"]]
+    require(blur_radii == [1.5, 3.0, 5.0], "P09 blur grid changed")
+    require(attenuation == [0.75, 0.5, 0.25], "P09 attenuation grid changed")
+    require(targets == [0.9, 0.8], "A03 targets changed")
+    audited = _audit_training_samples(rows, dataset_root, master_rows, blur_radii, attenuation, targets)
 
     by_source = sorted({row["source_file"] for row in audited})
     blur_candidates: dict[str, Any] = {}

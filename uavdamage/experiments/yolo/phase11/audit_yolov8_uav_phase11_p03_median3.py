@@ -432,60 +432,9 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def main() -> None:
-    args = parse_args()
-    config = load_config(args.config)
-    rows, master, dataset_root = load_inputs(config)
-    shared = json.loads(
-        project_path(config["shared_evidence"]["registry_preparation_report"]).read_text(
-            encoding="utf-8"
-        )
-    )
-    validate_shared_evidence(shared)
-
-    visual_rows = read_csv(project_path(config["audit"]["visual_manifest"]))
-    require(len(visual_rows) == 20, "P03 visual sample count changed")
-    require(all(row["future_split"] == "TRAIN" for row in visual_rows), "P03 visual uses non-TRAIN data")
-    visual_ids = {row["sample_id"] for row in visual_rows}
-    require(visual_ids <= {row["sample_id"] for row in rows}, "P03 visual sample left the population")
-
-    records: list[dict[str, Any]] = []
-    visual_images: dict[str, tuple[np.ndarray, np.ndarray]] = {}
-    determinism_failures = 0
-    start = time.perf_counter()
-    apply_seconds = 0.0
-    for index, row in enumerate(rows, start=1):
-        master_row = master[row["sample_id"]]
-        require(master_row["event"] != FINAL_EVENT, "Laura entered P03")
-        b00, valid = load_b00(row, dataset_root)
-        apply_start = time.perf_counter()
-        candidate = apply_median3(b00, valid)
-        apply_seconds += time.perf_counter() - apply_start
-        if not np.array_equal(candidate, apply_median3(b00, valid)):
-            determinism_failures += 1
-        record = sample_record(row, master_row, b00, valid, candidate)
-        records.append(record)
-        if row["sample_id"] in visual_ids:
-            visual_images[row["sample_id"]] = (b00, candidate)
-        if index % 250 == 0 or index == len(rows):
-            print(f"P03 no-training audit: {index}/{len(rows)}", flush=True)
-    elapsed = time.perf_counter() - start
-
-    require(determinism_failures == 0, "P03 transform is not deterministic")
-    require(len(records) == 3242, "P03 did not audit every building")
-    require(len(visual_images) == 20, "P03 did not render all visual samples")
-    require(all(record["invalid_rgb_nonblack_pixels"] == 0 for record in records), "P03 changed invalid black")
-    require(any(record["changed"] for record in records), "P03 changes no valid pixels")
-
-    write_csv(project_path(config["audit"]["local_sample_audit"]), records)
-    effects = {record["sample_id"]: record for record in records}
-    create_visual(
-        project_path(config["audit"]["local_visual"]),
-        visual_rows,
-        visual_images,
-        effects,
-    )
-    severe = [record for record in records if record["label"] in {"major damage", "destroyed"}]
+def _build_median_report(
+    config, records, visual_rows, determinism_failures, severe, elapsed, apply_seconds,
+):
     report = {
         "audit_id": config["audit_id"],
         "candidate_id": VARIANT_ID,
@@ -606,6 +555,70 @@ def main() -> None:
     }
     report_path = project_path(config["audit"]["sanitized_report"])
     write_json(report_path, report)
+    return (
+        report, report_path,
+    )
+
+
+def main() -> None:
+    args = parse_args()
+    config = load_config(args.config)
+    rows, master, dataset_root = load_inputs(config)
+    shared = json.loads(
+        project_path(config["shared_evidence"]["registry_preparation_report"]).read_text(
+            encoding="utf-8"
+        )
+    )
+    validate_shared_evidence(shared)
+
+    visual_rows = read_csv(project_path(config["audit"]["visual_manifest"]))
+    require(len(visual_rows) == 20, "P03 visual sample count changed")
+    require(all(row["future_split"] == "TRAIN" for row in visual_rows), "P03 visual uses non-TRAIN data")
+    visual_ids = {row["sample_id"] for row in visual_rows}
+    require(visual_ids <= {row["sample_id"] for row in rows}, "P03 visual sample left the population")
+
+    records: list[dict[str, Any]] = []
+    visual_images: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    determinism_failures = 0
+    start = time.perf_counter()
+    apply_seconds = 0.0
+    for index, row in enumerate(rows, start=1):
+        master_row = master[row["sample_id"]]
+        require(master_row["event"] != FINAL_EVENT, "Laura entered P03")
+        b00, valid = load_b00(row, dataset_root)
+        apply_start = time.perf_counter()
+        candidate = apply_median3(b00, valid)
+        apply_seconds += time.perf_counter() - apply_start
+        if not np.array_equal(candidate, apply_median3(b00, valid)):
+            determinism_failures += 1
+        record = sample_record(row, master_row, b00, valid, candidate)
+        records.append(record)
+        if row["sample_id"] in visual_ids:
+            visual_images[row["sample_id"]] = (b00, candidate)
+        if index % 250 == 0 or index == len(rows):
+            print(f"P03 no-training audit: {index}/{len(rows)}", flush=True)
+    elapsed = time.perf_counter() - start
+
+    require(determinism_failures == 0, "P03 transform is not deterministic")
+    require(len(records) == 3242, "P03 did not audit every building")
+    require(len(visual_images) == 20, "P03 did not render all visual samples")
+    require(all(record["invalid_rgb_nonblack_pixels"] == 0 for record in records), "P03 changed invalid black")
+    require(any(record["changed"] for record in records), "P03 changes no valid pixels")
+
+    write_csv(project_path(config["audit"]["local_sample_audit"]), records)
+    effects = {record["sample_id"]: record for record in records}
+    create_visual(
+        project_path(config["audit"]["local_visual"]),
+        visual_rows,
+        visual_images,
+        effects,
+    )
+    severe = [record for record in records if record["label"] in {"major damage", "destroyed"}]
+    (
+        report, report_path,
+    ) = _build_median_report(
+        config, records, visual_rows, determinism_failures, severe, elapsed, apply_seconds,
+    )
     handoff = {
         "status": report["status"],
         "candidate_id": VARIANT_ID,

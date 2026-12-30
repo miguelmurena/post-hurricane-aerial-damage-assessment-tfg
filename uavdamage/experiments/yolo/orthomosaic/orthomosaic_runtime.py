@@ -36,9 +36,9 @@ def validate_config(pilot, config, validate_profile):
     require(config["experiment_id"] == pilot.experiment_id, "Unexpected experiment")
     for key in ("reference_config", "reference_preparation"):
         require(sha256(ROOT / config[key]) == config[key + "_sha256"], "Frozen reference changed")
-    old = read_json(ROOT / config["reference_config"])
+    reference_config = read_json(ROOT / config["reference_config"])
     for key in ("training", "evaluation", "environment", "weights"):
-        require(config[key] == old[key], f"Frozen {key} changed")
+        require(config[key] == reference_config[key], f"Frozen {key} changed")
     validate_profile(config)
     require(config["local_output_root"] == f"outputs/local_context/{pilot.stem}", "Unexpected output root")
     require(config["sampling"] == {"method": "unchanged native ordinary sampling", "replacement": False,
@@ -64,21 +64,23 @@ def validate_config(pilot, config, validate_profile):
 
 
 def resolved_config(pilot, config, fold):
+    """Build the seed-17 run configuration for one held-out fold and pilot treatment."""
     output = pilot.output
     resolved = legacy.run_config(config, fold, "control")
-    rid = f"{fold['fold_id']}__{pilot.condition}__seed17"
-    resolved.update(run_id=rid, condition=pilot.condition,
-                    output_root=str((output / "runs" / rid).relative_to(ROOT)))
-    resolved["training"]["run_name"] = rid
+    run_id = f"{fold['fold_id']}__{pilot.condition}__seed17"
+    resolved.update(run_id=run_id, condition=pilot.condition,
+                    output_root=str((output / "runs" / run_id).relative_to(ROOT)))
+    resolved["training"]["run_name"] = run_id
     if pilot != BOOTSTRAP:
         resolved["phase11_augmentation"] = dict(config["profile"])
     return resolved
 
 
 def reference_summary(config, fold, audited):
-    old = read_json(ROOT / config["reference_config"])
-    rid = f"{fold['fold_id']}__control__seed17"
-    path = ROOT / old["local_output_root"] / "runs" / rid / "fixed_evaluation_summary.json"
+    """Verify the registered control log, checkpoint and predictions before returning its summary."""
+    reference_config = read_json(ROOT / config["reference_config"])
+    run_id = f"{fold['fold_id']}__control__seed17"
+    path = ROOT / reference_config["local_output_root"] / "runs" / run_id / "fixed_evaluation_summary.json"
     require(sha256(path) == audited["control_summary_sha256"], "Control summary changed")
     summary = read_json(path)
     training = summary["training"]
@@ -89,14 +91,15 @@ def reference_summary(config, fold, audited):
     require(sha256(Path(summary["checkpoint_path"])) == summary["checkpoint_sha256"]
             == audited["control_checkpoint_sha256"], "Ordinary epoch30 checkpoint changed")
     validation = read_json(qa.VALIDATION_PATH)
-    predictions = {r["run_id"]: r["sha256"] for r in validation["prediction_records"]}
-    require(sha256(Path(summary["prediction_record"])) == predictions[rid], "Control predictions changed")
+    predictions = {record["run_id"]: record["sha256"] for record in validation["prediction_records"]}
+    require(sha256(Path(summary["prediction_record"])) == predictions[run_id], "Control predictions changed")
     return summary
 
 
 def validate_records(records, rows):
-    expected = {r["sample_id"]: r for r in rows if r["future_split"] == "VALIDATION"}
-    require(len(records) == len(expected) and {r["sample_id"] for r in records} == set(expected),
+    """Reject missing, duplicated or mismatched held-out predictions and final-event records."""
+    expected = {record["sample_id"]: record for record in rows if record["future_split"] == "VALIDATION"}
+    require(len(records) == len(expected) and {record["sample_id"] for record in records} == set(expected),
             "Held-out prediction identities differ")
     for sample in records:
         row = expected[sample["sample_id"]]
@@ -120,6 +123,7 @@ def verify_registered_sources(registration, audit, guard):
 
 
 def require_active_candidate(config):
+    """Check that both the current candidate and review gate identify this experiment."""
     handoff = read_json(ROOT / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json")
     require(handoff["current_candidate"]["candidate_id"] == config["experiment_id"]
             and handoff["current_review_gate"]["candidate"] == config["experiment_id"], "The active candidate has changed")
@@ -149,15 +153,15 @@ def preflight(pilot, config, guard, validate_config, validate_visual, loader_aud
             require(sha256(ROOT / path) == digest, f"Historical evidence changed: {path}")
     for key in ("reference_config", "reference_preparation"):
         require(sha256(ROOT / config[key]) == config[key + "_sha256"], "Frozen data config changed")
-    old, prep = read_json(ROOT / config["reference_config"]), read_json(ROOT / config["reference_preparation"])
+    reference_config, prep = read_json(ROOT / config["reference_config"]), read_json(ROOT / config["reference_preparation"])
     shared.validate_environment(config, shared.environment_record(config))
     from matplotlib import font_manager
     require(any("Arial.ttf" in p and Path(p).is_file() for p in font_manager.findSystemFonts()),
             "Arial local no disponible; se detiene para evitar una descarga automática")
     require(sha256(ROOT / config["weights"]["local_path"]) == config["weights"]["sha256"], "Initialization changed")
-    _, isolation = qa.validate_split(old, prep)
+    _, isolation = qa.validate_split(reference_config, prep)
     require(len(prep["folds"]) == 5, "Five folds required")
-    allowed_root = (ROOT / old["base_r160_manifest"]).parent.resolve()
+    allowed_root = (ROOT / reference_config["base_r160_manifest"]).parent.resolve()
     assets, schedules, results, references = {}, {}, [], {}
     targets_verified = 0
     description = "datos y muestra bootstrap" if pilot == BOOTSTRAP else f"datos, controles y {pilot.label}"
@@ -357,6 +361,7 @@ def evaluate_run(config, fold, resolved, training, *, root, config_path, cached_
 
 
 def validate_flips_visual(visual, registration):
+    """Require completed transform checks and visual review before training."""
     require(visual["status"] == "PASS" and visual["transform_checks"] == 12968
             and visual.get("assistant_visual_review", {}).get("status") == "PASS",
             "Geometry and representative visual review must be complete before training")

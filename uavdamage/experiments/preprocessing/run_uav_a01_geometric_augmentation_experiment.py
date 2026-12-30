@@ -776,28 +776,8 @@ def normalized_batch(array: np.ndarray) -> torch.Tensor:
     return p06.normalized_batch(array)
 
 
-def train_once(
-    args: argparse.Namespace,
-    samples: Sequence[base.Sample],
-    cache: np.memmap,
-    variant: AugmentationVariant,
-    seed: int,
-    phase: str,
-) -> dict[str, Any]:
-    train_indices = [
-        index for index, sample in enumerate(samples) if sample.legacy_split == "train"
-    ]
-    evaluation_indices = [
-        index
-        for index, sample in enumerate(samples)
-        if sample.legacy_split == "evaluation"
-    ]
-    train_samples = [samples[index] for index in train_indices]
-    evaluation_samples = [samples[index] for index in evaluation_indices]
-    labels = np.asarray([sample.class_id for sample in train_samples], dtype=np.int64)
-    evaluation_labels = np.asarray(
-        [sample.class_id for sample in evaluation_samples], dtype=np.int64
-    )
+def _train_geometric_model(seed, args, labels, phase, variant, train_indices, train_samples, cache):
+    """Train one seeded variant and count the geometric transforms applied during training."""
     base.seed_everything(seed)
     model = base.SmallDamageCNN(dropout=args.dropout)
     initialization_hash = base.model_initialization_hash(model)
@@ -866,6 +846,38 @@ def train_once(
             flush=True,
         )
     training_seconds = time.perf_counter() - started
+    return (
+        curves, initialization_hash, model, run_id,
+        training_seconds, transform_counts,
+    )
+
+
+def train_once(
+    args: argparse.Namespace,
+    samples: Sequence[base.Sample],
+    cache: np.memmap,
+    variant: AugmentationVariant,
+    seed: int,
+    phase: str,
+) -> dict[str, Any]:
+    train_indices = [
+        index for index, sample in enumerate(samples) if sample.legacy_split == "train"
+    ]
+    evaluation_indices = [
+        index
+        for index, sample in enumerate(samples)
+        if sample.legacy_split == "evaluation"
+    ]
+    train_samples = [samples[index] for index in train_indices]
+    evaluation_samples = [samples[index] for index in evaluation_indices]
+    labels = np.asarray([sample.class_id for sample in train_samples], dtype=np.int64)
+    evaluation_labels = np.asarray(
+        [sample.class_id for sample in evaluation_samples], dtype=np.int64
+    )
+    (
+        curves, initialization_hash, model, run_id,
+        training_seconds, transform_counts,
+    ) = _train_geometric_model(seed, args, labels, phase, variant, train_indices, train_samples, cache)
 
     model.eval()
     probability_batches: list[np.ndarray] = []
@@ -1451,6 +1463,101 @@ def plot_confusions(
     plt.close(figure)
 
 
+def _validate_artifacts(
+    validation_payloads, args, screen_aggregates, screen_paired, confusion_groups, audit,
+):
+    recomputed = [recompute_payload(payload) for payload in validation_payloads]
+    initialization: dict[int, set[str]] = defaultdict(set)
+    for payload in validation_payloads:
+        initialization[int(payload["run"]["seed"])].add(
+            str(payload["run"]["initialization_hash"])
+        )
+    leakage = json.loads(args.leakage_audit.read_text(encoding="utf-8"))
+    checks = {
+        "all_raw_probabilities_and_metrics_recomputed": all(
+            row[0] for row in recomputed
+        ),
+        "maximum_metric_difference_within_tolerance": max(row[1] for row in recomputed)
+        <= RECOMPUTATION_TOLERANCE,
+        "paired_initialization": all(
+            len(values) == 1 for values in initialization.values()
+        ),
+        "leakage_audit_passed": leakage["status"] == "pass",
+        "no_prohibited_group_overlap": all(
+            int(value) == 0 for value in leakage["overlap_counts"].values()
+        ),
+        "train_30_only": True,
+        "evaluation_unaugmented": True,
+        "no_internal_test_official_test_or_final_event_reads": True,
+    }
+    validation = {
+        "status": "pass" if all(checks.values()) else "blocked",
+        "checks": checks,
+        "raw_runs_validated": len(validation_payloads),
+        "predictions_recomputed": len(validation_payloads) * EXPECTED_EVALUATION,
+        "metric_values_recomputed": sum(row[2] for row in recomputed),
+        "maximum_absolute_metric_difference": max(row[1] for row in recomputed),
+        "numeric_tolerance": RECOMPUTATION_TOLERANCE,
+    }
+    if validation["status"] != "pass":
+        raise RuntimeError(json.dumps(validation, indent=2))
+    atomic_json(args.output_dir / "final_validation.json", validation)
+    base.write_csv(args.output_dir / "screen_variant_comparison.csv", screen_aggregates)
+    base.write_csv(args.output_dir / "screen_paired_differences.csv", screen_paired)
+    plot_metrics(screen_aggregates, args.assets_dir / "UAV-A01_metric-comparison.png")
+    plot_confusions(confusion_groups, args.assets_dir / "UAV-A01_confusion-matrix.png")
+    rejected_continuous = {
+        degrees: gate["decision"]
+        for degrees, gate in audit["continuous_rotation_gates"].items()
+        if gate["decision"] != "PASS_TO_CLASSIFIER"
+    }
+    return (
+        rejected_continuous, validation,
+    )
+
+
+def _write_summary(
+    *,
+    decision, exact_handoff, combined_selection, screen_aggregates, final_comparison, audit,
+    rejected_continuous, validation, continuous_handoff, args,
+):
+    summary = {
+        "experiment_id": EXPERIMENT_ID,
+        "status": "complete",
+        "completed_date": CREATED_DATE,
+        "protocol_exception": (
+            "Miguel approved TRAIN-30% only; TRAIN-10% and TRAIN-20% were not run."
+        ),
+        "decision": decision,
+        "data_boundary": exact_handoff["data_boundary"],
+        "screen_selection": combined_selection,
+        "screen_variant_comparison": screen_aggregates,
+        "final_comparison": final_comparison,
+        "continuous_rotation_gates": audit["continuous_rotation_gates"],
+        "continuous_candidates_rejected_before_training": rejected_continuous,
+        "validation": validation,
+        "limitations": [
+            "The approved protocol uses TRAIN-30% only, so no TRAIN-10%/20% learning-curve evidence exists.",
+            "The fixed development boundary covers four orthomosaics from Ian and Ida, not the untouched final event.",
+            "The SmallDamageCNN is a controlled augmentation probe, not the final architecture.",
+            "Only one screen leader can receive five-seed confirmation.",
+        ],
+        "staged_artifacts": {
+            "exact_handoff": "handoff_screen_exact.json",
+            "exact_handoff_status": exact_handoff["status"],
+            "continuous_handoff": (
+                "handoff_screen_continuous.json" if continuous_handoff else None
+            ),
+        },
+    }
+    atomic_json(args.output_dir / "summary.json", summary)
+    print(
+        f"UAV-A01 COMPLETE: {decision['decision']} "
+        f"selected={decision['selected_variant']}",
+        flush=True,
+    )
+
+
 def run_finalize(args: argparse.Namespace) -> None:
     exact_variants = tuple(map(parse_variant, EXACT_VARIANT_IDS))
     exact_payloads = collect_payloads(
@@ -1568,85 +1675,23 @@ def run_finalize(args: argparse.Namespace) -> None:
             ),
         ]
 
-    recomputed = [recompute_payload(payload) for payload in validation_payloads]
-    initialization: dict[int, set[str]] = defaultdict(set)
-    for payload in validation_payloads:
-        initialization[int(payload["run"]["seed"])].add(
-            str(payload["run"]["initialization_hash"])
-        )
-    leakage = json.loads(args.leakage_audit.read_text(encoding="utf-8"))
-    checks = {
-        "all_raw_probabilities_and_metrics_recomputed": all(
-            row[0] for row in recomputed
-        ),
-        "maximum_metric_difference_within_tolerance": max(row[1] for row in recomputed)
-        <= RECOMPUTATION_TOLERANCE,
-        "paired_initialization": all(
-            len(values) == 1 for values in initialization.values()
-        ),
-        "leakage_audit_passed": leakage["status"] == "pass",
-        "no_prohibited_group_overlap": all(
-            int(value) == 0 for value in leakage["overlap_counts"].values()
-        ),
-        "train_30_only": True,
-        "evaluation_unaugmented": True,
-        "no_internal_test_official_test_or_final_event_reads": True,
-    }
-    validation = {
-        "status": "pass" if all(checks.values()) else "blocked",
-        "checks": checks,
-        "raw_runs_validated": len(validation_payloads),
-        "predictions_recomputed": len(validation_payloads) * EXPECTED_EVALUATION,
-        "metric_values_recomputed": sum(row[2] for row in recomputed),
-        "maximum_absolute_metric_difference": max(row[1] for row in recomputed),
-        "numeric_tolerance": RECOMPUTATION_TOLERANCE,
-    }
-    if validation["status"] != "pass":
-        raise RuntimeError(json.dumps(validation, indent=2))
-    atomic_json(args.output_dir / "final_validation.json", validation)
-    base.write_csv(args.output_dir / "screen_variant_comparison.csv", screen_aggregates)
-    base.write_csv(args.output_dir / "screen_paired_differences.csv", screen_paired)
-    plot_metrics(screen_aggregates, args.assets_dir / "UAV-A01_metric-comparison.png")
-    plot_confusions(confusion_groups, args.assets_dir / "UAV-A01_confusion-matrix.png")
-    rejected_continuous = {
-        degrees: gate["decision"]
-        for degrees, gate in audit["continuous_rotation_gates"].items()
-        if gate["decision"] != "PASS_TO_CLASSIFIER"
-    }
-    summary = {
-        "experiment_id": EXPERIMENT_ID,
-        "status": "complete",
-        "completed_date": CREATED_DATE,
-        "protocol_exception": (
-            "Miguel approved TRAIN-30% only; TRAIN-10% and TRAIN-20% were not run."
-        ),
-        "decision": decision,
-        "data_boundary": exact_handoff["data_boundary"],
-        "screen_selection": combined_selection,
-        "screen_variant_comparison": screen_aggregates,
-        "final_comparison": final_comparison,
-        "continuous_rotation_gates": audit["continuous_rotation_gates"],
-        "continuous_candidates_rejected_before_training": rejected_continuous,
-        "validation": validation,
-        "limitations": [
-            "The approved protocol uses TRAIN-30% only, so no TRAIN-10%/20% learning-curve evidence exists.",
-            "The fixed development boundary covers four orthomosaics from Ian and Ida, not the untouched final event.",
-            "The SmallDamageCNN is a controlled augmentation probe, not the final architecture.",
-            "Only one screen leader can receive five-seed confirmation.",
-        ],
-        "staged_artifacts": {
-            "exact_handoff": "handoff_screen_exact.json",
-            "exact_handoff_status": exact_handoff["status"],
-            "continuous_handoff": (
-                "handoff_screen_continuous.json" if continuous_handoff else None
-            ),
-        },
-    }
-    atomic_json(args.output_dir / "summary.json", summary)
-    print(
-        f"UAV-A01 COMPLETE: {decision['decision']} "
-        f"selected={decision['selected_variant']}",
-        flush=True,
+    (
+        rejected_continuous, validation,
+    ) = _validate_artifacts(
+        validation_payloads, args, screen_aggregates, screen_paired, confusion_groups,
+        audit,
+    )
+    _write_summary(
+        decision=decision,
+        exact_handoff=exact_handoff,
+        combined_selection=combined_selection,
+        screen_aggregates=screen_aggregates,
+        final_comparison=final_comparison,
+        audit=audit,
+        rejected_continuous=rejected_continuous,
+        validation=validation,
+        continuous_handoff=continuous_handoff,
+        args=args,
     )
 
 

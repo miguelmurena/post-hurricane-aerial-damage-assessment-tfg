@@ -3,6 +3,7 @@ from collections import defaultdict
 
 
 def audit_profile(rt, config, out, transform_class, parameters):
+    """Apply the shadow profile to reference samples and return the audit evidence."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
     from ultralytics.utils.instance import Instances

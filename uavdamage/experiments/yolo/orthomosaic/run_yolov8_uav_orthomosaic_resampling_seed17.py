@@ -207,6 +207,66 @@ def validate_existing_preparation(
     return summary
 
 
+def _write_fold_artifacts(
+    fold_root, materialized_rows, dataset_root, fold_id, held_out, train_counts, config,
+    validation_rows,
+):
+    manifest_path = fold_root / "materialized_manifest.csv"
+    fields = list(materialized_rows[0])
+    write_csv(manifest_path, materialized_rows, fields)
+    dataset_yaml = dataset_root / "dataset.yaml"
+    dataset_yaml.write_text(
+        yaml.safe_dump(
+            {
+                "path": str(dataset_root.resolve()),
+                "train": "images/train",
+                "val": "images/val",
+                "names": {index: name for index, name in enumerate(CLASS_NAMES)},
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    profile = fold_profile(fold_id, held_out, manifest_path, train_counts)
+    profile_path = fold_root / "class_only_sampling_profile.json"
+    write_json(profile_path, profile)
+    exposure = expected_exposure(profile)
+    schedule = realized_schedule(profile, config["training"]["epochs"])
+    write_json(fold_root / "class_only_sampling_schedule_audit.json", schedule)
+
+    target_root = fold_root / "evaluation_targets"
+    helper = ROOT / "uavdamage/data/materialize_yolov8_uav_evaluation_targets.py"
+    python_executable = shutil.which(config["evaluation"]["target_rasterizer_python"])
+    require(python_executable is not None, "Pinned Pillow-9 rasterizer is unavailable")
+    completed = subprocess.run(
+        [
+            python_executable,
+            str(helper),
+            "--manifest",
+            str(manifest_path),
+            "--output-dir",
+            str(target_root),
+            "--required-pillow-version",
+            config["evaluation"]["required_pillow_version"],
+            "--expected-count",
+            str(len(validation_rows)),
+            "--input-size",
+            str(config["training"]["imgsz"]),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    require(completed.returncode == 0, f"Target rasterization failed: {completed.stderr}")
+    target_summary = json.loads((target_root / "summary.json").read_text(encoding="utf-8"))
+    require(target_summary["exact_manifest_pixel_counts"] is True, "Target pixels changed")
+    return (
+        dataset_yaml, exposure, manifest_path, schedule,
+        target_summary,
+    )
+
+
 def prepare(config: dict[str, Any]) -> dict[str, Any]:
     """Materialize five strict fold views without copying imagery or loading models."""
 
@@ -300,56 +360,13 @@ def prepare(config: dict[str, Any]) -> dict[str, Any]:
             "VALIDATION class counts changed",
         )
 
-        manifest_path = fold_root / "materialized_manifest.csv"
-        fields = list(materialized_rows[0])
-        write_csv(manifest_path, materialized_rows, fields)
-        dataset_yaml = dataset_root / "dataset.yaml"
-        dataset_yaml.write_text(
-            yaml.safe_dump(
-                {
-                    "path": str(dataset_root.resolve()),
-                    "train": "images/train",
-                    "val": "images/val",
-                    "names": {index: name for index, name in enumerate(CLASS_NAMES)},
-                },
-                sort_keys=False,
-            ),
-            encoding="utf-8",
+        (
+            dataset_yaml, exposure, manifest_path, schedule,
+            target_summary,
+        ) = _write_fold_artifacts(
+            fold_root, materialized_rows, dataset_root, fold_id, held_out, train_counts,
+            config, validation_rows,
         )
-        profile = fold_profile(fold_id, held_out, manifest_path, train_counts)
-        profile_path = fold_root / "class_only_sampling_profile.json"
-        write_json(profile_path, profile)
-        exposure = expected_exposure(profile)
-        schedule = realized_schedule(profile, config["training"]["epochs"])
-        write_json(fold_root / "class_only_sampling_schedule_audit.json", schedule)
-
-        target_root = fold_root / "evaluation_targets"
-        helper = ROOT / "uavdamage/data/materialize_yolov8_uav_evaluation_targets.py"
-        python_executable = shutil.which(config["evaluation"]["target_rasterizer_python"])
-        require(python_executable is not None, "Pinned Pillow-9 rasterizer is unavailable")
-        completed = subprocess.run(
-            [
-                python_executable,
-                str(helper),
-                "--manifest",
-                str(manifest_path),
-                "--output-dir",
-                str(target_root),
-                "--required-pillow-version",
-                config["evaluation"]["required_pillow_version"],
-                "--expected-count",
-                str(len(validation_rows)),
-                "--input-size",
-                str(config["training"]["imgsz"]),
-            ],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        require(completed.returncode == 0, f"Target rasterization failed: {completed.stderr}")
-        target_summary = json.loads((target_root / "summary.json").read_text(encoding="utf-8"))
-        require(target_summary["exact_manifest_pixel_counts"] is True, "Target pixels changed")
         prepared_folds.append(
             {
                 "fold_id": fold_id,
@@ -622,43 +639,7 @@ def metrics_for_condition(samples: list[dict[str, Any]], resolved: dict[str, Any
     }
 
 
-def aggregate(config: dict[str, Any], preparation: dict[str, Any]) -> dict[str, Any]:
-    samples_by_condition: dict[str, list[dict[str, Any]]] = {
-        condition: [] for condition in EXPECTED_CONDITIONS
-    }
-    fold_rows: list[dict[str, Any]] = []
-    last_resolved: dict[str, Any] | None = None
-    fold_summaries: dict[tuple[str, str], dict[str, Any]] = {}
-    for fold in preparation["folds"]:
-        for condition in EXPECTED_CONDITIONS:
-            resolved = run_config(config, fold, condition)
-            last_resolved = resolved
-            summary = json.loads(
-                (project_path(resolved["output_root"]) / "fixed_evaluation_summary.json").read_text(encoding="utf-8")
-            )
-            fold_summaries[(fold["fold_id"], condition)] = summary
-            prediction_path = Path(summary["prediction_record"])
-            samples_by_condition[condition].extend(
-                shared.read_prediction_records(prediction_path, fold["validation_rows"])
-            )
-    require(last_resolved is not None, "No runs were aggregated")
-    for condition, samples in samples_by_condition.items():
-        require(len(samples) == 3242, f"OOF sample count changed for {condition}")
-        require(len({sample["sample_id"] for sample in samples}) == 3242, "OOF samples are not unique")
-    require(
-        {sample["sample_id"] for sample in samples_by_condition["control"]}
-        == {sample["sample_id"] for sample in samples_by_condition["class_only_resampling"]},
-        "Control and candidate OOF populations differ",
-    )
-
-    condition_metrics = {
-        condition: metrics_for_condition(samples, last_resolved)
-        for condition, samples in samples_by_condition.items()
-    }
-    control = condition_metrics["control"]
-    candidate = condition_metrics["class_only_resampling"]
-    control_damage = control["pooled"]["damage_and_ignore_aware_segmentation"]
-    candidate_damage = candidate["pooled"]["damage_and_ignore_aware_segmentation"]
+def _compare_conditions(candidate_damage, control_damage, candidate, control):
     deltas = {
         "pooled_macro_f1": candidate_damage["macro_f1"] - control_damage["macro_f1"],
         "pooled_weighted_f1": candidate_damage["weighted_f1"] - control_damage["weighted_f1"],
@@ -674,7 +655,10 @@ def aggregate(config: dict[str, Any], preparation: dict[str, Any]) -> dict[str, 
         "dangerous_false_negative_count": candidate["dangerous_false_negative_count"]
         - control["dangerous_false_negative_count"],
     }
+    return deltas
 
+
+def _collect_guardrails(config, preparation, fold_summaries, fold_rows):
     guard_rows: list[dict[str, Any]] = []
     minimum_n = config["decision_rule"]["supported_cell_minimum_n"]
     for fold in preparation["folds"]:
@@ -719,6 +703,49 @@ def aggregate(config: dict[str, Any], preparation: dict[str, Any]) -> dict[str, 
                 "candidate_dangerous_false_negatives": r_damage["dangerous_false_negative_count"],
             }
         )
+    return guard_rows
+
+
+def aggregate(config: dict[str, Any], preparation: dict[str, Any]) -> dict[str, Any]:
+    samples_by_condition: dict[str, list[dict[str, Any]]] = {
+        condition: [] for condition in EXPECTED_CONDITIONS
+    }
+    fold_rows: list[dict[str, Any]] = []
+    last_resolved: dict[str, Any] | None = None
+    fold_summaries: dict[tuple[str, str], dict[str, Any]] = {}
+    for fold in preparation["folds"]:
+        for condition in EXPECTED_CONDITIONS:
+            resolved = run_config(config, fold, condition)
+            last_resolved = resolved
+            summary = json.loads(
+                (project_path(resolved["output_root"]) / "fixed_evaluation_summary.json").read_text(encoding="utf-8")
+            )
+            fold_summaries[(fold["fold_id"], condition)] = summary
+            prediction_path = Path(summary["prediction_record"])
+            samples_by_condition[condition].extend(
+                shared.read_prediction_records(prediction_path, fold["validation_rows"])
+            )
+    require(last_resolved is not None, "No runs were aggregated")
+    for condition, samples in samples_by_condition.items():
+        require(len(samples) == 3242, f"OOF sample count changed for {condition}")
+        require(len({sample["sample_id"] for sample in samples}) == 3242, "OOF samples are not unique")
+    require(
+        {sample["sample_id"] for sample in samples_by_condition["control"]}
+        == {sample["sample_id"] for sample in samples_by_condition["class_only_resampling"]},
+        "Control and candidate OOF populations differ",
+    )
+
+    condition_metrics = {
+        condition: metrics_for_condition(samples, last_resolved)
+        for condition, samples in samples_by_condition.items()
+    }
+    control = condition_metrics["control"]
+    candidate = condition_metrics["class_only_resampling"]
+    control_damage = control["pooled"]["damage_and_ignore_aware_segmentation"]
+    candidate_damage = candidate["pooled"]["damage_and_ignore_aware_segmentation"]
+    deltas = _compare_conditions(candidate_damage, control_damage, candidate, control)
+
+    guard_rows = _collect_guardrails(config, preparation, fold_summaries, fold_rows)
 
     checks = {
         "primary_recall_improved": deltas["combined_major_destroyed_recall"] > 0.0,

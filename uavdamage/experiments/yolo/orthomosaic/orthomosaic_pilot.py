@@ -93,6 +93,7 @@ class Deadline:
 
 
 def write_json(path, payload):
+    """Write a temporary JSON file and replace the destination only after the write succeeds."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     temporary.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
@@ -192,6 +193,7 @@ def synchronize_local_state(pilot, root, state_path, state, *, update_handoff=No
 
 
 def update_candidate_permissions(current, progress):
+    """Copy the progress status and current review permissions into the candidate record."""
     gate = current["current_review_gate"]
     current["current_candidate"].update(
         status=progress["status"],
@@ -201,6 +203,7 @@ def update_candidate_permissions(current, progress):
 
 
 def write_progress(pilot, output, state):
+    """Write the Spanish progress report from the saved fold states without starting a run."""
     statuses = list(state["runs"].values())
     trained = sum(s in {"TRAINED", "EVALUATING", "COMPLETE"} for s in statuses)
     evaluated = statuses.count("COMPLETE")
@@ -308,6 +311,7 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
 
 
 def terminate_process_group(process, grace_seconds):
+    """Request termination and allow the process group a grace period before escalation."""
     if process.poll() is not None:
         return
     try:

@@ -110,7 +110,7 @@ def safe_filename(value):
     return "".join(c if c.isalnum() or c in "-_" else "_" for c in str(value))
 
 
-def main():
+def _parse_crop_args():
     parser = argparse.ArgumentParser(
         description="Extract building-level crops from a CRASAR GeoTIFF using building_damage_assessment JSON pixels."
     )
@@ -151,6 +151,11 @@ def main():
     )
 
     args = parser.parse_args()
+    return args
+
+
+def main():
+    args = _parse_crop_args()
 
     if not args.geotiff_path.exists():
         raise FileNotFoundError(f"GeoTIFF not found: {args.geotiff_path}")

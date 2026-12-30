@@ -19,20 +19,24 @@ NAMES = ['no damage', 'minor damage', 'major damage', 'destroyed']
 
 
 def require(condition, message):
+    """Raise RuntimeError with the supplied message if an evaluation prerequisite fails."""
     if not condition:
         raise RuntimeError(message)
 
 
 def read(path):
+    """Decode a cached JSON record from disk."""
     return json.loads(path.read_text())
 
 
 def write(path, value):
+    """Create missing directories and save an indented JSON record."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2) + '\n')
 
 
 def sha256(path):
+    """Stream a cached artifact and return its hexadecimal digest."""
     digest = hashlib.sha256()
     with path.open('rb') as handle:
         for block in iter(lambda: handle.read(1024 * 1024), b''):
@@ -65,6 +69,7 @@ def fuse_proposals(yolo, mobile, decide):
 
 
 def fuse_records(yolo, mobile, decide):
+    """Pair buildings by sample ID and combine their proposals after validating target metadata."""
     require(len({r['sample_id'] for r in yolo}) == len(yolo), 'Duplicate YOLO building')
     require(len({r['sample_id'] for r in mobile}) == len(mobile), 'Duplicate MobileNet building')
     originals = {r['sample_id']: r for r in yolo}
@@ -87,6 +92,7 @@ def fuse_records(yolo, mobile, decide):
 
 
 def verify_pins(pins):
+    """Reject changed files and paths outside the permitted development scope."""
     for filename, expected in pins.items():
         path = (ROOT / filename).resolve()
         require(path.is_relative_to(ROOT) and 'Laura' not in filename, 'Input outside local development scope')

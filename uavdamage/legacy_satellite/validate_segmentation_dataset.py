@@ -17,7 +17,7 @@ def parse_bool(value):
     return str(value).lower() in {"true", "1", "yes"}
 
 
-def main():
+def _parse_validation_args():
     parser = argparse.ArgumentParser(
         description="Validate a generated segmentation dataset for leakage, file integrity, masks, and split quality."
     )
@@ -37,6 +37,11 @@ def main():
     )
 
     args = parser.parse_args()
+    return args
+
+
+def main():
+    args = _parse_validation_args()
 
     manifest_csv = args.dataset_root / "metadata" / "manifest.csv"
 

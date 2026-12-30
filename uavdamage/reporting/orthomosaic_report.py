@@ -173,6 +173,7 @@ def write_summary(output_dir, pilot, metrics, comparison, minutes):
 
 
 def record_completion(pilot, root, result):
+    """Record the completed pilot once, leaving the scientific decision pending."""
     registry = root / "UAV_PREPROCESSING_EXPERIMENTS.md"
     marker = pilot.completion_marker
     original = registry.read_text()

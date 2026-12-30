@@ -72,6 +72,7 @@ class ValidationCheck:
 
 
 def parse_args() -> argparse.Namespace:
+    """Read input paths, hashing preferences and report options from the command line."""
     parser = argparse.ArgumentParser(
         description=(
             "Validate the UAV development manifest against its local source "
@@ -109,6 +110,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def sha256_file(path: Path) -> str:
+    """Stream a source file and return its hexadecimal SHA-256 digest."""
     digest = hashlib.sha256()
     with path.open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -117,6 +119,7 @@ def sha256_file(path: Path) -> str:
 
 
 def bool_value(value: str) -> bool:
+    """Parse an explicit true or false field and reject ambiguous values."""
     normalized = value.strip().lower()
     if normalized not in {"true", "false"}:
         raise ValueError(f"Expected True or False, got {value!r}")
@@ -124,12 +127,14 @@ def bool_value(value: str) -> bool:
 
 
 def load_manifest(path: Path) -> tuple[list[dict[str, str]], list[str]]:
+    """Read CSV records and their column names in file order."""
     with path.open(newline="", encoding="utf-8") as source:
         reader = csv.DictReader(source)
         return list(reader), list(reader.fieldnames or [])
 
 
 def resolve_source_path(data_root: Path, manifest_path: str) -> Path:
+    """Map a stored dataset path to the corresponding file under the local data root."""
     parts = Path(manifest_path).parts
     if DATASET_NAME not in parts:
         raise ValueError(
@@ -146,6 +151,7 @@ def annotation_projection(
     record: dict[str, Any],
     raster_dimensions: tuple[int, int] | None = None,
 ) -> dict[str, Any]:
+    """Extract comparable annotation fields and check geometry against known raster dimensions."""
     points = record.get("pixels")
     if not isinstance(points, list) or not points:
         raise ValueError(
@@ -190,6 +196,7 @@ def annotation_projection(
 
 
 def manifest_projection(row: dict[str, str]) -> dict[str, Any]:
+    """Convert CSV strings to the types used in the source annotation comparison."""
     integer_fields = {
         "record_index",
         "class_id",
@@ -226,6 +233,7 @@ def manifest_projection(row: dict[str, str]) -> dict[str, Any]:
 
 
 def duplicate_values(rows: Iterable[dict[str, str]], field: str) -> list[str]:
+    """Return sorted, nonempty field values that occur more than once."""
     counts = Counter(row[field] for row in rows)
     return sorted(value for value, count in counts.items() if value and count > 1)
 
@@ -233,6 +241,7 @@ def duplicate_values(rows: Iterable[dict[str, str]], field: str) -> list[str]:
 def split_membership(
     rows: Iterable[dict[str, str]], group_field: str
 ) -> dict[str, list[str]]:
+    """Group split names by the specified identity field."""
     memberships: dict[str, set[str]] = defaultdict(set)
     for row in rows:
         memberships[row[group_field]].add(row["split"])
@@ -250,6 +259,7 @@ def add_check(
     message: str,
     **evidence: Any,
 ) -> None:
+    """Append a validation result and its diagnostic details to the report checks."""
     checks.append(
         ValidationCheck(
             check_id=check_id,
@@ -261,26 +271,8 @@ def add_check(
     )
 
 
-def validate(
-    data_root: Path,
-    manifest_path: Path,
-    hash_source_files: bool = False,
-) -> dict[str, Any]:
-    rows, columns = load_manifest(manifest_path)
-    checks: list[ValidationCheck] = []
-    missing_columns = sorted(REQUIRED_COLUMNS - set(columns))
-    add_check(
-        checks,
-        "manifest_schema",
-        not missing_columns,
-        "critical",
-        "The manifest contains every required column.",
-        missing_columns=missing_columns,
-        column_count=len(columns),
-    )
-    if missing_columns:
-        return build_report(data_root, manifest_path, rows, checks, {})
-
+def _index_source_files(rows, data_root, hash_source_files, checks):
+    """Pair annotations with imagery and return the paths, missing files and source metadata."""
     file_pairs: dict[str, dict[str, Any]] = {}
     for row in rows:
         orthomosaic = row["orthomosaic"]
@@ -325,11 +317,11 @@ def validate(
         pair_count=len(file_pairs),
         missing_files=missing_files,
     )
-    if missing_files:
-        return build_report(
-            data_root, manifest_path, rows, checks, source_files
-        )
+    return file_pairs, missing_files, source_files
 
+
+def _check_raster_dimensions(file_pairs, source_files, checks):
+    """Record raster metadata and read failures, returning known dimensions by orthomosaic."""
     raster_dimensions: dict[str, tuple[int, int]] = {}
     raster_errors: list[str] = []
     try:
@@ -363,7 +355,11 @@ def validate(
         errors=raster_errors,
         raster_count=len(raster_dimensions),
     )
+    return raster_dimensions
 
+
+def _read_source_annotations(file_pairs, source_files, raster_dimensions, checks):
+    """Record geometry issues and return label counts and eligible records keyed by source and index."""
     source_records: dict[tuple[str, int], dict[str, Any]] = {}
     annotation_issues: list[str] = []
     excluded_labels: Counter[str] = Counter()
@@ -438,7 +434,11 @@ def validate(
         boundary_crossing_polygon_count=polygon_out_of_bounds,
         excluded_label_counts=dict(sorted(excluded_labels.items())),
     )
+    return source_label_counts, source_records
 
+
+def _compare_manifest_records(rows, source_records, checks):
+    """Report duplicate keys, missing records and differences from the source annotations."""
     manifest_records: dict[tuple[str, int], dict[str, Any]] = {}
     duplicate_manifest_keys: list[str] = []
     for row in rows:
@@ -486,43 +486,9 @@ def validate(
         first_mismatches=mismatches[:5],
     )
 
-    split_counts = Counter(row["split"] for row in rows)
-    label_counts = Counter(row["label"] for row in rows)
-    event_counts = Counter(row["event"] for row in rows)
-    add_check(
-        checks,
-        "expected_population",
-        len(rows) == EXPECTED_TOTAL
-        and dict(split_counts) == EXPECTED_SPLIT_COUNTS
-        and label_counts == source_label_counts,
-        "critical",
-        "Population, split counts, and class counts match the frozen record.",
-        row_count=len(rows),
-        expected_row_count=EXPECTED_TOTAL,
-        split_counts=dict(sorted(split_counts.items())),
-        expected_split_counts=EXPECTED_SPLIT_COUNTS,
-        label_counts=dict(sorted(label_counts.items())),
-        event_counts=dict(sorted(event_counts.items())),
-    )
 
-    duplicate_ids = {
-        field: duplicate_values(rows, field)
-        for field in ("id", "building_id", "view_id")
-    }
-    add_check(
-        checks,
-        "entity_uniqueness",
-        not any(duplicate_ids.values()),
-        "critical",
-        "IDs, building IDs, and view IDs are unique at manifest grain.",
-        duplicate_counts={
-            field: len(values) for field, values in duplicate_ids.items()
-        },
-        first_duplicate_values={
-            field: values[:10] for field, values in duplicate_ids.items()
-        },
-    )
-
+def _check_subset_membership(rows, checks):
+    """Check the expected subset sizes and whether smaller subsets are nested in larger ones."""
     subset_counts: dict[str, int] = {}
     subset_errors: list[str] = []
     subset_sets: dict[str, set[str]] = {}
@@ -569,20 +535,9 @@ def validate(
         errors=subset_errors,
     )
 
-    building_splits = split_membership(rows, "building_id")
-    building_overlap = {
-        key: splits for key, splits in building_splits.items() if len(splits) > 1
-    }
-    add_check(
-        checks,
-        "building_split_isolation",
-        not building_overlap,
-        "critical",
-        "Each building identity belongs to exactly one split.",
-        overlapping_building_count=len(building_overlap),
-        first_overlaps=dict(list(building_overlap.items())[:10]),
-    )
 
+def _check_source_isolation(rows, checks, columns, event_counts):
+    """Report shared orthomosaics and the available evidence for duplicate and event isolation."""
     orthomosaic_splits = split_membership(rows, "orthomosaic")
     orthomosaic_overlap = {
         key: splits
@@ -654,6 +609,102 @@ def validate(
         development_events=sorted(event_counts),
     )
 
+
+def validate(
+    data_root: Path,
+    manifest_path: Path,
+    hash_source_files: bool = False,
+) -> dict[str, Any]:
+    """Compare a development CSV with its sources and return the freeze-readiness report.
+
+    Stop at missing columns or files so that later checks never assume absent inputs.
+    Set hash_source_files to include file digests in the source metadata."""
+    rows, columns = load_manifest(manifest_path)
+    checks: list[ValidationCheck] = []
+    missing_columns = sorted(REQUIRED_COLUMNS - set(columns))
+    add_check(
+        checks,
+        "manifest_schema",
+        not missing_columns,
+        "critical",
+        "The manifest contains every required column.",
+        missing_columns=missing_columns,
+        column_count=len(columns),
+    )
+    if missing_columns:
+        return build_report(data_root, manifest_path, rows, checks, {})
+
+    file_pairs, missing_files, source_files = _index_source_files(
+        rows, data_root, hash_source_files, checks
+    )
+    if missing_files:
+        return build_report(
+            data_root, manifest_path, rows, checks, source_files
+        )
+
+    raster_dimensions = _check_raster_dimensions(file_pairs, source_files, checks)
+
+    source_label_counts, source_records = _read_source_annotations(
+        file_pairs, source_files, raster_dimensions, checks
+    )
+
+    _compare_manifest_records(rows, source_records, checks)
+
+    split_counts = Counter(row["split"] for row in rows)
+    label_counts = Counter(row["label"] for row in rows)
+    event_counts = Counter(row["event"] for row in rows)
+    add_check(
+        checks,
+        "expected_population",
+        len(rows) == EXPECTED_TOTAL
+        and dict(split_counts) == EXPECTED_SPLIT_COUNTS
+        and label_counts == source_label_counts,
+        "critical",
+        "Population, split counts, and class counts match the frozen record.",
+        row_count=len(rows),
+        expected_row_count=EXPECTED_TOTAL,
+        split_counts=dict(sorted(split_counts.items())),
+        expected_split_counts=EXPECTED_SPLIT_COUNTS,
+        label_counts=dict(sorted(label_counts.items())),
+        event_counts=dict(sorted(event_counts.items())),
+    )
+
+    duplicate_ids = {
+        field: duplicate_values(rows, field)
+        for field in ("id", "building_id", "view_id")
+    }
+    add_check(
+        checks,
+        "entity_uniqueness",
+        not any(duplicate_ids.values()),
+        "critical",
+        "IDs, building IDs, and view IDs are unique at manifest grain.",
+        duplicate_counts={
+            field: len(values) for field, values in duplicate_ids.items()
+        },
+        first_duplicate_values={
+            field: values[:10] for field, values in duplicate_ids.items()
+        },
+    )
+
+    _check_subset_membership(rows, checks)
+
+    building_splits = split_membership(rows, "building_id")
+    building_overlap = {
+        key: splits for key, splits in building_splits.items() if len(splits) > 1
+    }
+    add_check(
+        checks,
+        "building_split_isolation",
+        not building_overlap,
+        "critical",
+        "Each building identity belongs to exactly one split.",
+        overlapping_building_count=len(building_overlap),
+        first_overlaps=dict(list(building_overlap.items())[:10]),
+    )
+
+    _check_source_isolation(rows, checks, columns, event_counts)
+
     return build_report(data_root, manifest_path, rows, checks, source_files)
 
 
@@ -664,6 +715,7 @@ def build_report(
     checks: list[ValidationCheck],
     source_files: dict[str, Any],
 ) -> dict[str, Any]:
+    """Combine checks, source metadata and manifest statistics into a readiness report."""
     failed = [check for check in checks if not check.passed]
     blocking = [
         check
@@ -694,6 +746,7 @@ def build_report(
 
 
 def main() -> int:
+    """Write the requested report and exit successfully only for a freeze-ready manifest."""
     args = parse_args()
     report = validate(
         data_root=args.data_root.resolve(),
