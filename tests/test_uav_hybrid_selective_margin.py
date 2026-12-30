@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from scripts.uav_hybrid_selective_margin import fuse_proposals, fuse_records
+from uavdamage.experiments.hybrid.uav_hybrid_selective_margin import fuse_proposals, fuse_records
 
 
 class SelectiveMarginTests(unittest.TestCase):

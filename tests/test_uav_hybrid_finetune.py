@@ -11,8 +11,8 @@ from PIL import Image
 import torch
 from torch import nn
 
-from scripts import uav_hybrid_finetune as ft
-from scripts import run_uav_hybrid_finetune as run
+from uavdamage.experiments.hybrid import uav_hybrid_finetune as ft
+from uavdamage.experiments.hybrid import run_uav_hybrid_finetune as run
 
 
 class ToyModel(nn.Module):

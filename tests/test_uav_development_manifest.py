@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from scripts.validate_uav_development_manifest import (
+from uavdamage.validity.validate_uav_development_manifest import (
     ALLOWED_LABELS,
     annotation_projection,
     bool_value,

@@ -1,7 +1,7 @@
 """Protect paired failure attribution and the frozen prediction matching rule."""
 import unittest
 
-from scripts.analyze_yolov8_uav_resampling_errors import (
+from uavdamage.reporting.analyze_yolov8_uav_resampling_errors import (
     paired_category, selected_prediction, severity_state, summarize,
 )
 

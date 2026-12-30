@@ -1,7 +1,7 @@
 import unittest
 
-from scripts import run_uav_p04_classifier_experiment as base
-from scripts.run_uav_p04_tiebreak_experiment import (
+from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
+from uavdamage.experiments.preprocessing.run_uav_p04_tiebreak_experiment import (
     EVALUATION_ORTHOMOSAICS,
     aggregate_runs,
     choose_result,

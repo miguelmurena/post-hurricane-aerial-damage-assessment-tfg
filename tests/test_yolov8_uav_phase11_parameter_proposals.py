@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.prepare_yolov8_uav_phase11_parameter_proposals import (
+from uavdamage.experiments.yolo.phase11.prepare_yolov8_uav_phase11_parameter_proposals import (
     apply_shadow,
     attenuated_exterior,
     blurred_exterior,
@@ -23,24 +23,10 @@ GROUPS = ROOT / "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/parameter_proposal
 class Phase11ParameterProposalTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.registry = json.loads(REGISTRY_CONFIG.read_text(encoding="utf-8"))
         cls.config = json.loads(PROPOSAL_CONFIG.read_text(encoding="utf-8"))
         cls.report = json.loads(REPORT.read_text(encoding="utf-8"))
         with GROUPS.open("r", encoding="utf-8", newline="") as handle:
             cls.groups = list(csv.DictReader(handle))
-
-    def test_user_approved_preparation_decisions_are_recorded(self):
-        decisions = self.registry["approved_pretraining_decisions"]
-        self.assertEqual(decisions["approval_date"], "2026-08-11")
-        self.assertTrue(decisions["UAV-P00"]["filter_train_and_validation"])
-        self.assertIn("972", decisions["UAV-P00"]["validation_action"])
-        self.assertEqual(
-            decisions["UAV-P07"]["registered_train_gsd_augmentation_cm_per_pixel"],
-            [2.0, 6.0],
-        )
-        self.assertFalse(decisions["UAV-P07"]["extend_to_13_cm_per_pixel_in_this_repetition"])
-        self.assertEqual(decisions["UAV-M01"]["state"], "BLOCKED_NO_LOCAL_MATCHED_DSM")
-        self.assertFalse(decisions["UAV-M01"]["download_authorized"])
 
     def test_audit_uses_train_only_and_no_candidate_results(self):
         self.assertEqual(self.config["status"], "APPROVED_FROZEN")
@@ -125,6 +111,29 @@ class Phase11ParameterProposalTests(unittest.TestCase):
             {"ALL", "no damage", "minor damage", "major damage", "destroyed"},
         )
 
+    def test_no_training_download_or_install_was_used(self):
+        self.assertEqual(self.report["training"]["scientific_runs_started"], 0)
+        self.assertEqual(self.report["training"]["timing_epochs_run"], 0)
+        self.assertEqual(self.report["external_actions"]["downloads"], 0)
+        self.assertEqual(self.report["external_actions"]["dependency_installs"], 0)
+        self.assertEqual(self.report["external_actions"]["external_services_accessed"], 0)
+
+
+class Phase11ParameterUnitTests(unittest.TestCase):
+    def test_user_approved_preparation_decisions_are_recorded(self):
+        registry = json.loads(REGISTRY_CONFIG.read_text(encoding="utf-8"))
+        decisions = registry["approved_pretraining_decisions"]
+        self.assertEqual(decisions["approval_date"], "2026-08-11")
+        self.assertTrue(decisions["UAV-P00"]["filter_train_and_validation"])
+        self.assertIn("972", decisions["UAV-P00"]["validation_action"])
+        self.assertEqual(
+            decisions["UAV-P07"]["registered_train_gsd_augmentation_cm_per_pixel"],
+            [2.0, 6.0],
+        )
+        self.assertFalse(decisions["UAV-P07"]["extend_to_13_cm_per_pixel_in_this_repetition"])
+        self.assertEqual(decisions["UAV-M01"]["state"], "BLOCKED_NO_LOCAL_MATCHED_DSM")
+        self.assertFalse(decisions["UAV-M01"]["download_authorized"])
+
     def test_transforms_preserve_building_and_invalid_pixels_as_declared(self):
         image = np.full((16, 16, 3), 160, dtype=np.uint8)
         valid = np.ones((16, 16), dtype=bool)
@@ -143,12 +152,6 @@ class Phase11ParameterProposalTests(unittest.TestCase):
         self.assertTrue(0.20 <= achieved <= 0.30)
         self.assertTrue(np.all(shadowed[~valid] == 0))
 
-    def test_no_training_download_or_install_was_used(self):
-        self.assertEqual(self.report["training"]["scientific_runs_started"], 0)
-        self.assertEqual(self.report["training"]["timing_epochs_run"], 0)
-        self.assertEqual(self.report["external_actions"]["downloads"], 0)
-        self.assertEqual(self.report["external_actions"]["dependency_installs"], 0)
-        self.assertEqual(self.report["external_actions"]["external_services_accessed"], 0)
 
 
 if __name__ == "__main__":

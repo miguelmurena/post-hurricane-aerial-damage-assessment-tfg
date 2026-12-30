@@ -4,8 +4,8 @@ import numpy as np
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
 
-from scripts import run_uav_a04_zoom_resolution_augmentation_experiment as a04
-from scripts import run_uav_p04_classifier_experiment as base
+from uavdamage.experiments.preprocessing import run_uav_a04_zoom_resolution_augmentation_experiment as a04
+from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
 
 
 class UAVA04TransformTests(unittest.TestCase):

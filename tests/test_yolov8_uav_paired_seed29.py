@@ -8,11 +8,11 @@ import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from scripts import run_yolov8_uav_paired_seed29 as driver
-from scripts import yolov8_uav_paired_seed29_runtime as rt
-from scripts import report_yolov8_uav_paired_seed29 as report
-from scripts.yolov8_uav_paired_seed29_trainer import trainer_class
-from scripts.yolov8_uav_validity import ValiditySegmentationTrainer
+from uavdamage.experiments.yolo import run_yolov8_uav_paired_seed29 as driver
+from uavdamage.experiments.yolo import yolov8_uav_paired_seed29_runtime as rt
+from uavdamage.reporting import report_yolov8_uav_paired_seed29 as report
+from uavdamage.experiments.yolo.yolov8_uav_paired_seed29_trainer import trainer_class
+from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
 
 
 class ProtocolTests(unittest.TestCase):

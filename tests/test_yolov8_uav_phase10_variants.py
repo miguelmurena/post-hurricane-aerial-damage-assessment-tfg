@@ -11,8 +11,8 @@ from rasterio.enums import ColorInterp
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
 
-from scripts.build_yolov8_uav_master_manifest import render_crop
-from scripts.build_yolov8_uav_phase10_variants import (
+from uavdamage.data.build_yolov8_uav_master_manifest import render_crop
+from uavdamage.data.build_yolov8_uav_phase10_variants import (
     Bounds,
     expanded_bounds,
     load_config,
@@ -21,7 +21,7 @@ from scripts.build_yolov8_uav_phase10_variants import (
     variant_geometry,
     write_visual_comparison,
 )
-from scripts.run_uav_p05_polygon_alignment_experiment import Adjustment
+from uavdamage.experiments.preprocessing.run_uav_p05_polygon_alignment_experiment import Adjustment
 
 
 class Yolov8UavPhase10VariantTests(unittest.TestCase):
@@ -180,10 +180,10 @@ class Yolov8UavPhase10VariantTests(unittest.TestCase):
             "geometry": "original_polygon_0pct",
         }
         with tempfile.TemporaryDirectory() as temporary, patch(
-            "scripts.build_yolov8_uav_phase10_variants.read_csv",
+            "uavdamage.data.build_yolov8_uav_phase10_variants.read_csv",
             side_effect=[visual, baseline],
         ), patch(
-            "scripts.build_yolov8_uav_phase10_variants.overlay_sample",
+            "uavdamage.data.build_yolov8_uav_phase10_variants.overlay_sample",
             return_value=Image.new("RGBA", (16, 16), "black"),
         ):
             path = write_visual_comparison(

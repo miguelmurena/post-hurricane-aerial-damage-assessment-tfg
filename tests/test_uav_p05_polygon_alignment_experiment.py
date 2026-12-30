@@ -1,7 +1,7 @@
 import unittest
 
-from scripts import run_uav_p05_polygon_alignment_experiment as p05
-from scripts import run_uav_p05_classifier_experiment as classifier
+from uavdamage.experiments.preprocessing import run_uav_p05_polygon_alignment_experiment as p05
+from uavdamage.experiments.preprocessing import run_uav_p05_classifier_experiment as classifier
 
 
 class UavP05PolygonAlignmentTests(unittest.TestCase):

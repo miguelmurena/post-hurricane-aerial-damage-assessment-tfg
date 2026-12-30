@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import uav_hybrid_fixed_kennedy as experiment
-from scripts import run_uav_hybrid_fixed_kennedy as runner
+from uavdamage.experiments.hybrid import uav_hybrid_fixed_kennedy as experiment
+from uavdamage.experiments.hybrid import run_uav_hybrid_fixed_kennedy as runner
 
 
 class FixedHoldoutTests(unittest.TestCase):

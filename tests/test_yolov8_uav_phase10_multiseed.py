@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.run_yolov8_uav_phase10_multiseed import (
+from uavdamage.experiments.yolo.run_yolov8_uav_phase10_multiseed import (
     APPROVED_SEEDS,
     EXPERIMENTS,
     build_run_config,

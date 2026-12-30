@@ -11,8 +11,8 @@ from PIL import Image
 import torch
 from torch import nn
 
-from scripts import uav_hybrid_nested_orthomosaics as exp
-from scripts import run_uav_hybrid_nested_orthomosaics as run
+from uavdamage.experiments.hybrid import uav_hybrid_nested_orthomosaics as exp
+from uavdamage.experiments.hybrid import run_uav_hybrid_nested_orthomosaics as run
 
 
 class ToyDataset:
@@ -170,7 +170,7 @@ class NestedTests(unittest.TestCase):
 
     def test_native_validity_trainer_runs_on_synthetic_only_and_reloads_selected_checkpoint(self):
         from ultralytics import YOLO
-        from scripts.run_yolov8_uav_phase9_baseline import training_arguments
+        from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import training_arguments
         with tempfile.TemporaryDirectory() as td, run.offline_execution():
             root = Path(td)
             f = exp.nested_fold(source_fixture(root), self.c)

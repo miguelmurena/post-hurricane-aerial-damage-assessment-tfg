@@ -10,14 +10,14 @@ import io
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import yolov8_uav_orthomosaic_shadow_confirmation_runtime as rt
-from scripts import run_yolov8_uav_orthomosaic_shadow_confirmation as driver
-from scripts import report_yolov8_uav_orthomosaic_shadow_confirmation as report
-from scripts.yolov8_uav_orthomosaic_shadow_confirmation_trainer import (
+from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_shadow_confirmation_runtime as rt
+from uavdamage.experiments.yolo.orthomosaic import run_yolov8_uav_orthomosaic_shadow_confirmation as driver
+from uavdamage.reporting import report_yolov8_uav_orthomosaic_shadow_confirmation as report
+from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_shadow_confirmation_trainer import (
     validate_replication_profile, replication_parameters, ReplicatedShadowTransform, trainer_class,
 )
-from scripts.yolov8_uav_phase11_frozen_transforms import a05_parameters, FrozenA05ShadowTransform, deterministic_rng, FrozenTransformError
-from scripts.yolov8_uav_validity import ValiditySegmentationTrainer
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import a05_parameters, FrozenA05ShadowTransform, deterministic_rng, FrozenTransformError
+from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
 
 
 class ProtocolTests(unittest.TestCase):

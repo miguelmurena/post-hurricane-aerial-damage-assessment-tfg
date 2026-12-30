@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.validate_yolov8_uav_final_event_seal import (
+from uavdamage.validity.validate_yolov8_uav_final_event_seal import (
     DEFAULT_SEAL,
     FinalEventSealError,
     audit_manifest,

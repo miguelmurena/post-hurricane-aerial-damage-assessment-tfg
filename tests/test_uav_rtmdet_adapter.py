@@ -10,9 +10,9 @@ import torch
 from torch import nn
 from mmdet.models.losses import DiceLoss
 
-from scripts import uav_rtmdet_adapter as adapter
-from scripts import uav_rtmdet_experiment as exp
-from scripts import run_uav_rtmdet as runner
+from uavdamage.experiments.rtmdet import uav_rtmdet_adapter as adapter
+from uavdamage.experiments.rtmdet import uav_rtmdet_experiment as exp
+from uavdamage.experiments.rtmdet import run_uav_rtmdet as runner
 
 
 class AlphaTests(unittest.TestCase):

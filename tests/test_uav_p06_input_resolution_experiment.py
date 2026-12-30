@@ -8,8 +8,8 @@ import numpy as np
 import rasterio
 from rasterio.io import MemoryFile
 
-from scripts import run_uav_p04_classifier_experiment as base
-from scripts import run_uav_p06_input_resolution_experiment as p06
+from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
+from uavdamage.experiments.preprocessing import run_uav_p06_input_resolution_experiment as p06
 
 
 def sample(

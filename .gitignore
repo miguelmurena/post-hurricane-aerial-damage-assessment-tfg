@@ -1,5 +1,8 @@
 # Local environments and credentials
 .venv*/
+*.egg-info/
+/build/
+/dist/
 .env
 .env.*
 __pycache__/

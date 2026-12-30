@@ -10,7 +10,7 @@ from rasterio.enums import ColorInterp
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
 
-from scripts.build_yolov8_uav_dataset import (
+from uavdamage.data.build_yolov8_uav_dataset import (
     Bounds,
     DatasetBuildError,
     clip_polygon_to_bounds,
@@ -28,7 +28,7 @@ from scripts.build_yolov8_uav_dataset import (
     write_dataset_yaml,
     write_visual_review,
 )
-from scripts.build_yolov8_uav_master_manifest import render_crop
+from uavdamage.data.build_yolov8_uav_master_manifest import render_crop
 
 
 class YoloUavDatasetTests(unittest.TestCase):
@@ -228,7 +228,7 @@ class YoloUavDatasetTests(unittest.TestCase):
                 disconnected[10:30, 10:30] = True
                 disconnected[70:75, 70:75] = True
                 with patch(
-                    "scripts.build_yolov8_uav_dataset.visible_polygon_mask",
+                    "uavdamage.build_yolov8_uav_dataset.visible_polygon_mask",
                     return_value=disconnected,
                 ):
                     exclusion = materialization_exclusion(

@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from scripts.uav_alpha_validity import (
+from uavdamage.validity.uav_alpha_validity import (
     IGNORE_INDEX,
     alpha_valid_mask,
     apply_alpha_validity,

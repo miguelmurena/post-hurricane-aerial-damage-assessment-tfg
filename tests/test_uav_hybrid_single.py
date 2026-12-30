@@ -18,8 +18,8 @@ from PIL import Image
 import torch
 from torch import nn
 
-from scripts import uav_hybrid_single as hybrid
-from scripts import run_uav_hybrid_single as launcher
+from uavdamage.experiments.hybrid import uav_hybrid_single as hybrid
+from uavdamage.experiments.hybrid import run_uav_hybrid_single as launcher
 
 
 def row(sid, k, split="VALIDATION"):
@@ -485,25 +485,27 @@ class HybridTests(unittest.TestCase):
             self.assertTrue((context / "yolov8_uav_execution_plan.md").read_text().endswith("historical content\n"))
 
     def test_historical_script_mode_pickle_resolves_to_exact_local_class(self):
-        module = importlib.import_module("scripts.yolov8_uav_validity")
+        module = importlib.import_module("uavdamage.validity.yolov8_uav_validity")
         with patch.dict(sys.modules), patch.object(module.ValiditySegmentationModel, "__module__", "yolov8_uav_validity"):
             sys.modules.pop("yolov8_uav_validity", None)
             with hybrid.historical_checkpoint_namespace():
                 payload = pickle.dumps(module.ValiditySegmentationModel)
-            with self.assertRaises(ModuleNotFoundError): pickle.loads(payload)
+            with patch.dict(sys.modules, {"yolov8_uav_validity": None}):
+                with self.assertRaises(ModuleNotFoundError):
+                    pickle.loads(payload)
             with hybrid.historical_checkpoint_namespace():
                 self.assertIs(pickle.loads(payload), module.ValiditySegmentationModel)
             self.assertNotIn("yolov8_uav_validity", sys.modules)
 
     def test_checkpoint_namespace_restores_existing_alias_on_error(self):
-        module = importlib.import_module("scripts.yolov8_uav_validity")
+        module = importlib.import_module("uavdamage.validity.yolov8_uav_validity")
         with patch.dict(sys.modules, {"yolov8_uav_validity": module}):
             with self.assertRaises(ValueError):
                 with hybrid.historical_checkpoint_namespace(): raise ValueError("synthetic failure")
             self.assertIs(sys.modules["yolov8_uav_validity"], module)
 
     def test_verified_loader_aliases_pickle_without_installer_or_forward(self):
-        module = importlib.import_module("scripts.yolov8_uav_validity")
+        module = importlib.import_module("uavdamage.validity.yolov8_uav_validity")
         with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "ROOT", Path(tmp)), patch.dict(sys.modules):
             sys.modules.pop("yolov8_uav_validity", None)
             with patch.object(module.ValiditySegmentationModel, "__module__", "yolov8_uav_validity"), hybrid.historical_checkpoint_namespace():

@@ -8,11 +8,11 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-from scripts.run_yolov8_uav_orthomosaic_resampling_seed17 import load_config
-from scripts.validate_yolov8_uav_orthomosaic_resampling_seed17_results import (
+from uavdamage.experiments.yolo.orthomosaic.run_yolov8_uav_orthomosaic_resampling_seed17 import load_config
+from uavdamage.experiments.yolo.orthomosaic.validate_yolov8_uav_orthomosaic_resampling_seed17_results import (
     independently_compute_metrics,
 )
-from scripts.yolov8_uav_class_only_sampling import (
+from uavdamage.experiments.yolo.yolov8_uav_class_only_sampling import (
     expected_exposure,
     realized_schedule,
     sampling_records,

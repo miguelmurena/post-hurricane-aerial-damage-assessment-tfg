@@ -6,7 +6,7 @@ from unittest.mock import patch
 import matplotlib
 import numpy as np
 
-from scripts.run_yolov8_uav_phase9_baseline import (
+from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import (
     load_config,
     mask_statistics,
     prepare_evaluation_targets,
@@ -14,7 +14,7 @@ from scripts.run_yolov8_uav_phase9_baseline import (
     select_authoritative_candidate,
     validate_inputs,
 )
-from scripts.yolov8_uav_phase9_metrics import (
+from uavdamage.reporting.yolov8_uav_phase9_metrics import (
     average_precision_metrics,
     threshold_metrics,
 )
@@ -92,7 +92,7 @@ class Yolov8UavPhase9BaselineTests(unittest.TestCase):
                 }
             }
             with patch(
-                "scripts.run_yolov8_uav_phase9_baseline.project_path",
+                "uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline.project_path",
                 return_value=reference_root,
             ):
                 target_root, summary = prepare_evaluation_targets(config, Path(temporary))

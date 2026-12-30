@@ -14,9 +14,9 @@ from ultralytics.cfg import get_cfg
 from ultralytics.nn.tasks import SegmentationModel
 from ultralytics.utils.loss import BCEDiceLoss, E2ELoss, v8SegmentationLoss
 
-from scripts import uav_native_instance_screen as screen
-from scripts import run_uav_native_instance_screen as runner
-from scripts.uav_native_instance_validity import (
+from uavdamage.experiments.classification import uav_native_instance_screen as screen
+from uavdamage.experiments.classification import run_uav_native_instance_screen as runner
+from uavdamage.validity.uav_native_instance_validity import (
     NativeValiditySegmentationModel,
     NativeValiditySegmentationLoss,
     ValiditySemanticBCEDice,

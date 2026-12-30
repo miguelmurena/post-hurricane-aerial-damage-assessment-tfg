@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from scripts.yolov8_uav_phase11_p03_median3 import (
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p03_median3 import (
     FAMILY,
     PROTOCOL_VERSION,
     VARIANT_ID,
@@ -14,11 +14,11 @@ from scripts.yolov8_uav_phase11_p03_median3 import (
     apply_median3,
     validate_profile,
 )
-from scripts.audit_yolov8_uav_phase11_p03_median3 import validate_shared_evidence
-from scripts.run_yolov8_uav_phase11_p03_timing import (
+from uavdamage.experiments.yolo.phase11.audit_yolov8_uav_phase11_p03_median3 import validate_shared_evidence
+from uavdamage.experiments.yolo.phase11.run_yolov8_uav_phase11_p03_timing import (
     load_candidate,
 )
-from scripts import run_yolov8_uav_phase11_p03_scientific as scientific
+from uavdamage.experiments.yolo.phase11 import run_yolov8_uav_phase11_p03_scientific as scientific
 
 
 ROOT = Path(__file__).resolve().parents[1]

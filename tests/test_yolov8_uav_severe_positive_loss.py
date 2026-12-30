@@ -16,12 +16,12 @@ os.environ["MPLCONFIGDIR"] = str(LOCAL / "matplotlib_cache")
 
 import torch
 from torch.nn import functional as F
-from scripts.yolov8_uav_severe_positive_loss import (
+from uavdamage.experiments.yolo.yolov8_uav_severe_positive_loss import (
     PositiveOnlyBCE, SeverePositiveSegmentationLoss,
     SeverePositiveSegmentationModel, SeverePositiveSegmentationTrainer,
 )
-from scripts.yolov8_uav_validity import MaskedV8SegmentationLoss, ValiditySegmentationTrainer
-from scripts.review_yolov8_uav_control_severe_errors import select_rows
+from uavdamage.validity.yolov8_uav_validity import MaskedV8SegmentationLoss, ValiditySegmentationTrainer
+from uavdamage.reporting.review_yolov8_uav_control_severe_errors import select_rows
 
 
 def fixture():
@@ -142,7 +142,7 @@ class PositiveLossTests(unittest.TestCase):
         self.assertTrue(torch.equal(criterion(pred, batch)[0], ordinary))
 
     def test_preparation_refuses_execution_and_method_drift(self):
-        from scripts.prepare_yolov8_uav_severe_positive_seed17 import CONFIG, validate_config
+        from uavdamage.experiments.yolo.prepare_yolov8_uav_severe_positive_seed17 import CONFIG, validate_config
         import json
         config = json.loads(CONFIG.read_text())
         validate_config(config)
@@ -167,7 +167,7 @@ class PositiveLossTests(unittest.TestCase):
         self.assertIsNone(cls.augmentation_profile)
         trainer = object.__new__(cls)
         trainer.data = {"nc": 4, "channels": 3, "names": ["no damage", "minor damage", "major damage", "destroyed"]}
-        with patch("scripts.yolov8_uav_severe_positive_loss.SeverePositiveSegmentationModel") as factory, \
+        with patch("uavdamage.experiments.yolo.yolov8_uav_severe_positive_loss.SeverePositiveSegmentationModel") as factory, \
              patch.object(cls, "set_model_names_for_load", side_effect=lambda m: m):
             self.assertIs(trainer.get_model("fixture", "weights", False), factory.return_value)
             factory.return_value.load.assert_called_once_with("weights")

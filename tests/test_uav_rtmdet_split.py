@@ -17,9 +17,9 @@ import numpy as np
 from PIL import Image
 import torch
 
-from scripts import run_uav_rtmdet_split as split
-from scripts import run_uav_rtmdet as engine
-from scripts import uav_rtmdet_experiment as exp
+from uavdamage.experiments.rtmdet import run_uav_rtmdet_split as split
+from uavdamage.experiments.rtmdet import run_uav_rtmdet as engine
+from uavdamage.experiments.rtmdet import uav_rtmdet_experiment as exp
 
 
 def artificial_fixture(root, mode):

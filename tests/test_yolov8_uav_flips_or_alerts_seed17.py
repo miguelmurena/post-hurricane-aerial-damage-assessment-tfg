@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import evaluate_yolov8_uav_flips_or_alerts_seed17 as m
+from uavdamage.reporting import evaluate_yolov8_uav_flips_or_alerts_seed17 as m
 
 
 def proposal(cls, conf, iou=.8, rank=1):

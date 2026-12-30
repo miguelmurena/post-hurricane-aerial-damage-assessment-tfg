@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
+from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
     CONDITIONS,
     NEW_SEEDS,
     build_run_config,

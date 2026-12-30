@@ -4,7 +4,7 @@ import copy
 import unittest
 from pathlib import Path
 
-from scripts.build_yolov8_uav_master_manifest import (
+from uavdamage.data.build_yolov8_uav_master_manifest import (
     Bounds,
     apply_identity_conflict_gates,
     assign_duplicate_groups,
@@ -16,7 +16,7 @@ from scripts.build_yolov8_uav_master_manifest import (
     summarize,
     validate_config,
 )
-from scripts.validate_yolov8_uav_final_event_seal import load_seal
+from uavdamage.validity.validate_yolov8_uav_final_event_seal import load_seal
 
 
 CONFIG_PATH = Path("configs/yolov8_uav_master_manifest.json")

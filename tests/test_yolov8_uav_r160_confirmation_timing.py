@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.run_yolov8_uav_r160_confirmation_timing import (
+from uavdamage.experiments.yolo.run_yolov8_uav_r160_confirmation_timing import (
     CONDITION,
     RUN_ID,
     SEED,

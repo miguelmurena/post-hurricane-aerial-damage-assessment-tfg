@@ -2,10 +2,10 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
+from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
     load_preparation_config,
 )
-from scripts.run_yolov8_uav_flips_seed71_scientific import (
+from uavdamage.experiments.yolo.confirmation.run_yolov8_uav_flips_seed71_scientific import (
     COMPLETE,
     CONDITION,
     CONTROL,

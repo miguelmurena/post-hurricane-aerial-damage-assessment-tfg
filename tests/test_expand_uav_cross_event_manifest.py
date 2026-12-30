@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from scripts.expand_uav_cross_event_manifest import (
+from uavdamage.data.expand_uav_cross_event_manifest import (
     assign_duplicate_groups,
     normalize_base_rows,
     stable_sample_id,

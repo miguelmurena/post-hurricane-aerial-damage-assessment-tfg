@@ -2,10 +2,11 @@
 
 ## Verify the research checkout
 
-Run from the repository root with Python 3.10 or newer.
+Use Python 3.12 or newer. Follow the [installation instructions](../README.md#install-and-test)
+and run the following commands from the repository root in that environment.
 
 ```bash
-python3 scripts/check_research_snapshot.py
+.venv/bin/python scripts/check_research_snapshot.py
 ```
 
 The five modules check protocol constraints, group-isolated splits, final-event
@@ -17,7 +18,7 @@ If NumPy and Pillow are already installed in the active environment, also run
 the synthetic alpha-validity tests.
 
 ```bash
-python3 -m unittest discover -s tests -p test_uav_alpha_validity.py -v
+.venv/bin/python -m unittest discover -s tests -p test_uav_alpha_validity.py -v
 ```
 
 These tests check preprocessing and evaluation safeguards without using project

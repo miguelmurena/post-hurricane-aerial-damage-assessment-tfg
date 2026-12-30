@@ -14,8 +14,8 @@ from PIL import Image
 import torch
 from torch import nn
 
-from scripts import uav_mobilenet_classifier as rt
-from scripts import run_uav_mobilenet_v3_small_seed17 as driver
+from uavdamage.experiments.classification import uav_mobilenet_classifier as rt
+from uavdamage.experiments.classification import run_uav_mobilenet_v3_small_seed17 as driver
 
 
 def example_records():
@@ -153,12 +153,16 @@ class SafetyTests(unittest.TestCase):
         self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
         self.assertGreater(context.cert_store_stats()["x509_ca"], 0)
 
-    def test_download_context_repairs_empty_default_certificate_store(self):
-        empty = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        self.assertEqual(empty.cert_store_stats()["x509_ca"], 0)
-        with patch.object(driver.ssl, "create_default_context", return_value=empty):
+    def test_download_context_loads_ca_bundle_into_default_store(self):
+        # Some Python builds preload a CA even in a fresh client context.
+        client = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        with (
+            patch.object(driver.ssl, "create_default_context", return_value=client),
+            patch.object(client, "load_verify_locations", wraps=client.load_verify_locations) as load,
+        ):
             context = driver.verified_download_context()
-        self.assertIs(context, empty)
+        load.assert_called_once_with(cafile=driver.certifi.where())
+        self.assertIs(context, client)
         self.assertGreater(context.cert_store_stats()["x509_ca"], 0)
         self.assertTrue(context.check_hostname)
         self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)

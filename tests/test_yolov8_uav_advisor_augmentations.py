@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.yolov8_uav_advisor_augmentations import (
+from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
     PROTOCOL_VERSION,
     REGISTERED_SEEDS,
     AdvisorAugmentationError,
@@ -18,27 +18,27 @@ from scripts.yolov8_uav_advisor_augmentations import (
     transform_points,
     validate_profile,
 )
-from scripts.run_yolov8_uav_phase9_baseline import augmentation_profile
-from scripts.run_yolov8_uav_advisor_flips_scientific import (
+from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import augmentation_profile
+from uavdamage.experiments.yolo.confirmation.run_yolov8_uav_advisor_flips_scientific import (
     build_run_config,
     load_candidate,
 )
-from scripts.run_yolov8_uav_advisor_rot3_timing import (
+from uavdamage.experiments.yolo.confirmation.run_yolov8_uav_advisor_rot3_timing import (
     build_timing_config as build_rot3_timing_config,
     load_candidate as load_rot3_timing_candidate,
 )
-from scripts.run_yolov8_uav_advisor_rot3_scientific import (
+from uavdamage.experiments.yolo.confirmation.run_yolov8_uav_advisor_rot3_scientific import (
     build_run_config as build_rot3_scientific_run_config,
     load_candidate as load_rot3_scientific_candidate,
 )
-from scripts.run_yolov8_uav_advisor_rot3_later_seeds import (
+from uavdamage.experiments.yolo.confirmation.run_yolov8_uav_advisor_rot3_later_seeds import (
     load_candidate as load_rot3_later_seed_candidate,
     runtime_candidate as build_rot3_later_seed_runtime_candidate,
 )
-from scripts.run_yolov8_uav_advisor_gaussian_timing import (
+from uavdamage.experiments.yolo.confirmation.run_yolov8_uav_advisor_gaussian_timing import (
     build_timing_config as build_gaussian_timing_config,
 )
-from scripts.run_yolov8_uav_advisor_gaussian_scientific import (
+from uavdamage.experiments.yolo.confirmation.run_yolov8_uav_advisor_gaussian_scientific import (
     build_run_config as build_gaussian_scientific_config,
     load_candidate as load_gaussian_scientific_candidate,
 )

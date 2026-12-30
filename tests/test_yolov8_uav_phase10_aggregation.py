@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from scripts.aggregate_yolov8_uav_phase10_multiseed import (
+from uavdamage.reporting.aggregate_yolov8_uav_phase10_multiseed import (
     BASELINE,
     CANDIDATES,
     SEEDS,

@@ -12,8 +12,8 @@ import numpy as np
 import torch
 from torch import nn
 
-from scripts import uav_pretrained_segmentation as seg
-from scripts import run_uav_pretrained_segmentation as launcher
+from uavdamage.experiments.classification import uav_pretrained_segmentation as seg
+from uavdamage.experiments.classification import run_uav_pretrained_segmentation as launcher
 
 
 def row(sid, k):

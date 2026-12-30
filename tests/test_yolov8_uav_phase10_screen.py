@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.run_yolov8_uav_phase10_screen import (
+from uavdamage.experiments.yolo.run_yolov8_uav_phase10_screen import (
     APPROVED_VARIANTS,
     build_run_config,
     load_screen_config,

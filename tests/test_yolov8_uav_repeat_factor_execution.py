@@ -6,11 +6,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import run_yolov8_uav_repeat_factor_seed17 as runner
-from scripts import report_yolov8_uav_repeat_factor_seed17 as report
-from scripts.yolov8_uav_repeat_factor_sampling import CLASSES, build_schedule
-from scripts.yolov8_uav_repeat_factor_trainer import RuntimeTrace, trainer_class, assert_control_arguments
-from scripts.yolov8_uav_validity import ValiditySegmentationTrainer
+from uavdamage.experiments.yolo import run_yolov8_uav_repeat_factor_seed17 as runner
+from uavdamage.reporting import report_yolov8_uav_repeat_factor_seed17 as report
+from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import CLASSES, build_schedule
+from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer import RuntimeTrace, trainer_class, assert_control_arguments
+from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
 
 
 def schedule_fixture():
@@ -70,7 +70,7 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(trainer.get_dataloader("heldout", 32, -1, "val"), "VAL")
             val.assert_called_once_with("heldout", 32, -1, "val")
         with patch.object(cls, "build_dataset", return_value="DATA") as dataset, patch(
-                "scripts.yolov8_uav_repeat_factor_trainer.build_index_loader", return_value="RFS") as loader:
+                "uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer.build_index_loader", return_value="RFS") as loader:
             self.assertEqual(trainer.get_dataloader("training", 16, -1, "train"), "RFS")
             dataset.assert_called_once_with("training", mode="train", batch=16)
             loader.assert_called_once_with(schedule, "DATA")

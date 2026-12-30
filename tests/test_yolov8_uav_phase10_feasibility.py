@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.run_yolov8_uav_phase10_feasibility import (
+from uavdamage.experiments.yolo.run_yolov8_uav_phase10_feasibility import (
     ZERO_AUGMENTATION,
     load_config,
     time_band,

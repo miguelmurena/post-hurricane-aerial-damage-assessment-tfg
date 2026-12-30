@@ -6,16 +6,16 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.yolov8_uav_phase11_p09_attenuated import (
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p09_attenuated import (
     FAMILY,
     PROTOCOL_VERSION,
     P09AttenuatedError,
     VARIANT_ID,
     validate_profile,
 )
-from scripts.yolov8_uav_phase11_frozen_transforms import attenuated_exterior
-from scripts import run_yolov8_uav_phase11_p09_attenuated_timing as timing
-from scripts import run_yolov8_uav_phase11_p09_attenuated_scientific as scientific
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import attenuated_exterior
+from uavdamage.experiments.yolo.phase11 import run_yolov8_uav_phase11_p09_attenuated_timing as timing
+from uavdamage.experiments.yolo.phase11 import run_yolov8_uav_phase11_p09_attenuated_scientific as scientific
 
 
 ROOT = Path(__file__).resolve().parents[1]

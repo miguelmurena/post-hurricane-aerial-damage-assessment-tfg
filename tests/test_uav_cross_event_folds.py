@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.build_uav_cross_event_folds import (
+from uavdamage.data.build_uav_cross_event_folds import (
     audit_manifest,
     fold_rows,
     validate_columns,

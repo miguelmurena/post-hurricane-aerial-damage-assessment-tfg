@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from scripts import run_uav_yolo11_single as single
+from uavdamage.experiments.yolo import run_uav_yolo11_single as single
 
 
 class SingleFoldTests(unittest.TestCase):

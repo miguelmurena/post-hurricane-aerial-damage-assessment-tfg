@@ -1,9 +1,11 @@
 """Target-independent ranking, comparable budgets, cache limitations and crop counts."""
 import copy
 import math
+import subprocess
 import sys
 import unittest
-from scripts import evaluate_yolov8_uav_matched_workload as study
+from pathlib import Path
+from uavdamage.reporting import evaluate_yolov8_uav_matched_workload as study
 
 
 class WorkloadTests(unittest.TestCase):
@@ -85,8 +87,17 @@ class WorkloadTests(unittest.TestCase):
         self.assertEqual(a,b)
 
     def test_no_model_library_imported_for_analysis(self):
-        self.assertNotIn('ultralytics',sys.modules)
-        self.assertNotIn('torch',sys.modules)
+        subprocess.run(
+            [sys.executable, "-c", """
+import sys
+from uavdamage.reporting import evaluate_yolov8_uav_matched_workload
+
+assert "ultralytics" not in sys.modules
+assert "torch" not in sys.modules
+"""],
+            cwd=Path(__file__).resolve().parents[1],
+            check=True,
+        )
 
 
 if __name__=='__main__':unittest.main()

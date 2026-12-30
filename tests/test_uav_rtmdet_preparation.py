@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-from scripts import prepare_uav_rtmdet_five_orthomosaics as prep
+from uavdamage.experiments.rtmdet import prepare_uav_rtmdet_five_orthomosaics as prep
 
 
 class RTMDetPreparationTests(unittest.TestCase):

@@ -4,7 +4,7 @@ import copy
 import unittest
 from pathlib import Path
 
-from scripts.build_yolov8_uav_split import (
+from uavdamage.data.build_yolov8_uav_split import (
     SplitBuildError,
     assign_split,
     build_split_groups,

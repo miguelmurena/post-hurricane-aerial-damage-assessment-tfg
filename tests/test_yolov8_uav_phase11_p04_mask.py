@@ -4,17 +4,17 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.audit_yolov8_uav_phase11_p04_mask import validate_shared_evidence
-from scripts.run_yolov8_uav_phase9_baseline import augmentation_profile
-from scripts.run_yolov8_uav_phase11_p04_scientific import (
+from uavdamage.experiments.yolo.phase11.audit_yolov8_uav_phase11_p04_mask import validate_shared_evidence
+from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import augmentation_profile
+from uavdamage.experiments.yolo.phase11.run_yolov8_uav_phase11_p04_scientific import (
     build_run_config as build_scientific_run_config,
     load_candidate as load_scientific_candidate,
 )
-from scripts.run_yolov8_uav_phase11_p04_timing import (
+from uavdamage.experiments.yolo.phase11.run_yolov8_uav_phase11_p04_timing import (
     build_timing_config,
     load_candidate,
 )
-from scripts.yolov8_uav_phase11_p04_mask import (
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p04_mask import (
     CANONICAL_ALIAS,
     FAMILY,
     PROTOCOL_VERSION,
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/yolov8_uav_phase11_p04_mask.json"
 STATE = ROOT / "outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json"
 SHARED = ROOT / "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/pretraining_inventory.json"
-VALIDITY_ADAPTER = ROOT / "scripts/yolov8_uav_validity.py"
+VALIDITY_ADAPTER = ROOT / "uavdamage/validity/yolov8_uav_validity.py"
 
 
 class P04MaskTests(unittest.TestCase):

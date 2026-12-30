@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import uav_hybrid_dino_single as single
-from scripts import uav_hybrid_finetune as ft
+from uavdamage.experiments.hybrid import uav_hybrid_dino_single as single
+from uavdamage.experiments.hybrid import uav_hybrid_finetune as ft
 
 
 class SingleDinoTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 import unittest
 
-from scripts import run_uav_a03_translation_augmentation_experiment as a03
-from scripts import run_uav_p04_classifier_experiment as base
+from uavdamage.experiments.preprocessing import run_uav_a03_translation_augmentation_experiment as a03
+from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
 
 
 class UAVA03TranslationTests(unittest.TestCase):

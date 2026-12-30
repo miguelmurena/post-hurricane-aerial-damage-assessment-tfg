@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.yolov8_uav_phase11_frozen_transforms import (
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
     APPROVED_VARIANTS,
     PROTOCOL_VERSION,
     FrozenA03CachedRenderer,

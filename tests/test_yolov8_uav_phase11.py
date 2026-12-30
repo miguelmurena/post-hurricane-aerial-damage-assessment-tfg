@@ -4,8 +4,8 @@ import unittest
 import numpy as np
 from ultralytics.utils.instance import Instances
 
-from scripts import run_yolov8_uav_phase9_baseline as shared
-from scripts.run_yolov8_uav_phase11 import (
+from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as shared
+from uavdamage.experiments.yolo.phase11.run_yolov8_uav_phase11 import (
     VARIANTS,
     build_run_config,
     exact_geometry_audit,
@@ -14,7 +14,7 @@ from scripts.run_yolov8_uav_phase11 import (
     translation_geometry_audit,
     validate_variant,
 )
-from scripts.yolov8_uav_validity import (
+from uavdamage.validity.yolov8_uav_validity import (
     RandomRightAngleRotation,
     RestoreInvalidPixels,
     ValidOnlyBrightness,

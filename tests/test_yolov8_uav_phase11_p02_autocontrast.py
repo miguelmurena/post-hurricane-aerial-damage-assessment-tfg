@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
-from scripts.yolov8_uav_phase11_p02_autocontrast import (
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_p02_autocontrast import (
     FrozenP02AutocontrastTransform,
     PROTOCOL_VERSION,
     VARIANT_ID,

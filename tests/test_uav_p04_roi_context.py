@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from rasterio.io import MemoryFile
 
-from scripts.analyze_uav_p04_roi_context import (
+from uavdamage.reporting.analyze_uav_p04_roi_context import (
     Bounds,
     Sample,
     analyze_sample,

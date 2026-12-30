@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.build_and_audit_yolov8_uav_orthomosaic_looo import (
+from uavdamage.data.build_and_audit_yolov8_uav_orthomosaic_looo import (
     build_and_audit,
 )
 

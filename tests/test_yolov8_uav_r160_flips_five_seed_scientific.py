@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.run_yolov8_uav_r160_flips_five_seed_scientific import (
+from uavdamage.experiments.yolo.run_yolov8_uav_r160_flips_five_seed_scientific import (
     SEQUENCE,
     expected_run_id,
     leave_one_out_means,
@@ -10,7 +10,7 @@ from scripts.run_yolov8_uav_r160_flips_five_seed_scientific import (
     paired_comparison,
     runtime_run,
 )
-from scripts.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
+from uavdamage.experiments.yolo.prepare_yolov8_uav_r160_flips_five_seed_confirmation import (
     load_preparation_config,
 )
 

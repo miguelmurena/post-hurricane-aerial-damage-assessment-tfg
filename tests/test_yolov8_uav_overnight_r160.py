@@ -2,7 +2,7 @@ import unittest
 import json
 from pathlib import Path
 
-from scripts.run_yolov8_uav_overnight_r160 import (
+from uavdamage.experiments.yolo.run_yolov8_uav_overnight_r160 import (
     candidate_config,
     compare_to_r160,
     load_config,
@@ -11,13 +11,13 @@ from scripts.run_yolov8_uav_overnight_r160 import (
     validate_candidate_config,
     validate_dataset,
 )
-from scripts.yolov8_uav_balanced_sampling import (
+from uavdamage.experiments.yolo.yolov8_uav_balanced_sampling import (
     expected_exposure,
     realized_schedule,
     sampling_records,
     validate_profile as validate_sampling_profile,
 )
-from scripts.yolov8_uav_phase11_frozen_transforms import (
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
     a05_parameters,
     validate_profile as validate_transform_profile,
 )

@@ -5,7 +5,7 @@ from copy import deepcopy
 from itertools import chain
 from pathlib import Path
 
-from scripts.yolov8_uav_repeat_factor_sampling import (
+from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import (
     CLASSES, EpochBudgetSampler, build_schedule, planned_budget,
     repeat_factors, sequence_hash, summarize_schedule, validate_preparation_config,
 )

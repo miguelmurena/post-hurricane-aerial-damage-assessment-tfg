@@ -1,9 +1,9 @@
 import json
 from pathlib import Path
 
-from scripts import run_yolov8_uav_phase11_p06_r256_later_seeds as later
-from scripts import run_yolov8_uav_phase11_p06_r256_scientific as scientific
-from scripts import run_yolov8_uav_phase11_p06_r256_timing as timing
+from uavdamage.experiments.yolo.phase11 import run_yolov8_uav_phase11_p06_r256_later_seeds as later
+from uavdamage.experiments.yolo.phase11 import run_yolov8_uav_phase11_p06_r256_scientific as scientific
+from uavdamage.experiments.yolo.phase11 import run_yolov8_uav_phase11_p06_r256_timing as timing
 
 
 ROOT = Path(__file__).resolve().parents[1]

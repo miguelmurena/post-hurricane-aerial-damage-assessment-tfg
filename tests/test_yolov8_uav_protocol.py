@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.validate_yolov8_uav_protocol import validate_protocol
+from uavdamage.validity.validate_yolov8_uav_protocol import validate_protocol
 
 
 PROTOCOL_PATH = Path("configs/yolov8_uav_protocol.json")

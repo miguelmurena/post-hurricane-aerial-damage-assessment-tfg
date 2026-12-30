@@ -1,7 +1,7 @@
 """Permission/scope guards; these tests do not import the isolated ML packages."""
 import unittest
 
-from scripts import check_uav_rtmdet_environment as checker
+from uavdamage.experiments.rtmdet import check_uav_rtmdet_environment as checker
 
 
 def state_fixture():

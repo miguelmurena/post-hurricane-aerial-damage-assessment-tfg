@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from rasterio.io import MemoryFile
 
-from scripts.run_uav_p04_classifier_experiment import (
+from uavdamage.experiments.preprocessing.run_uav_p04_classifier_experiment import (
     Bounds,
     Sample,
     SmallDamageCNN,

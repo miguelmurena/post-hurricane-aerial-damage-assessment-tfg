@@ -8,18 +8,18 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from scripts.prepare_yolov8_uav_stratified_bootstrap import (
+from uavdamage.experiments.yolo.prepare_yolov8_uav_stratified_bootstrap import (
     CONFIG, audit_index_loader, configure_offline, validate_config,
 )
 configure_offline()
 
-from scripts.yolov8_uav_stratified_bootstrap import (
+from uavdamage.experiments.yolo.yolov8_uav_stratified_bootstrap import (
     CLASSES, build_schedule, preparation_gate, summarize,
 )
-from scripts.yolov8_uav_repeat_factor_sampling import EpochBudgetSampler
-from scripts.yolov8_uav_repeat_factor_trainer import RuntimeTrace
-from scripts.yolov8_uav_bootstrap_trainer import trainer_class
-from scripts.yolov8_uav_validity import ValiditySegmentationTrainer
+from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import EpochBudgetSampler
+from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer import RuntimeTrace
+from uavdamage.experiments.yolo.yolov8_uav_bootstrap_trainer import trainer_class
+from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
 
 
 def rows():
@@ -159,7 +159,7 @@ class BootstrapTrainerTests(unittest.TestCase):
 
     def test_training_loader_dispatch_rejects_rebuild(self):
         with patch.object(self.cls, "build_dataset", return_value="DATA"), patch(
-                "scripts.yolov8_uav_bootstrap_trainer.build_index_loader", return_value="LOADER") as loader:
+                "uavdamage.experiments.yolo.yolov8_uav_bootstrap_trainer.build_index_loader", return_value="LOADER") as loader:
             self.assertEqual(self.trainer.get_dataloader("train", 16, -1, "train"), "LOADER")
             loader.assert_called_once_with(self.schedule, "DATA")
             with self.assertRaisesRegex(ValueError, "rebuild/retry"):

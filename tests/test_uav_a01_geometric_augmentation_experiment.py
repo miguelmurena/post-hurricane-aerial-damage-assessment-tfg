@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from scripts import run_uav_a01_geometric_augmentation_experiment as a01
-from scripts import run_uav_p04_classifier_experiment as base
+from uavdamage.experiments.preprocessing import run_uav_a01_geometric_augmentation_experiment as a01
+from uavdamage.experiments.preprocessing import run_uav_p04_classifier_experiment as base
 
 
 class UAVA01TransformTests(unittest.TestCase):

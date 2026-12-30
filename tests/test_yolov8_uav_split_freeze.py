@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_and_freeze_yolov8_uav_split import (
+from uavdamage.validity.audit_and_freeze_yolov8_uav_split import (
     DEFAULT_CONFIG,
     SplitFreezeError,
     audit_strata,

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uavdamage"
+version = "0.1.0"
+description = "Tools for building-level post-hurricane damage assessment from UAV imagery"
+requires-python = ">=3.12"
+dependencies = [
+    "certifi==2026.7.22",
+    "huggingface-hub==2.8.0",
+    "matplotlib==3.11.1",
+    "numpy==2.5.2",
+    "opencv-python==5.0.0.93",
+    "Pillow==12.3.0",
+    "psutil==7.2.2",
+    "PyYAML==6.0.3",
+    "rasterio==1.5.2",
+    "requests==2.34.2",
+    "torch==2.13.0",
+    "torchvision==0.28.0",
+    "ultralytics==8.4.104",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0", "scikit-learn==1.10.0"]
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["uavdamage", "uavdamage.*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

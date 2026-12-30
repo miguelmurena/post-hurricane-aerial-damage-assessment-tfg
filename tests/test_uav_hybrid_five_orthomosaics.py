@@ -10,8 +10,8 @@ from PIL import Image
 import torch
 from torch import nn
 
-from scripts import uav_hybrid_five_orthomosaics as exp
-from scripts import run_uav_hybrid_five_orthomosaics as run
+from uavdamage.experiments.hybrid import uav_hybrid_five_orthomosaics as exp
+from uavdamage.experiments.hybrid import run_uav_hybrid_five_orthomosaics as run
 
 
 class FiveSourceTests(unittest.TestCase):

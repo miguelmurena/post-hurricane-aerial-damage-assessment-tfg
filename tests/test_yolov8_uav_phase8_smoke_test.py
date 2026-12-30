@@ -7,10 +7,10 @@ import torch
 from PIL import Image
 from ultralytics.utils.loss import v8SegmentationLoss
 
-from scripts.run_yolov8_uav_phase8_cpu_audit import compare_states, metric_comparison
-from scripts.run_yolov8_uav_phase8_smoke_test import load_config, select_subset
-from scripts.uav_alpha_validity import should_reject_crop
-from scripts.yolov8_uav_validity import (
+from uavdamage.experiments.yolo.run_yolov8_uav_phase8_cpu_audit import compare_states, metric_comparison
+from uavdamage.experiments.yolo.run_yolov8_uav_phase8_smoke_test import load_config, select_subset
+from uavdamage.validity.uav_alpha_validity import should_reject_crop
+from uavdamage.validity.yolov8_uav_validity import (
     load_validity_mask,
     masked_single_mask_loss,
     validity_path_for_image,

@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from scripts.uav_hybrid_severe_union import fuse_proposals, fuse_records
+from uavdamage.experiments.hybrid.uav_hybrid_severe_union import fuse_proposals, fuse_records
 
 
 class SevereUnionTests(unittest.TestCase):

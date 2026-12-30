@@ -1,7 +1,7 @@
 """Scientific edge cases for cached-proposal diagnosis, without inference."""
 import unittest
 
-from scripts.analyze_yolov8_uav_orthomosaic_flips_errors import diagnose, miss_transition
+from uavdamage.reporting.analyze_yolov8_uav_orthomosaic_flips_errors import diagnose, miss_transition
 
 
 def record(*proposals):
