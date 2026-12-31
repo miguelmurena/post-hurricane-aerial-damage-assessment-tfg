@@ -9,9 +9,14 @@ permissions:
 
 jobs:
   checks:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
+      PYTHONUTF8: "1"
       HF_HUB_OFFLINE: "1"
       YOLO_OFFLINE: "true"
       YOLO_AUTOINSTALL: "false"
