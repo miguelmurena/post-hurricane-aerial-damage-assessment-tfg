@@ -56,7 +56,15 @@ class RTMDetPreparationTests(unittest.TestCase):
             prep.audit_folds(self.config, rows)
 
     def test_execution_permission_does_not_turn_preparation_into_a_launcher(self):
-        for key in ("installation", "download", "synthetic_model_check", "timing", "training", "new_inference", "final_event"):
+        for key in (
+            "installation",
+            "download",
+            "synthetic_model_check",
+            "timing",
+            "training",
+            "new_inference",
+            "final_event",
+        ):
             config = copy.deepcopy(self.config)
             config["authorization"][key] = True
             with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, "metadata preparation only"):

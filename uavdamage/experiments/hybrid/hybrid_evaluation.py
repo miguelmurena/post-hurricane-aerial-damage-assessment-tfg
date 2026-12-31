@@ -143,6 +143,7 @@ class CachedEvaluation:
 
     def visuals(self, c, folds, targets, systems, baseline):
         """Render examples from saved detections without rerunning the models."""
+        config = c
         from PIL import Image, ImageDraw
         lookup = {name: {r['sample_id']: r for r in rows} for name, rows in systems.items()}
         count = 0
@@ -151,10 +152,14 @@ class CachedEvaluation:
             ids = baseline.read_json(baseline.OUT / 'folds' / fid / 'registration.json')['representatives']
             rows = {r['sample_id']: r for r in fold['val']}
             sheet = Image.new('RGB', (800, 210 * len(ids) + 30), 'white'); draw = ImageDraw.Draw(sheet)
-            draw.text((5, 5), 'Classes: 0 no damage; 1 minor; 2 major; 3 destroyed. Identical masks, changed labels.', fill='black')
+            draw.text(
+                (5, 5),
+                'Classes: 0 no damage; 1 minor; 2 major; 3 destroyed. Identical masks, changed labels.',
+                fill='black',
+            )
             for k, sid in enumerate(ids):
                 row = rows[sid]
-                raw = baseline.ft.hybrid.read_instances(baseline.ft.cache_root(c, fold) / 'segmentation', sid)
+                raw = baseline.ft.hybrid.read_instances(baseline.ft.cache_root(config, fold) / 'segmentation', sid)
                 _, target, _ = baseline.ft.hybrid.common.load_supervision(row, fold['manifest'], targets[sid])
                 panels = []
                 for name in systems:
@@ -180,27 +185,105 @@ class CachedEvaluation:
         return count
 
 
+    def _check_geometry(self, candidate, summaries):
+        """Reject any change to the original detector geometry or coverage."""
+        geometry = [
+            'building_coverage',
+            'missed_building_rate',
+            'matched_targets',
+            'missed_targets',
+            'unmatched_predictions',
+            'ignore_aware_mean_iou',
+            'ignore_aware_foreground_mean_iou',
+            'ignore_aware_dice',
+        ]
+        require(
+            all(candidate[k] == summaries['yolov8n']['pooled'][k] for k in geometry),
+            'Unexpected geometry change',
+        )
+
+    def _metric_deltas(self, candidate, summaries):
+        """Compute paired changes in the pooled metrics against both component models."""
+        deltas = {}
+        for name in ['yolov8n', 'mobilenet']:
+            a = summaries[name]['pooled']
+            deltas[name] = {
+                key: candidate[key] - a[key]
+                for key in [
+                    'macro_f1',
+                    'weighted_f1',
+                    'balanced_accuracy',
+                    'combined_major_destroyed_recall',
+                    'severe_false_negatives',
+                    'severe_false_positive_alerts_total',
+                ]
+            }
+        return deltas
+
+    def _write_summary(self, summaries, objectives):
+        """Write the Spanish comparison table and interpretation limits to the local report."""
+        lines = [
+            self.title,
+            '',
+            'Cinco ortomosaicos, 3.242 edificios, mismas predicciones 4+1/semilla17/época30.',
+            self.description,
+            '',
+            '| Sistema | Macro F1 global | Recall grave | Graves no reconocidos | Falsas alertas graves |',
+            '|---|---:|---:|---:|---:|',
+        ]
+        for name, summary in summaries.items():
+            p = summary['pooled']
+            lines.append(
+                f'| {name} | {p["macro_f1"]:.4f} | {p["combined_major_destroyed_recall"]:.4f} | '
+                f'{p["severe_false_negatives"]} | {p["severe_false_positive_alerts_total"]} |'
+            )
+        lines += [
+            '',
+            *objectives,
+            ('Mismo recall con correspondencia de máscara; no se sustituye por una alerta binaria por recorte.'),
+            'Omisiones y detecciones extra incluidas. Máscaras, cobertura y umbrales idénticos.',
+            'Decisión PENDING: prueba exploratoria sobre fuentes de desarrollo conocidas y una semilla.',
+            self.limitation,
+            'No se entrena ni ejecuta ningún modelo. Métricas completas por '
+            'clase/fuente/evento/modalidad en comparison.json.',
+        ]
+        (self.output / 'resultado_es.md').write_text('\n'.join(lines) + '\n')
+
     def evaluate(self):
         """Verify the cached baselines, apply the fusion rule and save the comparison."""
         require(subprocess.check_output(['git', 'branch', '--show-current'], cwd=ROOT, text=True).strip()
                 == 'miguel/uav-preprocessing', 'Unexpected branch; do not switch')
         spec = read(self.config)
         self.validate_rule(spec)
-        require(spec['authorization']['assistant_cached_evaluation'] is True and
-                all(spec['authorization'][k] is False for k in ['training', 'inference', 'final_event', 'external_services']), 'Scope changed')
+        require(
+            spec['authorization']['assistant_cached_evaluation'] is True
+            and all(
+                spec['authorization'][k] is False
+                for k in ['training', 'inference', 'final_event', 'external_services']
+            ),
+            'Scope changed',
+        )
         require(ROOT / spec['local_output_root'] == self.output, 'Independent local output required')
         verify_pins(spec['input_pins'])
         if (self.output / 'complete.json').exists():
             return self.verify_outputs()
         require(not (self.output / 'launch.json').exists(), 'Partial execution preserved; no automatic retry')
         state = read(self.state); gate = state[self.namespace]
-        require(state['current_candidate']['candidate_id'] == self.experiment and gate['status'] == 'PREPARED_NOT_STARTED'
-                and gate['cached_evaluation_available'] and gate['config_sha256'] == sha256(self.config), 'Cached authorization unavailable')
+        require(
+            state['current_candidate']['candidate_id'] == self.experiment
+            and gate['status'] == 'PREPARED_NOT_STARTED'
+            and gate['cached_evaluation_available']
+            and gate['config_sha256'] == sha256(self.config),
+            'Cached authorization unavailable',
+        )
         self.output.mkdir(parents=True, exist_ok=True)
         with (self.output / 'execution.lock').open('a+') as lock:
             _platform.lock_exclusive(lock)
             require(not (self.output / 'launch.json').exists(), 'Concurrent/partial execution')
-            write(self.output / 'registration.json', {'sources': {name: sha256(ROOT / name) for name in self.sources}, 'input_pins': spec['input_pins']})
+            write(
+                self.output / 'registration.json',
+                {'sources': {name: sha256(ROOT / name) for name in self.sources}, 'input_pins': spec['input_pins']},
+            )
             started = time.perf_counter()
             write(self.output / 'launch.json', {'launched_on': datetime.now(ZoneInfo('Europe/Madrid')).isoformat(),
                                       'authorization_evidence': self.evidence, 'config_sha256': sha256(self.config),
@@ -213,28 +296,38 @@ class CachedEvaluation:
             from uavdamage.experiments.hybrid.run_uav_hybrid_single import offline_execution
             with offline_execution(), baseline.no_model_execution():
                 logger.info('Verifying saved five-source inputs; models cannot run.', extra={"flush": True})
-                experiment_config = baseline.load_config(); folds, targets, registration = baseline.registration_check(experiment_config)
+                experiment_config = baseline.load_config()
+                folds, targets, registration = baseline.registration_check(experiment_config)
                 yolo, mobile = [], []
                 for fold in folds:
                     fid = fold['info']['fold_id']
                     yolo.extend(read(baseline.OUT / 'folds' / fid / 'reference_predictions.json'))
-                    current, _ = baseline.verify_result(experiment_config, 'mobilenet', fold, targets); mobile.extend(current)
+                    current, _ = baseline.verify_result(experiment_config, 'mobilenet', fold, targets)
+                    mobile.extend(current)
                 require(len(yolo) == len(mobile) == 3242, 'Incomplete whole-set population')
                 previous = read(ROOT / spec['baseline_comparison'])
                 systems = {'yolov8n': yolo, 'mobilenet': mobile}
-                summaries = {name: baseline.ft.hybrid.common.grouped_metrics(rows, experiment_config) for name, rows in systems.items()}
+                summaries = {
+                    name: baseline.ft.hybrid.common.grouped_metrics(rows, experiment_config)
+                    for name, rows in systems.items()
+                }
                 for name in systems:
                     for key in ['pooled', 'source_file', 'event', 'imagery_modality', 'equal_source_macro_f1']:
-                        require(summaries[name][key] == previous['models'][name][key], 'Baseline changed: ' + name + '/' + key)
+                        require(
+                            summaries[name][key] == previous['models'][name][key],
+                            'Baseline changed: ' + name + '/' + key,
+                        )
                 logger.info('Baselines reproduced; applying one prediction-only rule.', extra={"flush": True})
                 systems[self.name] = self.fuse_records(yolo, mobile)
                 summaries[self.name] = baseline.ft.hybrid.common.grouped_metrics(systems[self.name], experiment_config)
                 candidate = summaries[self.name]['pooled']
-                geometry = ['building_coverage', 'missed_building_rate', 'matched_targets', 'missed_targets',
-                            'unmatched_predictions', 'ignore_aware_mean_iou', 'ignore_aware_foreground_mean_iou', 'ignore_aware_dice']
-                require(all(candidate[k] == summaries['yolov8n']['pooled'][k] for k in geometry), 'Unexpected geometry change')
+                self._check_geometry(candidate, summaries)
                 overrides = sum(p['overridden_by_yolo'] for r in systems[self.name] for p in r['predictions'])
-                eligible_overrides = sum(p['overridden_by_yolo'] and p['confidence'] >= .5 for r in systems[self.name] for p in r['predictions'])
+                eligible_overrides = sum(
+                    p['overridden_by_yolo'] and p['confidence'] >= 0.5
+                    for r in systems[self.name]
+                    for p in r['predictions']
+                )
                 extra = {}
                 objectives = []
                 if self.objectives:
@@ -242,45 +335,53 @@ class CachedEvaluation:
                     passed = extra['success']['both_objectives_met']
                     objectives.append(f'Objetivo de superar ambos modelos en macro F1 y recall grave: {passed}.')
                 panels = self.visuals(experiment_config, folds, targets, systems, baseline)
-                guards = baseline.ft.hybrid.common.safeguards(summaries['yolov8n'], summaries[self.name], experiment_config)
-                deltas = {}
-                for name in ['yolov8n', 'mobilenet']:
-                    a = summaries[name]['pooled']
-                    deltas[name] = {key: candidate[key] - a[key] for key in ['macro_f1', 'weighted_f1', 'balanced_accuracy',
-                        'combined_major_destroyed_recall', 'severe_false_negatives', 'severe_false_positive_alerts_total']}
+                guards = baseline.ft.hybrid.common.safeguards(
+                    summaries['yolov8n'], summaries[self.name], experiment_config
+                )
+                deltas = self._metric_deltas(candidate, summaries)
                 audit = baseline.audit_coverage(experiment_config, folds)
-                audit.update(source_pins_verified=len(registration['sources']), input_pins_verified=len(registration['input_reference_pins']),
-                             saved_proposals=sum(len(r['predictions']) for r in yolo), overridden_proposals=overrides,
-                             eligible_overridden_proposals=eligible_overrides, identical_proposal_geometry=True,
-                             ground_truth_in_fusion=False, representative_buildings=panels, model_forwards=0,
-                             scientific_trainings=0, final_event_asset_reads=0)
+                audit.update(
+                    source_pins_verified=len(registration['sources']),
+                    input_pins_verified=len(registration['input_reference_pins']),
+                    saved_proposals=sum(len(r['predictions']) for r in yolo),
+                    overridden_proposals=overrides,
+                    eligible_overridden_proposals=eligible_overrides,
+                    identical_proposal_geometry=True,
+                    ground_truth_in_fusion=False,
+                    representative_buildings=panels,
+                    model_forwards=0,
+                    scientific_trainings=0,
+                    final_event_asset_reads=0,
+                )
                 write(self.output / 'predictions.json', systems[self.name])
-                write(self.output / 'comparison.json', {'experiment_id': self.experiment, 'models': summaries, 'audit': audit,
-                    'guardrails_vs_yolo': guards, 'deltas': deltas, **extra, 'scientific_decision': 'PENDING',
-                    'classification_probability_calibration': {'status': 'NOT_APPLICABLE', 'reason': 'Fixed class override has no four-class probability distribution.'},
-                    'claim_boundary': spec['claim_boundary']})
-                lines = [self.title, '', 'Cinco ortomosaicos, 3.242 edificios, mismas predicciones 4+1/semilla17/época30.',
-                         self.description, '',
-                         '| Sistema | Macro F1 global | Recall grave | Graves no reconocidos | Falsas alertas graves |',
-                         '|---|---:|---:|---:|---:|']
-                for name, summary in summaries.items():
-                    p = summary['pooled'];lines.append(f'| {name} | {p["macro_f1"]:.4f} | {p["combined_major_destroyed_recall"]:.4f} | {p["severe_false_negatives"]} | {p["severe_false_positive_alerts_total"]} |')
-                lines += ['', *objectives, (
-                    'Mismo recall con correspondencia de máscara; no se sustituye por una alerta binaria '
-                    'por recorte.'
-                ),
-                          'Omisiones y detecciones extra incluidas. Máscaras, cobertura y umbrales idénticos.',
-                          'Decisión PENDING: prueba exploratoria sobre fuentes de desarrollo conocidas y una semilla.',
-                          self.limitation,
-                          'No se entrena ni ejecuta ningún modelo. Métricas completas por '
-                          'clase/fuente/evento/modalidad en comparison.json.']
-                (self.output / 'resultado_es.md').write_text('\n'.join(lines) + '\n')
+                write(
+                    self.output / 'comparison.json',
+                    {
+                        'experiment_id': self.experiment,
+                        'models': summaries,
+                        'audit': audit,
+                        'guardrails_vs_yolo': guards,
+                        'deltas': deltas,
+                        **extra,
+                        'scientific_decision': 'PENDING',
+                        'classification_probability_calibration': {
+                            'status': 'NOT_APPLICABLE',
+                            'reason': 'Fixed class override has no four-class probability distribution.',
+                        },
+                        'claim_boundary': spec['claim_boundary'],
+                    },
+                )
+                self._write_summary(summaries, objectives)
             verify_pins(spec['input_pins'])
             artifacts = {p.relative_to(self.output).as_posix(): sha256(p) for p in sorted(self.output.rglob('*'))
                          if p.is_file() and p.name not in ['execution.lock', 'complete.json']}
             write(self.output / 'complete.json', {'config_sha256': sha256(self.config), 'artifacts': artifacts,
                                         'seconds': time.perf_counter() - started, 'scientific_decision': 'PENDING'})
-            gate.update(status='COMPLETED_REVIEW_PENDING', cached_evaluation_available=False, report=str(self.output / 'resultado_es.md'))
+            gate.update(
+                status='COMPLETED_REVIEW_PENDING',
+                cached_evaluation_available=False,
+                report=str(self.output / 'resultado_es.md'),
+            )
             state['status'] = f'HYBRID_{self.name.upper()}_COMPLETED_REVIEW_PENDING'
             state['current_candidate']['status'] = state['current_review_gate']['status'] = 'COMPLETED_REVIEW_PENDING'
             write(self.state, state)

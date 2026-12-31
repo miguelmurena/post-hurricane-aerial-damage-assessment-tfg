@@ -6,7 +6,10 @@ from unittest.mock import patch
 from uavdamage.experiments.yolo.orthomosaic import run_yolov8_uav_orthomosaic_flips_brightness_seed17 as driver
 from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_flips_brightness_runtime as rt
 from uavdamage.reporting import report_yolov8_uav_orthomosaic_flips_brightness_seed17 as report
-from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import ordinary_schedule, trainer_class
+from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import (
+    ordinary_schedule,
+    trainer_class,
+)
 from tests import pilot_cases as cases
 
 
@@ -62,7 +65,9 @@ class OrdinaryLoaderTests(unittest.TestCase):
         import random
         import numpy as np
         import torch
-        from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import brightness_factor
+        from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import (
+            brightness_factor,
+        )
         from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import flip_parameters
         profile = rt.read_json(rt.CONFIG)["profile"]
         before = (random.getstate(), np.random.get_state(), torch.get_rng_state().clone())
@@ -74,7 +79,9 @@ class OrdinaryLoaderTests(unittest.TestCase):
         self.assertTrue(all(.9 <= d <= 1.1 for d in draws))
         self.assertTrue(any(d < 1 for d in draws) and any(d > 1 for d in draws))
         self.assertEqual(draws, [brightness_factor(profile, f"{i:064x}", e) for i in range(20) for e in range(30)])
-        self.assertEqual(flips, [flip_parameters(profile["flips"], f"{i:064x}", e) for i in range(20) for e in range(30)])
+        self.assertEqual(
+            flips, [flip_parameters(profile["flips"], f"{i:064x}", e) for i in range(20) for e in range(30)]
+        )
 
     def test_every_epoch_is_ordinary_and_reproducible_without_changing_global_rng(self):
         import torch
@@ -137,13 +144,19 @@ class CombinationTests(RuleTests):
 
     def test_pixels_clip_without_wraparound_and_targets_remain_identical(self):
         import numpy as np
-        from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import MildBrightnessTransform
+        from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import (
+            MildBrightnessTransform,
+        )
+
         profile = rt.read_json(rt.CONFIG)["profile"]
         original = np.array([[[250, 100, 0], [99, 100, 101]]], dtype=np.uint8)
         target = object()
         labels = {"img": original, "im_file": "a.png", "_phase11_epoch": 0,
                   "semantic_mask": np.array([[0, 255]], dtype=np.uint8), "instances": target}
-        with patch("uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer.brightness_factor", return_value=1.1):
+        with patch(
+            "uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer.brightness_factor",
+            return_value=1.1,
+        ):
             out = MildBrightnessTransform(profile)(labels)
         self.assertEqual(out["img"].tolist(), [[[255, 110, 0], [0, 0, 0]]])
         self.assertIs(out["instances"], target)

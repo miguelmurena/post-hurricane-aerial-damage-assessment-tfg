@@ -40,9 +40,14 @@ class HybridTests(unittest.TestCase):
         self.c = hybrid.load_config()
 
     def launch_policy(self):
-        return {"mode": "MANUAL_COMMAND_NO_CONFIRMATION", "confirmation_required": False,
-                "config_sha256": hybrid.sha256(hybrid.CONFIG), "authorized_by": "Miguel",
-                "authorized_on": "synthetic", "authorization_evidence": "haz que no tenga que escribir ninguna autorizacion"}
+        return {
+            "mode": "MANUAL_COMMAND_NO_CONFIRMATION",
+            "confirmation_required": False,
+            "config_sha256": hybrid.sha256(hybrid.CONFIG),
+            "authorized_by": "Miguel",
+            "authorized_on": "synthetic",
+            "authorization_evidence": "haz que no tenga que escribir ninguna autorizacion",
+        }
 
     def test_exact_single_fold_two_head_scope(self):
         self.assertEqual(self.c["fold_id"], "fold_01_kennedy_green")
@@ -117,7 +122,9 @@ class HybridTests(unittest.TestCase):
             self.assertIsInstance(loader, LoadImagesAndVideos)
             self.assertEqual([len(batch[0]) for batch in loader], [16, 1])
             self.assertEqual(set(map(Path, loader.files)), set(paths))
-            architecture = yaml.safe_load((Path(ultralytics.__file__).parent / "cfg/models/v8/yolov8-seg.yaml").read_text())
+            architecture = yaml.safe_load(
+                (Path(ultralytics.__file__).parent / "cfg/models/v8/yolov8-seg.yaml").read_text()
+            )
             architecture["nc"] = 4
             cfg = root / "yolov8n-seg.yaml"; cfg.write_text(yaml.safe_dump(architecture))
             model = YOLO(str(cfg), task="segment")  # random parameters; no weights/downloads
@@ -193,8 +200,11 @@ class HybridTests(unittest.TestCase):
                 targets[sid] = root / f"{sid}_target.png"
                 Image.fromarray(mask().astype(np.uint8)*255).save(targets[sid])
                 if r["future_split"] == "VALIDATION":
-                    reference.append(hybrid.common.evaluate_instances(r, [{"mask": mask(), "class_id": 0, "confidence": .8}],
-                                     mask(), np.ones_like(mask())))
+                    reference.append(
+                        hybrid.common.evaluate_instances(
+                            r, [{"mask": mask(), "class_id": 0, "confidence": 0.8}], mask(), np.ones_like(mask())
+                        )
+                    )
             hybrid.write_json(root / "registration.json", {"representatives": []})
             hybrid.write_json(root / "reference_metrics.json", hybrid.common.grouped_metrics(reference, self.c))
             fold = {"rows": rows, "train": rows[:4], "val": rows[4:], "manifest": root / "manifest.csv"}
@@ -279,9 +289,14 @@ class HybridTests(unittest.TestCase):
     def test_missing_extra_or_validation_misassigned_proposal_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "OUT", Path(tmp)):
             fold, targets, items, p = self.synthetic_records(Path(tmp))
-            for changed, probs in ((items[:1], p[:1]),
-                                   (items + [{"sample_id": "c", "proposal_index": 0, "split": "VALIDATION"}], np.concatenate([p, p[:1]])),
-                                   ([{**items[0], "split": "TRAIN"}, items[1]], p)):
+            for changed, probs in (
+                (items[:1], p[:1]),
+                (
+                    items + [{"sample_id": "c", "proposal_index": 0, "split": "VALIDATION"}],
+                    np.concatenate([p, p[:1]]),
+                ),
+                ([{**items[0], "split": "TRAIN"}, items[1]], p),
+            ):
                 with self.assertRaises(RuntimeError):
                     hybrid.records_from_probabilities(self.c, fold, targets, changed, probs)
             with self.assertRaises(RuntimeError):
@@ -301,13 +316,18 @@ class HybridTests(unittest.TestCase):
             np.save(folder / "features.npy", np.zeros((len(items), 576), np.float32))
             hybrid.write_json(folder / "loss_history.json", [{"epoch": i} for i in range(1, 31)])
             for i in range(1, 31): (folder / f"epoch_{i:02d}.pt").write_bytes(b"synthetic checkpoint")
-            hybrid.write_json(folder / "extraction.json", {"weight_sha256": self.c["models"]["mobilenet"]["sha256"], "frozen_eval": True})
+            hybrid.write_json(
+                folder / "extraction.json",
+                {"weight_sha256": self.c["models"]["mobilenet"]["sha256"], "frozen_eval": True},
+            )
             np.save(folder / "probabilities.npy", p)
             hybrid.write_json(folder / "predictions.json", records)
             hybrid.write_json(folder / "metrics.json", hybrid.score(self.c, records, conditional))
             hybrid.save_completion(folder, self.c, new_classifier_trainings=1, epochs=30, validation_cases=3,
                 segmentation_receipt_sha256=hybrid.sha256(root / "segmentation/complete.json"))
-            self.assertEqual(hybrid.verify_classifier(self.c, "mobilenet", fold, targets)["conditional_classifier_denominator"], 2)
+            self.assertEqual(
+                hybrid.verify_classifier(self.c, "mobilenet", fold, targets)["conditional_classifier_denominator"], 2
+            )
             np.save(folder / "probabilities.npy", p[:, ::-1])
             with self.assertRaises(RuntimeError):
                 hybrid.verify_classifier(self.c, "mobilenet", fold, targets)
@@ -316,7 +336,11 @@ class HybridTests(unittest.TestCase):
         state = {"current_candidate": {"candidate_id": self.c["experiment_id"]},
                  "hybrid_single_seed17": {"preparation_authorized": True, "status": "PREPARED",
                      "final_event_access_authorized": False, "assistant_scientific_execution_authorized": False}}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "OUT", Path(tmp)), patch.object(hybrid, "STATE", Path(tmp) / "state.json"):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(hybrid, "OUT", Path(tmp)),
+            patch.object(hybrid, "STATE", Path(tmp) / "state.json"),
+        ):
             for status in ("PARTIAL_REQUIRES_REVIEW", "RUNNING_MANUAL"):
                 state["hybrid_single_seed17"]["status"] = status
                 hybrid.write_json(hybrid.STATE, state)
@@ -360,14 +384,21 @@ class HybridTests(unittest.TestCase):
     def test_named_classifier_command_starts_only_that_stage_without_any_prompt(self):
         for action in hybrid.MODELS:
             state = {"hybrid_single_seed17": {"launch_policy": self.launch_policy()}}
-            with self.subTest(action=action), tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "OUT", Path(tmp)), \
-                    patch.object(hybrid.shared.metrics, "branch_check"), patch.object(hybrid, "registration_check"), \
-                    patch.object(hybrid, "data", return_value=([], {}, {}, {}, {})), \
-                    patch.object(hybrid, "verify_segmentation", return_value={}), \
-                    patch.object(launcher, "state_gate", return_value=state), \
-                    patch.object(hybrid, "comparison", return_value="synthetic_report.md"), \
-                    patch.object(hybrid, "classifier") as fit, patch.object(hybrid, "segment") as segment, \
-                    patch("builtins.input", side_effect=AssertionError("No input")), contextlib.redirect_stdout(io.StringIO()) as output:
+            with (
+                self.subTest(action=action),
+                tempfile.TemporaryDirectory() as tmp,
+                patch.object(hybrid, "OUT", Path(tmp)),
+                patch.object(hybrid.shared.metrics, "branch_check"),
+                patch.object(hybrid, "registration_check"),
+                patch.object(hybrid, "data", return_value=([], {}, {}, {}, {})),
+                patch.object(hybrid, "verify_segmentation", return_value={}),
+                patch.object(launcher, "state_gate", return_value=state),
+                patch.object(hybrid, "comparison", return_value="synthetic_report.md"),
+                patch.object(hybrid, "classifier") as fit,
+                patch.object(hybrid, "segment") as segment,
+                patch("builtins.input", side_effect=AssertionError("No input")),
+                contextlib.redirect_stdout(io.StringIO()) as output,
+            ):
                 launcher.main([action])
                 fit.assert_called_once_with(self.c, action, {}, {}, {}, launcher.progress)
                 segment.assert_not_called()
@@ -383,13 +414,19 @@ class HybridTests(unittest.TestCase):
                     launcher.command_launch_policy(self.c, {"hybrid_single_seed17": {"launch_policy": changed}})
 
     def test_completed_classifier_command_only_verifies_without_prompt_or_retraining(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "OUT", Path(tmp)), \
-                patch.object(hybrid.shared.metrics, "branch_check"), patch.object(hybrid, "registration_check"), \
-                patch.object(hybrid, "data", return_value=([], {}, {}, {}, {})), \
-                patch.object(hybrid, "verify_segmentation") as verify_seg, \
-                patch.object(hybrid, "verify_classifier") as verify_classifier, \
-                patch.object(launcher, "record_launch") as launch, patch.object(hybrid, "classifier") as fit, \
-                patch("builtins.input", side_effect=AssertionError("No input")), contextlib.redirect_stdout(io.StringIO()) as output:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(hybrid, "OUT", Path(tmp)),
+            patch.object(hybrid.shared.metrics, "branch_check"),
+            patch.object(hybrid, "registration_check"),
+            patch.object(hybrid, "data", return_value=([], {}, {}, {}, {})),
+            patch.object(hybrid, "verify_segmentation") as verify_seg,
+            patch.object(hybrid, "verify_classifier") as verify_classifier,
+            patch.object(launcher, "record_launch") as launch,
+            patch.object(hybrid, "classifier") as fit,
+            patch("builtins.input", side_effect=AssertionError("No input")),
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
             hybrid.write_json(Path(tmp) / "mobilenet/complete.json", {"synthetic": True})
             launcher.main(["mobilenet"])
             verify_seg.assert_called_once(); verify_classifier.assert_called_once_with(self.c, "mobilenet", {}, {})
@@ -486,7 +523,10 @@ class HybridTests(unittest.TestCase):
 
     def test_historical_script_mode_pickle_resolves_to_exact_local_class(self):
         module = importlib.import_module("uavdamage.validity.yolov8_uav_validity")
-        with patch.dict(sys.modules), patch.object(module.ValiditySegmentationModel, "__module__", "yolov8_uav_validity"):
+        with (
+            patch.dict(sys.modules),
+            patch.object(module.ValiditySegmentationModel, "__module__", "yolov8_uav_validity"),
+        ):
             sys.modules.pop("yolov8_uav_validity", None)
             with hybrid.historical_checkpoint_namespace():
                 payload = pickle.dumps(module.ValiditySegmentationModel)
@@ -508,14 +548,23 @@ class HybridTests(unittest.TestCase):
         module = importlib.import_module("uavdamage.validity.yolov8_uav_validity")
         with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "ROOT", Path(tmp)), patch.dict(sys.modules):
             sys.modules.pop("yolov8_uav_validity", None)
-            with patch.object(module.ValiditySegmentationModel, "__module__", "yolov8_uav_validity"), hybrid.historical_checkpoint_namespace():
+            with (
+                patch.object(module.ValiditySegmentationModel, "__module__", "yolov8_uav_validity"),
+                hybrid.historical_checkpoint_namespace(),
+            ):
                 payload = pickle.dumps(module.ValiditySegmentationModel)
             path = Path(tmp) / "synthetic.pt"; path.write_bytes(payload)
-            c = copy.deepcopy(self.c); c["segmenter"].update(checkpoint="synthetic.pt", checkpoint_sha256=hybrid.sha256(path))
+            c = copy.deepcopy(self.c)
+            c["segmenter"].update(checkpoint="synthetic.pt", checkpoint_sha256=hybrid.sha256(path))
+
             def fake(path, task):
                 self.assertEqual(task, "segment")
                 return pickle.loads(Path(path).read_bytes())
-            with patch("ultralytics.YOLO", side_effect=fake), patch("ultralytics.utils.checks.subprocess.run") as install:
+
+            with (
+                patch("ultralytics.YOLO", side_effect=fake),
+                patch("ultralytics.utils.checks.subprocess.run") as install,
+            ):
                 self.assertIs(hybrid.load_segmenter(c), module.ValiditySegmentationModel)
                 install.assert_not_called()
             c["segmenter"]["checkpoint_sha256"] = "wrong"
@@ -526,11 +575,17 @@ class HybridTests(unittest.TestCase):
     def test_missing_checkpoint_dependency_cannot_attempt_install(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "ROOT", Path(tmp)):
             path = Path(tmp) / "synthetic.pt"; path.write_bytes(b"synthetic")
-            c = copy.deepcopy(self.c); c["segmenter"].update(checkpoint="synthetic.pt", checkpoint_sha256=hybrid.sha256(path))
+            c = copy.deepcopy(self.c)
+            c["segmenter"].update(checkpoint="synthetic.pt", checkpoint_sha256=hybrid.sha256(path))
+
             def fake(*args, **kwargs):
                 from ultralytics.nn.tasks import check_requirements
                 check_requirements("missing_synthetic_module")
-            with patch("ultralytics.YOLO", side_effect=fake), patch("ultralytics.utils.checks.subprocess.run") as install:
+
+            with (
+                patch("ultralytics.YOLO", side_effect=fake),
+                patch("ultralytics.utils.checks.subprocess.run") as install,
+            ):
                 with self.assertRaisesRegex(RuntimeError, "No dependencies will be installed"): hybrid.load_segmenter(c)
                 install.assert_not_called()
 
@@ -569,8 +624,10 @@ class HybridTests(unittest.TestCase):
             self.assertEqual(hybrid.read_json(hybrid.STATE), original)
             self.assertTrue((root / "segmentation").exists())
             self.assertFalse((root / "failed_attempts/segment_source_path_failure_20261006").exists())
-            self.assertEqual(hybrid.read_json(root / "failed_attempts/segment_loader_failure_20261006/consent_segment.json"),
-                             {"preserved": "first attempt"})
+            self.assertEqual(
+                hybrid.read_json(root / "failed_attempts/segment_loader_failure_20261006/consent_segment.json"),
+                {"preserved": "first attempt"},
+            )
 
     def test_reviewed_retry_command_preserves_failure_without_input_or_running_science(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "OUT", Path(tmp)), \
@@ -586,7 +643,10 @@ class HybridTests(unittest.TestCase):
             self.assertEqual((archive / "logs/segment.log").read_text(), "second failure: unknown image\n")
             self.assertEqual(hybrid.read_json(archive / "consent_segment.json")["consent"], "REINTENTAR_SEGMENTACION")
             self.assertFalse((root / "segmentation").exists())
-            self.assertEqual(hybrid.read_json(root / "consent_segment.json")["authorization_method"], "MANUAL_COMMAND_NO_CONFIRMATION")
+            self.assertEqual(
+                hybrid.read_json(root / "consent_segment.json")["authorization_method"],
+                "MANUAL_COMMAND_NO_CONFIRMATION",
+            )
             self.assertNotIn("consent", hybrid.read_json(root / "consent_segment.json"))
             self.assertEqual(hybrid.read_json(hybrid.STATE)["history"], original["history"])
             self.assertTrue(hybrid.read_json(hybrid.STATE)["hybrid_single_seed17"]["failed_attempts"][-1]["uav_inference_attempted"])
@@ -606,8 +666,12 @@ class HybridTests(unittest.TestCase):
     def test_retry_rejects_changed_review_registration_or_prior_attempt(self):
         for name in ("source_path_failure_review.json", "registration.json",
                      "failed_attempts/segment_loader_failure_20261006/consent_segment.json"):
-            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "OUT", Path(tmp)), \
-                    patch.object(hybrid, "STATE", Path(tmp) / "state.json"):
+            with (
+                self.subTest(name=name),
+                tempfile.TemporaryDirectory() as tmp,
+                patch.object(hybrid, "OUT", Path(tmp)),
+                patch.object(hybrid, "STATE", Path(tmp) / "state.json"),
+            ):
                 root = Path(tmp); original = self.retry_fixture(root)
                 (root / name).write_text("changed evidence")
                 with self.assertRaises(RuntimeError): launcher.reviewed_retry_check(self.c)
@@ -618,8 +682,14 @@ class HybridTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "OUT", Path(tmp)), \
                 patch.object(hybrid, "STATE", Path(tmp) / "state.json"), contextlib.redirect_stdout(io.StringIO()):
             root = Path(tmp); original = self.retry_fixture(root)
-            with patch.object(launcher, "reviewed_retry_check", side_effect=[
-                    (original, hybrid.read_json(root / "source_path_failure_review.json")), RuntimeError("Changed evidence")]):
+            with patch.object(
+                launcher,
+                "reviewed_retry_check",
+                side_effect=[
+                    (original, hybrid.read_json(root / "source_path_failure_review.json")),
+                    RuntimeError("Changed evidence"),
+                ],
+            ):
                 with self.assertRaises(RuntimeError): launcher.authorize_reviewed_retry(self.c)
             self.assertEqual(hybrid.read_json(hybrid.STATE), original)
             self.assertFalse((root / "failed_attempts/segment_source_path_failure_20261006").exists())
@@ -635,11 +705,16 @@ class HybridTests(unittest.TestCase):
             self.assertFalse((Path(tmp) / "failed_attempts").exists())
 
     def test_scientific_error_is_preserved_in_stage_log(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(hybrid, "OUT", Path(tmp)), \
-                patch.object(hybrid.shared.metrics, "branch_check"), patch.object(hybrid, "registration_check"), \
-                patch.object(hybrid, "data", return_value=([], {}, {}, {}, {})), patch.object(launcher, "record_launch"), \
-                patch.object(launcher, "progress") as progress, \
-                patch.object(hybrid, "segment", side_effect=RuntimeError("synthetic path failure")):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(hybrid, "OUT", Path(tmp)),
+            patch.object(hybrid.shared.metrics, "branch_check"),
+            patch.object(hybrid, "registration_check"),
+            patch.object(hybrid, "data", return_value=([], {}, {}, {}, {})),
+            patch.object(launcher, "record_launch"),
+            patch.object(launcher, "progress") as progress,
+            patch.object(hybrid, "segment", side_effect=RuntimeError("synthetic path failure")),
+        ):
             with self.assertRaises(RuntimeError): launcher.main(["segment"])
             self.assertIn("STOPPED: RuntimeError: synthetic path failure", (Path(tmp) / "logs/segment.log").read_text())
             progress.assert_called_once_with("segment", "PARTIAL_REQUIRES_REVIEW")

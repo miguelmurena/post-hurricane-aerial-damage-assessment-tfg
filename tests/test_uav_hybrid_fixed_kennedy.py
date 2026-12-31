@@ -21,7 +21,12 @@ class FixedHoldoutTests(unittest.TestCase):
 
     def test_inner_selection_or_early_stopping_change_is_rejected(self):
         spec = experiment.read_json(experiment.CONFIG)
-        for key, value in (("inner_selection_sources", 1), ("early_stopping", True), ("checkpoint_epoch", 24), ("device", "mps")):
+        for key, value in (
+            ("inner_selection_sources", 1),
+            ("early_stopping", True),
+            ("checkpoint_epoch", 24),
+            ("device", "mps"),
+        ):
             changed = deepcopy(spec); changed["protocol"][key] = value
             with tempfile.TemporaryDirectory() as td:
                 config = Path(td) / "config.json"; experiment.write_json(config, changed)
@@ -87,9 +92,13 @@ class ManualLaunchTests(unittest.TestCase):
     def test_closed_nested_or_old_candidate_cannot_launch_fixed_repeat(self):
         with tempfile.TemporaryDirectory() as td:
             c, path = self.fixture(Path(td))
-            state = experiment.read_json(path); state["current_candidate"]["candidate_id"] = "UAV-HYBRID-NESTED-ORTHO-R160-S17"
+            state = experiment.read_json(path)
+            state["current_candidate"]["candidate_id"] = "UAV-HYBRID-NESTED-ORTHO-R160-S17"
             experiment.write_json(path, state)
-            with patch.object(experiment, "STATE", path), self.assertRaisesRegex(RuntimeError, "current prepared block"):
+            with (
+                patch.object(experiment, "STATE", path),
+                self.assertRaisesRegex(RuntimeError, "current prepared block"),
+            ):
                 runner.state_gate(c)
 
     def test_partial_run_or_consumed_launch_cannot_restart(self):

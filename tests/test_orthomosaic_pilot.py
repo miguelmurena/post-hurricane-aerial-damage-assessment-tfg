@@ -72,7 +72,10 @@ class PilotIsolationTests(unittest.TestCase):
             trainer.args = SimpleNamespace(workers=0)
             dataset = SimpleNamespace(im_files=[f"{i}.png" for i in range(16)], phase11_profile=profile)
             loader = SimpleNamespace(drop_last=False, sampler=SimpleNamespace(replacement=False), dataset=dataset)
-            with self.subTest(trace=trace), patch.object(ValiditySegmentationTrainer, "get_dataloader", return_value=loader):
+            with (
+                self.subTest(trace=trace),
+                patch.object(ValiditySegmentationTrainer, "get_dataloader", return_value=loader),
+            ):
                 trainer.get_dataloader("train")
                 self.assertIs(trainer.pilot_trace, getattr(trainer, trace))
                 self.assertFalse(hasattr(trainer, other))

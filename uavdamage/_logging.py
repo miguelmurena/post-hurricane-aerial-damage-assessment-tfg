@@ -6,6 +6,7 @@ import sys
 class _ConsoleHandler(logging.Handler):
     def emit(self, record):
         # Resolve at emission time so redirects, pipes and test captures work.
+        """Write one formatted record to the current stream, honoring its newline and flush options."""
         stream = sys.stderr if getattr(record, "stderr", False) else sys.stdout
         stream.write(self.format(record) + getattr(record, "end", "\n"))
         if getattr(record, "flush", False):

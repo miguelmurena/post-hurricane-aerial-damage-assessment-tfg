@@ -5,7 +5,10 @@ import unittest
 from uavdamage.experiments.yolo.orthomosaic import run_yolov8_uav_orthomosaic_shadow_seed17 as driver
 from uavdamage.experiments.yolo.orthomosaic import yolov8_uav_orthomosaic_shadow_runtime as rt
 from uavdamage.reporting import report_yolov8_uav_orthomosaic_shadow_seed17 as report
-from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_shadow_trainer import ordinary_schedule, trainer_class
+from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_shadow_trainer import (
+    ordinary_schedule,
+    trainer_class,
+)
 from tests import pilot_cases as cases
 
 

@@ -70,33 +70,36 @@ def lock():
 
 
 def initialize(c):
+    config = c
     random.seed(17)
     np.random.seed(17)
     torch.manual_seed(17)
-    torch.set_num_threads(c["training"]["threads"])
+    torch.set_num_threads(config["training"]["threads"])
     torch.use_deterministic_algorithms(True)
     model = build_model()
-    receipt = transfer_weights(model, exp.weight(c))
+    receipt = transfer_weights(model, exp.weight(config))
     decayed, plain = [], []
     for name, parameter in model.named_parameters():
         (plain if parameter.ndim == 1 or name.endswith(".bias") else decayed).append(parameter)
     optimizer = torch.optim.AdamW([dict(params=decayed, weight_decay=.05), dict(params=plain, weight_decay=0.)],
-                                 lr=c["training"]["lr"], betas=(.9, .999), eps=1e-8)
+                                 lr=config["training"]["lr"], betas=(.9, .999), eps=1e-8)
     return model, optimizer, receipt
 
 
 def learning_rate(step, steps_per_epoch, c):
-    warmup = c["training"]["warmup_epochs"] * steps_per_epoch
+    config = c
+    warmup = config["training"]["warmup_epochs"] * steps_per_epoch
     total = 30 * steps_per_epoch
     if step < warmup:
         factor = .001 + .999 * (step + 1) / warmup
     else:
         phase = (step - warmup) / max(total - warmup - 1, 1)
         factor = .05 + .95 * (1 + math.cos(math.pi * phase)) / 2
-    return c["training"]["lr"] * factor
+    return config["training"]["lr"] * factor
 
 
 def run_epoch(model, optimizer, batches, epoch, steps_per_epoch, c, *, train):
+    config = c
     model.train(train)
     total, count, steps = {}, 0, 0
     started = time.perf_counter()
@@ -105,7 +108,7 @@ def run_epoch(model, optimizer, batches, epoch, steps_per_epoch, c, *, train):
     with context:
         for index, items in enumerate(batches):
             if train:
-                lr = learning_rate((epoch - 1) * steps_per_epoch + index, steps_per_epoch, c)
+                lr = learning_rate((epoch - 1) * steps_per_epoch + index, steps_per_epoch, config)
                 for group in optimizer.param_groups:
                     group["lr"] = lr
                 optimizer.zero_grad(set_to_none=True)
@@ -134,12 +137,13 @@ def model_hash(model):
 
 def technical_check(c):
     """Trusted pretrained loading and native steps on artificial images only."""
+    config = c
     exp.common.shared.metrics.branch_check()
     exp.environment_check()
     block=exp.read_json(exp.STATE)['rtmdet_five_orthomosaics_seed17']['execution_preparation_20261018']
     exp.require(block.get('pretrained_artificial_check_authorized') is True,
                 'Pretrained artificial check is not authorized')
-    model, optimizer, transfer = initialize(c)
+    model, optimizer, transfer = initialize(config)
     from uavdamage.experiments.rtmdet.uav_rtmdet_adapter import training_item, predict_rgb
     rng = np.random.default_rng(17)
     image = rng.integers(0,256,(160,160,3),dtype=np.uint8)
@@ -158,7 +162,7 @@ def technical_check(c):
     exp.require(before != model_hash(model), 'Artificial optimizer did not change model')
     model.eval()
     prediction = predict_rgb(model,image)
-    receipt = dict(status='PASS_ARTIFICIAL_ONLY',weight_sha256=c['weight']['sha256'],
+    receipt = dict(status='PASS_ARTIFICIAL_ONLY',weight_sha256=config['weight']['sha256'],
                    config_sha256=exp.sha256(exp.CONFIG),source_pins=exp.source_pins(),
                    transfer=transfer,loss={k:float(v.detach()) for k,v in parts.items()},
                    artificial_images=2,optimizer_steps=1,rgb_prediction_instances=len(prediction),
@@ -169,9 +173,10 @@ def technical_check(c):
 
 
 def check_ready(c):
-    exp.weight(c)
+    config = c
+    exp.weight(config)
     r = exp.read_json(exp.OUT / 'pretrained_artificial_check.json')
-    exp.require(r['status']=='PASS_ARTIFICIAL_ONLY' and r['weight_sha256']==c['weight']['sha256']
+    exp.require(r['status']=='PASS_ARTIFICIAL_ONLY' and r['weight_sha256']==config['weight']['sha256']
                 and r['config_sha256']==exp.sha256(exp.CONFIG) and r['source_pins']==exp.source_pins(),
                 'Pretrained artificial compatibility check missing/stale')
     free = shutil.disk_usage(exp.ROOT).free
@@ -180,16 +185,17 @@ def check_ready(c):
 
 
 def timing(c, folds, targets):
+    config = c
     path = exp.OUT / "timing"
     exp.require(not path.exists(), "Timing already attempted; preserve it for review")
     gate("timing", consume=True)
     path.mkdir()
-    model, optimizer, transfer = initialize(c)
+    model, optimizer, transfer = initialize(config)
     fold = folds[0]
     train = exp.loader(fold["train"], fold["manifest"], targets, epoch=1)
     val = exp.loader(fold["val"], fold["manifest"], targets)
-    a = run_epoch(model, optimizer, train, 1, len(train), c, train=True)
-    b = run_epoch(model, optimizer, val, 1, len(train), c, train=False)
+    a = run_epoch(model, optimizer, train, 1, len(train), config, train=True)
+    b = run_epoch(model, optimizer, val, 1, len(train), config, train=False)
     start = time.perf_counter()
     torch.save(dict(state_dict=model.state_dict(), optimizer=optimizer.state_dict(), epoch=1,
                     scientific_initialization_forbidden=True), path / "technical_only.pt")
@@ -199,7 +205,7 @@ def timing(c, folds, targets):
         n = math.ceil(len(f["train"]) / 16)
         v = math.ceil(len(f["val"]) / 16)
         projection += 30 * (a["seconds"] * n / len(train) + b["seconds"] * v / len(val)) + saving
-    ceiling = c["cost"]["historical_training_seconds"] * c['cost']['maximum_ratio']
+    ceiling = config["cost"]["historical_training_seconds"] * config['cost']['maximum_ratio']
     result = dict(status="PASS" if projection <= ceiling else "TIME_BUDGET_FAILED",
                   train=a, validation_loss_only=b, checkpoint_seconds=saving,
                   projected_five_fold_training_seconds=projection, budget_seconds=ceiling,
@@ -208,7 +214,9 @@ def timing(c, folds, targets):
                   config_sha256=exp.sha256(exp.CONFIG), source_pins=exp.source_pins())
     exp.write_json(path / "receipt.json", result)
     del model, optimizer
-    logger.info(f"Projected training time: {projection / 3600:.2f} h. Budget: {ceiling / 3600:.2f} h.", extra={"flush": True})
+    logger.info(
+        f"Projected training time: {projection / 3600:.2f} h. Budget: {ceiling / 3600:.2f} h.", extra={"flush": True}
+    )
     if result["status"] != "PASS":
         progress("TIME_BUDGET_FAILED", timing_receipt=str(path / "receipt.json"))
         raise RuntimeError("Projected cost exceeds 1.5 times the YOLO cost. The scientific experiment will not start.")
@@ -216,6 +224,7 @@ def timing(c, folds, targets):
 
 
 def scientific(c, folds, targets, audit):
+    config = c
     run = exp.OUT / "scientific"
     exp.require(not run.exists(), "Scientific run already attempted; do not retry or resume")
     gate("science", consume=True)
@@ -229,7 +238,7 @@ def scientific(c, folds, targets, audit):
         )
         folder = run / fold["info"]["fold_id"]
         folder.mkdir()
-        model, optimizer, transfer = initialize(c)
+        model, optimizer, transfer = initialize(config)
         history = []
         steps = math.ceil(len(fold["train"]) / 16)
         for epoch in range(1, 31):
@@ -239,7 +248,7 @@ def scientific(c, folds, targets, audit):
                 exp.loader(fold["train"], fold["manifest"], targets, epoch=epoch),
                 epoch,
                 steps,
-                c,
+                config,
                 train=True,
             )
             val = run_epoch(
@@ -248,14 +257,15 @@ def scientific(c, folds, targets, audit):
                 exp.loader(fold["val"], fold["manifest"], targets),
                 epoch,
                 steps,
-                c,
+                config,
                 train=False,
             )
             history.append(dict(epoch=epoch, train=train, validation=val, model_sha256=model_hash(model)))
             exp.write_json(folder / "epoch_history.json", history)
             progress("RUNNING_MANUAL", fold=index + 1, epoch=epoch, completed_folds=index)
             logger.info(
-                f"Round {index + 1}/5 — epoch {epoch}/30 — TRAIN loss {sum(train['loss'].values()):.4f}. VALIDATION {sum(val['loss'].values()):.4f}",
+                f"Round {index + 1}/5 — epoch {epoch}/30 — TRAIN loss {sum(train['loss'].values()):.4f}. "
+                f"VALIDATION {sum(val['loss'].values()):.4f}",
                 extra={"flush": True},
             )
         torch.save(
@@ -293,7 +303,7 @@ def scientific(c, folds, targets, audit):
         plt.close(fig)
         evaluation_start = time.perf_counter()
         predictions = exp.evaluate(
-            c, model, fold["val"], fold, targets, folder, audit["representative_sample_ids"]
+            config, model, fold["val"], fold, targets, folder, audit["representative_sample_ids"]
         )
         records.extend(predictions)
         timings.append(
@@ -307,8 +317,8 @@ def scientific(c, folds, targets, audit):
         )
         del model, optimizer
     exp.write_json(exp.OUT / "predictions.json", records)
-    result = exp.report(c, records, timings)
-    verify_saved(c, folds, targets)
+    result = exp.report(config, records, timings)
+    verify_saved(config, folds, targets)
     artifacts = [
         exp.OUT / name
         for name in ('comparison.json', 'predictions.json', 'resultado_es.md', 'timing/receipt.json')
@@ -335,6 +345,7 @@ def scientific(c, folds, targets, audit):
 
 
 def verify_saved(c, folds, targets):
+    config = c
     if (exp.OUT/'complete.json').exists():
         complete=exp.read_json(exp.OUT/'complete.json')
         exp.require(complete['config_sha256']==exp.sha256(exp.CONFIG) and complete['source_pins']==exp.source_pins(),
@@ -368,7 +379,7 @@ def verify_saved(c, folds, targets):
             _, target, valid = exp.common.load_supervision(row, fold["manifest"], targets[row["sample_id"]])
             rebuilt.append(exp.common.evaluate_instances(row, instances, target, valid))
     exp.require(rebuilt == exp.read_json(exp.OUT / "predictions.json"), "Saved masks do not reconstruct predictions")
-    exp.require(exp.common.grouped_metrics(rebuilt, c) == exp.read_json(exp.OUT / "comparison.json")["rtmdet"],
+    exp.require(exp.common.grouped_metrics(rebuilt, config) == exp.read_json(exp.OUT / "comparison.json")["rtmdet"],
                 "Recomputed saved-mask metrics differ")
 
 

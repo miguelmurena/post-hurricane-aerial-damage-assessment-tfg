@@ -41,10 +41,11 @@ def offline_execution():
 
 
 def state_gate(c, action):
+    config = c
     state = experiment.read_json(experiment.STATE)
     gate = state.get("hybrid_single_seed17", {})
     experiment.require(
-        state["current_candidate"]["candidate_id"] == c["experiment_id"]
+        state["current_candidate"]["candidate_id"] == config["experiment_id"]
         and gate.get("preparation_authorized") is True,
         "This experiment is not the current prepared block.",
     )
@@ -78,15 +79,16 @@ def command_launch_policy(c, state):
 
 
 def record_launch(c, action):
-    state = state_gate(c, action)
-    policy = command_launch_policy(c, state)
+    config = c
+    state = state_gate(config, action)
+    policy = command_launch_policy(config, state)
     if action == "segment":
         description = ("The local YOLOv8n-seg checkpoint (epoch 30, seed 17) will predict exactly "
                        "3,242 development crops (2,254 TRAIN and 988 VALIDATION). No YOLO training. "
                        "Masks and proposals will be saved locally for both classifiers and checked "
                        "against the historical control. Runtime has not been measured yet.")
     else:
-        description = (f"Features will be extracted with a frozen {c['models'][action]['display_name']} encoder, "
+        description = (f"Features will be extracted with a frozen {config['models'][action]['display_name']} encoder, "
                        "from saved YOLO proposals. A single linear layer will be trained for "
                        "30 epochs with seed 17. Evaluation covers the same 988 buildings, including misses. "
                        "Runtime is unknown. The encoder stays frozen and the other classifier will not run.")
@@ -104,10 +106,11 @@ def record_launch(c, action):
 
 def reviewed_retry_check(c):
     """Only the separately reviewed second failure with no saved masks is eligible."""
+    config = c
     state = experiment.read_json(experiment.STATE)
     gate = state["hybrid_single_seed17"]
     experiment.require(
-        state["current_candidate"]["candidate_id"] == c["experiment_id"]
+        state["current_candidate"]["candidate_id"] == config["experiment_id"]
         and gate["status"] == "PARTIAL_REQUIRES_REVIEW"
         and gate.get("consumed_stages") == ["segment"],
         "The state does not match the reviewed path error.",
@@ -161,8 +164,9 @@ def reviewed_retry_check(c):
 
 def authorize_reviewed_retry(c):
     """A reviewed named command preserves failed evidence; no typed confirmation."""
-    state, review = reviewed_retry_check(c)
-    policy = command_launch_policy(c, state)
+    config = c
+    state, review = reviewed_retry_check(config)
+    policy = command_launch_policy(config, state)
     logger.info("The second attempt ran YOLO but lost the paths. It saved no masks and did not train.\n"
           "The input fix was tested on synthetic images using full paths and batches of 16.\n"
           "Both attempts will be preserved. The failure will be archived without deleting files.\n"
@@ -170,7 +174,7 @@ def authorize_reviewed_retry(c):
           "No YOLO training, downloads, installation, other models or Laura access.\n"
           "The reviewed attempt starts directly without further confirmation.", extra={"flush": True})
     # Recheck reviewed evidence immediately before any mutation.
-    state, review = reviewed_retry_check(c)
+    state, review = reviewed_retry_check(config)
     archive = experiment.OUT / "failed_attempts/segment_source_path_failure_20261006"
     archive.mkdir(parents=True)
     experiment.write_json(archive / "state_at_failure.json", state)
@@ -230,7 +234,10 @@ def progress(action, status):
     gate["next_action_requiring_consent"] = (
         "Review partial stage before retry/resume/another stage; no typed confirmation after review."
         if status == "PARTIAL_REQUIRES_REVIEW"
-        else "Run each remaining prepared stage by its named command without confirmation; review its result before the next stage. Extra scope remains separately controlled."
+        else (
+            "Run each remaining prepared stage by its named command without confirmation; review its result "
+            "before the next stage. Extra scope remains separately controlled."
+        )
     )
     state["status"] = "HYBRID_SINGLE_" + gate["status"]
     state["current_review_gate"].update(
@@ -321,5 +328,8 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        logger.error(f"STOPPED: {exc}\nKeep the files. Do not repeat or resume a partial stage without review.", extra={"stderr": True})
+        logger.error(
+            f"STOPPED: {exc}\nKeep the files. Do not repeat or resume a partial stage without review.",
+            extra={"stderr": True},
+        )
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

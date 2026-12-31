@@ -53,7 +53,9 @@ def validate_config(config):
 def resolved_config(config, fold):
     resolved = legacy.run_config(config, fold, "control")
     rid = f"{fold['fold_id']}__severe_positive2__seed17"
-    resolved.update(run_id=rid, condition="severe_positive2", output_root=(OUT / "runs" / rid).relative_to(ROOT).as_posix())
+    resolved.update(
+        run_id=rid, condition="severe_positive2", output_root=(OUT / "runs" / rid).relative_to(ROOT).as_posix()
+    )
     resolved["training"]["run_name"] = rid
     return resolved
 

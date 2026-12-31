@@ -98,6 +98,7 @@ class BlockWindowEnd(TimeoutError):
 
 class Deadline:
     def __init__(self, expires_at, clock=time.time):
+        """Store the absolute deadline and the clock used to measure remaining time."""
         self.expires_at, self.clock = expires_at, clock
 
     def remaining(self):
@@ -304,7 +305,11 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
             persist()
             output.mkdir(parents=True, exist_ok=True)
             rt.write_json(output / "resolved_config.json", resolved)
-            logger.info(f"\nTRAINING {index}/5 — {fold['held_out_source']}. {deadline.remaining()/60:.1f} minutes left in this block.", extra={"flush": True})
+            logger.info(
+                f"\nTRAINING {index}/5 — {fold['held_out_source']}. {deadline.remaining() / 60:.1f} minutes "
+                f"left in this block.",
+                extra={"flush": True},
+            )
             rt.run_training(resolved, schedules[fid], references[fid], checked, deadline.check)
             state["runs"][fid] = "TRAINED"
             persist()
@@ -343,7 +348,9 @@ def execute(config, prep, audit, schedules, references, checked, deadline, *,
     except BlockWindowEnd as exc:
         state.update(status="PAUSED_BUDGET", error=str(exc))
         persist()
-        logger.info(f"\nBLOCK PAUSED AT TIME LIMIT. Status: {state_path.parent / 'estado_es.md'}", extra={"flush": True})
+        logger.info(
+            f"\nBLOCK PAUSED AT TIME LIMIT. Status: {state_path.parent / 'estado_es.md'}", extra={"flush": True}
+        )
         return 75
     except BaseException as exc:
         state.update(status="STOPPED", error=f"{type(exc).__name__}: {exc}")
@@ -456,7 +463,8 @@ def main(pilot, description, load_runtime, execute, save_state):
             logger.info(f"Review completed and pending work: {output / 'estado_es.md'}", extra={"flush": True})
         elif result != 0:
             (output / "estado_es.md").write_text(
-                f"# {pilot.title} sin iniciar\n\nLas comprobaciones previas no terminaron. No se inició ningún entrenamiento. Revisa el registro de la terminal.\n"
+                f"# {pilot.title} sin iniciar\n\nLas comprobaciones previas no terminaron. No se inició ningún "
+                f"entrenamiento. Revisa el registro de la terminal.\n"
             )
             logger.info(f"Training did not start. Status: {output / 'estado_es.md'}", extra={"flush": True})
         return result

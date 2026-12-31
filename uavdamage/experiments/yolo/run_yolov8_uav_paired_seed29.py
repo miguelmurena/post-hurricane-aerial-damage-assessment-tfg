@@ -92,9 +92,15 @@ def synchronize_local_state(state):
 def write_progress(state):
     values = list(state['runs'].values())
     trained = sum(v in {'TRAINED', 'EVALUATING', 'COMPLETE'} for v in values)
-    lines = ['# Estado R160 y R160 + flips — semilla 29', '',
-             f"Estado: **{state['status']}**. Entrenamientos: **{trained}/10**. Evaluaciones: **{values.count('COMPLETE')}/10**.", '',
-             '| Modelo | Estado |', '|---|---|']
+    lines = [
+        '# Estado R160 y R160 + flips — semilla 29',
+        '',
+        f"Estado: **{state['status']}**. Entrenamientos: **{trained}/10**. Evaluaciones: "
+        f"**{values.count('COMPLETE')}/10**.",
+        '',
+        '| Modelo | Estado |',
+        '|---|---|',
+    ]
     lines += [f'| {key} | {value} |' for key, value in state['runs'].items()]
     if 'TRAINING' in values:
         lines += ['', (
@@ -133,7 +139,10 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
                 resolved = rt.resolved_config(config, fold, c)
                 training = rt.verify_training(resolved, schedules[fold['fold_id']])
                 rt.evaluate_run(config, fold, resolved, training, cached_only=True)
-        logger.info(f"COMPLETE: all ten models and reports were already verified. {OUTPUT / 'resultado_es.md'}", extra={"flush": True})
+        logger.info(
+            f"COMPLETE: all ten models and reports were already verified. {OUTPUT / 'resultado_es.md'}",
+            extra={"flush": True},
+        )
         return 0
     state.update(status='IN_PROGRESS', invocations=state['invocations']+1, active_run=None)
     state['blocks'][condition] = 'IN_PROGRESS'
@@ -153,10 +162,15 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
             if condition == 'control':
                 paired_references[fid] = references[fid]
             else:
-                rt.require(state['runs'][run_key(fid, 'control')] == 'COMPLETE', 'Complete paired seed29 control required')
+                rt.require(
+                    state['runs'][run_key(fid, 'control')] == 'COMPLETE', 'Complete paired seed29 control required'
+                )
                 resolved = rt.resolved_config(config, fold, 'control')
                 training = rt.verify_training(resolved, schedules[fid])
-                rt.assert_control_arguments(training['resolved_training_arguments'], references[fid]['training']['resolved_training_arguments'])
+                rt.assert_control_arguments(
+                    training['resolved_training_arguments'],
+                    references[fid]['training']['resolved_training_arguments'],
+                )
                 paired_references[fid] = rt.evaluate_run(config, fold, resolved, training, cached_only=True)
         for index, fold in enumerate(prep['folds'], 1):
             deadline.check()
@@ -166,7 +180,10 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
             action = next_run_action(state['runs'][key], (output / 'training_complete.json').is_file())
             if action == 'REUSE_TRAINING':
                 training = rt.verify_training(resolved, schedules[fid])
-                rt.assert_control_arguments(training['resolved_training_arguments'], paired_references[fid]['training']['resolved_training_arguments'])
+                rt.assert_control_arguments(
+                    training['resolved_training_arguments'],
+                    paired_references[fid]['training']['resolved_training_arguments'],
+                )
                 if state['runs'][key] == 'TRAINING':
                     state['runs'][key] = 'TRAINED'
                     persist()
@@ -181,7 +198,11 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
             persist()
             output.mkdir(parents=True, exist_ok=True)
             write_json(output / 'resolved_config.json', resolved)
-            logger.info(f'\nTRAINING {index}/5 — {condition}, seed 29, {fold["held_out_source"]}. {deadline.remaining()/60:.1f} minutes remaining.', extra={"flush": True})
+            logger.info(
+                f'\nTRAINING {index}/5 — {condition}, seed 29, {fold["held_out_source"]}. '
+                f'{deadline.remaining() / 60:.1f} minutes remaining.',
+                extra={"flush": True},
+            )
             rt.run_training(resolved, schedules[fid], paired_references[fid], checked, deadline.check)
             state['runs'][key] = 'TRAINED'
             persist()
@@ -213,7 +234,11 @@ def execute(config, prep, audit, schedules, references, checked, deadline):
         state.update(status='COMPLETE' if condition == 'flips_hv' else 'CONTROL_BLOCK_COMPLETE', active_run=None)
         persist()
         filename = 'control_resultado_es.md' if condition == 'control' else 'resultado_es.md'
-        logger.info(f'\nCOMPLETE: five training runs and five evaluations for {condition}, seed 29.\nReport: {OUTPUT / filename}', extra={"flush": True})
+        logger.info(
+            f'\nCOMPLETE: five training runs and five evaluations for {condition}, seed 29.\nReport: '
+            f'{OUTPUT / filename}',
+            extra={"flush": True},
+        )
         logger.info('No other block will start automatically.' if condition == 'control' else
               'Comparison of seeds 17 and 29 complete. No more training will start.', extra={"flush": True})
         return 0
@@ -262,7 +287,9 @@ def main():
             from uavdamage.experiments.yolo import yolov8_uav_paired_seed29_runtime as rt
 
             rt.preflight(rt.read_json(CONFIG))
-            logger.info('PASS: both seed 29 models checked. No model loading, training or inference.', extra={"flush": True})
+            logger.info(
+                'PASS: both seed 29 models checked. No model loading, training or inference.', extra={"flush": True}
+            )
             return 0
         started = time.time()
         env = dict(

@@ -45,22 +45,69 @@ read_json, write_json, require, sha256 = (
 
 def load_config():
     experiment_config = read_json(CONFIG)
-    require(experiment_config["experiment_id"] == EXPERIMENT and experiment_config["local_output_root"] == OUT.relative_to(ROOT).as_posix(), "Wrong experiment/root")
-    require(experiment_config["training"]["seed"] == 17 and experiment_config["training"]["epochs"] == 30, "Only seed17/max30 prepared")
-    require(experiment_config["training"]["device"] == "cpu" and not experiment_config["training"]["amp"], "Registered CPU/fp32 recipe changed")
-    require(experiment_config["split"]["selection_patience"] == 5 and experiment_config["split"]["minimum_delta"] == 0, "Selection rule changed")
-    require(not experiment_config["split"]["refit_on_core_plus_inner"] and not experiment_config["split"]["inner_uses_outer_labels_or_metrics"], "Unprepared refit/selection")
-    require(experiment_config["input"]["size"] == 160 and experiment_config["input"]["augmentation"] == "none", "Registered R160 input changed")
-    require(tuple(experiment_config["models"]) == fine_tuning.MODELS and len(experiment_config["folds"]) == 5, "Exactly five folds/two hybrids required")
-    require(experiment_config["evaluation"]["confidence_threshold"] == experiment_config["evaluation"]["instance_match_mask_iou"] == .5, "Threshold changed")
+    require(
+        experiment_config["experiment_id"] == EXPERIMENT
+        and experiment_config["local_output_root"] == OUT.relative_to(ROOT).as_posix(),
+        "Wrong experiment/root",
+    )
+    require(
+        experiment_config["training"]["seed"] == 17 and experiment_config["training"]["epochs"] == 30,
+        "Only seed17/max30 prepared",
+    )
+    require(
+        experiment_config["training"]["device"] == "cpu" and not experiment_config["training"]["amp"],
+        "Registered CPU/fp32 recipe changed",
+    )
+    require(
+        experiment_config["split"]["selection_patience"] == 5 and experiment_config["split"]["minimum_delta"] == 0,
+        "Selection rule changed",
+    )
+    require(
+        not experiment_config["split"]["refit_on_core_plus_inner"]
+        and not experiment_config["split"]["inner_uses_outer_labels_or_metrics"],
+        "Unprepared refit/selection",
+    )
+    require(
+        experiment_config["input"]["size"] == 160 and experiment_config["input"]["augmentation"] == "none",
+        "Registered R160 input changed",
+    )
+    require(
+        tuple(experiment_config["models"]) == fine_tuning.MODELS and len(experiment_config["folds"]) == 5,
+        "Exactly five folds/two hybrids required",
+    )
+    require(
+        experiment_config["evaluation"]["confidence_threshold"]
+        == experiment_config["evaluation"]["instance_match_mask_iou"]
+        == 0.5,
+        "Threshold changed",
+    )
     a = experiment_config["authorization"]
-    require(a["manual_terminal_only"] and not any(a[k] for k in ("assistant_scientific_execution", "downloads", "installations", "external_service", "final_event", "partial_retry_resume", "extra_seeds")), "Execution scope changed")
-    require(sha256(ROOT / experiment_config["parent_config"]) == experiment_config["parent_config_sha256"], "Parent configuration changed")
+    require(
+        a["manual_terminal_only"]
+        and not any(
+            a[k]
+            for k in (
+                "assistant_scientific_execution",
+                "downloads",
+                "installations",
+                "external_service",
+                "final_event",
+                "partial_retry_resume",
+                "extra_seeds",
+            )
+        ),
+        "Execution scope changed",
+    )
+    require(
+        sha256(ROOT / experiment_config["parent_config"]) == experiment_config["parent_config_sha256"],
+        "Parent configuration changed",
+    )
     return experiment_config
 
 
 def nested_fold(fold, c):
     """Choose INNER from original TRAIN metadata only; OUTER labels never rank it."""
+    config = c
     counts = {}
     for row in fold["train"]:
         support = counts.setdefault(row["source_file"], [0, 0, 0, 0])
@@ -81,7 +128,7 @@ def nested_fold(fold, c):
         "Nested population changed",
     )
     require(sum(map(len, roles.values())) == len(fold["rows"]), "Repeated sample across roles")
-    for field in c["split"]["isolation_fields"]:
+    for field in config["split"]["isolation_fields"]:
         sets = [{r[field] for r in values} for values in roles.values()]
         require(all("" not in values for values in sets), f"Missing isolation field: {field}")
         require(
@@ -98,16 +145,17 @@ def nested_fold(fold, c):
 
 
 def data(c, *, assets=False):
-    folds, targets, audit, pins = common.data_and_targets(c, assets=assets)
-    require([f["info"]["fold_id"] for f in folds] == [s["fold_id"] for s in c["folds"]], "Fold order changed")
+    config = c
+    folds, targets, audit, pins = common.data_and_targets(config, assets=assets)
+    require([f["info"]["fold_id"] for f in folds] == [s["fold_id"] for s in config["folds"]], "Fold order changed")
     nested = []
-    for f, spec in zip(folds, c["folds"], strict=True):
+    for f, spec in zip(folds, config["folds"], strict=True):
         require(
             len(f["train"]) == spec["train_crops"] and len(f["val"]) == spec["validation_crops"],
             "Original counts changed",
         )
         require(f["info"]["held_out_source"] == spec["held_out_source"], "Outer source changed")
-        nested.append(nested_fold(f, c))
+        nested.append(nested_fold(f, config))
     require(
         len({r["sample_id"] for f in nested for r in f["outer"]}) == 3242
         and sum(len(f["outer"]) for f in nested) == 3242,
@@ -142,8 +190,9 @@ def population(f):
 
 
 def environment_check(c):
-    hybrid.environment_check(c)
-    w = c["detector"]["weights"]
+    config = c
+    hybrid.environment_check(config)
+    w = config["detector"]["weights"]
     path = ROOT / w["local_path"]
     require(
         path.is_file() and path.stat().st_size == w["size_bytes"] and sha256(path) == w["sha256"],
@@ -152,7 +201,8 @@ def environment_check(c):
 
 
 def source_pins(c):
-    pins = hybrid.source_pins(c)
+    config = c
+    pins = hybrid.source_pins(config)
     names = [
         CONFIG.relative_to(ROOT).as_posix(),
         "uavdamage/experiments/hybrid/uav_hybrid_nested_orthomosaics.py",
@@ -165,7 +215,7 @@ def source_pins(c):
         "uavdamage/experiments/classification/run_uav_pretrained_model_screen.py",
         "uavdamage/experiments/yolo/run_yolov8_uav_phase9_baseline.py",
         "configs/yolov8_uav_final_event_seal.json",
-        c["detector"]["weights"]["local_path"],
+        config["detector"]["weights"]["local_path"],
     ]
     pins.update({name: sha256(ROOT / name) for name in names})
     return pins
@@ -173,8 +223,9 @@ def source_pins(c):
 
 def space_check(c):
     # Final selected weights, plus temporary replacement and masks/logs allowance.
-    model_bytes = sum(m["size_bytes"] for m in c["models"].values()) + c["detector"]["weights"]["size_bytes"]
-    minimum = c["storage"]["reserve_bytes"] + 6 * model_bytes + 1024**3
+    config = c
+    model_bytes = sum(m["size_bytes"] for m in config["models"].values()) + config["detector"]["weights"]["size_bytes"]
+    minimum = config["storage"]["reserve_bytes"] + 6 * model_bytes + 1024**3
     require(
         shutil.disk_usage(ROOT).free >= minimum,
         f"Insufficient space. At least {minimum / 2**30:.2f} GiB free required. Keep previous results.",
@@ -182,10 +233,11 @@ def space_check(c):
 
 
 def prepare(c):
+    config = c
     fine_tuning.classifier.branch_check()
     require(not (OUT / "registration.json").exists(), "Already prepared; use verify, do not replace")
-    environment_check(c)
-    folds, _, audit, pins = data(c, assets=True)
+    environment_check(config)
+    folds, _, audit, pins = data(config, assets=True)
     for f in folds:
         pins[f["manifest"].relative_to(ROOT).as_posix()] = sha256(f["manifest"])
         for row in f["rows"]:
@@ -196,13 +248,13 @@ def prepare(c):
                 ]
         write_json(OUT / "folds" / f["info"]["fold_id"] / "population.json", population(f))
     for k in ("reference_config", "reference_preparation"):
-        pins[c[k]] = c[k + "_sha256"]
+        pins[config[k]] = config[k + "_sha256"]
     write_json(
         OUT / "preparation_audit.json",
         {
             **audit,
             "folds": [population(f) for f in folds],
-            "budget": c["planned_budget"],
+            "budget": config["planned_budget"],
             "scientific_decision": "PENDING",
             "model_execution": 0,
         },
@@ -212,7 +264,7 @@ def prepare(c):
         {
             "status": "PREPARED_NO_MODEL_EXECUTION",
             "config_sha256": sha256(CONFIG),
-            "sources": source_pins(c),
+            "sources": source_pins(config),
             "input_pins": pins,
             "preparation_audit_sha256": sha256(OUT / "preparation_audit.json"),
             "populations": {
@@ -225,16 +277,17 @@ def prepare(c):
 
 
 def registration_check(c):
+    config = c
     fine_tuning.classifier.branch_check()
     r = read_json(OUT / "registration.json")
     require(
-        r["config_sha256"] == sha256(CONFIG) and r["sources"] == source_pins(c),
+        r["config_sha256"] == sha256(CONFIG) and r["sources"] == source_pins(config),
         "Prepared protocol/code changed",
     )
     for name, digest in r["input_pins"].items():
         require(sha256(ROOT / name) == digest, f"Input changed: {name}")
     require(sha256(OUT / "preparation_audit.json") == r["preparation_audit_sha256"], "Audit changed")
-    folds, targets, _, _ = data(c)
+    folds, targets, _, _ = data(config)
     for f in folds:
         p = OUT / "folds" / f["info"]["fold_id"] / "population.json"
         require(
@@ -313,6 +366,7 @@ class InnerLossTrainer(ValiditySegmentationTrainer):
 
 def make_detector_dataset(f, folder, c):
     """Only core and INNER symlinks; no OUTER image, label or target in YAML."""
+    config = c
     root = folder / "dataset"
     require(not root.exists(), "Detector dataset already exists; no overwrite")
     for role, rows in (("train", f["core"]), ("val", f["inner"])):
@@ -333,7 +387,7 @@ def make_detector_dataset(f, folder, c):
     yaml = root / "data.yaml"
     yaml.write_text(
         __import__("json").dumps(
-            {"path": str(root.resolve()), "train": "images/train", "val": "images/val", "names": c["classes"]},
+            {"path": str(root.resolve()), "train": "images/train", "val": "images/val", "names": config["classes"]},
             indent=2,
         )
         + "\n"
@@ -342,16 +396,17 @@ def make_detector_dataset(f, folder, c):
 
 
 def fit_detector(c, f, folder, guard):
+    config = c
     from ultralytics import YOLO
     from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import training_arguments
 
-    torch.set_num_threads(c["training"]["threads"])
-    yaml = make_detector_dataset(f, folder, c)
-    fixed = {**c["detector"]["training"], "run_name": "yolov8n"}
+    torch.set_num_threads(config["training"]["threads"])
+    yaml = make_detector_dataset(f, folder, config)
+    fixed = {**config["detector"]["training"], "run_name": "yolov8n"}
     args = training_arguments(
-        {"training": fixed, "dataset_yaml": str(yaml), "environment": c["detector"]["environment"]}, folder
+        {"training": fixed, "dataset_yaml": str(yaml), "environment": config["detector"]["environment"]}, folder
     )
-    model = YOLO(str(ROOT / c["detector"]["weights"]["local_path"]), task="segment")
+    model = YOLO(str(ROOT / config["detector"]["weights"]["local_path"]), task="segment")
 
     def epoch_guard(trainer):
         guard()
@@ -393,7 +448,7 @@ def fit_detector(c, f, folder, guard):
             "seconds": time.perf_counter() - started,
             "checkpoint": checkpoint.relative_to(folder).as_posix(),
             "checkpoint_sha256": sha256(checkpoint),
-            "starting_weight_sha256": c["detector"]["weights"]["sha256"],
+            "starting_weight_sha256": config["detector"]["weights"]["sha256"],
             "resolved_arguments": vars(trainer.args),
             "core_count": len(f["core"]),
             "inner_count": len(f["inner"]),
@@ -406,15 +461,16 @@ def fit_detector(c, f, folder, guard):
 
 def segment_rows(c, f, checkpoint, rows, folder):
     """Predict RGB independently; open supervision only after saving proposals."""
+    config = c
     require(not folder.exists(), "Masks already exist; no repeat inference")
     folder.mkdir(parents=True)
     paths = {(f["manifest"].parent / r["image_path"]).resolve(): r for r in rows}
     require(len(paths) == len(rows), "Repeated inference path")
     source = hybrid.write_yolo_source_list(folder / "images.txt", list(paths))
     fc = {
-        **c,
+        **config,
         "segmenter": {
-            **c["segmenter"],
+            **config["segmenter"],
             "checkpoint": checkpoint.relative_to(ROOT).as_posix(),
             "checkpoint_sha256": sha256(checkpoint),
         },
@@ -431,7 +487,8 @@ class ProposalDataset:
     """Training/selection get one GT-matched proposal; OUTER gets every proposal."""
 
     def __init__(self, c, f, rows, masks, targets, *, matched):
-        self.c, self.f, self.masks = c, f, masks
+        config = c
+        self.c, self.f, self.masks = config, f, masks
         self.rows = {r["sample_id"]: r for r in rows}
         self.items, self.attrition = [], {}
         counts, selected = Counter(), Counter()
@@ -474,7 +531,8 @@ class ProposalDataset:
 
 def train_classifier(c, model, train, inner, folder, guard):
     """OUTER dataset/callback is deliberately absent from this interface."""
-    t = c["training"]
+    config = c
+    t = config["training"]
     require(all(p.requires_grad for p in model.parameters()), "Frozen classifier parameter")
     require(len(train) > 0 and len(inner) > 0, "No detected training/INNER buildings")
     require(
@@ -490,7 +548,7 @@ def train_classifier(c, model, train, inner, folder, guard):
         foreach=False,
     )
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=t["epochs"], eta_min=t["eta_min"])
-    selection, history = LossSelection(c["split"]["selection_patience"]), []
+    selection, history = LossSelection(config["split"]["selection_patience"]), []
     initial = fine_tuning.classifier.state_hash(model)
     for epoch in range(1, t["epochs"] + 1):
         guard()
@@ -550,7 +608,8 @@ def train_classifier(c, model, train, inner, folder, guard):
             )
             temporary.replace(folder / "selected.pt")
         logger.info(
-            f"Epoch {epoch}/30: TRAIN {total / len(train):.5f}; INNER {inner_loss:.5f}, selected epoch {selection.best_epoch}",
+            f"Epoch {epoch}/30: TRAIN {total / len(train):.5f}; INNER {inner_loss:.5f}, selected epoch "
+            f"{selection.best_epoch}",
             extra={"flush": True},
         )
         scheduler.step()
@@ -655,6 +714,7 @@ def plot_losses(folder, history, detector=False):
 
 
 def run_fold(c, f, targets, guard, update):
+    config = c
     fid = f["info"]["fold_id"]
     folder = OUT / "folds" / fid
     require(
@@ -664,13 +724,13 @@ def run_fold(c, f, targets, guard, update):
     detector_folder = folder / "models/yolov8n"
     detector_folder.mkdir(parents=True)
     update(fid, "yolov8n", "TRAINING")
-    checkpoint = fit_detector(c, f, detector_folder, guard)
+    checkpoint = fit_detector(config, f, detector_folder, guard)
     history = read_json(detector_folder / "training/yolov8n/loss_history.json")
     plot_losses(detector_folder, history, detector=True)
     development_masks = folder / "development/segmentation"
-    segment_rows(c, f, checkpoint, f["core"] + f["inner"], development_masks)
-    train = ProposalDataset(c, f, f["core"], development_masks, targets, matched=True)
-    inner = ProposalDataset(c, f, f["inner"], development_masks, targets, matched=True)
+    segment_rows(config, f, checkpoint, f["core"] + f["inner"], development_masks)
+    train = ProposalDataset(config, f, f["core"], development_masks, targets, matched=True)
+    inner = ProposalDataset(config, f, f["inner"], development_masks, targets, matched=True)
     write_json(
         folder / "development/attrition.json",
         {
@@ -696,9 +756,9 @@ def run_fold(c, f, targets, guard, update):
         destination = folder / "models" / model_id
         destination.mkdir()
         started = time.perf_counter()
-        model = fine_tuning.build_model(c, model_id)
+        model = fine_tuning.build_model(config, model_id)
         initial_backbone = fine_tuning.classifier.state_hash(fine_tuning.backbone(model, model_id))
-        model = train_classifier(c, model, train, inner, destination, guard)
+        model = train_classifier(config, model, train, inner, destination, guard)
         selected_backbone = fine_tuning.classifier.state_hash(fine_tuning.backbone(model, model_id))
         require(initial_backbone != selected_backbone, "Selected encoder did not change")
         write_json(
@@ -723,30 +783,30 @@ def run_fold(c, f, targets, guard, update):
     guard()
     update(fid, "all", "OUTER_EVALUATION")
     outer_masks = folder / "outer/segmentation"
-    segment_rows(c, f, checkpoint, f["outer"], outer_masks)
+    segment_rows(config, f, checkpoint, f["outer"], outer_masks)
     records = baseline_records(f, targets, outer_masks)
-    metrics = common.grouped_metrics(records, c)
+    metrics = common.grouped_metrics(records, config)
     write_json(folder / "outer/reference_metrics.json", metrics)
     write_json(detector_folder / "predictions.json", records)
     write_json(detector_folder / "metrics.json", metrics)
     save_visuals(f, targets, outer_masks, detector_folder)
-    outer = ProposalDataset(c, f, f["outer"], outer_masks, targets, matched=False)
+    outer = ProposalDataset(config, f, f["outer"], outer_masks, targets, matched=False)
     write_json(folder / "outer/proposal_items.json", outer.items)
     for model_id in fine_tuning.MODELS:
         guard()
         destination = folder / "models" / model_id
-        model = fine_tuning.build_model(c, model_id)
+        model = fine_tuning.build_model(config, model_id)
         saved = torch.load(destination / "selected.pt", map_location="cpu", weights_only=True)
         model.load_state_dict(saved["state_dict"], strict=True)
         require(
             fine_tuning.classifier.state_hash(model) == saved["state_sha256"],
             "OUTER classifier differs from selected model",
         )
-        probabilities = fine_tuning.predict(model, outer, c)
+        probabilities = fine_tuning.predict(model, outer, config)
         np.save(destination / "probabilities.npy", probabilities, allow_pickle=False)
         with outer_cache(folder):
-            records, conditional = hybrid.records_from_probabilities(c, f, targets, outer.items, probabilities)
-            metrics = hybrid.score(c, records, conditional)
+            records, conditional = hybrid.records_from_probabilities(config, f, targets, outer.items, probabilities)
+            metrics = hybrid.score(config, records, conditional)
         write_json(destination / "predictions.json", records)
         write_json(destination / "conditional_predictions.json", conditional)
         write_json(destination / "metrics.json", metrics)
@@ -765,18 +825,19 @@ def run_fold(c, f, targets, guard, update):
             "selection_before_outer": True,
         },
     )
-    verify_fold(c, f, targets)
+    verify_fold(config, f, targets)
     update(fid, "all", "COMPLETED")
 
 
 def verify_selection(folder, c, detector=False):
+    config = c
     history = read_json(folder / ("training/yolov8n/loss_history.json" if detector else "loss_history.json"))
     summary = read_json(folder / "training_summary.json")
     require(
-        1 <= len(history) <= c["training"]["epochs"] and summary["epochs_completed"] == len(history),
+        1 <= len(history) <= config["training"]["epochs"] and summary["epochs_completed"] == len(history),
         "Epoch budget changed",
     )
-    selector = LossSelection(c["split"]["selection_patience"])
+    selector = LossSelection(config["split"]["selection_patience"])
     for i, row in enumerate(history):
         improved, stop = selector.observe(row["epoch"], row["inner_loss"])
         require(
@@ -784,7 +845,7 @@ def verify_selection(folder, c, detector=False):
             "Checkpoint selection changed",
         )
         require(not stop or i == len(history) - 1, "Training continued after stopping criterion")
-    require(len(history) == c["training"]["epochs"] or stop, "Training ended without early-stop condition")
+    require(len(history) == config["training"]["epochs"] or stop, "Training ended without early-stop condition")
     require(
         summary["selected_epoch"] == selector.best_epoch and summary["inner_loss"] == selector.best_loss,
         "Wrong best-loss summary",
@@ -813,6 +874,7 @@ def verify_selection(folder, c, detector=False):
 
 
 def verify_fold(c, f, targets):
+    config = c
     folder = OUT / "folds" / f["info"]["fold_id"]
     done = read_json(folder / "complete.json")
     require(
@@ -832,19 +894,19 @@ def verify_fold(c, f, targets):
         "Baseline cannot be reconstructed from masks",
     )
     require(
-        common.grouped_metrics(records, c) == read_json(folder / "models/yolov8n/metrics.json"),
+        common.grouped_metrics(records, config) == read_json(folder / "models/yolov8n/metrics.json"),
         "Baseline metrics changed",
     )
     for model_id in MODELS:
         destination = folder / "models" / model_id
-        summary = verify_selection(destination, c, detector=model_id == "yolov8n")
+        summary = verify_selection(destination, config, detector=model_id == "yolov8n")
         require(summary["checkpoint_sha256"] == frozen["checkpoints"][model_id], "Model changed after freeze")
     items = read_json(folder / "outer/proposal_items.json")
     for model_id in fine_tuning.MODELS:
         destination = folder / "models" / model_id
         with outer_cache(folder):
             current, conditional = hybrid.records_from_probabilities(
-                c, f, targets, items, np.load(destination / "probabilities.npy", allow_pickle=False)
+                config, f, targets, items, np.load(destination / "probabilities.npy", allow_pickle=False)
             )
             require(
                 current == read_json(destination / "predictions.json")
@@ -852,18 +914,19 @@ def verify_fold(c, f, targets):
                 "Classifier predictions changed",
             )
             require(
-                hybrid.score(c, current, conditional) == read_json(destination / "metrics.json"),
+                hybrid.score(config, current, conditional) == read_json(destination / "metrics.json"),
                 "Classifier metrics changed",
             )
 
 
 def comparison(c, folds, targets):
+    config = c
     require(
         all((OUT / "folds" / f["info"]["fold_id"] / "complete.json").exists() for f in folds),
         "All five folds required; no partial aggregate",
     )
     for f in folds:
-        verify_fold(c, f, targets)
+        verify_fold(config, f, targets)
     results, epochs = {}, {}
     for model_id in MODELS:
         records, conditional = [], []
@@ -875,7 +938,7 @@ def comparison(c, folds, targets):
                 conditional.extend(read_json(destination / "conditional_predictions.json"))
             epochs[model_id][f["info"]["fold_id"]] = read_json(destination / "training_summary.json")
         common.validate_records(records, folds[0]["rows"])
-        results[model_id] = common.grouped_metrics(records, c)
+        results[model_id] = common.grouped_metrics(records, config)
         if model_id != "yolov8n":
             results[model_id]["conditional_classifier"] = (
                 hybrid.shared.metrics.grouped_metrics(conditional) if conditional else None
@@ -891,8 +954,8 @@ def comparison(c, folds, targets):
         "automatic_winner": None,
         "population": 3242,
         "outer_folds": 5,
-        "guardrails": {m: common.safeguards(results["yolov8n"], results[m], c) for m in fine_tuning.MODELS},
-        "claim_boundary": c["claim_boundary"],
+        "guardrails": {m: common.safeguards(results["yolov8n"], results[m], config) for m in fine_tuning.MODELS},
+        "claim_boundary": config["claim_boundary"],
         "historical_results_are_context_only": True,
     }
     write_json(OUT / "comparison.json", report)
@@ -907,7 +970,9 @@ def comparison(c, folds, targets):
     for model_id in MODELS:
         p = results[model_id]["pooled"]
         lines.append(
-            f"| {model_id} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} |"
+            f"| {model_id} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | "
+            f"{p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | "
+            f"{p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} |"
         )
     lines += [
         "",

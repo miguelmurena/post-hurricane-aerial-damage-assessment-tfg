@@ -32,10 +32,11 @@ def exclusive_lock():
 
 
 def state_gate(c, *, running=False):
+    config = c
     state = experiment.read_json(experiment.STATE)
     gate = state.get("hybrid_nested_orthomosaics_seed17", {})
     experiment.require(
-        state["current_candidate"]["candidate_id"] == c["experiment_id"]
+        state["current_candidate"]["candidate_id"] == config["experiment_id"]
         and gate.get("preparation_authorized") is True,
         "This is not the current prepared experiment.",
     )
@@ -76,14 +77,16 @@ def progress(status, **details):
     for name in ("yolov8_uav_execution_plan.md", "yolov8_uav_phase11_individual_candidate_workflow.md"):
         path = experiment.STATE.parent / name
         path.write_text(
-            f"## Nested five-source comparison — {now()}\n\n{status}: {details}\n{next_action} Scientific decision PENDING; Laura sealed.\n\n"
+            f"## Nested five-source comparison — {now()}\n\n{status}: {details}\n{next_action} Scientific "
+            f"decision PENDING; Laura sealed.\n\n"
             + path.read_text()
         )
 
 
 def preflight(c, folds):
-    state_gate(c)
-    experiment.space_check(c)
+    config = c
+    state_gate(config)
+    experiment.space_check(config)
     experiment.require(
         not (experiment.OUT / "launch_all.json").exists() and not (experiment.OUT / "logs/all.log").exists(),
         "Previous launch preserved; no repeat/resume",
@@ -97,14 +100,15 @@ def preflight(c, folds):
 
 
 def run_all(c, folds, targets):
-    preflight(c, folds)
+    config = c
+    preflight(config, folds)
     experiment.write_json(
         experiment.OUT / "launch_all.json",
         {
             "launched_on": now(),
             "config_sha256": experiment.sha256(experiment.CONFIG),
             "method": "MANUAL_COMMAND_NO_CONFIRMATION",
-            "scope": c["planned_budget"],
+            "scope": config["planned_budget"],
             "assistant_execution": False,
         },
     )
@@ -126,16 +130,16 @@ def run_all(c, folds, targets):
             )
 
             def guard():
-                state_gate(c, running=True)
+                state_gate(config, running=True)
 
             def update(fold, model, stage):
                 progress("RUNNING_MANUAL", fold=fold, model=model, stage=stage)
 
             for f in folds:
                 guard()
-                experiment.registration_check(c)
-                experiment.run_fold(c, f, targets, guard, update)
-            report = experiment.comparison(c, folds, targets)
+                experiment.registration_check(config)
+                experiment.run_fold(config, f, targets, guard, update)
+            report = experiment.comparison(config, folds, targets)
             experiment.write_json(
                 experiment.OUT / "batch_complete.json",
                 {
@@ -160,7 +164,10 @@ def run_all(c, folds, targets):
                 trainings=15,
                 wall_seconds=time.perf_counter() - started,
             )
-            logger.info(f"COMPLETE: 3,242 buildings, five orthomosaics, three systems. Report: {report}", extra={"flush": True})
+            logger.info(
+                f"COMPLETE: 3,242 buildings, five orthomosaics, three systems. Report: {report}",
+                extra={"flush": True},
+            )
         except BaseException as error:
             progress("PARTIAL_REQUIRES_REVIEW", error=f"{type(error).__name__}: {error}")
             logger.error(

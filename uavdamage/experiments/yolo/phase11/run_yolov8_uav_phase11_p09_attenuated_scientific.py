@@ -565,7 +565,10 @@ def load_reporting_recovery(config_path: Path) -> tuple[
     require(current["logical_id"] == VARIANT_ID, "P09 attenuated is not current")
     require(
         state["status"]
-        == "P09_ATTENUATED_V2_SCIENTIFIC_ATTEMPT_FAILED_AUTHORIZATION_CONSUMED_PARALLEL_M10_R160_PENDING_EXTERNAL_HANDOFF",
+        == (
+            "P09_ATTENUATED_V2_SCIENTIFIC_ATTEMPT_FAILED_AUTHORIZATION_CONSUMED_PARALLEL_M10_R160_PENDING_"
+            "EXTERNAL_HANDOFF"
+        ),
         "Shared P09 failure status changed",
     )
     require(current["scientific_authorization_consumed"] is True, "Shared authorization is not consumed")

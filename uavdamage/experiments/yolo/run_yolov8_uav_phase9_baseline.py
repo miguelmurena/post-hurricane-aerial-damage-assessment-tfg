@@ -1350,6 +1350,26 @@ def _write_evaluation_report(
     )
 
 
+def _evaluation_limitations(config):
+    """Return the interpretation limits for this phase of the detector study."""
+    return [
+        "Validation is within the five known sources; different buildings from the same orthomosaic "
+        "deliberately occur in train and validation.",
+        "Centered one-building crops do not demonstrate free detection over a complete orthomosaic.",
+        f"Hurricane Laura remained sealed and was not read; definitive cross-hurricane generalization is "
+        f"not evaluated in phase {config['phase']}.",
+        "Hurricane Idalia has one destroyed validation building and no destroyed training building, "
+        "so its destroyed-class estimate is unstable.",
+        "Checkpoint and threshold selection use development validation, so the selected validation "
+        "metrics are optimistic and not a final unbiased estimate.",
+        "The calibration result is a detection-confidence diagnostic, not full four-class probability calibration.",
+        "The reported component-sum curves are sums of Ultralytics' four reported loss components, "
+        "not a separately optimized loss scalar.",
+        "Evaluation target masks use the exact Pillow 9.0.1 polygon rasterizer from phase 7 because "
+        "Pillow 12.3.0 changes 18 polygon boundaries by one to four pixels.",
+    ]
+
+
 def run_evaluation(
     config: dict[str, Any],
     output_root: Path,
@@ -1403,7 +1423,10 @@ def run_evaluation(
         "status": "COMPLETE",
         "protocol_id": config["protocol_id"],
         "dataset_id": config["dataset_id"],
-        "claim_boundary": "Within-source validation on five known UAS sources; not evidence of unseen-source, unseen-hurricane, or full-orthomosaic free detection.",
+        "claim_boundary": (
+            "Within-source validation on five known UAS sources; not evidence of unseen-source, "
+            "unseen-hurricane, or full-orthomosaic free detection."
+        ),
         "input_audit": input_audit,
         "target_rasterization": target_rasterization,
         "training": {
@@ -1441,9 +1464,7 @@ def run_evaluation(
             "checkpoint_grid_evaluation_seconds": time.perf_counter() - evaluation_started,
             "checkpoint_prediction_records_reused": cached_prediction_count,
             "checkpoint_grid_evaluation_mode": (
-                "fresh_inference"
-                if cached_prediction_count == 0
-                else "cached_prediction_records"
+                "fresh_inference" if cached_prediction_count == 0 else "cached_prediction_records"
             ),
         },
         "artifacts": {
@@ -1471,24 +1492,16 @@ def run_evaluation(
             "zero_final_event_references": input_audit["final_event_audit"]["sealed_references"] == 0,
             "zero_final_event_source_reads": input_audit["source_data_reads_from_final_event"] == 0,
             "authoritative_checkpoint_selected_by_registered_rule": True,
-            "pooled_source_event_and_class_metrics_present": bool(by_source and by_event and damage_metrics["class_metrics"]),
-            "dangerous_false_negatives_audited": len(dangerous_rows) == damage_metrics["dangerous_false_negative_count"],
-            "training_and_validation_loss_curves_present": (output_root / "training_validation_loss_curves.png").is_file(),
+            "pooled_source_event_and_class_metrics_present": bool(
+                by_source and by_event and damage_metrics["class_metrics"]
+            ),
+            "dangerous_false_negatives_audited": len(dangerous_rows)
+            == damage_metrics["dangerous_false_negative_count"],
+            "training_and_validation_loss_curves_present": (
+                output_root / "training_validation_loss_curves.png"
+            ).is_file(),
         },
-        "limitations": [
-            "Validation is within the five known sources; different buildings from the same orthomosaic deliberately occur in train and validation.",
-            "Centered one-building crops do not demonstrate free detection over a complete orthomosaic.",
-            f"Hurricane Laura remained sealed and was not read; definitive cross-hurricane generalization is not evaluated in phase {config['phase']}.",
-            "Hurricane Idalia has one destroyed validation building and no destroyed training building, "
-            "so its destroyed-class estimate is unstable.",
-            "Checkpoint and threshold selection use development validation, so the selected validation "
-            "metrics are optimistic and not a final unbiased estimate.",
-            "The calibration result is a detection-confidence diagnostic, not full four-class probability calibration.",
-            "The reported component-sum curves are sums of Ultralytics' four reported loss components, "
-            "not a separately optimized loss scalar.",
-            "Evaluation target masks use the exact Pillow 9.0.1 polygon rasterizer from phase 7 because "
-            "Pillow 12.3.0 changes 18 polygon boundaries by one to four pixels.",
-        ],
+        "limitations": _evaluation_limitations(config),
     }
     if "phase11_screen" in config:
         full_summary["phase11_screen"] = config["phase11_screen"]

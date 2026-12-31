@@ -159,13 +159,62 @@ def curves(rows,scores):
     return output
 
 
+def _validation_summary(isolation, inputs, scores):
+    """Summarize input hashes and scored versus missing crops after the preflight checks."""
+    validation = {
+        'status': 'PASS',
+        'config_sha256': qa.sha256_file(CONFIG),
+        'registration_sha256': qa.sha256_file(OUT / 'registration.json'),
+        'isolation': isolation,
+        'prediction_caches': inputs,
+        'unique_buildings': 3242,
+        'severe_support': 757,
+        'original_fixed_alerts_reproduced': True,
+        'visual_example_hashes_verified': 56,
+        'coverage': {
+            k: {
+                'scored_crops': sum(v is not None for v in s.values()),
+                'absent_severe_score_crops': sum(v is None for v in s.values()),
+            }
+            for k, s in scores.items()
+        },
+        'new_training_runs': 0,
+        'new_inference_calls': 0,
+        'external_accesses': 0,
+        'final_event_source_reads': 0,
+    }
+    return validation
+
+
 def preflight():
-    require(subprocess.check_output(['git','branch','--show-current'],cwd=ROOT,text=True).strip()=='miguel/uav-preprocessing','Unexpected branch')
+    require(
+        subprocess.check_output(['git', 'branch', '--show-current'], cwd=ROOT, text=True).strip()
+        == 'miguel/uav-preprocessing',
+        'Unexpected branch',
+    )
     cfg=qa.read_json(CONFIG);require(cfg['experiment_id']=='Y8-UAV-MATCHED-WORKLOAD-S17-S29','Wrong experiment')
     gate=qa.read_json(ROOT/'outputs/local_context/yolov8_uav_phase11_individual_candidate_state.json')['current_review_gate']
-    require(gate['candidate']==cfg['experiment_id'] and gate['cached_evaluation_authorized'] is True,'Current cached-analysis authorization missing')
-    require(cfg['authorization']['cached_analysis'] and cfg['authorization']['cross_seed_ordinary_or'],'Incomplete scope')
-    require(not any(cfg['authorization'][k] for k in ('operational_threshold_change','new_inference','new_training','new_member_selection','external_access','final_event_access')),'Forbidden scope')
+    require(
+        gate['candidate'] == cfg['experiment_id'] and gate['cached_evaluation_authorized'] is True,
+        'Current cached-analysis authorization missing',
+    )
+    require(
+        cfg['authorization']['cached_analysis'] and cfg['authorization']['cross_seed_ordinary_or'], 'Incomplete scope'
+    )
+    require(
+        not any(
+            cfg['authorization'][k]
+            for k in (
+                'operational_threshold_change',
+                'new_inference',
+                'new_training',
+                'new_member_selection',
+                'external_access',
+                'final_event_access',
+            )
+        ),
+        'Forbidden scope',
+    )
     registration=qa.read_json(OUT/'registration.json')
     for path,digest in registration['hashes'].items():
         require(qa.sha256_file(ROOT/path)==digest,'Frozen input/code changed: '+path)
@@ -185,26 +234,54 @@ def preflight():
         for seed in ('17','29'):
             for treatment in ('control','flips_hv'):
                 key=('r160_' if treatment=='control' else 'flips_')+seed
-                folder=parent if seed=='29' else ROOT/cfg['seed17_control_output' if treatment=='control' else 'seed17_output']
+                folder = (
+                    parent
+                    if seed == '29'
+                    else ROOT / cfg['seed17_control_output' if treatment == 'control' else 'seed17_output']
+                )
                 rid=f'{fid}__{treatment}__seed{seed}';run=folder/'runs'/rid
                 summary=qa.read_json(run/'fixed_evaluation_summary.json')
                 p=provenance[seed][fid, ('flips' if treatment=='flips_hv' else 'control') if seed=='17' else treatment]
-                require(summary['status']=='PASS' and summary['checkpoint_epoch']==30 and summary['confidence_threshold']==.5,'Fixed evaluation changed')
+                require(
+                    summary['status'] == 'PASS'
+                    and summary['checkpoint_epoch'] == 30
+                    and summary['confidence_threshold'] == 0.5,
+                    'Fixed evaluation changed',
+                )
                 require(summary['run_id']==rid and all(summary['checks'].values()),'Run metadata/checks changed')
                 require(summary['training']['resolved_training_arguments']['seed']==int(seed),'Wrong member seed')
                 require(summary['training']['epochs_completed']==30,'Incomplete training')
                 cache=Path(summary['prediction_record']);digest=qa.sha256_file(cache)
                 require(digest==p['prediction_sha256'],'Prediction cache changed')
-                require(qa.sha256_file(Path(summary['checkpoint_path']))==p['checkpoint_sha256']==summary['checkpoint_sha256'],'Checkpoint changed')
+                require(
+                    qa.sha256_file(Path(summary['checkpoint_path']))
+                    == p['checkpoint_sha256']
+                    == summary['checkpoint_sha256'],
+                    'Checkpoint changed',
+                )
                 records=qa.load_prediction_records(cache)
-                require(len(records)==len({r['sample_id'] for r in records})==len(manifests[fid]),'Duplicate or missing rows')
+                require(
+                    len(records) == len({r['sample_id'] for r in records}) == len(manifests[fid]),
+                    'Duplicate or missing rows',
+                )
                 require({r['sample_id'] for r in records}==set(manifests[fid]),'OOF IDs changed')
                 for rec in records:
                     target=manifests[fid][rec['sample_id']]
-                    require((rec['source_file'],rec['event'],rec['true_class_id'])==(target['source_file'],target['event'],int(target['class_id'])),'Label/source mismatch')
-                    require(rec['imagery_modality']=='UAS' and 'laura' not in json.dumps(rec).lower(),'Final event or other modality referenced')
-                    require(all(p['confidence']>=cfg['cached_confidence_floor'] for p in rec['predictions']),'Prediction below registered floor')
-                    metadata={k:rec[k] for k in ('sample_id','source_file','event','true_class_id')};metadata['fold_id']=fid
+                    require(
+                        (rec['source_file'], rec['event'], rec['true_class_id'])
+                        == (target['source_file'], target['event'], int(target['class_id'])),
+                        'Label/source mismatch',
+                    )
+                    require(
+                        rec['imagery_modality'] == 'UAS' and 'laura' not in json.dumps(rec).lower(),
+                        'Final event or other modality referenced',
+                    )
+                    require(
+                        all(p['confidence'] >= cfg['cached_confidence_floor'] for p in rec['predictions']),
+                        'Prediction below registered floor',
+                    )
+                    metadata = {k: rec[k] for k in ('sample_id', 'source_file', 'event', 'true_class_id')}
+                    metadata['fold_id'] = fid
                     if rec['sample_id'] in meta: require(meta[rec['sample_id']]==metadata,'Pair identity mismatch')
                     meta[rec['sample_id']]=metadata
                 all_records[key].extend(records)
@@ -212,7 +289,10 @@ def preflight():
     require(len(meta)==3242 and sum(r['true_class_id'] in (2,3) for r in meta.values())==757,'Population changed')
     base_scores={key:{r['sample_id']:score(r['predictions']) for r in values} for key,values in all_records.items()}
     require(all(len(v)==3242 for v in base_scores.values()),'Unpaired member population')
-    scores={strategy:{sid:maximum(base_scores[m][sid] for m in members) for sid in meta} for strategy,members in cfg['strategies'].items()}
+    scores = {
+        strategy: {sid: maximum(base_scores[m][sid] for m in members) for sid in meta}
+        for strategy, members in cfg['strategies'].items()
+    }
     rows=[meta[sid] for sid in sorted(meta)]
     # This is a reconstruction of already-reported points, not a new threshold selection.
     for seed in ('17','29'):
@@ -220,22 +300,27 @@ def preflight():
             alert_ids={sid for sid,val in scores[strategy].items() if val is not None and val>=.5}
             m=metrics(rows,alert_ids);old_metrics=original['seed_reports'][seed]['alerts']
             for field in ('tp','fp','fn','tn','alerts','recall','precision'):
-                require(m['pooled'][field]==old_metrics['pooled']['metrics'][original_key][field],'Original fixed alert not reproduced')
+                require(
+                    m['pooled'][field] == old_metrics['pooled']['metrics'][original_key][field],
+                    'Original fixed alert not reproduced',
+                )
             if original_key=='combined':
                 anchor=cfg['anchors'][seed]
                 require(anchor['global_budget']==len(alert_ids),'Anchor global workload changed')
-                require(anchor['source_budgets']=={src:v['alerts'] for src,v in m['by_source'].items()},'Anchor source workloads changed')
+                require(
+                    anchor['source_budgets'] == {src: v['alerts'] for src, v in m['by_source'].items()},
+                    'Anchor source workloads changed',
+                )
     selection=qa.read_json(ROOT/cfg['visual_reference']);require(len(selection['records'])==56,'Visual set changed')
     folds={f['fold_id']:f for f in prep['folds']}
     for v in selection['records']:
         f=folds[v['fold_id']];row=manifests[v['fold_id']][v['sample_id']];base=ROOT/f['fold_root']
         require(qa.sha256_file((base/row['image_path']).resolve())==v['image_sha256'],'Representative input changed')
-        require(qa.sha256_file(base/'evaluation_targets'/f"{v['sample_id']}.png")==v['target_sha256'],'Representative target changed')
-    validation={'status':'PASS','config_sha256':qa.sha256_file(CONFIG),'registration_sha256':qa.sha256_file(OUT/'registration.json'),
-                'isolation':isolation,'prediction_caches':inputs,'unique_buildings':3242,'severe_support':757,
-                'original_fixed_alerts_reproduced':True,'visual_example_hashes_verified':56,
-                'coverage':{k:{'scored_crops':sum(v is not None for v in s.values()),'absent_severe_score_crops':sum(v is None for v in s.values())} for k,s in scores.items()},
-                'new_training_runs':0,'new_inference_calls':0,'external_accesses':0,'final_event_source_reads':0}
+        require(
+            qa.sha256_file(base / 'evaluation_targets' / f"{v['sample_id']}.png") == v['target_sha256'],
+            'Representative target changed',
+        )
+    validation = _validation_summary(isolation, inputs, scores)
     return cfg,rows,scores,validation,selection,manifests,folds
 
 
@@ -523,7 +608,8 @@ def spanish_report(result, validation, pages):
             m = cell['metrics']['pooled']
             e = cell['metrics']['equal_source_mean']
             lines.append(
-                f'| {NAMES[key]} | {m["tp"]} | {100 * m["recall"]:.2f}% | {m["fn"]} | {m["fp"]} | {100 * m["precision"]:.2f}% | {100 * e["recall"]:.2f}% |'
+                f'| {NAMES[key]} | {m["tp"]} | {100 * m["recall"]:.2f}% | {m["fn"]} | {m["fp"]} | '
+                f'{100 * m["precision"]:.2f}% | {100 * e["recall"]:.2f}% |'
             )
         lines += [
             '',
@@ -552,7 +638,8 @@ def spanish_report(result, validation, pages):
                 m = cell['metrics']['pooled']
                 e = cell['metrics']['equal_source_mean']
                 lines.append(
-                    f'| {cfg["anchors"][seed]["global_budget"]} | {NAMES[key]} | {m["tp"]} | {m["fp"]} | {100 * e["recall"]:.2f}% |'
+                    f'| {cfg["anchors"][seed]["global_budget"]} | {NAMES[key]} | {m["tp"]} | {m["fp"]} | '
+                    f'{100 * e["recall"]:.2f}% |'
                 )
     lines += [
         '',
@@ -564,7 +651,8 @@ def spanish_report(result, validation, pages):
     for key, value in result['fixed_threshold_results'].items():
         m = value['pooled']
         lines.append(
-            f'| {NAMES[key]} | {m["alerts"]} | {m["tp"]} | {m["fp"]} | {100 * m["recall"]:.2f}% | {100 * m["precision"]:.2f}% |'
+            f'| {NAMES[key]} | {m["alerts"]} | {m["tp"]} | {m["fp"]} | {100 * m["recall"]:.2f}% | '
+            f'{100 * m["precision"]:.2f}% |'
         )
     lines += [
         '',

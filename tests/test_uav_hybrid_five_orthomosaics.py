@@ -81,19 +81,30 @@ class FiveSourceTests(unittest.TestCase):
     def test_partial_dino_never_reported_as_whole_set_macro_f1(self):
         c=exp.load_config();folds=self.fixture_folds(c)
         def summary(rows,*args):
-            return {'pooled':{'target_count':len(rows),'macro_f1':.4,'combined_major_destroyed_recall':.6,'severe_false_negatives':5},
-                    'equal_source_macro_f1':.35}
+            return {
+                'pooled': {
+                    'target_count': len(rows),
+                    'macro_f1': 0.4,
+                    'combined_major_destroyed_recall': 0.6,
+                    'severe_false_negatives': 5,
+                },
+                'equal_source_macro_f1': 0.35,
+            }
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)
             for f in folds:
                 fid=f['info']['fold_id'];exp.write_json(out/'folds'/fid/'reference_predictions.json',f['val'])
                 exp.write_json(out/'models/mobilenet'/fid/'complete.json',{'synthetic':True})
             exp.write_json(out/'models/dinov3'/folds[0]['info']['fold_id']/'complete.json',{'synthetic':True})
-            with patch.object(exp,'OUT',out),patch.object(exp,'ROOT',out),patch.object(exp,'result_location',return_value=(exp.CONFIG,out)), \
-                 patch.object(exp,'verify_result',side_effect=lambda c,m,f,t:(f['val'],[])), \
-                 patch.object(exp.ft.hybrid.common,'grouped_metrics',side_effect=summary), \
-                 patch.object(exp.ft.hybrid.shared.metrics,'grouped_metrics',return_value={}), \
-                 patch.object(exp.ft.hybrid.common,'safeguards',return_value={}):
+            with (
+                patch.object(exp, 'OUT', out),
+                patch.object(exp, 'ROOT', out),
+                patch.object(exp, 'result_location', return_value=(exp.CONFIG, out)),
+                patch.object(exp, 'verify_result', side_effect=lambda c, m, f, t: (f['val'], [])),
+                patch.object(exp.ft.hybrid.common, 'grouped_metrics', side_effect=summary),
+                patch.object(exp.ft.hybrid.shared.metrics, 'grouped_metrics', return_value={}),
+                patch.object(exp.ft.hybrid.common, 'safeguards', return_value={}),
+            ):
                 report=exp.comparison(c,folds,{})
             data=exp.read_json(out/'comparison.json')
             self.assertEqual(data['models']['mobilenet']['pooled']['target_count'],3242)
@@ -158,7 +169,11 @@ class LaunchTests(unittest.TestCase):
     def test_previous_model_directory_stops_before_any_training(self):
         with tempfile.TemporaryDirectory() as td:
             out=Path(td);c,path=self.fixture(out);(out/'models').mkdir()
-            with patch.object(exp,'STATE',path),patch.object(exp,'OUT',out),self.assertRaisesRegex(RuntimeError,'overwrite'):
+            with (
+                patch.object(exp, 'STATE', path),
+                patch.object(exp, 'OUT', out),
+                self.assertRaisesRegex(RuntimeError, 'overwrite'),
+            ):
                 run.preflight(c)
 
     def test_error_consumes_launch_and_stops_after_first_missing_fold(self):
@@ -167,8 +182,13 @@ class LaunchTests(unittest.TestCase):
             for name in ('yolov8_uav_execution_plan.md','yolov8_uav_phase11_individual_candidate_workflow.md'):
                 (out/name).write_text('Historical notes.\n')
             folds=[{'info':{'fold_id':f['fold_id']}} for f in c['folds']]
-            with patch.object(exp,'STATE',path),patch.object(exp,'OUT',out),patch.object(exp.ft,'space_check'), \
-                 patch.object(exp,'registration_check'),patch.object(exp.ft,'run_fold',side_effect=ValueError('artificial failure')) as train:
+            with (
+                patch.object(exp, 'STATE', path),
+                patch.object(exp, 'OUT', out),
+                patch.object(exp.ft, 'space_check'),
+                patch.object(exp, 'registration_check'),
+                patch.object(exp.ft, 'run_fold', side_effect=ValueError('artificial failure')) as train,
+            ):
                 with self.assertRaisesRegex(ValueError,'artificial failure'):run.run_all(c,folds,{})
                 self.assertEqual(train.call_count,1)
                 self.assertEqual(train.call_args.args[1],'dinov3')

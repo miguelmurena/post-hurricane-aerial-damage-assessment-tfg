@@ -139,14 +139,24 @@ class BlockTests(unittest.TestCase):
                 reports.append(kwargs['conditions'])
                 return {}
 
-            with patch.multiple(driver, ROOT=base, OUTPUT=out, CONFIG=cfg_path, STATE=out/'execution_state.json'), \
-                 patch.object(driver, 'synchronize_local_state'), patch.object(driver, 'write_progress'), \
-                 patch.object(rt, 'ROOT', base), patch.object(rt, 'resolved_config', side_effect=resolved), \
-                 patch.object(rt, 'run_training', side_effect=training), patch.object(rt, 'verify_training', side_effect=verify), \
-                 patch.object(rt, 'evaluate_run', side_effect=evaluate), \
-                 patch.object(report, 'aggregate', side_effect=aggregate), patch.object(report, 'verify_completed_report'):
+            with (
+                patch.multiple(driver, ROOT=base, OUTPUT=out, CONFIG=cfg_path, STATE=out / 'execution_state.json'),
+                patch.object(driver, 'synchronize_local_state'),
+                patch.object(driver, 'write_progress'),
+                patch.object(rt, 'ROOT', base),
+                patch.object(rt, 'resolved_config', side_effect=resolved),
+                patch.object(rt, 'run_training', side_effect=training),
+                patch.object(rt, 'verify_training', side_effect=verify),
+                patch.object(rt, 'evaluate_run', side_effect=evaluate),
+                patch.object(report, 'aggregate', side_effect=aggregate),
+                patch.object(report, 'verify_completed_report'),
+            ):
+
                 def run():
-                    return driver.execute(config, {'folds': folds}, {}, schedules, references, {}, driver.Deadline(time.time()+200))
+                    return driver.execute(
+                        config, {'folds': folds}, {}, schedules, references, {}, driver.Deadline(time.time() + 200)
+                    )
+
                 self.assertEqual(run(), 0)
                 self.assertEqual(len(trained), 5)
                 self.assertTrue(all('__control__' in key for key in trained))

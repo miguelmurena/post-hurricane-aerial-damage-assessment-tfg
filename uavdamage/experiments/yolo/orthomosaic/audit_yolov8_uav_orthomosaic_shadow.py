@@ -25,7 +25,10 @@ def main():
     result = audit_profile(rt, config, out, FrozenA05ShadowTransform, a05_parameters)
     rt.write_json(rt.OUTPUT / "geometry_visual_audit.json", result)
     checked, draws = result["transform_checks"], result["parameter_draws_checked"]
-    logger.info(f"PASS: {checked} renders; {draws} deterministic parameter draws; no model or training.", extra={"flush": True})
+    logger.info(
+        f"PASS: {checked} renders; {draws} deterministic parameter draws; no model or training.",
+        extra={"flush": True},
+    )
 
 
 if __name__ == "__main__":

@@ -52,11 +52,13 @@ def load_config():
 
 
 def configure(c):
-    metrics.configure_torch(c)
+    config = c
+    metrics.configure_torch(config)
     os.environ["TIMM_USE_NAFLEX"] = "0"
 
 
 def registration_check(c):
+    config = c
     metrics.branch_check()
     r = read_json(REGISTRATION)
     require(r["status"] == "PREPARED" and r["config_sha256"] == sha256(CONFIG), "Preparation changed")
@@ -64,14 +66,15 @@ def registration_check(c):
         require(sha256(ROOT / name) == digest, f"Prepared source changed: {name}")
     state = read_json(STATE)
     gate = state.get("pretrained_model_screen_seed17", {})
-    require(gate.get("experiment_id") == c["experiment_id"] and gate.get("manual_models") == list(MODELS),
+    require(gate.get("experiment_id") == config["experiment_id"] and gate.get("manual_models") == list(MODELS),
             "Manual model preparation gate missing")
     require(gate.get("final_event_access_authorized") is False, "Final-event gate changed")
     return r
 
 
 def environment_check(c, *, vendor=False):
-    expected = c["environment"]
+    config = c
+    expected = config["environment"]
     require(platform.python_version() == expected["python"], "Python version changed")
     for name in ("torch", "torchvision", "numpy", "pillow"):
         require(importlib.metadata.version(name) == expected[name], f"Base dependency changed: {name}")
@@ -113,9 +116,10 @@ def safe_asset(manifest, row, kind, allowed_root):
 
 
 def audit_data(c, *, assets=True):
-    ref_path, prep_path = ROOT / c["reference_config"], ROOT / c["reference_preparation"]
-    require(sha256(ref_path) == c["reference_config_sha256"], "Reference config changed")
-    require(sha256(prep_path) == c["reference_preparation_sha256"], "Reference preparation changed")
+    config = c
+    ref_path, prep_path = ROOT / config["reference_config"], ROOT / config["reference_preparation"]
+    require(sha256(ref_path) == config["reference_config_sha256"], "Reference config changed")
+    require(sha256(prep_path) == config["reference_preparation_sha256"], "Reference preparation changed")
     ref, prep = read_json(ref_path), read_json(prep_path)
     base = ROOT / ref["base_r160_manifest"]
     require(sha256(base) == ref["expected_base_r160_manifest_sha256"], "Frozen R160 manifest changed")
@@ -143,7 +147,7 @@ def audit_data(c, *, assets=True):
     representatives = {}
     for row in rows:
         k = int(row["class_id"])
-        require(0 <= k < 4 and row["label"] == c["classes"][k], "Class mapping changed")
+        require(0 <= k < 4 and row["label"] == config["classes"][k], "Class mapping changed")
         require(0 <= float(row["native_polygon_alpha_invalid_fraction"]) <= .5, "Alpha rejection rule violated")
         for flag in ("dark_rgb_validity_used", "global_auto_contrast_applied", "median_3x3_applied"):
             require(row[flag] == "False", f"Rejected preprocessing present: {flag}")
@@ -165,12 +169,13 @@ def audit_data(c, *, assets=True):
             require(label and int(label[0]) == k, "Target class changed")
     audit = {**isolation, "assets_checked": assets, "class_counts": dict(Counter(r["class_id"] for r in rows)),
              "final_event_asset_reads": 0, "representative_sample_ids": list(representatives.values()),
-             "claim_boundary": c["claim_boundary"]}
+             "claim_boundary": config["claim_boundary"]}
     return folds, audit
 
 
 def make_visual_audit(c, folds, audit):
     """Display the exact input and its normalization round-trip; no new preprocessing."""
+    config = c
     from PIL import ImageDraw
     manifest = folds[0]["manifest"]
     by_id = {r["sample_id"]: r for r in folds[0]["rows"]}
@@ -181,9 +186,9 @@ def make_visual_audit(c, folds, audit):
         row = by_id[sid]
         with Image.open(manifest.parent / row["image_path"]) as im:
             rgb = np.asarray(im).copy()
-        tensor = metrics.normalize_rgb(rgb, c)
-        restored = ((tensor * torch.tensor(c["input"]["std"])[:, None, None]
-                     + torch.tensor(c["input"]["mean"])[:, None, None]) * 255).permute(1, 2, 0).numpy()
+        tensor = metrics.normalize_rgb(rgb, config)
+        restored = ((tensor * torch.tensor(config["input"]["std"])[:, None, None]
+                     + torch.tensor(config["input"]["mean"])[:, None, None]) * 255).permute(1, 2, 0).numpy()
         require(np.array_equal(np.rint(restored).clip(0, 255).astype(np.uint8), rgb), "Normalization changed pixels")
         x, y = (i % 2) * 355, (i // 2) * 205
         draw.text((x + 5, y + 2), f"{row['event']} / class {row['class_id']} / {sid[:10]}", fill="black")
@@ -197,10 +202,11 @@ def make_visual_audit(c, folds, audit):
 
 
 def build_encoder(c, model_id, weight_path=None, *, synthetic=False):
+    config = c
     import timm
 
-    configure(c)
-    spec = c["models"][model_id]
+    configure(config)
+    spec = config["models"][model_id]
     kwargs = {"num_classes": spec["original_num_classes"], "global_pool": "avg"}
     if model_id != "convnextv2":
         kwargs["img_size"] = 160
@@ -236,19 +242,20 @@ def build_encoder(c, model_id, weight_path=None, *, synthetic=False):
 
 
 def extraction(c, model_id, folds, encoder, folder, progress):
+    config = c
     rows, manifest = folds[0]["rows"], folds[0]["manifest"]
-    size = c["training"]["extraction_batch_size"]
+    size = config["training"]["extraction_batch_size"]
     before = metrics.state_hash(encoder)
     start, chunks = time.monotonic(), []
     for offset in range(0, len(rows), size):
         batch = []
         for row in rows[offset : offset + size]:
             with Image.open(manifest.parent / row["image_path"]) as image:
-                batch.append(metrics.normalize_rgb(np.asarray(image), c))
+                batch.append(metrics.normalize_rgb(np.asarray(image), config))
         with torch.inference_mode():
             features = encoder(torch.stack(batch)).detach().cpu().numpy()
         require(
-            features.shape == (len(batch), c["models"][model_id]["num_features"])
+            features.shape == (len(batch), config["models"][model_id]["num_features"])
             and np.isfinite(features).all(),
             "Invalid extracted features",
         )
@@ -268,7 +275,7 @@ def extraction(c, model_id, folds, encoder, folder, progress):
         "sample_order_sha256": metrics.sequence_hash([r["sample_id"] for r in rows]),
         "feature_file_sha256": sha256(folder / "features.npy"),
         "encoder_state_sha256": before,
-        "weight_sha256": c["models"][model_id]["sha256"],
+        "weight_sha256": config["models"][model_id]["sha256"],
         "seconds": time.monotonic() - start,
         "encoder_frozen": True,
         "encoder_eval": True,
@@ -286,7 +293,8 @@ def train_standardization(x_train):
 
 
 def fit_head(features, rows, fold, c, folder, progress):
-    t = c["training"]
+    config = c
+    t = config["training"]
     index = {r["sample_id"]: i for i, r in enumerate(rows)}
     train_idx = [index[r["sample_id"]] for r in fold["train"]]
     val_idx = [index[r["sample_id"]] for r in fold["val"]]
@@ -406,24 +414,25 @@ def plot_losses(folder, folds):
 
 
 def run_candidate(c, model_id, weight_path, progress):
+    config = c
     require(model_id in MODELS, "Model outside manual scope")
-    registration_check(c)
-    environment_check(c, vendor=True)
-    configure(c)
-    folds, audit = audit_data(c, assets=True)
+    registration_check(config)
+    environment_check(config, vendor=True)
+    configure(config)
+    folds, audit = audit_data(config, assets=True)
     folder = OUT / "models" / model_id
     if (folder / "complete.json").exists():
-        return verify_candidate(c, model_id, folds)
+        return verify_candidate(config, model_id, folds)
     require(
         not folder.exists(),
         "A partial experiment exists. Separate authorization is required to repeat it or delete files.",
     )
-    encoder = build_encoder(c, model_id, weight_path)
+    encoder = build_encoder(config, model_id, weight_path)
     folder.mkdir(parents=True)
     started = {
         "model_id": model_id,
         "config_sha256": sha256(CONFIG),
-        "weight_sha256": c["models"][model_id]["sha256"],
+        "weight_sha256": config["models"][model_id]["sha256"],
         "started_on": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "scope": "one extraction + five fixed heads",
     }
@@ -431,12 +440,12 @@ def run_candidate(c, model_id, weight_path, progress):
     progress("STARTED")
     start = time.monotonic()
     try:
-        features, extraction_info = extraction(c, model_id, folds, encoder, folder, progress)
+        features, extraction_info = extraction(config, model_id, folds, encoder, folder, progress)
         del encoder
         records, results = [], []
         for fold in folds:
             prediction, result = fit_head(
-                features, folds[0]["rows"], fold, c, folder / "folds" / fold["info"]["fold_id"], progress
+                features, folds[0]["rows"], fold, config, folder / "folds" / fold["info"]["fold_id"], progress
             )
             records.extend(prediction)
             results.append(result)
@@ -455,7 +464,7 @@ def run_candidate(c, model_id, weight_path, progress):
             "predictions_sha256": sha256(folder / "predictions.json"),
             "metrics_sha256": sha256(folder / "metrics.json"),
             "loss_curves_sha256": sha256(folder / "loss_curves.png"),
-            "claim_boundary": c["claim_boundary"],
+            "claim_boundary": config["claim_boundary"],
         }
         write_json(folder / "complete.json", complete)
         progress("COMPLETED", heads=5, epochs=150)
@@ -465,19 +474,20 @@ def run_candidate(c, model_id, weight_path, progress):
         )
         progress("STOPPED_PARTIAL")
         raise
-    return verify_candidate(c, model_id, folds)
+    return verify_candidate(config, model_id, folds)
 
 
 def verify_candidate(c, model_id, folds=None):
+    config = c
     if folds is None:
-        folds, _ = audit_data(c, assets=False)
+        folds, _ = audit_data(config, assets=False)
     folder = OUT / "models" / model_id
     done = read_json(folder / "complete.json")
     require(
         done["status"] == "COMPLETED" and done["config_sha256"] == sha256(CONFIG),
         "Incomplete/changed experiment",
     )
-    require(done["weight_sha256"] == c["models"][model_id]["sha256"], "Changed pretrained weights")
+    require(done["weight_sha256"] == config["models"][model_id]["sha256"], "Changed pretrained weights")
     require(
         len(done["heads"]) == 5
         and {r["fold_id"] for r in done["heads"]} == {f["info"]["fold_id"] for f in folds},
@@ -528,6 +538,7 @@ def verify_candidate(c, model_id, folds=None):
 
 
 def screen_comparison(summaries, c):
+    config = c
     ranked = sorted(summaries, key=lambda k: (-summaries[k]["pooled"]["macro_f1"], k))
     leader = ranked[0]
     reference = summaries[leader]
@@ -542,7 +553,7 @@ def screen_comparison(summaries, c):
                     summary["source_file"][source]["per_class"][k],
                 )
                 require(a["support"] == b["support"], "Unpaired minority class support")
-                if a["support"] >= c["evaluation"]["supported_class_minimum"]:
+                if a["support"] >= config["evaluation"]["supported_class_minimum"]:
                     cells.append(
                         {
                             "source_file": source,
@@ -578,15 +589,16 @@ def screen_comparison(summaries, c):
         "safeguards": checks,
         "scientific_decision": "PENDING",
         "automatic_adoption": False,
-        "claim_boundary": c["claim_boundary"],
+        "claim_boundary": config["claim_boundary"],
     }
 
 
 def comparison_report(c):
+    config = c
     summaries, complete = {}, {}
     for model_id in MODELS:
         if (OUT / "models" / model_id / "complete.json").exists():
-            complete[model_id] = verify_candidate(c, model_id)
+            complete[model_id] = verify_candidate(config, model_id)
             summaries[model_id] = read_json(OUT / "models" / model_id / "metrics.json")
     lines = [
         "# Comparación de modelos preentrenados",
@@ -601,7 +613,9 @@ def comparison_report(c):
     for model_id in sorted(summaries, key=lambda k: (-summaries[k]["pooled"]["macro_f1"], k)):
         s, p = summaries[model_id], summaries[model_id]["pooled"]
         lines.append(
-            f"| {c['models'][model_id]['display_name']} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | {p['balanced_accuracy']:.4f} | {p['severe_recall']:.4f} | {p['severe_false_negatives']} | {p['severe_false_positives']} |"
+            f"| {config['models'][model_id]['display_name']} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | "
+            f"{p['balanced_accuracy']:.4f} | {p['severe_recall']:.4f} | {p['severe_false_negatives']} | "
+            f"{p['severe_false_positives']} |"
         )
         csv_rows.append(
             {
@@ -622,13 +636,14 @@ def comparison_report(c):
             }
         )
     if len(summaries) == 3:
-        decision = screen_comparison(summaries, c)
+        decision = screen_comparison(summaries, config)
         write_json(OUT / "comparison.json", {"decision": decision, "models": summaries})
         lines += [
             "",
-            f"Mejor macro F1: **{c['models'][decision['macro_f1_leader']]['display_name']}**.",
-            f"Mejor recall grave: **{c['models'][decision['severe_recall_leader']]['display_name']}**.",
-            f"Candidato para revisar y confirmar con más semillas: **{c['models'][decision['candidate_for_multiseed_review']]['display_name']}**.",
+            f"Mejor macro F1: **{config['models'][decision['macro_f1_leader']]['display_name']}**.",
+            f"Mejor recall grave: **{config['models'][decision['severe_recall_leader']]['display_name']}**.",
+            f"Candidato para revisar y confirmar con más semillas: "
+            f"**{config['models'][decision['candidate_for_multiseed_review']]['display_name']}**.",
             "Las salvaguardas por fuente y clases minoritarias están en comparison.json. Decisión científica: PENDING.",
         ]
     else:
@@ -636,7 +651,7 @@ def comparison_report(c):
     for model_id, s in summaries.items():
         lines += [
             "",
-            f"## {c['models'][model_id]['display_name']}",
+            f"## {config['models'][model_id]['display_name']}",
             "",
             "| Evento | n | Macro F1 | Recall grave |",
             "|---|---:|---:|---:|",

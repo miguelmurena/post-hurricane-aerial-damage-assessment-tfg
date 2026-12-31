@@ -487,10 +487,14 @@ def execute(config, prep, audit, schedules, input_audit):
         state.pop("error", None)
         write_json(STATE, state)
         synchronize_local_state(state)
-        logger.info(f"\nCOMPLETE: five training runs and five evaluations.\nReport: {OUTPUT / 'resultado_es.md'}", extra={"flush": True})
+        logger.info(
+            f"\nCOMPLETE: five training runs and five evaluations.\nReport: {OUTPUT / 'resultado_es.md'}",
+            extra={"flush": True},
+        )
     except BaseException as exc:
-        state.update(status="STOPPED", stopped_at=legacy.now_utc(), active_fold=active,
-                     error=f"{type(exc).__name__}: {exc}")
+        state.update(
+            status="STOPPED", stopped_at=legacy.now_utc(), active_fold=active, error=f"{type(exc).__name__}: {exc}"
+        )
         write_json(STATE, state)
         synchronize_local_state(state)
         raise

@@ -28,13 +28,38 @@ read_json, write_json, sha256, require = native.read_json, native.write_json, na
 
 def load_spec():
     spec = read_json(CONFIG)
-    require(spec["model_id"] == "yolo26n" and spec["fold_id"] == "fold_01_kennedy_green", "Only the registered YOLO26/Kennedy pair is prepared")
+    require(
+        spec["model_id"] == "yolo26n" and spec["fold_id"] == "fold_01_kennedy_green",
+        "Only the registered YOLO26/Kennedy pair is prepared",
+    )
     require((spec["epochs"], spec["seed"], spec["checkpoint_epoch"]) == (30, 17, 30), "Fixed seed17/epoch30 required")
-    require((spec["train_crops"], spec["validation_crops"], spec["new_scientific_trainings"]) == (2254, 988, 1), "Exactly one frozen fold required")
+    require(
+        (spec["train_crops"], spec["validation_crops"], spec["new_scientific_trainings"]) == (2254, 988, 1),
+        "Exactly one frozen fold required",
+    )
     require(spec["confidence_threshold"] == spec["mask_match_iou"] == .5, "Paired evaluation thresholds changed")
     require(sha256(ROOT / spec["parent_config"]) == spec["parent_config_sha256"], "Parent scientific recipe changed")
-    require(spec["authorization"]["manual_terminal_only"] and not spec["authorization"]["assistant_scientific_execution"], "Manual execution scope required")
-    require(not any(spec["authorization"][k] for k in ("new_yolo8_inference", "other_models", "other_folds", "later_seeds", "downloads", "installations", "partial_retry_resume", "automatic_winner_or_keep", "final_event")), "Unapproved extra action")
+    require(
+        spec["authorization"]["manual_terminal_only"] and not spec["authorization"]["assistant_scientific_execution"],
+        "Manual execution scope required",
+    )
+    require(
+        not any(
+            spec["authorization"][k]
+            for k in (
+                "new_yolo8_inference",
+                "other_models",
+                "other_folds",
+                "later_seeds",
+                "downloads",
+                "installations",
+                "partial_retry_resume",
+                "automatic_winner_or_keep",
+                "final_event",
+            )
+        ),
+        "Unapproved extra action",
+    )
     return spec, native.load_config()
 
 
@@ -73,20 +98,22 @@ def selected_fold(spec, folds):
 
 
 def paired_reference(c, folds, fold):
-    records, _ = native.common.historical_yolo(c, folds, verify_checkpoints=True)
+    config = c
+    records, _ = native.common.historical_yolo(config, folds, verify_checkpoints=True)
     ids = {r["sample_id"] for r in fold["val"]}
     paired = [r for r in records if r["sample_id"] in ids]
     native.common.validate_records(paired, fold["val"])
     require({r["source_file"] for r in paired} == {fold["info"]["held_out_source"]}, "Unpaired reference source")
-    return paired, native.common.grouped_metrics(paired, c)
+    return paired, native.common.grouped_metrics(paired, config)
 
 
 def prepare(spec, c):
-    native.registration_check(c)
-    native.technical_receipt_check(c, "yolo26n")
-    folds, _, audit, _ = native.common.data_and_targets(c, assets=True)
+    config = c
+    native.registration_check(config)
+    native.technical_receipt_check(config, "yolo26n")
+    folds, _, audit, _ = native.common.data_and_targets(config, assets=True)
     fold = selected_fold(spec, folds)
-    records, metrics = paired_reference(c, folds, fold)
+    records, metrics = paired_reference(config, folds, fold)
     OUT.mkdir(parents=True, exist_ok=True)
     reference = OUT / "reference_predictions.json"
     reference_metrics = OUT / "reference_metrics.json"
@@ -134,8 +161,9 @@ def prepare(spec, c):
 
 
 def registration_check(c):
-    native.registration_check(c)
-    native.technical_receipt_check(c, "yolo26n")
+    config = c
+    native.registration_check(config)
+    native.technical_receipt_check(config, "yolo26n")
     r = read_json(OUT / "registration.json")
     require(r["sources"] == source_pins(), "Single-fold implementation/provenance changed")
     require(
@@ -256,12 +284,13 @@ def save_loss_curves(history, path):
 
 
 def fit_single(c, fold, folder):
+    config = c
     import torch
     from ultralytics import YOLO
     from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import RuntimeMonitor
 
-    torch.set_num_threads(c["training"]["threads"])
-    model = YOLO(str(native.verified_weight(c, "yolo26n")), task="segment")
+    torch.set_num_threads(config["training"]["threads"])
+    model = YOLO(str(native.verified_weight(config, "yolo26n")), task="segment")
     monitor = RuntimeMonitor()
     for name in (
         "on_train_epoch_start",
@@ -273,13 +302,13 @@ def fit_single(c, fold, folder):
     ):
         model.add_callback(name, getattr(monitor, name))
     started = time.perf_counter()
-    model.train(trainer=engine.trainer_class(), **native.training_arguments(c, fold, "yolo26n", folder))
+    model.train(trainer=engine.trainer_class(), **native.training_arguments(config, fold, "yolo26n", folder))
     seconds = time.perf_counter() - started
     trainer = model.trainer
     run_dir = folder / "training/yolo26n"
     require(trainer.save_dir.resolve() == run_dir.resolve(), "Unexpected single-run training directory")
     require(type(trainer.optimizer).__name__ == "AdamW", "Paired optimizer changed")
-    epochs = c["training"]["epochs"]
+    epochs = config["training"]["epochs"]
     history = native_loss_history(run_dir / "results.csv", epochs)
     checkpoints = [run_dir / "weights" / f"epoch{k}.pt" for k in range(epochs)]
     require(all(p.is_file() for p in checkpoints), "An epoch checkpoint is missing")
@@ -297,7 +326,7 @@ def fit_single(c, fold, folder):
         "validation_seconds": monitor.validation_seconds,
         "epochs_completed": epochs,
         "checkpoint_epoch": epochs,
-        "starting_weight_sha256": sha256(native.verified_weight(c, "yolo26n")),
+        "starting_weight_sha256": sha256(native.verified_weight(config, "yolo26n")),
     }
     write_json(folder / "training_summary.json", runtime)
     write_json(folder / "loss_history.json", history)
@@ -306,6 +335,7 @@ def fit_single(c, fold, folder):
 
 
 def verify_result(spec, c, fold, targets):
+    config = c
     folder = OUT / "run"
     receipt = read_json(folder / "complete.json")
     require(
@@ -332,16 +362,17 @@ def verify_result(spec, c, fold, targets):
     ]
     require(recomputed == cleaned, "Saved single-fold masks fail to reproduce evaluation")
     native.common.validate_records(recomputed, fold["val"])
-    metrics = native.common.grouped_metrics(recomputed, c)
+    metrics = native.common.grouped_metrics(recomputed, config)
     require(metrics == read_json(folder / "metrics.json"), "Single-fold metrics changed")
     return metrics
 
 
 def write_comparison(spec, c, metrics, runtime):
+    config = c
     reference = read_json(OUT / "reference_metrics.json")
     report = {
         "models": {"yolov8n": reference, "yolo26n": metrics},
-        "guardrails": native.common.safeguards(reference, metrics, c),
+        "guardrails": native.common.safeguards(reference, metrics, config),
         "candidate_runtime": runtime,
         "fold_id": spec["fold_id"],
         "validation_count": spec["validation_crops"],
@@ -363,7 +394,10 @@ def write_comparison(spec, c, metrics, runtime):
     for name, value in report["models"].items():
         p = value["pooled"]
         lines.append(
-            f"| {name} | {p['macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} | {p['ignore_aware_foreground_mean_iou']:.4f} | {p['ignore_aware_dice']:.4f} |"
+            f"| {name} | {p['macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | "
+            f"{p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | "
+            f"{p['building_coverage']:.4f} | {p['ignore_aware_foreground_mean_iou']:.4f} | "
+            f"{p['ignore_aware_dice']:.4f} |"
         )
     lines += [
         "",
@@ -382,19 +416,20 @@ def write_comparison(spec, c, metrics, runtime):
 
 
 def run_one(spec, c):
+    config = c
     folder = OUT / "run"
     if (folder / "complete.json").is_file():
-        folds, targets, _, _ = native.common.data_and_targets(c, assets=True)
+        folds, targets, _, _ = native.common.data_and_targets(config, assets=True)
         fold = selected_fold(spec, folds)
-        metrics = verify_result(spec, c, fold, targets)
-        write_comparison(spec, c, metrics, read_json(folder / "runtime.json"))
+        metrics = verify_result(spec, config, fold, targets)
+        write_comparison(spec, config, metrics, read_json(folder / "runtime.json"))
         logger.info(f"COMPLETE RESULT VERIFIED. No rerun. Report: {OUT / 'resultado_es.md'}")
         return
     authorization(spec)
     require(
         not folder.exists(), "Partial result. Do not retry or resume without review and separate authorization"
     )
-    folds, targets, _, _ = native.common.data_and_targets(c, assets=True)
+    folds, targets, _, _ = native.common.data_and_targets(config, assets=True)
     fold = selected_fold(spec, folds)
     registration = read_json(OUT / "registration.json")
     require(
@@ -405,13 +440,13 @@ def run_one(spec, c):
     progress(spec, "STARTED", planned_trainings=1, epochs=30)
     try:
         # Exactly one fit call, fresh official weights. No loop over folds/models.
-        runtime, model = fit_single(c, fold, folder)
+        runtime, model = fit_single(config, fold, folder)
         records = native.evaluate_yolo(
-            c, model, fold["val"], fold, targets, folder, registration["representative_ids"], "yolo26n"
+            config, model, fold["val"], fold, targets, folder, registration["representative_ids"], "yolo26n"
         )
         del model
         native.common.validate_records(records, fold["val"])
-        metrics = native.common.grouped_metrics(records, c)
+        metrics = native.common.grouped_metrics(records, config)
         write_json(folder / "metrics.json", metrics)
         write_json(folder / "runtime.json", runtime)
         artifacts = {p.relative_to(folder).as_posix(): sha256(p) for p in folder.rglob("*") if p.is_file()}
@@ -426,8 +461,8 @@ def run_one(spec, c):
                 "checkpoint_epoch": 30,
             },
         )
-        verify_result(spec, c, fold, targets)
-        write_comparison(spec, c, metrics, runtime)
+        verify_result(spec, config, fold, targets)
+        write_comparison(spec, config, metrics, runtime)
         progress(spec, "COMPLETED", trainings=1, evaluations=1, epochs=30, validation_cases=len(records))
     except BaseException:
         progress(spec, "PARTIAL_REQUIRES_REVIEW")
@@ -440,18 +475,18 @@ def main(argv=None):
     parser.add_argument("action", choices=("prepare", "verify", "run"), nargs="?", default="run")
     args = parser.parse_args(argv)
     native.shared.metrics.branch_check()
-    spec, c = load_spec()
-    native.environment_check(c)
+    spec, config = load_spec()
+    native.environment_check(config)
     with engine.exclusive_lock(), engine.offline_execution():
         if args.action == "prepare":
-            prepare(spec, c)
+            prepare(spec, config)
             logger.info("READY: one manual training run, 2,254 TRAIN / 988 VALIDATION. No models run.")
         elif args.action == "verify":
-            registration_check(c)
+            registration_check(config)
             logger.info("Setup verified for one training run. No model was run.")
         else:
-            registration_check(c)
-            run_one(spec, c)
+            registration_check(config)
+            run_one(spec, config)
 
 
 if __name__ == "__main__":

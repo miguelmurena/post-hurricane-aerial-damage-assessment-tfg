@@ -31,18 +31,39 @@ read_json, write_json, require, sha256 = hybrid.read_json, hybrid.write_json, hy
 def load_config():
     experiment_config = read_json(CONFIG)
     t = experiment_config["training"]
-    require(experiment_config["experiment_id"] == EXPERIMENT and tuple(experiment_config["models"]) == MODELS, "Wrong fine-tuning experiment")
+    require(
+        experiment_config["experiment_id"] == EXPERIMENT and tuple(experiment_config["models"]) == MODELS,
+        "Wrong fine-tuning experiment",
+    )
     require(t["full_fine_tuning"] and not t["frozen_encoders"], "All classifier layers must be trainable")
     require(t["seed"] == 17 and t["epochs"] == t["checkpoint_epoch"] == 30, "Fixed seed17/epoch30 required")
     require(t["learning_rate"] == .0003 and t["eta_min"] == .000003 and t["batch_size"] == 16,
             "Historical full-training budget changed")
-    require(experiment_config["input"]["size"] == 160 and experiment_config["input"]["augmentation"] == "none", "Registered plain R160 required")
-    require(experiment_config["evaluation"]["confidence_threshold"] == experiment_config["evaluation"]["instance_match_mask_iou"] == .5,
-            "Fixed localization thresholds required")
-    require(not experiment_config["authorization"]["assistant_scientific_execution"] and not experiment_config["authorization"]["final_event"],
-            "Manual/local-only scope required")
-    require(sha256(ROOT / experiment_config["frozen_reference_config"]) == experiment_config["frozen_reference_config_sha256"], "Frozen reference changed")
-    require(sha256(ROOT / experiment_config["historical_full_training_config"]) == experiment_config["historical_full_training_config_sha256"], "Historical full-training recipe changed")
+    require(
+        experiment_config["input"]["size"] == 160 and experiment_config["input"]["augmentation"] == "none",
+        "Registered plain R160 required",
+    )
+    require(
+        experiment_config["evaluation"]["confidence_threshold"]
+        == experiment_config["evaluation"]["instance_match_mask_iou"]
+        == 0.5,
+        "Fixed localization thresholds required",
+    )
+    require(
+        not experiment_config["authorization"]["assistant_scientific_execution"]
+        and not experiment_config["authorization"]["final_event"],
+        "Manual/local-only scope required",
+    )
+    require(
+        sha256(ROOT / experiment_config["frozen_reference_config"])
+        == experiment_config["frozen_reference_config_sha256"],
+        "Frozen reference changed",
+    )
+    require(
+        sha256(ROOT / experiment_config["historical_full_training_config"])
+        == experiment_config["historical_full_training_config_sha256"],
+        "Historical full-training recipe changed",
+    )
     historical = read_json(ROOT / experiment_config["historical_full_training_config"])["training"]
     for key in ("seed", "epochs", "checkpoint_epoch", "batch_size", "device", "threads", "optimizer",
                 "learning_rate", "weight_decay", "betas", "epsilon", "eta_min", "label_smoothing",
@@ -56,12 +77,13 @@ def load_config():
 
 
 def data(c, *, assets=True):
-    folds, targets, audit, pins = hybrid.common.data_and_targets(c, assets=assets)
-    names = [f["fold_id"] for f in c["folds"]]
+    config = c
+    folds, targets, audit, pins = hybrid.common.data_and_targets(config, assets=assets)
+    names = [f["fold_id"] for f in config["folds"]]
     selected = [f for f in folds if f["info"]["fold_id"] in names]
     require([f["info"]["fold_id"] for f in selected] == names, "Unknown/reordered source folds")
     require(len(names) in (1, 5) and len(set(names)) == len(names), "Only the prepared source scope allowed")
-    for f, spec in zip(selected, c["folds"], strict=True):
+    for f, spec in zip(selected, config["folds"], strict=True):
         require(
             len(f["train"]) == spec["train_crops"] and len(f["val"]) == spec["validation_crops"],
             "Population changed",
@@ -71,52 +93,58 @@ def data(c, *, assets=True):
 
 
 def fold_config(c, fold):
-    result = deepcopy(c)
-    spec = next(v for v in c["folds"] if v["fold_id"] == fold["info"]["fold_id"])
+    config = c
+    result = deepcopy(config)
+    spec = next(v for v in config["folds"] if v["fold_id"] == fold["info"]["fold_id"])
     result["segmenter"] = {**result["segmenter"], "checkpoint": spec["checkpoint"],
                             "checkpoint_sha256": spec["checkpoint_sha256"]}
     return result
 
 
 def cache_root(c, fold):
-    spec = next(v for v in c["folds"] if v["fold_id"] == fold["info"]["fold_id"])
+    config = c
+    spec = next(v for v in config["folds"] if v["fold_id"] == fold["info"]["fold_id"])
     return ROOT / spec["reuse_cache"] if spec.get("reuse_cache") else OUT / "folds" / spec["fold_id"]
 
 
 @contextmanager
 def cache_context(c, fold):
     """Reuse tested mask/crop/metric code without editing historical modules."""
+    config = c
     old = hybrid.OUT, hybrid.CONFIG
-    spec = next(v for v in c["folds"] if v["fold_id"] == fold["info"]["fold_id"])
-    hybrid.OUT = cache_root(c, fold)
-    hybrid.CONFIG = ROOT / c["frozen_reference_config"] if spec.get("reuse_cache") else CONFIG
+    spec = next(v for v in config["folds"] if v["fold_id"] == fold["info"]["fold_id"])
+    hybrid.OUT = cache_root(config, fold)
+    hybrid.CONFIG = ROOT / config["frozen_reference_config"] if spec.get("reuse_cache") else CONFIG
     try:
-        yield fold_config(c, fold)
+        yield fold_config(config, fold)
     finally:
         hybrid.OUT, hybrid.CONFIG = old
 
 
 def verify_cache(c, fold, targets):
-    with cache_context(c, fold) as fc:
+    config = c
+    with cache_context(config, fold) as fc:
         return hybrid.verify_segmentation(fc, fold, targets)
 
 
 def space_check(c, model_id=None, runs=1):
     # One final complete model per fold, not thirty complete encoder copies.
-    bytes_needed = c["storage"]["reserve_bytes"]
+    config = c
+    bytes_needed = config["storage"]["reserve_bytes"]
     if model_id:
-        bytes_needed += runs * 2 * c["models"][model_id]["size_bytes"]
+        bytes_needed += runs * 2 * config["models"][model_id]["size_bytes"]
     require(shutil.disk_usage(ROOT).free >= bytes_needed,
             f"Insufficient space. At least {bytes_needed / 2**30:.2f} GB free required. Keep the results.")
 
 
 def prepare(c):
+    config = c
     classifier.branch_check()
     require(not (OUT / "registration.json").exists(), "Preparation already exists; do not replace it")
     base = hybrid.load_config()
     old = hybrid.registration_check(base)
-    folds, targets, audit, pins = data(c)
-    all_folds, _, _, _ = hybrid.common.data_and_targets(c, assets=False)
+    folds, targets, audit, pins = data(config)
+    all_folds, _, _, _ = hybrid.common.data_and_targets(config, assets=False)
     historical, reference_pins = hybrid.common.historical_yolo(base, all_folds, verify_checkpoints=True)
     sources = dict(old["sources"])
     for name in (
@@ -126,7 +154,7 @@ def prepare(c):
         "scripts/run_uav_hybrid_finetune.sh",
         "uavdamage/experiments/classification/uav_mobilenet_classifier.py",
         "tests/test_uav_hybrid_finetune.py",
-        c["historical_full_training_config"],
+        config["historical_full_training_config"],
     ):
         sources[name] = sha256(ROOT / name)
     pins.update(old["input_reference_pins"])
@@ -135,7 +163,7 @@ def prepare(c):
     population = []
     for f in folds:
         fid = f["info"]["fold_id"]
-        spec = next(v for v in c["folds"] if v["fold_id"] == fid)
+        spec = next(v for v in config["folds"] if v["fold_id"] == fid)
         require(
             sha256(ROOT / spec["checkpoint"]) == spec["checkpoint_sha256"], "Historical fold checkpoint changed"
         )
@@ -144,7 +172,7 @@ def prepare(c):
         records = [v for v in historical if v["source_file"] == spec["held_out_source"]]
         hybrid.common.validate_records(records, f["val"])
         write_json(folder / "reference_predictions.json", records)
-        write_json(folder / "reference_metrics.json", hybrid.common.grouped_metrics(records, c))
+        write_json(folder / "reference_metrics.json", hybrid.common.grouped_metrics(records, config))
         reps = [
             next(v["sample_id"] for v in f["val"] if int(v["class_id"]) == k)
             for k in range(4)
@@ -163,8 +191,8 @@ def prepare(c):
                 p = f["manifest"].parent / row[f"{kind}_path"]
                 pins[p.relative_to(ROOT).as_posix()] = sha256(p)
         if spec.get("reuse_cache"):
-            verify_cache(c, f, targets)
-            p = cache_root(c, f) / "segmentation/complete.json"
+            verify_cache(config, f, targets)
+            p = cache_root(config, f) / "segmentation/complete.json"
             pins[p.relative_to(ROOT).as_posix()] = sha256(p)
         population.append(
             {
@@ -198,14 +226,16 @@ def prepare(c):
         },
     )
     logger.info(
-        f"READY: {len(folds)} sources, {2 * len(folds)} full 30-epoch training runs. No training or inference during setup."
+        f"READY: {len(folds)} sources, {2 * len(folds)} full 30-epoch training runs. No training or inference "
+        f"during setup."
     )
     return audit
 
 
 def registration_check(c):
+    config = c
     classifier.branch_check()
-    hybrid.environment_check(c)
+    hybrid.environment_check(config)
     r = read_json(OUT / "registration.json")
     require(r["status"] == "PREPARED" and r["config_sha256"] == sha256(CONFIG), "Preparation changed")
     for name, digest in {**r["sources"], **r["input_reference_pins"]}.items():
@@ -214,13 +244,14 @@ def registration_check(c):
 
 
 def segment(c, folds, targets, update):
+    config = c
     for f in folds:
         fid = f["info"]["fold_id"]
-        if (cache_root(c, f) / "segmentation/complete.json").exists():
-            verify_cache(c, f, targets)
+        if (cache_root(config, f) / "segmentation/complete.json").exists():
+            verify_cache(config, f, targets)
             logger.info(f"{fid}: completed masks verified. YOLO will not repeat.", extra={"flush": True})
             continue
-        with cache_context(c, f) as fc:
+        with cache_context(config, f) as fc:
             hybrid.segment(
                 fc, f, targets, lambda action, status: update("segment", "RUNNING", fold=fid, substatus=status)
             )
@@ -229,36 +260,38 @@ def segment(c, folds, targets, update):
         {
             "config_sha256": sha256(CONFIG),
             "folds": {
-                f["info"]["fold_id"]: sha256(cache_root(c, f) / "segmentation/complete.json") for f in folds
+                f["info"]["fold_id"]: sha256(cache_root(config, f) / "segmentation/complete.json") for f in folds
             },
         },
     )
 
 
 def verify_all_caches(c, folds, targets):
+    config = c
     receipt = read_json(OUT / "segmentation_complete.json")
     require(receipt["config_sha256"] == sha256(CONFIG), "Shared segmentation receipt config changed")
-    expected = {f["info"]["fold_id"]:sha256(cache_root(c,f) / "segmentation/complete.json") for f in folds}
+    expected = {f["info"]["fold_id"]:sha256(cache_root(config,f) / "segmentation/complete.json") for f in folds}
     require(receipt["folds"] == expected, "Shared segmentation receipt/fold coverage changed")
     for fold in folds:
-        verify_cache(c, fold, targets)
+        verify_cache(config, fold, targets)
 
 
 def build_model(c, model_id, *, synthetic=False):
-    hybrid.shared.metrics.configure_torch(c)
+    config = c
+    hybrid.shared.metrics.configure_torch(config)
     if model_id == "mobilenet":
         mc = {
-            "training": {**c["training"], "dropout": 0.2},
-            "weights": {"sha256_prefix": c["models"][model_id]["sha256"][:8]},
+            "training": {**config["training"], "dropout": 0.2},
+            "weights": {"sha256_prefix": config["models"][model_id]["sha256"][:8]},
         }
         model = classifier.build_model(
-            mc, None if synthetic else ROOT / c["models"][model_id]["local_weight"], synthetic=synthetic
+            mc, None if synthetic else ROOT / config["models"][model_id]["local_weight"], synthetic=synthetic
         )
     else:
-        hybrid.vendor_path(c)
+        hybrid.vendor_path(config)
         import timm
 
-        spec = c["models"][model_id]
+        spec = config["models"][model_id]
         encoder = timm.create_model(
             spec["timm_name"], pretrained=False, num_classes=0, global_pool="avg", img_size=160
         )
@@ -266,7 +299,7 @@ def build_model(c, model_id, *, synthetic=False):
             from safetensors.torch import load_file
 
             encoder.load_state_dict(load_file(str(ROOT / spec["local_weight"]), device="cpu"), strict=True)
-        torch.manual_seed(c["training"]["seed"])
+        torch.manual_seed(config["training"]["seed"])
         model = nn.Sequential(encoder, nn.Linear(spec["num_features"], 4))
     model.requires_grad_(True)
     return model.train()
@@ -280,8 +313,9 @@ class ProposalDataset:
     """Image pixels are recomputed each visit; there is no feature cache."""
 
     def __init__(self, c, fold, split, associations):
-        self.c, self.fold, self.split = c, fold, split
-        self.folder = cache_root(c, fold) / "segmentation"
+        config = c
+        self.c, self.fold, self.split = config, fold, split
+        self.folder = cache_root(config, fold) / "segmentation"
         self.rows = {v["sample_id"]: v for v in fold["rows"]}
         self.items = []
         for row in fold["rows"]:
@@ -318,16 +352,18 @@ def batches(dataset, order, size):
 
 
 def predict(model, dataset, c):
+    config = c
     model.eval()
     values = []
     with torch.inference_mode():
-        for x, _, _ in batches(dataset, list(range(len(dataset))), c["training"]["batch_size"]):
+        for x, _, _ in batches(dataset, list(range(len(dataset))), config["training"]["batch_size"]):
             values.append(model(x).softmax(1).numpy())
     return np.concatenate(values).astype(np.float32) if values else np.zeros((0, 4), np.float32)
 
 
 def train_epochs(c, model, model_id, train, validation, folder, evaluate, guard):
-    t = c["training"]
+    config = c
+    t = config["training"]
     require(all(p.requires_grad for p in model.parameters()), "Classifier contains frozen parameters")
     initial_backbone = classifier.state_hash(backbone(model, model_id))
     optimizer = torch.optim.AdamW(
@@ -365,7 +401,7 @@ def train_epochs(c, model, model_id, train, validation, folder, evaluate, guard)
             optimizer.step()
             total += loss.item() * len(ids)
             steps += 1
-        probabilities = predict(model, validation, c)
+        probabilities = predict(model, validation, config)
         val_loss = evaluate(probabilities)
         state_digest = classifier.state_hash(model)
         history.append(
@@ -384,12 +420,13 @@ def train_epochs(c, model, model_id, train, validation, folder, evaluate, guard)
         write_json(folder / "loss_history.json", history)
         scheduler.step()
         logger.info(
-            f"{model_id}: epoch {epoch + 1}/{t['epochs']}, full network, TRAIN {total / len(train):.5f}; VALIDATION {val_loss}",
+            f"{model_id}: epoch {epoch + 1}/{t['epochs']}, full network, TRAIN {total / len(train):.5f}; "
+            f"VALIDATION {val_loss}",
             extra={"flush": True},
         )
     final_backbone = classifier.state_hash(backbone(model, model_id))
     require(final_backbone != initial_backbone, "Backbone did not change")
-    space_check(c, model_id)
+    space_check(config, model_id)
     temp = folder / "epoch30.pt.tmp"
     torch.save(
         {
@@ -413,11 +450,12 @@ def train_epochs(c, model, model_id, train, validation, folder, evaluate, guard)
 
 
 def run_fold(c, model_id, fold, targets, guard):
+    config = c
     fid = fold["info"]["fold_id"]
     folder = OUT / "models" / model_id / fid
     require(not folder.exists(), "Partial/completed fold; do not overwrite or resume")
-    associations = verify_cache(c, fold, targets)
-    train, validation = (ProposalDataset(c, fold, split, associations) for split in ("TRAIN", "VALIDATION"))
+    associations = verify_cache(config, fold, targets)
+    train, validation = (ProposalDataset(config, fold, split, associations) for split in ("TRAIN", "VALIDATION"))
     require(
         len(train) > 0 and {int(train.rows[v["sample_id"]]["class_id"]) for v in train.items} == {0, 1, 2, 3},
         "TRAIN lost a class",
@@ -426,10 +464,10 @@ def run_fold(c, model_id, fold, targets, guard):
     write_json(folder / "training_items.json", train.items)
     write_json(folder / "validation_items.json", validation.items)
     started = time.perf_counter()
-    model = build_model(c, model_id)
+    model = build_model(config, model_id)
 
     def evaluate(values):
-        with cache_context(c, fold) as fc:
+        with cache_context(config, fold) as fc:
             _, conditional = hybrid.records_from_probabilities(fc, fold, targets, validation.items, values)
         return (
             float(np.mean([-math.log(max(v["probabilities"][v["true_class_id"]], 1e-30)) for v in conditional]))
@@ -437,9 +475,9 @@ def run_fold(c, model_id, fold, targets, guard):
             else None
         )
 
-    probabilities, evidence = train_epochs(c, model, model_id, train, validation, folder, evaluate, guard)
+    probabilities, evidence = train_epochs(config, model, model_id, train, validation, folder, evaluate, guard)
     np.save(folder / "probabilities.npy", probabilities, allow_pickle=False)
-    with cache_context(c, fold) as fc:
+    with cache_context(config, fold) as fc:
         records, conditional = hybrid.records_from_probabilities(
             fc, fold, targets, validation.items, probabilities
         )
@@ -454,7 +492,7 @@ def run_fold(c, model_id, fold, targets, guard):
     for row in fold["val"]:
         sid = row["sample_id"]
         if sid in reps:
-            instances = hybrid.read_instances(cache_root(c, fold) / "segmentation", sid)
+            instances = hybrid.read_instances(cache_root(config, fold) / "segmentation", sid)
             predicted = [{**v, "class_id": int(values[sid, i].argmax())} for i, v in enumerate(instances)]
             _, target, _ = hybrid.common.load_supervision(row, fold["manifest"], targets[sid])
             hybrid.common.save_visual(
@@ -482,14 +520,15 @@ def run_fold(c, model_id, fold, targets, guard):
             "epochs": 30,
             "seed": 17,
             "full_fine_tuning": True,
-            "segmentation_receipt_sha256": sha256(cache_root(c, fold) / "segmentation/complete.json"),
+            "segmentation_receipt_sha256": sha256(cache_root(config, fold) / "segmentation/complete.json"),
         },
     )
     del model
-    verify_fold(c, model_id, fold, targets)
+    verify_fold(config, model_id, fold, targets)
 
 
 def verify_fold(c, model_id, fold, targets):
+    config = c
     folder = OUT / "models" / model_id / fold["info"]["fold_id"]
     done = read_json(folder / "complete.json")
     require(
@@ -498,18 +537,18 @@ def verify_fold(c, model_id, fold, targets):
     )
     require(done["full_fine_tuning"] and done["epochs"] == 30 and done["seed"] == 17, "Wrong classifier budget")
     require(
-        done["segmentation_receipt_sha256"] == sha256(cache_root(c, fold) / "segmentation/complete.json"),
+        done["segmentation_receipt_sha256"] == sha256(cache_root(config, fold) / "segmentation/complete.json"),
         "Unpaired segmentation",
     )
-    associations = read_json(cache_root(c, fold) / "segmentation/training_associations.json")
-    train, validation = (ProposalDataset(c, fold, split, associations) for split in ("TRAIN", "VALIDATION"))
+    associations = read_json(cache_root(config, fold) / "segmentation/training_associations.json")
+    train, validation = (ProposalDataset(config, fold, split, associations) for split in ("TRAIN", "VALIDATION"))
     require(
         read_json(folder / "training_items.json") == train.items
         and read_json(folder / "validation_items.json") == validation.items,
         "Classifier population changed",
     )
     history = read_json(folder / "loss_history.json")
-    expected_steps = math.ceil(len(train) / c["training"]["batch_size"])
+    expected_steps = math.ceil(len(train) / config["training"]["batch_size"])
     require([v["epoch"] for v in history] == list(range(1, 31)), "Missing/reselected epochs")
     for i, v in enumerate(history):
         require(
@@ -545,7 +584,7 @@ def verify_fold(c, model_id, fold, targets):
         digest.update(name.encode())
         digest.update(value.numpy().tobytes())
     require(digest.hexdigest() == history[-1]["model_state_sha256"], "Final model not epoch30")
-    with cache_context(c, fold) as fc:
+    with cache_context(config, fold) as fc:
         records, conditional = hybrid.records_from_probabilities(
             fc, fold, targets, validation.items, np.load(folder / "probabilities.npy", allow_pickle=False)
         )
@@ -556,11 +595,12 @@ def verify_fold(c, model_id, fold, targets):
 
 
 def train_model(c, model_id, folds, targets, guard, update):
-    space_check(c, model_id, len(folds))
+    config = c
+    space_check(config, model_id, len(folds))
     for fold in folds:
         fid = fold["info"]["fold_id"]
         update(model_id, "RUNNING", fold=fid)
-        run_fold(c, model_id, fold, targets, guard)
+        run_fold(config, model_id, fold, targets, guard)
         update(model_id, "RUNNING", fold=fid, completed_fold=True)
 
 
@@ -586,23 +626,24 @@ def plot_losses(folder):
 
 
 def comparison(c, folds, targets):
+    config = c
     reference = []
     for f in folds:
         reference.extend(read_json(OUT / "folds" / f["info"]["fold_id"] / "reference_predictions.json"))
-    summaries = {"yolov8n": hybrid.common.grouped_metrics(reference, c)}
+    summaries = {"yolov8n": hybrid.common.grouped_metrics(reference, config)}
     complete_folds = {}
     for model_id in MODELS:
         records, conditional, completed = [], [], []
         for f in folds:
             folder = OUT / "models" / model_id / f["info"]["fold_id"]
             if (folder / "complete.json").exists():
-                r, q = verify_fold(c, model_id, f, targets)
+                r, q = verify_fold(config, model_id, f, targets)
                 records.extend(r)
                 conditional.extend(q)
                 completed.append(f["info"]["fold_id"])
         complete_folds[model_id] = completed
         if len(completed) == len(folds):
-            result = hybrid.common.grouped_metrics(records, c)
+            result = hybrid.common.grouped_metrics(records, config)
             result["conditional_classifier"] = (
                 hybrid.shared.metrics.grouped_metrics(conditional) if conditional else None
             )
@@ -610,7 +651,7 @@ def comparison(c, folds, targets):
             result["conditional_classifier_excluded_misses"] = len(records) - len(conditional)
             summaries[model_id] = result
     guards = {
-        model: hybrid.common.safeguards(summaries["yolov8n"], value, c)
+        model: hybrid.common.safeguards(summaries["yolov8n"], value, config)
         for model, value in summaries.items()
         if model != "yolov8n"
     }
@@ -621,7 +662,7 @@ def comparison(c, folds, targets):
             "completed_folds": complete_folds,
             "guardrails_vs_yolo": guards,
             "scientific_decision": "PENDING",
-            "claim_boundary": c["claim_boundary"],
+            "claim_boundary": config["claim_boundary"],
         },
     )
     lines = [
@@ -636,7 +677,9 @@ def comparison(c, folds, targets):
     for name, result in summaries.items():
         p = result["pooled"]
         lines.append(
-            f"| {name} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['severe_false_negatives']} | {p['severe_false_positive_alerts_total']} |"
+            f"| {name} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | "
+            f"{p['combined_major_destroyed_recall']:.4f} | {p['severe_false_negatives']} | "
+            f"{p['severe_false_positive_alerts_total']} |"
         )
     lines += [
         "",

@@ -15,7 +15,12 @@ from uavdamage.reporting import report_yolov8_uav_orthomosaic_shadow_confirmatio
 from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_shadow_confirmation_trainer import (
     validate_replication_profile, replication_parameters, ReplicatedShadowTransform, trainer_class,
 )
-from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import a05_parameters, FrozenA05ShadowTransform, deterministic_rng, FrozenTransformError
+from uavdamage.experiments.yolo.phase11.yolov8_uav_phase11_frozen_transforms import (
+    a05_parameters,
+    FrozenA05ShadowTransform,
+    deterministic_rng,
+    FrozenTransformError,
+)
 from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
 
 
@@ -68,7 +73,11 @@ class ProtocolTests(unittest.TestCase):
 
     def test_main_denies_before_preflight_or_worker_spawn(self):
         for args in (["tool","--execute","--block","shadow29"],["tool","--worker","--block","shadow43"]):
-            with patch("sys.argv",args),patch.object(rt,"preflight") as pre,patch.object(driver,"supervise") as supervise:
+            with (
+                patch("sys.argv", args),
+                patch.object(rt, "preflight") as pre,
+                patch.object(driver, "supervise") as supervise,
+            ):
                 with self.assertRaisesRegex(ValueError,"explicit authorization"): driver.main()
                 pre.assert_not_called(); supervise.assert_not_called()
 
@@ -231,7 +240,13 @@ class OrchestrationTests(unittest.TestCase):
             config_path=root/'config.json';rt.write_json(config_path,config)
             def resolve(c,f,block):
                 seed,condition=rt.BLOCKS[block];rid=f"{f['fold_id']}__{condition}__seed{seed}"
-                return {'run_id':rid,'manual_block':block,'output_root':str(Path('outputs/runs')/rid),'training':{'seed':seed}}
+                return {
+                    'run_id': rid,
+                    'manual_block': block,
+                    'output_root': str(Path('outputs/runs') / rid),
+                    'training': {'seed': seed},
+                }
+
             def train(r,s,ref,checked,guard):
                 events.append(('train',r['manual_block'],r['run_id']))
                 if scenario=='partial': raise RuntimeError('fixture interruption')
@@ -245,14 +260,21 @@ class OrchestrationTests(unittest.TestCase):
             def control(c,f,seed,s):
                 events.append(('paired_control',seed))
                 return references[(seed,f['fold_id'])]
-            with patch.multiple(driver,ROOT=root,OUTPUT=out,CONFIG=config_path,STATE=out/'execution_state.json'), \
-                 patch.multiple(rt,ROOT=root,OUTPUT=out,CONFIG=config_path), \
-                 patch.object(rt,'require_execution'), patch.object(rt,'resolved_config',side_effect=resolve), \
-                 patch.object(rt,'run_training',side_effect=train),patch.object(rt,'verify_training',side_effect=verify), \
-                 patch.object(rt,'evaluate_run',side_effect=evaluate),patch.object(rt,'control_reference',side_effect=control), \
-                 patch.object(driver,'synchronize'),patch.object(report,'block_report') as block_report, \
-                 patch.object(report,'aggregate') as aggregate,patch.object(report,'verify_report'), \
-                 contextlib.redirect_stdout(io.StringIO()):
+            with (
+                patch.multiple(driver, ROOT=root, OUTPUT=out, CONFIG=config_path, STATE=out / 'execution_state.json'),
+                patch.multiple(rt, ROOT=root, OUTPUT=out, CONFIG=config_path),
+                patch.object(rt, 'require_execution'),
+                patch.object(rt, 'resolved_config', side_effect=resolve),
+                patch.object(rt, 'run_training', side_effect=train),
+                patch.object(rt, 'verify_training', side_effect=verify),
+                patch.object(rt, 'evaluate_run', side_effect=evaluate),
+                patch.object(rt, 'control_reference', side_effect=control),
+                patch.object(driver, 'synchronize'),
+                patch.object(report, 'block_report') as block_report,
+                patch.object(report, 'aggregate') as aggregate,
+                patch.object(report, 'verify_report'),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
                 args=(config,{'folds':folds},schedules,references,{})
                 if scenario=='partial':
                     with self.assertRaisesRegex(RuntimeError,'interruption'):

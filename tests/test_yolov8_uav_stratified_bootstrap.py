@@ -157,8 +157,12 @@ class BootstrapTrainerTests(unittest.TestCase):
         self.assertFalse(hasattr(self.trainer, "bootstrap_trace"))
 
     def test_training_loader_dispatch_rejects_rebuild(self):
-        with patch.object(self.cls, "build_dataset", return_value="DATA"), patch(
-                "uavdamage.experiments.yolo.yolov8_uav_bootstrap_trainer.build_index_loader", return_value="LOADER") as loader:
+        with (
+            patch.object(self.cls, "build_dataset", return_value="DATA"),
+            patch(
+                "uavdamage.experiments.yolo.yolov8_uav_bootstrap_trainer.build_index_loader", return_value="LOADER"
+            ) as loader,
+        ):
             self.assertEqual(self.trainer.get_dataloader("train", 16, -1, "train"), "LOADER")
             loader.assert_called_once_with(self.schedule, "DATA")
             with self.assertRaisesRegex(ValueError, "rebuild/retry"):

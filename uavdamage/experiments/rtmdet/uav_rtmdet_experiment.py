@@ -110,23 +110,26 @@ def source_pins():
 
 
 def data(c, *, assets=False):
-    return segmentation.data_and_targets(c, assets=assets)
+    config = c
+    return segmentation.data_and_targets(config, assets=assets)
 
 
 def weight(c):
-    p = ROOT / c["weight"]["local_path"]
-    require(c["weight"]["sha256"] is not None and p.is_file(), "Official weights not acquired/pinned yet")
-    require(p.stat().st_size == c["weight"]["size_bytes"] and sha256(p) == c["weight"]["sha256"],
+    config = c
+    p = ROOT / config["weight"]["local_path"]
+    require(config["weight"]["sha256"] is not None and p.is_file(), "Official weights not acquired/pinned yet")
+    require(p.stat().st_size == config["weight"]["size_bytes"] and sha256(p) == config["weight"]["sha256"],
             "Pretrained file size/hash differs")
     return p
 
 
 def prepare(c):
+    config = c
     segmentation.shared.metrics.branch_check()
     environment_check()
-    folds, targets, audit, target_pins = data(c, assets=True)
-    reference, pins = segmentation.historical_yolo(c, folds, verify_checkpoints=True)
-    metrics = segmentation.grouped_metrics(reference, c)
+    folds, targets, audit, target_pins = data(config, assets=True)
+    reference, pins = segmentation.historical_yolo(config, folds, verify_checkpoints=True)
+    metrics = segmentation.grouped_metrics(reference, config)
     require(abs(metrics["pooled"]["macro_f1"] - .42357982120034654) < 1e-12,
             "Global YOLO reference differs")
     pins.update(target_pins)
@@ -139,7 +142,7 @@ def prepare(c):
     frozen = {"source_pins": source_pins(), "input_reference_pins": pins,
               "config_sha256": sha256(CONFIG), "target_count": len(targets),
               "reference_metrics_sha256": hashlib.sha256(json.dumps(metrics, sort_keys=True).encode()).hexdigest(),
-              "weight_sha256": c["weight"]["sha256"]}
+              "weight_sha256": config["weight"]["sha256"]}
     OUT.mkdir(parents=True, exist_ok=True)
     for name, value in (("reference_metrics.json", metrics), ("reference_predictions.json", reference),
                         ("registration.json", frozen)):
@@ -154,6 +157,7 @@ def prepare(c):
 
 
 def verify(c, *, assets=True):
+    config = c
     segmentation.shared.metrics.branch_check()
     environment_check()
     r = read_json(OUT / "registration.json")
@@ -163,7 +167,7 @@ def verify(c, *, assets=True):
     )
     for name, digest in r["input_reference_pins"].items():
         require(sha256(ROOT / name) == digest, f"Registered input/reference differs: {name}")
-    return data(c, assets=assets)
+    return data(config, assets=assets)
 
 
 def rgb(row, manifest):
@@ -235,8 +239,9 @@ def evaluate(c, model, rows, fold, targets, folder, representatives):
 
 
 def report(c, records, timings):
-    segmentation.validate_records(records, data(c, assets=False)[0][0]["rows"])
-    result = segmentation.grouped_metrics(records, c)
+    config = c
+    segmentation.validate_records(records, data(config, assets=False)[0][0]["rows"])
+    result = segmentation.grouped_metrics(records, config)
     ref = read_json(OUT / "reference_metrics.json")
     a, b = ref["pooled"], result["pooled"]
     cells = []
@@ -269,10 +274,10 @@ def report(c, records, timings):
         "supported_cells": cells,
         "timings": timings,
         "scientific_decision": "PENDING",
-        "claim_boundary": c["claim_boundary"],
+        "claim_boundary": config["claim_boundary"],
     }
     comparison['cost'] = {
-        'historical_yolo_training_seconds': c['cost']['historical_training_seconds'],
+        'historical_yolo_training_seconds': config['cost']['historical_training_seconds'],
         'rtmdet_training_validation_seconds': sum(
             t['training_seconds'] + t['validation_seconds'] for t in timings
         ),
@@ -280,7 +285,7 @@ def report(c, records, timings):
         'framework_hardware_timing_comparison_is_approximate': True,
     }
     comparison['cost']['observed_training_ratio'] = (
-        comparison['cost']['rtmdet_training_validation_seconds'] / c['cost']['historical_training_seconds']
+        comparison['cost']['rtmdet_training_validation_seconds'] / config['cost']['historical_training_seconds']
     )
     write_json(OUT / "comparison.json", comparison)
     lines = [
@@ -294,13 +299,18 @@ def report(c, records, timings):
     ]
     for name, p in (("YOLOv8 nano", a), ("RTMDet", b)):
         lines.append(
-            f"| {name} | {p['macro_f1']:.5f} | {p['weighted_f1']:.5f} | {p['balanced_accuracy']:.5f} | {p['combined_major_destroyed_recall']:.5f} | {p['severe_false_negatives']} | {p['severe_false_positive_alerts_total']} | {p['ignore_aware_foreground_mean_iou']:.5f} | {p['ignore_aware_dice']:.5f} |"
+            f"| {name} | {p['macro_f1']:.5f} | {p['weighted_f1']:.5f} | {p['balanced_accuracy']:.5f} | "
+            f"{p['combined_major_destroyed_recall']:.5f} | {p['severe_false_negatives']} | "
+            f"{p['severe_false_positive_alerts_total']} | {p['ignore_aware_foreground_mean_iou']:.5f} | "
+            f"{p['ignore_aware_dice']:.5f} |"
         )
     lines += [
         "",
         f"Controles satisfechos: {sum(safeguards.values())}/{len(safeguards)}. Decisión científica: PENDING.",
         '',
-        f"Cambio de macro F1 global: {b['macro_f1'] - a['macro_f1']:+.5f}. Tiempo observado de entrenamiento/validación: {comparison['cost']['rtmdet_training_validation_seconds'] / 3600:.2f} h; razón aproximada frente al histórico YOLO: {comparison['cost']['observed_training_ratio']:.2f}.",
+        f"Cambio de macro F1 global: {b['macro_f1'] - a['macro_f1']:+.5f}. Tiempo observado de "
+        f"entrenamiento/validación: {comparison['cost']['rtmdet_training_validation_seconds'] / 3600:.2f} h; "
+        f"razón aproximada frente al histórico YOLO: {comparison['cost']['observed_training_ratio']:.2f}.",
         '',
         'La medida previa de tiempo fue una estimación. El informe separa entrenamiento e inferencia; no '
         'selecciona épocas ni umbrales por el resultado.',

@@ -2097,7 +2097,9 @@ def run_finalize(args: argparse.Namespace) -> None:
         ],
     }
     a01.atomic_json(args.output_dir / "summary.json", summary)
-    logger.info(f"UAV-A04 COMPLETE: {decision['decision']} selected={decision['selected_variant']}", extra={"flush": True})
+    logger.info(
+        f"UAV-A04 COMPLETE: {decision['decision']} selected={decision['selected_variant']}", extra={"flush": True}
+    )
 
 
 def main() -> None:

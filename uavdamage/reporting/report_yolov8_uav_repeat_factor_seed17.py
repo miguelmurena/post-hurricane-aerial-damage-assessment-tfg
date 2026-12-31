@@ -184,7 +184,10 @@ def aggregate(config, preparation, audit):
             digest = qa.sha256_file(prediction_path)
             require(summary["checkpoint_epoch"] == 30 and summary["confidence_threshold"] == .5
                     and all(summary["checks"].values()), "Fixed evaluation failed")
-            require(qa.sha256_file(Path(summary["checkpoint_path"])) == summary["checkpoint_sha256"], "Evaluation checkpoint changed")
+            require(
+                qa.sha256_file(Path(summary["checkpoint_path"])) == summary["checkpoint_sha256"],
+                "Evaluation checkpoint changed",
+            )
             if condition == "control":
                 require(digest == ref["prediction_sha256"], "Control predictions changed")
             else:
@@ -192,18 +195,27 @@ def aggregate(config, preparation, audit):
                 require(digest == integrity["prediction_sha256"]
                         and qa.sha256_file(summary_path) == integrity["summary_sha256"], "Candidate evaluation changed")
                 training = qa.read_json(output / "training_complete.json")
-                require(qa.sha256_file(output / "runtime_trace.json") == training["runtime_trace_sha256"], "Training trace changed")
+                require(
+                    qa.sha256_file(output / "runtime_trace.json") == training["runtime_trace_sha256"],
+                    "Training trace changed",
+                )
                 trace = qa.read_json(output / "runtime_trace.json")
-                require(trace["status"] == "PASS" and trace["optimizer_updates"] == previous["budget"]["planned_optimizer_updates"]
-                        and trace["batches"] == previous["budget"]["total_batches"]
-                        and trace["presentations"] == previous["budget"]["total_presentations"]
-                        and trace["optimizer_step_indices_sha256"] == previous["budget"]["optimizer_step_indices_sha256"],
-                        "Actual training budget failed")
+                require(
+                    trace["status"] == "PASS"
+                    and trace["optimizer_updates"] == previous["budget"]["planned_optimizer_updates"]
+                    and trace["batches"] == previous["budget"]["total_batches"]
+                    and trace["presentations"] == previous["budget"]["total_presentations"]
+                    and trace["optimizer_step_indices_sha256"] == previous["budget"]["optimizer_step_indices_sha256"],
+                    "Actual training budget failed",
+                )
                 optimizer_updates += trace["optimizer_updates"]
                 minutes += training["timing"]["total_wall_minutes"]
                 traces.append({"fold": fid, **trace})
             records = qa.load_prediction_records(prediction_path)
-            require(len(records) == len(expected) and {r["sample_id"] for r in records} == set(expected), "OOF population differs")
+            require(
+                len(records) == len(expected) and {r["sample_id"] for r in records} == set(expected),
+                "OOF population differs",
+            )
             for r in records:
                 row = expected[r["sample_id"]]
                 require(r["source_file"] == row["source_file"] and r["event"] == row["event"]
@@ -243,14 +255,26 @@ def aggregate(config, preparation, audit):
                        ("Exactitud equilibrada", "balanced_accuracy"),
                        ("Reconocimiento de cualquier daño grave", "combined_major_destroyed_recall")):
         lines.append(f"| {title} | {a[key]:.5f} | {b[key]:.5f} |")
-    lines.extend([f"| Macro F1 con igual peso por ortomosaico | {metrics['control']['equal_orthomosaic_mean_macro_f1']:.5f} | {metrics['repeat_factor']['equal_orthomosaic_mean_macro_f1']:.5f} |",
-                  f"| Falsos negativos peligrosos | {metrics['control']['dangerous_false_negative_count']} | {metrics['repeat_factor']['dangerous_false_negative_count']} |", "",
-                  "Decisión formal: PENDING. Falta resolver las definiciones de las métricas. Se "
-                  "muestran las cuatro combinaciones de reglas en el informe completo; ninguna se escoge "
-                  "según su resultado.", "",
-                  "Una sola semilla no demuestra una mejora generalizable a otro huracán ni cambia el pipeline.", "",
-                  "[Comparación visual: las mismas 45 muestras](comparacion_visual.html)", "",
-                  f"Informe completo: {REPORT / 'summary.json'}", ""])
+    lines.extend(
+        [
+            f"| Macro F1 con igual peso por ortomosaico | "
+            f"{metrics['control']['equal_orthomosaic_mean_macro_f1']:.5f} | "
+            f"{metrics['repeat_factor']['equal_orthomosaic_mean_macro_f1']:.5f} |",
+            f"| Falsos negativos peligrosos | {metrics['control']['dangerous_false_negative_count']} | "
+            f"{metrics['repeat_factor']['dangerous_false_negative_count']} |",
+            "",
+            "Decisión formal: PENDING. Falta resolver las definiciones de las métricas. Se "
+            "muestran las cuatro combinaciones de reglas en el informe completo; ninguna se escoge "
+            "según su resultado.",
+            "",
+            "Una sola semilla no demuestra una mejora generalizable a otro huracán ni cambia el pipeline.",
+            "",
+            "[Comparación visual: las mismas 45 muestras](comparacion_visual.html)",
+            "",
+            f"Informe completo: {REPORT / 'summary.json'}",
+            "",
+        ]
+    )
     (OUTPUT / "resultado_es.md").write_text("\n".join(lines))
     record_completion()
     return summary

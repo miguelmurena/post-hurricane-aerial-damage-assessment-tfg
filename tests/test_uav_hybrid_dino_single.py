@@ -25,8 +25,15 @@ class SingleDinoTests(unittest.TestCase):
             single.write(out/'registration.json',{'unchanged':True})
             active=out/'models/dinov3'/single.KEPT;active.mkdir(parents=True)
             (active/'loss_history.json').write_text('active state\n')
-            for name in ('yolov8_uav_execution_plan.md','yolov8_uav_phase11_individual_candidate_workflow.md'):(root/name).write_text('historical\n')
-            for target,name,value in ((single,'ROOT',root),(single,'OUT',out),(single,'STATE',state_path),(single,'CONFIG',config),(ft,'OUT',out)):
+            for name in ('yolov8_uav_execution_plan.md', 'yolov8_uav_phase11_individual_candidate_workflow.md'):
+                (root / name).write_text('historical\n')
+            for target, name, value in (
+                (single, 'ROOT', root),
+                (single, 'OUT', out),
+                (single, 'STATE', state_path),
+                (single, 'CONFIG', config),
+                (ft, 'OUT', out),
+            ):
                 stack.enter_context(patch.object(target,name,value))
             stack.enter_context(patch.object(single.subprocess,'check_output',return_value='miguel/uav-preprocessing\n'))
             yield root,out,state_path,config,ids,active
@@ -44,7 +51,10 @@ class SingleDinoTests(unittest.TestCase):
             self.assertEqual(config.read_bytes(),config_before)
             self.assertEqual(sorted(p.name for p in active.iterdir()),['loss_history.json'])
             for fid in ids[1:]:
-                with patch.object(ft,'verify_cache',side_effect=AssertionError('No later mask processing')),patch.object(ft,'build_model',side_effect=AssertionError('No later model load')):
+                with (
+                    patch.object(ft, 'verify_cache', side_effect=AssertionError('No later mask processing')),
+                    patch.object(ft, 'build_model', side_effect=AssertionError('No later model load')),
+                ):
                     with self.assertRaisesRegex(RuntimeError,'Partial/completed fold'):
                         ft.run_fold({},'dinov3',{'info':{'fold_id':fid}}, {},lambda:None)
             self.assertTrue(single.read(state)['hybrid_single_seed17']['preserved'])
@@ -78,7 +88,11 @@ class SingleDinoTests(unittest.TestCase):
             @contextmanager
             def lock():yield values.pop(0)
             values=[False,False,True]
-            with patch.object(single,'execution_lock',lock),patch.object(single.time,'sleep'),patch.object(single,'review') as review:
+            with (
+                patch.object(single, 'execution_lock', lock),
+                patch.object(single.time, 'sleep'),
+                patch.object(single, 'review') as review,
+            ):
                 single.watch();review.assert_called_once()
             self.assertEqual(single.read(out/'single_dino_scope_20261007/controller_status.json')['status'],'COMPLETED_REDUCED_SCOPE')
 
@@ -102,10 +116,16 @@ class SingleDinoTests(unittest.TestCase):
             for fid in ids:single.write(out/'models/mobilenet'/fid/'complete.json',{'epoch':30})
             folds=[{'info':{'fold_id':fid},'val':[{'sample_id':fid}]} for fid in ids]
             def forbid(*args,**kwargs):raise AssertionError('No training/forward during review')
-            with patch.object(ft,'load_config',return_value={}),patch.object(ft,'registration_check',return_value={'sources':{},'input_reference_pins':{}}), \
-                 patch.object(ft,'data',return_value=(folds,{}, {},{})),patch.object(ft,'verify_cache'),patch.object(ft,'verify_fold') as verify, \
-                 patch.object(ft.hybrid.common,'grouped_metrics',return_value=metrics) as grouped,patch.object(ft.hybrid.common,'safeguards',return_value={}), \
-                 patch.object(ft,'train_model',side_effect=forbid):
+            with (
+                patch.object(ft, 'load_config', return_value={}),
+                patch.object(ft, 'registration_check', return_value={'sources': {}, 'input_reference_pins': {}}),
+                patch.object(ft, 'data', return_value=(folds, {}, {}, {})),
+                patch.object(ft, 'verify_cache'),
+                patch.object(ft, 'verify_fold') as verify,
+                patch.object(ft.hybrid.common, 'grouped_metrics', return_value=metrics) as grouped,
+                patch.object(ft.hybrid.common, 'safeguards', return_value={}),
+                patch.object(ft, 'train_model', side_effect=forbid),
+            ):
                 single.review()
                 dino_calls=[call for call in verify.call_args_list if call.args[1]=='dinov3']
                 self.assertEqual(len(dino_calls),1);self.assertEqual(dino_calls[0].args[2]['info']['fold_id'],single.KEPT)

@@ -59,3 +59,10 @@ python -m pytest -q tests/test_uav_alpha_validity.py tests/test_yolov8_uav_final
 Local manifests, checkpoints and per-building predictions may live under
 `outputs/local_context/`. A fresh checkout contains aggregate reports. It
 does not include the local files needed to replay every experiment.
+
+## Maintaining experiment interfaces
+
+Some older experiment functions accept the keyword `c`. Their bodies use
+`config` or `experiment_config` to distinguish the experiment settings from
+fold-specific settings. Keep the existing keyword available to older callers.
+Use descriptive parameter names directly in new functions.

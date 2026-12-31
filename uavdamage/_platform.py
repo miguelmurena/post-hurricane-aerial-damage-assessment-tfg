@@ -30,6 +30,7 @@ def lock_exclusive(handle):
 
 
 def unlock(handle):
+    """Release the exclusive lock held by this open file handle."""
     if WINDOWS:
         import msvcrt
 
@@ -53,28 +54,34 @@ def peak_rss_native():
 
 
 def peak_rss_bytes():
+    """Return the peak resident memory of the current process in bytes."""
     return peak_rss_native() * (1 if WINDOWS or sys.platform == "darwin" else 1024)
 
 
 def input_cache(name):
+    """Return the platform-specific base path for a named input cache without creating it."""
     return Path(tempfile.gettempdir() if WINDOWS else "/private/tmp") / name
 
 
 def arial_font():
+    """Return the Arial font path used by the report renderer on Windows or macOS."""
     if WINDOWS:
         return str(Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / "arial.ttf")
     return "/System/Library/Fonts/Supplemental/Arial.ttf"
 
 
 def venv_python(env):
+    """Return the Python executable path for a virtual environment directory."""
     return env / ("Scripts/python.exe" if WINDOWS else "bin/python")
 
 
 def protocol_packages(root):
+    """Locate the site-packages directory used to check the registered training environment."""
     return root / ".venv" / ("Lib/site-packages" if WINDOWS else "lib/python3.13/site-packages")
 
 
 def link_asset(destination, source):
+    """Link a dataset file, falling back to a hard link if Windows disallows symbolic links."""
     try:
         destination.symlink_to(source)
     except OSError as exc:
@@ -85,18 +92,21 @@ def link_asset(destination, source):
 
 
 def process_group_options():
+    """Return subprocess options that isolate a worker and its children for timeout handling."""
     if WINDOWS:
         return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
     return {"start_new_session": True}
 
 
 def on_termination(handler):
+    """Register a termination callback, including Windows console break events."""
     signal.signal(signal.SIGTERM, handler)
     if WINDOWS:
         signal.signal(signal.SIGBREAK, handler)
 
 
 def signal_group(process, force=False):
+    """Request worker shutdown or force termination of the process group and its descendants."""
     if not WINDOWS:
         os.killpg(process.pid, signal.SIGKILL if force else signal.SIGTERM)
         return

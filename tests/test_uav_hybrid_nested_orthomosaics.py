@@ -33,14 +33,35 @@ def source_fixture(root):
     for source in ("a", "b", "c", "d", "e"):
         for k in range(4):
             sid = f"{source}{k}"
-            row = {field: sid for field in ("sample_id", "building_id", "building_group_id", "split_group_id", "image_raw_sha256", "image_file_sha256")}
-            row.update(source_file=source, class_id=str(k), event="Hurricane Ian", future_split="VALIDATION" if source == "e" else "TRAIN")
+            row = {
+                field: sid
+                for field in (
+                    "sample_id",
+                    "building_id",
+                    "building_group_id",
+                    "split_group_id",
+                    "image_raw_sha256",
+                    "image_file_sha256",
+                )
+            }
+            row.update(
+                source_file=source,
+                class_id=str(k),
+                event="Hurricane Ian",
+                future_split="VALIDATION" if source == "e" else "TRAIN",
+            )
             for kind, extension in (("image", ".png"), ("label", ".txt"), ("validity", ".valid.png")):
                 path = root / (sid + extension)
                 if kind == "label":
                     path.write_text(f"{k} 0.2 0.2 0.8 0.2 0.8 0.8 0.2 0.8\n")
                 else:
-                    Image.fromarray(np.full((160, 160, 3) if kind == "image" else (160, 160), 127 if kind == "image" else 255, np.uint8)).save(path)
+                    Image.fromarray(
+                        np.full(
+                            (160, 160, 3) if kind == "image" else (160, 160),
+                            127 if kind == "image" else 255,
+                            np.uint8,
+                        )
+                    ).save(path)
                 row[kind + "_path"] = path.name
             rows.append(row)
     return {"rows": rows, "train": rows[:16], "val": rows[16:], "manifest": root / "manifest.csv",
@@ -86,8 +107,12 @@ class NestedTests(unittest.TestCase):
             f = exp.nested_fold(source_fixture(root), self.c)
             p = exp.make_detector_dataset(f, root / "new", self.c)
             dataset = p.parent
-            self.assertEqual({p.stem for p in (dataset / "images/train").glob("*.png")}, {r["sample_id"] for r in f["core"]})
-            self.assertEqual({p.stem for p in (dataset / "images/val").glob("*.png")}, {r["sample_id"] for r in f["inner"]})
+            self.assertEqual(
+                {p.stem for p in (dataset / "images/train").glob("*.png")}, {r["sample_id"] for r in f["core"]}
+            )
+            self.assertEqual(
+                {p.stem for p in (dataset / "images/val").glob("*.png")}, {r["sample_id"] for r in f["inner"]}
+            )
             outer = {r["sample_id"] for r in f["outer"]}
             self.assertFalse(any(p.stem in outer for p in dataset.rglob("*")))
             for image in (dataset / "images/train").glob("*.png"):
@@ -179,8 +204,17 @@ class NestedTests(unittest.TestCase):
             root = Path(td)
             f = exp.nested_fold(source_fixture(root), self.c)
             yaml = exp.make_detector_dataset(f, root / "run", self.c)
-            training = {**self.c["detector"]["training"], "epochs": 2, "batch": 4, "run_name": "synthetic", "pretrained": False}
-            args = training_arguments({"dataset_yaml": str(yaml), "training": training, "environment": self.c["detector"]["environment"]}, root / "run")
+            training = {
+                **self.c["detector"]["training"],
+                "epochs": 2,
+                "batch": 4,
+                "run_name": "synthetic",
+                "pretrained": False,
+            }
+            args = training_arguments(
+                {"dataset_yaml": str(yaml), "training": training, "environment": self.c["detector"]["environment"]},
+                root / "run",
+            )
             model = YOLO("yolov8n-seg.yaml", task="segment")  # random initialization, no pretrained asset
             model.train(trainer=exp.InnerLossTrainer, **args)
             history = exp.read_json(model.trainer.save_dir / "loss_history.json")
@@ -191,7 +225,12 @@ class NestedTests(unittest.TestCase):
             self.assertEqual(model.trainer.test_loader.dataset.im_files.__len__(), len(f["inner"]))
 
     def test_preflight_partial_blocks_before_model_or_launch(self):
-        with tempfile.TemporaryDirectory() as td, patch.object(exp, "OUT", Path(td)), patch.object(run, "state_gate"), patch.object(exp, "space_check"):
+        with (
+            tempfile.TemporaryDirectory() as td,
+            patch.object(exp, "OUT", Path(td)),
+            patch.object(run, "state_gate"),
+            patch.object(exp, "space_check"),
+        ):
             p = Path(td) / "folds/f"
             p.mkdir(parents=True)
             (p / "population.json").write_text("{}")
@@ -201,7 +240,11 @@ class NestedTests(unittest.TestCase):
             self.assertFalse((Path(td) / "launch_all.json").exists())
 
     def test_no_pooled_report_from_partial_folds(self):
-        with tempfile.TemporaryDirectory() as td, patch.object(exp, "OUT", Path(td)), self.assertRaisesRegex(RuntimeError, "All five"):
+        with (
+            tempfile.TemporaryDirectory() as td,
+            patch.object(exp, "OUT", Path(td)),
+            self.assertRaisesRegex(RuntimeError, "All five"),
+        ):
             exp.comparison(self.c, [{"info": {"fold_id": "missing"}}], {})
 
     def test_hybrid_outer_evaluation_keeps_missed_buildings_in_denominator(self):
@@ -224,7 +267,9 @@ class NestedTests(unittest.TestCase):
             baseline = exp.baseline_records(f, targets, root / "outer/segmentation")
             exp.write_json(root / "outer/reference_metrics.json", exp.common.grouped_metrics(baseline, self.c))
             with exp.outer_cache(root):
-                records, conditional = exp.hybrid.records_from_probabilities(self.c, f, targets, outer.items, probabilities)
+                records, conditional = exp.hybrid.records_from_probabilities(
+                    self.c, f, targets, outer.items, probabilities
+                )
                 metrics = exp.hybrid.score(self.c, records, conditional)
             self.assertEqual(len(records), 4)
             self.assertEqual(len(conditional), 3)
@@ -237,14 +282,21 @@ class NestedTests(unittest.TestCase):
         gate = {"preparation_authorized": True, "assistant_scientific_execution_authorized": False,
                 "final_event_access_authorized": False, "config_sha256": exp.sha256(exp.CONFIG),
                 "status": "PREPARED_NOT_STARTED", "manual_launch_available": True}
-        state = {"current_candidate": {"candidate_id": self.c["experiment_id"]}, "hybrid_nested_orthomosaics_seed17": gate}
+        state = {
+            "current_candidate": {"candidate_id": self.c["experiment_id"]},
+            "hybrid_nested_orthomosaics_seed17": gate,
+        }
         with patch.object(exp, "read_json", return_value=state):
             run.state_gate(self.c)
         for change in ({"status": "PARTIAL_REQUIRES_REVIEW"}, {"manual_launch_available": False},
                        {"assistant_scientific_execution_authorized": True}, {"config_sha256": "stale"}):
             changed = deepcopy(state)
             changed["hybrid_nested_orthomosaics_seed17"].update(change)
-            with self.subTest(change=change), patch.object(exp, "read_json", return_value=changed), self.assertRaises(RuntimeError):
+            with (
+                self.subTest(change=change),
+                patch.object(exp, "read_json", return_value=changed),
+                self.assertRaises(RuntimeError),
+            ):
                 run.state_gate(self.c)
 
     def test_output_cache_context_restores_original_on_error(self):

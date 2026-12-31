@@ -50,8 +50,7 @@ The Windows implementation uses nonblocking file locks and reports peak working
 set size in bytes. For datasets, enable symbolic links or keep source and output
 on the same NTFS volume so hard links can be used. The M10 M2 transfer script
 and the native RTMDet protocol still require their registered Apple Silicon
-environments. Windows dependency resolution and simulated platform checks
-have been tested on macOS. A native Windows run remains unverified.
+environments. See the [Python checks](https://github.com/miguelmurena/post-hurricane-aerial-damage-assessment-tfg/actions/workflows/ci.yml) for platform-specific test results.
 
 The test command runs the checks that can use repository configuration and
 small artificial inputs. A successful run ends with a count of passed tests.
@@ -61,8 +60,8 @@ reported as skipped. With the original local files available, use
 native RTMDet adapter and two-session equivalence tests use the separate
 [RTMDet environment](docs/preprocessing/uav_rtmdet_five_orthomosaics_seed17.md).
 
-`pyproject.toml` defines the current installation. The existing requirements
-files record environments used by older tools and experiments. Run experiment commands from a checkout
+`pyproject.toml` defines the current installation. The [historical environment index](environments/README.md) lists the separate
+dependency records for older tools and experiments. Run experiment commands from a checkout
 with its matching configuration and local inputs.
 
 ## Development checks
@@ -78,9 +77,9 @@ python scripts/check_research_snapshot.py
 python -m pytest -q
 ```
 
-Pushes and pull requests run on macOS with Python 3.12. The workflow uses
+Pushes and pull requests run on macOS, Windows and Ubuntu with Python 3.12. The workflow uses
 the portable tests and needs no research data or credentials. Ruff checks
-imports, undefined names, unused variables, whitespace and console logging.
+imports, undefined names, unused variables, whitespace, the 120-character line limit and console logging.
 Review automatic fixes before committing. Some drivers re-export names
 that are used by other modules.
 

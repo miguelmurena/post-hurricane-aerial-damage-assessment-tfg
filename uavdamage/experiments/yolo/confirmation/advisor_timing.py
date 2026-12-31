@@ -381,7 +381,10 @@ class Timing:
         next_gate = (
             f"HARD_STOP_DO_NOT_AUTHORIZE_{self.name.upper()}_SCIENTIFIC_RUN"
             if band == "HARD_STOP_ABOVE_FOUR_HOURS"
-            else f"MIGUEL_REVIEWS_TIME_AND_SEPARATELY_AUTHORIZES_OR_REJECTS_THE_30_EPOCH_SEED17_{self.name.upper()}_SCIENTIFIC_RUN"
+            else (
+                f"MIGUEL_REVIEWS_TIME_AND_SEPARATELY_AUTHORIZES_OR_REJECTS_THE_30_EPOCH_SEED17_"
+                f"{self.name.upper()}_SCIENTIFIC_RUN"
+            )
         )
         timing_result = {
             "status": "PASS",

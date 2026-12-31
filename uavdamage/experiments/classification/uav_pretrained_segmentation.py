@@ -83,8 +83,9 @@ def registration_check(c):
 
 
 def data_and_targets(c, *, assets=True):
-    folds, audit = model_screen.audit_data(c, assets=assets)
-    prep = read_json(ROOT / c["reference_preparation"])
+    config = c
+    folds, audit = model_screen.audit_data(config, assets=assets)
+    prep = read_json(ROOT / config["reference_preparation"])
     by_id = {r["sample_id"]: r for r in folds[0]["rows"]}
     targets, target_hashes = {}, {}
     for fold in prep["folds"]:
@@ -326,7 +327,8 @@ def severe_alerts(records, confidence=.5, match=.5):
 
 
 def detailed_metrics(records, c):
-    e = c["evaluation"]
+    config = c
+    e = config["evaluation"]
     result = evaluator.threshold_metrics(records, e["confidence_threshold"], e["instance_match_mask_iou"])
     result.pop("dangerous_false_negatives")
     result.update(severe_alerts(records, e["confidence_threshold"], e["instance_match_mask_iou"]))
@@ -338,10 +340,11 @@ def detailed_metrics(records, c):
 
 
 def grouped_metrics(records, c):
-    result = {"pooled": detailed_metrics(records, c)}
+    config = c
+    result = {"pooled": detailed_metrics(records, config)}
     for field in ("source_file", "event", "imagery_modality"):
         result[field] = {
-            key: detailed_metrics([r for r in records if r[field] == key], c)
+            key: detailed_metrics([r for r in records if r[field] == key], config)
             for key in sorted({r[field] for r in records})
         }
     result["equal_source_macro_f1"] = float(np.mean([m["macro_f1"] for m in result["source_file"].values()]))
@@ -351,16 +354,17 @@ def grouped_metrics(records, c):
             for k, v in evaluator.threshold_metrics(records, t).items()
             if k not in ("dangerous_false_negatives",)
         }
-        for t in c["evaluation"]["diagnostic_thresholds"]
+        for t in config["evaluation"]["diagnostic_thresholds"]
     }
     return result
 
 
 def historical_yolo(c, folds, *, verify_checkpoints=True):
+    config = c
     records, pins = [], {}
     for fold in folds:
         fid = fold["info"]["fold_id"]
-        root = ROOT / c["yolo_reference"]["root"] / "runs" / f"{fid}__control__seed17"
+        root = ROOT / config["yolo_reference"]["root"] / "runs" / f"{fid}__control__seed17"
         summary_path = root / "fixed_evaluation_summary.json"
         summary = read_json(summary_path)
         require(
@@ -420,27 +424,28 @@ def historical_yolo(c, folds, *, verify_checkpoints=True):
             pins[checkpoint.relative_to(ROOT).as_posix()] = summary["checkpoint_sha256"]
         records.extend(current)
     validate_records(records, folds[0]["rows"])
-    for name in (c["yolo_reference"]["summary"], c["yolo_reference"]["validation"]):
+    for name in (config["yolo_reference"]["summary"], config["yolo_reference"]["validation"]):
         pins[name] = sha256(ROOT / name)
     require(
-        read_json(ROOT / c["yolo_reference"]["validation"])["status"] == "PASS",
+        read_json(ROOT / config["yolo_reference"]["validation"])["status"] == "PASS",
         "YOLO independent validation not passed",
     )
     return records, pins
 
 
 def build_feature_cache(c, model_id, encoder, folds, folder, progress):
+    config = c
     rows, manifest = folds[0]["rows"], folds[0]["manifest"]
-    channels, side = c["models"][model_id]["num_features"], 5 if model_id == "convnextv2" else 10
+    channels, side = config["models"][model_id]["num_features"], 5 if model_id == "convnextv2" else 10
     cache_path = folder / "spatial_features.npy"
     cache = np.lib.format.open_memmap(cache_path, mode="w+", dtype=np.float32, shape=(len(rows), channels, side, side))
     before, start = model_screen.metrics.state_hash(encoder), time.monotonic()
-    size = c["training"]["extraction_batch_size"]
+    size = config["training"]["extraction_batch_size"]
     for offset in range(0, len(rows), size):
         batch = []
         for row in rows[offset:offset+size]:
             with Image.open(manifest.parent / row["image_path"]) as image:
-                batch.append(model_screen.metrics.normalize_rgb(np.asarray(image), c))
+                batch.append(model_screen.metrics.normalize_rgb(np.asarray(image), config))
         x = spatial_features(encoder, model_id, torch.stack(batch)).cpu().numpy()
         cache[offset:offset+len(x)] = x
         if offset % (size * 10) == 0 or offset + size >= len(rows):
@@ -476,8 +481,9 @@ def loss_on_split(decoder, cache, targets, ids, size):
 
 
 def fit_fold(c, cache, target_arrays, rows, fold, folder, progress):
+    config = c
     folder.mkdir(parents=True, exist_ok=False)
-    t, index = c["training"], {r["sample_id"]: i for i, r in enumerate(rows)}
+    t, index = config["training"], {r["sample_id"]: i for i, r in enumerate(rows)}
     train, val = [index[r["sample_id"]] for r in fold["train"]], [index[r["sample_id"]] for r in fold["val"]]
     torch.manual_seed(t["seed"])
     decoder = DamageSegmenter(cache.shape[1])
@@ -504,13 +510,18 @@ def fit_fold(c, cache, target_arrays, rows, fold, folder, progress):
         schedule.step()
         write_json(folder / "loss_history.json", history)
         progress("TRAINING", fold_id=fold["info"]["fold_id"], epoch=epoch+1)
-        logger.info(f"[{fold['info']['fold_id']}] epoch {epoch+1}/30 | train {loss_sum/pixel_count:.4f} | val {validation_loss:.4f}", extra={"flush": True})
+        logger.info(
+            f"[{fold['info']['fold_id']}] epoch {epoch + 1}/30 | train {loss_sum / pixel_count:.4f} | val "
+            f"{validation_loss:.4f}",
+            extra={"flush": True},
+        )
     decoder.eval()
     torch.save({"decoder": decoder.state_dict(), "epoch":30,"seed":17}, folder / "decoder_epoch30.pt")
     return decoder
 
 
 def evaluate_fold(c, decoder, cache, target_arrays, rows, fold, targets, folder, representatives):
+    config = c
     index, records = {r["sample_id"]: i for i, r in enumerate(rows)}, []
     mask_pins = {}
     # Prediction uses only frozen feature maps and trained decoder parameters.
@@ -520,7 +531,7 @@ def evaluate_fold(c, decoder, cache, target_arrays, rows, fold, targets, folder,
         x = torch.from_numpy(np.array(cache[index[sid] : index[sid] + 1], copy=True))
         with torch.inference_mode():
             probs = decoder(x).softmax(1)[0].cpu().numpy()
-        instances = predict_instances(probs, c["segmentation"])
+        instances = predict_instances(probs, config["segmentation"])
         mask_path = folder / "prediction_masks" / f"{sid}.npz"
         save_instances(mask_path, instances)
         mask_pins[sid] = sha256(mask_path)
@@ -531,7 +542,7 @@ def evaluate_fold(c, decoder, cache, target_arrays, rows, fold, targets, folder,
     validate_records(records, fold["val"])
     write_json(folder / "predictions.json", records)
     write_json(folder / "prediction_masks_manifest.json", mask_pins)
-    write_json(folder / "metrics.json", grouped_metrics(records, c))
+    write_json(folder / "metrics.json", grouped_metrics(records, config))
     completion = {
         "fold_id": fold["info"]["fold_id"],
         "checkpoint_epoch": 30,
@@ -625,41 +636,42 @@ def save_visual(row, manifest, target, instances, path):
 
 
 def run_candidate(c, model_id, weight, progress):
+    config = c
     require(model_id in MODELS, "Model outside manual scope")
-    registration_check(c)
-    model_screen.environment_check(c, vendor=True)
-    model_screen.configure(c)
-    folds, targets, audit, _ = data_and_targets(c, assets=True)
+    registration_check(config)
+    model_screen.environment_check(config, vendor=True)
+    model_screen.configure(config)
+    folds, targets, audit, _ = data_and_targets(config, assets=True)
     folder = OUT / "models" / model_id
     if (folder / "complete.json").exists():
-        return verify_candidate(c, model_id, folds)
+        return verify_candidate(config, model_id, folds)
     require(
         not folder.exists(),
         "This experiment is partial. Review and separate authorization are required before repeating or resuming.",
     )
-    encoder = model_screen.build_encoder(c, model_id, weight)
+    encoder = model_screen.build_encoder(config, model_id, weight)
     # Real-weight spatial check on zeros before consuming a scientific run.
     spatial_features(encoder, model_id, torch.zeros(2, 3, 160, 160))
     folder.mkdir(parents=True)
     started = {
         "model_id": model_id,
         "config_sha256": sha256(CONFIG),
-        "weight_sha256": c["models"][model_id]["sha256"],
+        "weight_sha256": config["models"][model_id]["sha256"],
     }
     write_json(folder / "started.json", started)
     start = time.monotonic()
     try:
         progress("STARTED")
-        cache, feature_info = build_feature_cache(c, model_id, encoder, folds, folder, progress)
+        cache, feature_info = build_feature_cache(config, model_id, encoder, folds, folder, progress)
         del encoder
         rows = folds[0]["rows"]
         target_arrays = [load_supervision(r, folds[0]["manifest"], targets[r["sample_id"]])[0] for r in rows]
         records, completed = [], []
         for fold in folds:
             sub = folder / "folds" / fold["info"]["fold_id"]
-            decoder = fit_fold(c, cache, target_arrays, rows, fold, sub, progress)
+            decoder = fit_fold(config, cache, target_arrays, rows, fold, sub, progress)
             prediction, done = evaluate_fold(
-                c,
+                config,
                 decoder,
                 cache,
                 target_arrays,
@@ -674,7 +686,7 @@ def run_candidate(c, model_id, weight, progress):
             del decoder
         validate_records(records, rows)
         write_json(folder / "predictions.json", records)
-        write_json(folder / "metrics.json", grouped_metrics(records, c))
+        write_json(folder / "metrics.json", grouped_metrics(records, config))
         plot_losses(folder, folds)
         write_json(
             folder / "complete.json",
@@ -692,7 +704,7 @@ def run_candidate(c, model_id, weight, progress):
                 },
             },
         )
-        verified = verify_candidate(c, model_id, folds)
+        verified = verify_candidate(config, model_id, folds)
         progress("COMPLETED", folds=5, epochs=150)
     except BaseException as exc:
         write_json(
@@ -704,7 +716,8 @@ def run_candidate(c, model_id, weight, progress):
 
 
 def verify_candidate(c, model_id, folds=None):
-    audited_folds, targets, _, _ = data_and_targets(c, assets=False)
+    config = c
+    audited_folds, targets, _, _ = data_and_targets(config, assets=False)
     if folds is None:
         folds = audited_folds
     folder = OUT / "models" / model_id
@@ -713,7 +726,7 @@ def verify_candidate(c, model_id, folds=None):
         done["status"] == "COMPLETED" and done["config_sha256"] == sha256(CONFIG),
         "Changed/incomplete segmentation run",
     )
-    require(done["weight_sha256"] == c["models"][model_id]["sha256"], "Weight provenance changed")
+    require(done["weight_sha256"] == config["models"][model_id]["sha256"], "Weight provenance changed")
     for name, digest in done["artifacts"].items():
         require(sha256(folder / name) == digest, f"Changed {name}")
     require(
@@ -759,12 +772,13 @@ def verify_candidate(c, model_id, folds=None):
             recomputed.append(evaluate_instances(row, instances, target, valid))
         require(recomputed == records, "Saved mask geometry does not reproduce prediction scores")
     require(assembled == read_json(folder / "predictions.json"), "Unpaired pooled predictions")
-    require(grouped_metrics(assembled, c) == read_json(folder / "metrics.json"), "Metric recomputation differs")
+    require(grouped_metrics(assembled, config) == read_json(folder / "metrics.json"), "Metric recomputation differs")
     return done
 
 
 def safeguards(reference, candidate, c):
-    rule = c["evaluation"]["decision_rule"]
+    config = c
+    rule = config["evaluation"]["decision_rule"]
     a, b = reference["pooled"], candidate["pooled"]
     cells = []
     for source in reference["source_file"]:
@@ -801,18 +815,29 @@ def safeguards(reference, candidate, c):
 
 
 def comparison(c):
-    folds,_,_,_=data_and_targets(c,assets=False)
-    yolo,_=historical_yolo(c,folds,verify_checkpoints=False)
-    summaries={"yolov8n":grouped_metrics(yolo,c)}
-    names={"yolov8n":"YOLOv8n-seg control (reused)",**{k:c["models"][k]["display_name"]+" + decoder" for k in MODELS}}
+    config = c
+    folds,_,_,_=data_and_targets(config,assets=False)
+    yolo,_=historical_yolo(config,folds,verify_checkpoints=False)
+    summaries={"yolov8n":grouped_metrics(yolo,config)}
+    names = {
+        "yolov8n": "YOLOv8n-seg control (reused)",
+        **{k: config["models"][k]["display_name"] + " + decoder" for k in MODELS},
+    }
     for model_id in MODELS:
         if (OUT/"models"/model_id/"complete.json").exists():
-            verify_candidate(c,model_id,folds)
+            verify_candidate(config,model_id,folds)
             summaries[model_id]=read_json(OUT/"models"/model_id/"metrics.json")
-    decisions={k:safeguards(summaries["yolov8n"],v,c) for k,v in summaries.items() if k!="yolov8n"}
-    rank=sorted(summaries,key=lambda k:(-summaries[k]["pooled"]["combined_major_destroyed_recall"],-summaries[k]["pooled"]["macro_f1"],k))
+    decisions={k:safeguards(summaries["yolov8n"],v,config) for k,v in summaries.items() if k!="yolov8n"}
+    rank = sorted(
+        summaries,
+        key=lambda k: (
+            -summaries[k]["pooled"]["combined_major_destroyed_recall"],
+            -summaries[k]["pooled"]["macro_f1"],
+            k,
+        ),
+    )
     write_json(OUT/"comparison.json",{"models":summaries,"severe_recall_ranking":rank,"guardrails_against_yolo":decisions,
-                                    "scientific_decision":"PENDING","claim_boundary":c["claim_boundary"]})
+                                    "scientific_decision":"PENDING","claim_boundary":config["claim_boundary"]})
     lines=["# Segmentación + daño: comparación directa", "", (
         "Mismos recortes/folds, semilla17, época30, confianza0.5 e IoU0.5. Todos los edificios cuentan; "
         "una omisión es un error."
@@ -823,8 +848,34 @@ def comparison(c):
     csv_rows=[]
     for k in rank:
         p=summaries[k]["pooled"]
-        lines.append(f"| {names[k]} | {p['macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} | {p['ignore_aware_foreground_mean_iou']:.4f} | {p['ignore_aware_dice']:.4f} |")
-        csv_rows.append({"model_id":k,**{field:p[field] for field in ("macro_f1","weighted_f1","balanced_accuracy","combined_major_destroyed_recall","dangerous_false_negative_count","severe_false_positive_alerts_total","building_coverage","missed_building_rate","ignore_aware_mean_iou","ignore_aware_foreground_mean_iou","ignore_aware_dice")},"equal_source_macro_f1":summaries[k]["equal_source_macro_f1"]})
+        lines.append(
+            f"| {names[k]} | {p['macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | "
+            f"{p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | "
+            f"{p['building_coverage']:.4f} | {p['ignore_aware_foreground_mean_iou']:.4f} | "
+            f"{p['ignore_aware_dice']:.4f} |"
+        )
+        csv_rows.append(
+            {
+                "model_id": k,
+                **{
+                    field: p[field]
+                    for field in (
+                        "macro_f1",
+                        "weighted_f1",
+                        "balanced_accuracy",
+                        "combined_major_destroyed_recall",
+                        "dangerous_false_negative_count",
+                        "severe_false_positive_alerts_total",
+                        "building_coverage",
+                        "missed_building_rate",
+                        "ignore_aware_mean_iou",
+                        "ignore_aware_foreground_mean_iou",
+                        "ignore_aware_dice",
+                    )
+                },
+                "equal_source_macro_f1": summaries[k]["equal_source_macro_f1"],
+            }
+        )
     complete=len(summaries)==4
     eligible=[k for k in MODELS if k in decisions and decisions[k]["all_pass"]]
     preferred=next((k for k in rank if k in eligible),"yolov8n") if complete else None

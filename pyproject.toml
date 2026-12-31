@@ -44,4 +44,4 @@ line-length = 120
 
 [tool.ruff.lint]
 # Keep staged imports after offline setup. Check correctness, whitespace and CLI logging.
-select = ["E401", "E9", "F", "W", "T20", "G101", "PLE1205", "PLE1206"]
+select = ["E401", "E501", "E9", "F", "W", "T20", "G101", "PLE1205", "PLE1206"]

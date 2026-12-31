@@ -67,9 +67,10 @@ def immutable_json(path, value):
 
 
 def prepare(p, c, out):
+    config = c
     environment_check()
-    folds, targets, audit, _ = exp.verify(c)
-    engine.check_ready(c)
+    folds, targets, audit, _ = exp.verify(config)
+    engine.check_ready(config)
     for key in ('base_registration', 'timing_receipt'):
         exp.require(exp.sha256(exp.ROOT / p[key]) == p[key + '_sha256'], f'Historical {key} changed')
     timing = exp.read_json(exp.ROOT / p['timing_receipt'])
@@ -87,6 +88,7 @@ def prepare(p, c, out):
 
 
 def verify(p, c, out):
+    config = c
     environment_check()
     registration = exp.read_json(out / 'registration.json')
     exp.require(registration['plan_sha256'] == exp.sha256(CONFIG)
@@ -95,8 +97,8 @@ def verify(p, c, out):
         exp.require(exp.sha256(exp.ROOT / p[key]) == p[key + '_sha256'], f'Historical {key} changed')
     exp.require(exp.sha256(out / 'reference_metrics.json') == registration['reference_metrics_sha256'],
                 'Global YOLO reference changed')
-    exp.weight(c)
-    return exp.verify(c)[:3]
+    exp.weight(config)
+    return exp.verify(config)[:3]
 
 
 def digest_state(value):
@@ -123,21 +125,26 @@ def digest_state(value):
 
 def train_fold(c, fold, targets, folder, representatives, on_epoch):
     """Identical initialization, loader, schedule and 30-epoch loop to the frozen runner."""
+    config = c
     exp.require(not folder.exists(), 'Round already exists; partial retry is forbidden')
     folder.mkdir(parents=True)
-    model, optimizer, transfer = engine.initialize(c)
+    model, optimizer, transfer = engine.initialize(config)
     initial_hash = engine.model_hash(model)
     history = []
     steps = math.ceil(len(fold['train']) / 16)
     for epoch in range(1, 31):
         train = engine.run_epoch(model, optimizer, exp.loader(fold['train'], fold['manifest'], targets, epoch=epoch),
-                                 epoch, steps, c, train=True)
+                                 epoch, steps, config, train=True)
         val = engine.run_epoch(model, optimizer, exp.loader(fold['val'], fold['manifest'], targets),
-                               epoch, steps, c, train=False)
+                               epoch, steps, config, train=False)
         history.append(dict(epoch=epoch, train=train, validation=val, model_sha256=engine.model_hash(model)))
         exp.write_json(folder / 'epoch_history.json', history)
         on_epoch(epoch)
-        logger.info(f"{fold['info']['fold_id']} — epoch {epoch}/30 — TRAIN {sum(train['loss'].values()):.4f}. VALIDATION {sum(val['loss'].values()):.4f}", extra={"flush": True})
+        logger.info(
+            f"{fold['info']['fold_id']} — epoch {epoch}/30 — TRAIN {sum(train['loss'].values()):.4f}. "
+            f"VALIDATION {sum(val['loss'].values()):.4f}",
+            extra={"flush": True},
+        )
     torch.save(dict(state_dict=model.state_dict(), optimizer=optimizer.state_dict(), epoch=30, seed=17,
                     fold=fold['info']['fold_id'], config_sha256=exp.sha256(exp.CONFIG)), folder / 'epoch30.pt')
     exp.write_json(folder / 'checkpoint_hash.json', dict(sha256=exp.sha256(folder / 'epoch30.pt'),
@@ -155,7 +162,7 @@ def train_fold(c, fold, targets, folder, representatives, on_epoch):
     fig.savefig(folder / 'loss_curves.png', dpi=140)
     plt.close(fig)
     started = time.perf_counter()
-    predictions = exp.evaluate(c, model, fold['val'], fold, targets, folder, representatives)
+    predictions = exp.evaluate(config, model, fold['val'], fold, targets, folder, representatives)
     timing = dict(fold=fold['info']['fold_id'], training_seconds=sum(h['train']['seconds'] for h in history),
                   validation_seconds=sum(h['validation']['seconds'] for h in history),
                   inference_scoring_saving_seconds=time.perf_counter() - started, native_transfer=transfer)
@@ -258,6 +265,7 @@ def part_folds(p, folds, part):
 
 
 def verify_part(p, c, out, folds, targets, part):
+    config = c
     receipt = exp.read_json(out / f'{part}_complete.json')
     exp.require(receipt['plan_sha256'] == exp.sha256(CONFIG)
                 and receipt['registration_sha256'] == exp.sha256(out / 'registration.json')
@@ -266,7 +274,7 @@ def verify_part(p, c, out, folds, targets, part):
         folder = out / 'scientific' / fold['info']['fold_id']
         exp.require(exp.sha256(folder / 'fold_complete.json') == receipt['folds'][fold['info']['fold_id']],
                     'Completed round receipt changed')
-        verify_fold(c, fold, targets, folder)
+        verify_fold(config, fold, targets, folder)
     return receipt
 
 
@@ -301,16 +309,17 @@ def report_output(out):
 
 
 def aggregate(p, c, out, folds, targets):
+    config = c
     records, timings = [], []
     for fold in folds:
-        rows, timing = verify_fold(c, fold, targets, out / 'scientific' / fold['info']['fold_id'])
+        rows, timing = verify_fold(config, fold, targets, out / 'scientific' / fold['info']['fold_id'])
         records.extend(rows)
         timings.append(timing)
     exp.common.validate_records(records, folds[0]['rows'])
     exp.write_json(out / 'predictions.json', records)
     with report_output(out):
-        result = exp.report(c, records, timings)
-        engine.verify_saved(c, folds, targets)
+        result = exp.report(config, records, timings)
+        engine.verify_saved(config, folds, targets)
     artifacts = [out/name for name in ('predictions.json','comparison.json','resultado_es.md',
                  'parte1_complete.json','parte2_complete.json','registration.json')]
     artifacts += [out/'scientific'/f['info']['fold_id']/'fold_complete.json' for f in folds]
@@ -322,43 +331,48 @@ def aggregate(p, c, out, folds, targets):
 
 
 def verify_complete(p, c, out, folds, targets):
+    config = c
     r = exp.read_json(out / 'complete.json')
     exp.require(r['split_plan_sha256'] == exp.sha256(CONFIG) and r['split_source_pins'] == source_pins(),
                 'Completed split provenance changed')
     for part in ('parte1','parte2'):
-        verify_part(p,c,out,folds,targets,part)
+        verify_part(p,config,out,folds,targets,part)
     with report_output(out):
-        engine.verify_saved(c,folds,targets)
+        engine.verify_saved(config,folds,targets)
 
 
 def run_part(p, c, out, folds, targets, audit, part):
+    config = c
     if (out / 'complete.json').exists():
-        verify_complete(p,c,out,folds,targets)
+        verify_complete(p,config,out,folds,targets)
         logger.info(f"Experiment already complete. Training will not repeat.\n{out/'resultado_es.md'}")
         return
     if (out / f'{part}_complete.json').exists():
-        verify_part(p,c,out,folds,targets,part)
+        verify_part(p,config,out,folds,targets,part)
         logger.info(f'{part} already complete and verified. No rerun.')
         return
     if part == 'parte2':
         exp.require((out/'parte1_complete.json').exists(), 'Finish parte1 successfully first')
-        verify_part(p,c,out,folds,targets,'parte1')
+        verify_part(p,config,out,folds,targets,'parte1')
     admit(p,out,part)
     try:
         for fold in part_folds(p,folds,part):
             exp.require(shutil.disk_usage(exp.ROOT).free >= 1024**3, 'Insufficient space. Keep the partial output.')
             fid=fold['info']['fold_id']
-            train_fold(c,fold,targets,out/'scientific'/fid,audit['representative_sample_ids'],
+            train_fold(config,fold,targets,out/'scientific'/fid,audit['representative_sample_ids'],
                        lambda epoch: update(p,out,'RUNNING_MANUAL',part=part,fold=fid,epoch=epoch))
-            verify_fold(c,fold,targets,out/'scientific'/fid)
+            verify_fold(config,fold,targets,out/'scientific'/fid)
         receipt=dict(plan_sha256=exp.sha256(CONFIG),registration_sha256=exp.sha256(out/'registration.json'),
                      folds={fid:exp.sha256(out/'scientific'/fid/'fold_complete.json') for fid in p['parts'][part]})
         exp.write_json(out/f'{part}_complete.json',receipt)
         if part == 'parte1':
             update(p,out,'WAITING_FOR_PART2',completed_folds=3,completed_epochs=90)
-            logger.info('PART 1 COMPLETE: 3 rounds finished. You can close Terminal.\nWhen ready, run bash scripts/run_uav_rtmdet_split.sh parte2')
+            logger.info(
+                'PART 1 COMPLETE: 3 rounds finished. You can close Terminal.\nWhen ready, run bash '
+                'scripts/run_uav_rtmdet_split.sh parte2'
+            )
         else:
-            aggregate(p,c,out,folds,targets)
+            aggregate(p,config,out,folds,targets)
             logger.info(f"COMPLETE: 5 rounds, 150 epochs, 3,242 buildings.\n{out/'resultado_es.md'}")
     except BaseException:
         update(p,out,'PARTIAL_REQUIRES_REVIEW',part=part)

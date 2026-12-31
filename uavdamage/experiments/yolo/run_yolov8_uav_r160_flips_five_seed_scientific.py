@@ -743,6 +743,17 @@ if __name__ == "__main__":
         main()
     except Exception as exc:
         logger.error("R160_FLIPS_FIVE_SEED_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        logger.error(json.dumps({"status": "FAIL", "error_type": type(exc).__name__, "error_message": str(exc), "retry_authorized": False}, indent=2, sort_keys=True))
+        logger.error(
+            json.dumps(
+                {
+                    "status": "FAIL",
+                    "error_type": type(exc).__name__,
+                    "error_message": str(exc),
+                    "retry_authorized": False,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+        )
         logger.error("R160_FLIPS_FIVE_SEED_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

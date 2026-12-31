@@ -471,6 +471,27 @@ def validate_frozen_inputs(
     return baseline_rows, master_rows, summary
 
 
+def _geometry_by_role(materialized, variant):
+    """Compute resizing counts and mean canvas coverage for each split role."""
+    geometry_by_role = {}
+    for role in ("TRAIN", "VALIDATION"):
+        selected = [row for row in materialized if row["future_split"] == role]
+        long_sides = [max(int(row["source_crop_width"]), int(row["source_crop_height"])) for row in selected]
+        geometry_by_role[role] = {
+            "rows": len(selected),
+            "downsampled_rows": sum(value > int(variant["input_size"]) for value in long_sides),
+            "upsampled_rows": sum(value < int(variant["input_size"]) for value in long_sides),
+            "median_native_long_side": float(np.median(long_sides)),
+            "mean_polygon_canvas_fraction": float(
+                np.mean([float(row["polygon_area_fraction"]) for row in selected])
+            ),
+            "mean_valid_canvas_fraction": float(
+                np.mean([float(row["valid_pixel_fraction"]) for row in selected])
+            ),
+        }
+    return geometry_by_role
+
+
 def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]:
     config = load_config(config_path)
     require(
@@ -508,13 +529,19 @@ def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]
             spec = source_specs[source_name]
             source_path = data_root / spec["imagery_path"]
             require(source_path.is_file(), f"Missing approved source: {source_path}")
-            require(source_path.stat().st_size == int(spec["imagery_size_bytes"]), f"Source size changed: {source_name}")
+            require(
+                source_path.stat().st_size == int(spec["imagery_size_bytes"]), f"Source size changed: {source_name}"
+            )
             digest = sha256_file(source_path)
             require(digest == spec["imagery_sha256"], f"Source SHA-256 changed: {source_name}")
-            source_fingerprints.append({"source_file": source_name, "size_bytes": source_path.stat().st_size, "sha256": digest})
+            source_fingerprints.append(
+                {"source_file": source_name, "size_bytes": source_path.stat().st_size, "sha256": digest}
+            )
             with rasterio.open(source_path) as source:
                 alpha_band_index(source)
-                for index, baseline_row in enumerate(sorted(rows_by_source[source_name], key=lambda item: item["sample_id"]), start=1):
+                for index, baseline_row in enumerate(
+                    sorted(rows_by_source[source_name], key=lambda item: item["sample_id"]), start=1
+                ):
                     result = materialize_one(
                         variant,
                         source,
@@ -525,9 +552,15 @@ def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]
                     )
                     materialized.append(result)
                     if index % 200 == 0 or index == len(rows_by_source[source_name]):
-                        logger.info(f"{variant_name}: {source_name} {index}/{len(rows_by_source[source_name])}", extra={"flush": True})
+                        logger.info(
+                            f"{variant_name}: {source_name} {index}/{len(rows_by_source[source_name])}",
+                            extra={"flush": True},
+                        )
         materialized.sort(key=lambda row: str(row["sample_id"]))
-        require([row["sample_id"] for row in materialized] == sorted(row["sample_id"] for row in baseline_rows), "Variant identities changed")
+        require(
+            [row["sample_id"] for row in materialized] == sorted(row["sample_id"] for row in baseline_rows),
+            "Variant identities changed",
+        )
         manifest_path = temporary / "materialized_manifest.csv"
         write_csv(manifest_path, materialized)
         dataset_yaml = write_dataset_yaml(
@@ -543,18 +576,7 @@ def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]
         for field in ("sample_id", "building_group_id", "split_group_id"):
             require(not {row[field] for row in train} & {row[field] for row in validation}, f"Leakage in {field}")
         oracle_counts = Counter(str(row["oracle_treatment_applied"]) for row in materialized)
-        geometry_by_role = {}
-        for role in ("TRAIN", "VALIDATION"):
-            selected = [row for row in materialized if row["future_split"] == role]
-            long_sides = [max(int(row["source_crop_width"]), int(row["source_crop_height"])) for row in selected]
-            geometry_by_role[role] = {
-                "rows": len(selected),
-                "downsampled_rows": sum(value > int(variant["input_size"]) for value in long_sides),
-                "upsampled_rows": sum(value < int(variant["input_size"]) for value in long_sides),
-                "median_native_long_side": float(np.median(long_sides)),
-                "mean_polygon_canvas_fraction": float(np.mean([float(row["polygon_area_fraction"]) for row in selected])),
-                "mean_valid_canvas_fraction": float(np.mean([float(row["valid_pixel_fraction"]) for row in selected])),
-            }
+        geometry_by_role = _geometry_by_role(materialized, variant)
         fingerprint = combined_dataset_fingerprint(materialized)
         summary = {
             "phase": 10,
@@ -587,7 +609,10 @@ def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]
                     and not row["median_3x3_applied"]
                     for row in materialized
                 ),
-                "uav_p01_boundary_preserved": max(float(row["native_polygon_alpha_invalid_fraction"]) for row in materialized) <= 0.5,
+                "uav_p01_boundary_preserved": max(
+                    float(row["native_polygon_alpha_invalid_fraction"]) for row in materialized
+                )
+                <= 0.5,
                 "all_invalid_rgb_black": True,
                 "zero_empty_targets": min(int(row["supervised_polygon_pixel_count"]) for row in materialized) > 0,
                 "zero_final_event_references": final_event_audit["sealed_references"] == 0,
@@ -607,7 +632,9 @@ def run(config_path: Path, data_root: Path, variant_name: str) -> dict[str, Any]
         summary["visual_comparison"] = str(output_root / visual_path.name)
         write_json(temporary / "summary.json", summary)
         temporary.replace(output_root)
-        logger.info(json.dumps({"status": "PASS", "variant": variant_name, "output": str(output_root)}), extra={"flush": True})
+        logger.info(
+            json.dumps({"status": "PASS", "variant": variant_name, "output": str(output_root)}), extra={"flush": True}
+        )
         return summary
     except Exception:
         if temporary.exists():

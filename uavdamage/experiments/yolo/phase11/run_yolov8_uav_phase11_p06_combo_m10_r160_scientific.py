@@ -461,6 +461,18 @@ if __name__ == "__main__":
         main()
     except Exception as exc:
         logger.error("M10_R160_SCIENTIFIC_FAILURE_HANDOFF_BEGIN")
-        logger.error(json.dumps({"status": "FAIL", "candidate_id": CANDIDATE_ID, "error_type": type(exc).__name__, "error_message": str(exc), "rerun_authorized": False, "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK"}, indent=2))
+        logger.error(
+            json.dumps(
+                {
+                    "status": "FAIL",
+                    "candidate_id": CANDIDATE_ID,
+                    "error_type": type(exc).__name__,
+                    "error_message": str(exc),
+                    "rerun_authorized": False,
+                    "instruction": "DO_NOT_RERUN_RETURN_THIS_BLOCK",
+                },
+                indent=2,
+            )
+        )
         logger.error("M10_R160_SCIENTIFIC_FAILURE_HANDOFF_END")
         raise

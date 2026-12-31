@@ -64,13 +64,22 @@ def safe_load_json(repo_file: str, cache_dir: Path):
         return json.load(f)
 
 
-def main():
+def _parse_args():
+    """Read the output directory and maximum number of annotation files to sample."""
     parser = argparse.ArgumentParser(
-        description="Inspect CRASAR-U-DROIDs file structure and sample building annotations without downloading the full dataset."
+        description=(
+            "Inspect CRASAR-U-DROIDs file structure and sample building annotations without downloading the "
+            "full dataset."
+        )
     )
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/crasar_inspection"))
     parser.add_argument("--max-json", type=int, default=10)
     args = parser.parse_args()
+    return args
+
+
+def main():
+    args = _parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     cache_dir = args.output_dir / "hf_cache"

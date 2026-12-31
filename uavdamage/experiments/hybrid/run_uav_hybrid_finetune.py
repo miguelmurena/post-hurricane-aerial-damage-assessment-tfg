@@ -23,10 +23,11 @@ def now():
 
 
 def state_gate(c, action, *, running=False):
+    config = c
     state = experiment.read_json(experiment.STATE)
     gate = state.get("hybrid_finetune_seed17", {})
     experiment.require(
-        state["current_candidate"]["candidate_id"] == c["experiment_id"]
+        state["current_candidate"]["candidate_id"] == config["experiment_id"]
         and gate.get("preparation_authorized") is True,
         "This is not the current prepared block.",
     )
@@ -101,7 +102,8 @@ def progress(action, status, **details):
             else "No automatic next model."
         )
         p.write_text(
-            f"## Full-training hybrid progress — {now()}\n\nStage {action}: {status}. {details}\nDecision PENDING; {continuation} See hybrid_finetune_seed17.\n\n"
+            f"## Full-training hybrid progress — {now()}\n\nStage {action}: {status}. {details}\nDecision "
+            f"PENDING; {continuation} See hybrid_finetune_seed17.\n\n"
             + p.read_text()
         )
 
@@ -113,7 +115,8 @@ def complete_action(c, action, folds):
 
 
 def preflight_action(c, action, folds, targets, *, future_masks=False):
-    state_gate(c, action)
+    config = c
+    state_gate(config, action)
     experiment.require(
         not (experiment.OUT / "logs" / f"{action}.log").exists(),
         "Existing registration. Keep the files for review.",
@@ -124,30 +127,33 @@ def preflight_action(c, action, folds, targets, *, future_masks=False):
                 (experiment.OUT / "segmentation_complete.json").exists(),
                 "Run the segment stage first. YOLO does not start automatically.",
             )
-            experiment.verify_all_caches(c, folds, targets)
+            experiment.verify_all_caches(config, folds, targets)
         experiment.require(
             not (experiment.OUT / "models" / action).exists(),
             "Partial directory found. Do not overwrite or resume.",
         )
     else:
         for fold in folds:
-            spec = next(v for v in c['folds'] if v['fold_id'] == fold['info']['fold_id'])
+            spec = next(v for v in config['folds'] if v['fold_id'] == fold['info']['fold_id'])
             experiment.require(
-                spec.get('reuse_cache') or not (experiment.cache_root(c, fold) / 'segmentation').exists(),
+                spec.get('reuse_cache') or not (experiment.cache_root(config, fold) / 'segmentation').exists(),
                 "The masks are partial. Keep the files for review.",
             )
-    experiment.space_check(c, None if action == "segment" else action, len(folds))
+    experiment.space_check(config, None if action == "segment" else action, len(folds))
 
 
 def execute_action(c, action, folds, targets, *, batch=False):
-    if action == "verify" or complete_action(c, action, folds):
+    config = c
+    if action == "verify" or complete_action(config, action, folds):
         if (experiment.OUT / "segmentation_complete.json").exists():
-            experiment.verify_all_caches(c, folds, targets)
-        report = experiment.comparison(c, folds, targets)
-        logger.info(f"OFFLINE REVIEW: no model run. Completed stages will not repeat. Report: {report}", extra={"flush": True})
+            experiment.verify_all_caches(config, folds, targets)
+        report = experiment.comparison(config, folds, targets)
+        logger.info(
+            f"OFFLINE REVIEW: no model run. Completed stages will not repeat. Report: {report}", extra={"flush": True}
+        )
         return report
-    preflight_action(c, action, folds, targets)
-    authorization = batch_gate(c) if batch else None
+    preflight_action(config, action, folds, targets)
+    authorization = batch_gate(config) if batch else None
     experiment.write_json(
         experiment.OUT / f"launch_{action}.json",
         {
@@ -156,7 +162,7 @@ def execute_action(c, action, folds, targets, *, batch=False):
             "authorization_method": "MANUAL_BATCH_NO_CONFIRMATION"
             if batch
             else "MANUAL_COMMAND_NO_CONFIRMATION",
-            "authorization_evidence": authorization["evidence"] if batch else c["authorization"]["evidence"],
+            "authorization_evidence": authorization["evidence"] if batch else config["authorization"]["evidence"],
             "no_confirmation_evidence": "haz que no tenga que escribir ninguna autorizacion",
             "config_sha256": experiment.sha256(experiment.CONFIG),
             "folds": len(folds),
@@ -164,7 +170,8 @@ def execute_action(c, action, folds, targets, *, batch=False):
         },
     )
     logger.info(
-        f"Direct start: {action}. Sources: {len(folds)}. All classifier layers are fine-tuned for 30 epochs per source, seed 17. No YOLO training, download, installation or Laura access.",
+        f"Direct start: {action}. Sources: {len(folds)}. All classifier layers are fine-tuned for 30 epochs per "
+        f"source, seed 17. No YOLO training, download, installation or Laura access.",
         extra={"flush": True},
     )
     logs = experiment.OUT / "logs"
@@ -177,12 +184,12 @@ def execute_action(c, action, folds, targets, *, batch=False):
         try:
             progress(action, "RUNNING")
             if action == "segment":
-                experiment.segment(c, folds, targets, progress)
+                experiment.segment(config, folds, targets, progress)
             else:
                 experiment.train_model(
-                    c, action, folds, targets, lambda: state_gate(c, action, running=True), progress
+                    config, action, folds, targets, lambda: state_gate(config, action, running=True), progress
                 )
-            report = experiment.comparison(c, folds, targets)
+            report = experiment.comparison(config, folds, targets)
             progress(action, "COMPLETED")
         except BaseException as exc:
             log.write(f"\nSTOPPED: {type(exc).__name__}: {exc}\n")
@@ -202,10 +209,11 @@ def execute_action(c, action, folds, targets, *, batch=False):
 
 
 def batch_gate(c):
+    config = c
     state = experiment.read_json(experiment.STATE)
     gate = state.get("hybrid_finetune_seed17", {})
     experiment.require(
-        state["current_candidate"]["candidate_id"] == c["experiment_id"]
+        state["current_candidate"]["candidate_id"] == config["experiment_id"]
         and gate.get("preparation_authorized") is True,
         "This is not the current prepared block.",
     )
@@ -250,16 +258,18 @@ def batch_progress(status, **details):
     for name in ("yolov8_uav_execution_plan.md", "yolov8_uav_phase11_individual_candidate_workflow.md"):
         p = experiment.STATE.parent / name
         p.write_text(
-            f"## Authorized overnight batch — {now()}\n\nBatch: {status}. {details}\nDecision PENDING. {gate['next_action']}\n\n"
+            f"## Authorized overnight batch — {now()}\n\nBatch: {status}. {details}\nDecision PENDING. "
+            f"{gate['next_action']}\n\n"
             + p.read_text()
         )
 
 
 def execute_all(c, folds, targets):
-    authorization = batch_gate(c)
-    pending = [stage for stage in STAGES if not complete_action(c, stage, folds)]
+    config = c
+    authorization = batch_gate(config)
+    pending = [stage for stage in STAGES if not complete_action(config, stage, folds)]
     if not pending:
-        report = execute_action(c, "verify", folds, targets)
+        report = execute_action(config, "verify", folds, targets)
         logger.info(f"BATCH ALREADY COMPLETE: offline review only. Report: {report}", extra={"flush": True})
         return
     experiment.require(
@@ -271,11 +281,11 @@ def execute_all(c, folds, targets):
         "Previous batch registration found. Keep the files for review.",
     )
     for stage in pending:
-        preflight_action(c, stage, folds, targets, future_masks=(stage != "segment" and "segment" in pending))
+        preflight_action(config, stage, folds, targets, future_masks=(stage != "segment" and "segment" in pending))
     # Validate already complete stages before beginning any new work.
     for stage in STAGES:
         if stage not in pending:
-            execute_action(c, stage, folds, targets)
+            execute_action(config, stage, folds, targets)
     experiment.write_json(
         experiment.OUT / "launch_all.json",
         {
@@ -305,10 +315,10 @@ def execute_all(c, folds, targets):
                 extra={"flush": True},
             )
             for stage in pending:
-                experiment.registration_check(c)
-                execute_action(c, stage, folds, targets, batch=True)
+                experiment.registration_check(config)
+                execute_action(config, stage, folds, targets, batch=True)
             experiment.require(
-                all(complete_action(c, stage, folds) for stage in STAGES),
+                all(complete_action(config, stage, folds) for stage in STAGES),
                 "The batch did not complete every stage.",
             )
             # Each stage reconstructs its saved results before its completion.
@@ -366,7 +376,13 @@ def main(argv=None):
 
 
 if __name__=="__main__":
-    signal.signal(signal.SIGTERM,lambda signum,frame:(_ for _ in ()).throw(KeyboardInterrupt("Interrupted. Keep the files.")))
-    try:main()
-    except (Exception,KeyboardInterrupt) as exc:
-        logger.error(f"STOPPED: {exc}\nKeep the files. Do not repeat a partial stage without review.", extra={"stderr": True});sys.exit(1)
+    signal.signal(
+        signal.SIGTERM, lambda signum, frame: (_ for _ in ()).throw(KeyboardInterrupt("Interrupted. Keep the files."))
+    )
+    try:
+        main()
+    except (Exception, KeyboardInterrupt) as exc:
+        logger.error(
+            f"STOPPED: {exc}\nKeep the files. Do not repeat a partial stage without review.", extra={"stderr": True}
+        )
+        sys.exit(1)

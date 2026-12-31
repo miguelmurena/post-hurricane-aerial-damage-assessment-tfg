@@ -98,16 +98,18 @@ def load_config():
 
 
 def planned_folds(c):
-    return [f["fold_id"] for f in c["folds"][1:]]
+    config = c
+    return [f["fold_id"] for f in config["folds"][1:]]
 
 
 @contextmanager
 def cache_context(c, fold):
-    spec = next(f for f in c["folds"] if f["fold_id"] == fold["info"]["fold_id"])
+    config = c
+    spec = next(f for f in config["folds"] if f["fold_id"] == fold["info"]["fold_id"])
     previous = fine_tuning.hybrid.CONFIG, fine_tuning.hybrid.OUT
     fine_tuning.hybrid.CONFIG, fine_tuning.hybrid.OUT = ROOT / spec["reuse_cache_config"], ROOT / spec["reuse_cache"]
     try:
-        yield fine_tuning.fold_config(c, fold)
+        yield fine_tuning.fold_config(config, fold)
     finally:
         fine_tuning.hybrid.CONFIG, fine_tuning.hybrid.OUT = previous
 
@@ -124,14 +126,16 @@ def runtime(*, config=None, out=None):
 
 
 def result_location(c, model, fold):
-    first = fold["info"]["fold_id"] == c["folds"][0]["fold_id"]
+    config = c
+    first = fold["info"]["fold_id"] == config["folds"][0]["fold_id"]
     if first:
         return KENNEDY_CONFIG, KENNEDY_OUT
     return (HISTORICAL_CONFIG, HISTORICAL_OUT) if model == "mobilenet" else (CONFIG, OUT)
 
 
 def audit_coverage(c, folds):
-    sources = {f["held_out_source"] for f in c["folds"]}
+    config = c
+    sources = {f["held_out_source"] for f in config["folds"]}
     seen = set()
     populations = []
     require(len(folds) == 5 and len(sources) == 5, "All five source holdouts required")
@@ -168,18 +172,20 @@ def audit_coverage(c, folds):
 
 
 def verify_result(c, model, fold, targets):
-    config, out = result_location(c, model, fold)
+    experiment_config = c
+    config, out = result_location(experiment_config, model, fold)
     with runtime(config=config, out=out), no_model_execution():
-        return fine_tuning.verify_fold(c, model, fold, targets)
+        return fine_tuning.verify_fold(experiment_config, model, fold, targets)
 
 
 def prepare(c):
     # Check consumed historical evidence without reopening its state gate.
+    experiment_config = c
     historical = fine_tuning.registration_check(fine_tuning.load_config())
     with runtime(), no_model_execution(), redirect_stdout(io.StringIO()):
-        audit = fine_tuning.prepare(c)
-        folds, targets, _, _ = fine_tuning.data(c)
-    coverage = audit_coverage(c, folds)
+        audit = fine_tuning.prepare(experiment_config)
+        folds, targets, _, _ = fine_tuning.data(experiment_config)
+    coverage = audit_coverage(experiment_config, folds)
     registration = read_json(OUT / "registration.json")
     registration["input_reference_pins"].update(historical["input_reference_pins"])
     for name in (
@@ -191,10 +197,10 @@ def prepare(c):
         registration["sources"][name] = sha256(ROOT / name)
     for f in folds:
         for model in fine_tuning.MODELS:
-            config, result_root = result_location(c, model, f)
+            config, result_root = result_location(experiment_config, model, f)
             if result_root == OUT:
                 continue
-            verify_result(c, model, f, targets)
+            verify_result(experiment_config, model, f, targets)
             folder = result_root / "models" / model / f["info"]["fold_id"]
             for p in folder.rglob("*"):
                 if p.is_file():
@@ -219,30 +225,32 @@ def prepare(c):
 
 
 def registration_check(c):
+    config = c
     with runtime(), no_model_execution():
-        registration = fine_tuning.registration_check(c)
-        folds, targets, _, _ = fine_tuning.data(c)
-        audit_coverage(c, folds)
-        for f in folds: fine_tuning.verify_cache(c, f, targets)
+        registration = fine_tuning.registration_check(config)
+        folds, targets, _, _ = fine_tuning.data(config)
+        audit_coverage(config, folds)
+        for f in folds: fine_tuning.verify_cache(config, f, targets)
     return folds, targets, registration
 
 
 def comparison(c, folds, targets):
     """Never label a partial DINO population as the five-source macro F1."""
+    experiment_config = c
     reference = [
         r for f in folds for r in read_json(OUT / "folds" / f["info"]["fold_id"] / "reference_predictions.json")
     ]
-    summaries = {"yolov8n": fine_tuning.hybrid.common.grouped_metrics(reference, c)}
+    summaries = {"yolov8n": fine_tuning.hybrid.common.grouped_metrics(reference, experiment_config)}
     completed = {}
     provenance = {}
     for model in fine_tuning.MODELS:
         records, conditional, done = [], [], []
         for f in folds:
-            config, result_root = result_location(c, model, f)
+            config, result_root = result_location(experiment_config, model, f)
             folder = result_root / "models" / model / f["info"]["fold_id"]
             if not (folder / "complete.json").exists():
                 continue
-            r, q = verify_result(c, model, f, targets)
+            r, q = verify_result(experiment_config, model, f, targets)
             records.extend(r)
             conditional.extend(q)
             done.append(f["info"]["fold_id"])
@@ -257,14 +265,14 @@ def comparison(c, folds, targets):
                 len(records) == 3242 and len({r["sample_id"] for r in records}) == 3242,
                 "Incomplete/duplicate whole-set metric",
             )
-            summaries[model] = fine_tuning.hybrid.common.grouped_metrics(records, c)
+            summaries[model] = fine_tuning.hybrid.common.grouped_metrics(records, experiment_config)
             summaries[model].update(
                 conditional_classifier=fine_tuning.hybrid.shared.metrics.grouped_metrics(conditional),
                 conditional_classifier_denominator=len(conditional),
                 conditional_classifier_excluded_misses=len(records) - len(conditional),
             )
     guards = {
-        model: fine_tuning.hybrid.common.safeguards(summaries["yolov8n"], result, c)
+        model: fine_tuning.hybrid.common.safeguards(summaries["yolov8n"], result, experiment_config)
         for model, result in summaries.items()
         if model != "yolov8n"
     }
@@ -278,7 +286,7 @@ def comparison(c, folds, targets):
             "provenance": provenance,
             "guardrails_vs_yolo": guards,
             "scientific_decision": "PENDING",
-            "claim_boundary": c["claim_boundary"],
+            "claim_boundary": experiment_config["claim_boundary"],
         },
     )
     lines = [
@@ -293,7 +301,8 @@ def comparison(c, folds, targets):
     for model, result in summaries.items():
         p = result["pooled"]
         lines.append(
-            f"| {model} | {p['macro_f1']:.4f} | {result['equal_source_macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['severe_false_negatives']} |"
+            f"| {model} | {p['macro_f1']:.4f} | {result['equal_source_macro_f1']:.4f} | "
+            f"{p['combined_major_destroyed_recall']:.4f} | {p['severe_false_negatives']} |"
         )
     if "dinov3" not in summaries:
         lines.append(f"| dinov3 | PENDIENTE ({len(completed['dinov3'])}/5 fuentes) | — | — | — |")

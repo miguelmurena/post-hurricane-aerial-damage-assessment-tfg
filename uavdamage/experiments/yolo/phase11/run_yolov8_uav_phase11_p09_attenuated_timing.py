@@ -433,9 +433,14 @@ if __name__ == "__main__":
         }
         try:
             candidate = json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
-            if candidate.get("timing_authorization_consumed") is True and candidate.get("timing_epoch_completed") is False:
+            if (
+                candidate.get("timing_authorization_consumed") is True
+                and candidate.get("timing_epoch_completed") is False
+            ):
                 write_json(FAILURE_REPORT, failure)
-                update_authorization_state(DEFAULT_CONFIG, candidate, "TIMING_ATTEMPT_FAILED_AUTHORIZATION_CONSUMED", False)
+                update_authorization_state(
+                    DEFAULT_CONFIG, candidate, "TIMING_ATTEMPT_FAILED_AUTHORIZATION_CONSUMED", False
+                )
         except Exception:
             pass
         logger.error("P09_ATTENUATED_TIMING_FAILURE_HANDOFF_BEGIN")

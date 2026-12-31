@@ -167,8 +167,12 @@ class PositiveLossTests(unittest.TestCase):
         self.assertIsNone(cls.augmentation_profile)
         trainer = object.__new__(cls)
         trainer.data = {"nc": 4, "channels": 3, "names": ["no damage", "minor damage", "major damage", "destroyed"]}
-        with patch("uavdamage.experiments.yolo.yolov8_uav_severe_positive_loss.SeverePositiveSegmentationModel") as factory, \
-             patch.object(cls, "set_model_names_for_load", side_effect=lambda m: m):
+        with (
+            patch(
+                "uavdamage.experiments.yolo.yolov8_uav_severe_positive_loss.SeverePositiveSegmentationModel"
+            ) as factory,
+            patch.object(cls, "set_model_names_for_load", side_effect=lambda m: m),
+        ):
             self.assertIs(trainer.get_model("fixture", "weights", False), factory.return_value)
             factory.return_value.load.assert_called_once_with("weights")
         trainer.data["names"].reverse()

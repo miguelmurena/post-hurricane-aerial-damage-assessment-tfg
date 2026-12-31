@@ -393,28 +393,89 @@ def spanish_report(summary, out):
         '|---|---:|---:|---:|---:|---:|---:|']
     for strategy in STRATEGIES:
         m = pooled['metrics'][strategy]
-        lines.append(f"| {DISPLAY[strategy]} | {m['tp']} | {pct(m['recall'])} | {m['fn']} | {m['fp']} | {pct(m['precision'])} | {m['alerts']} ({pct(m['alert_fraction'])}) |")
+        lines.append(
+            f"| {DISPLAY[strategy]} | {m['tp']} | {pct(m['recall'])} | {m['fn']} | {m['fp']} | "
+            f"{pct(m['precision'])} | {m['alerts']} ({pct(m['alert_fraction'])}) |"
+        )
     lines += ['', (
         'Una falsa alerta es un recorte etiquetado «sin daño» o «daño menor» que se envía a revisión. No '
         'es el conteo total de falsos positivos del detector.'
     ), '', '## Beneficio y coste adicional', '']
     for base in ('control', 'flips'):
         d = pooled['versus_'+base]
-        cost = 'N/A' if d['additional_false_alerts_per_severe_recovered'] is None else f"{d['additional_false_alerts_per_severe_recovered']:.2f}"
-        lines.append(f"- Frente a {DISPLAY[base]}: {d['additional_severe_alerted']} graves adicionales con alerta, {d['additional_false_alerts']} falsas alertas adicionales y {d['additional_alerts']} revisiones adicionales. Falsas alertas por grave recuperado: {cost}.")
-    lines += ['', '**Por construcción, la unión de alertas no puede perder alertas existentes ni reducir las falsas alertas de ninguno de los dos sistemas.** El aumento de recall por sí solo no demuestra que la combinación sea mejor; hay que valorar el coste de revisión. No se ha fijado un presupuesto aceptable de falsas alarmas ni se concede KEEP automáticamente.', '', '## Resultados por zona', '', '| Zona | Recall R160 | Recall flips | Recall combinado | Falsas alertas R160 / flips / combinación |', '|---|---:|---:|---:|---:|']
+        cost = (
+            'N/A'
+            if d['additional_false_alerts_per_severe_recovered'] is None
+            else f"{d['additional_false_alerts_per_severe_recovered']:.2f}"
+        )
+        lines.append(
+            f"- Frente a {DISPLAY[base]}: {d['additional_severe_alerted']} graves adicionales con alerta, "
+            f"{d['additional_false_alerts']} falsas alertas adicionales y {d['additional_alerts']} revisiones "
+            f"adicionales. Falsas alertas por grave recuperado: {cost}."
+        )
+    lines += [
+        '',
+        '**Por construcción, la unión de alertas no puede perder alertas existentes ni reducir las falsas '
+        'alertas de ninguno de los dos sistemas.** El aumento de recall por sí solo no demuestra que la '
+        'combinación sea mejor; hay que valorar el coste de revisión. No se ha fijado un presupuesto aceptable '
+        'de falsas alarmas ni se concede KEEP automáticamente.',
+        '',
+        '## Resultados por zona',
+        '',
+        '| Zona | Recall R160 | Recall flips | Recall combinado | Falsas alertas R160 / flips / combinación |',
+        '|---|---:|---:|---:|---:|',
+    ]
     for source, data in a['by_source'].items():
         mm = data['metrics']
-        lines.append(f"| {source} | {pct(mm['control']['recall'])} | {pct(mm['flips']['recall'])} | {pct(mm['combined']['recall'])} | {mm['control']['fp']} / {mm['flips']['fp']} / {mm['combined']['fp']} |")
-    lines += ['', '## Resultados por evento', '', '| Evento | Recall R160 | Recall flips | Recall combinado | Falsas alertas combinadas |', '|---|---:|---:|---:|---:|']
+        lines.append(
+            f"| {source} | {pct(mm['control']['recall'])} | {pct(mm['flips']['recall'])} | "
+            f"{pct(mm['combined']['recall'])} | {mm['control']['fp']} / {mm['flips']['fp']} / "
+            f"{mm['combined']['fp']} |"
+        )
+    lines += [
+        '',
+        '## Resultados por evento',
+        '',
+        '| Evento | Recall R160 | Recall flips | Recall combinado | Falsas alertas combinadas |',
+        '|---|---:|---:|---:|---:|',
+    ]
     for event, data in a['by_event'].items():
-        mm = data['metrics']; lines.append(f"| {event} | {pct(mm['control']['recall'])} | {pct(mm['flips']['recall'])} | {pct(mm['combined']['recall'])} | {mm['combined']['fp']} |")
-    lines += ['', '## Efectos sobre cada clase', '', '| Clase real | Edificios | Alertados R160 | Alertados flips | Alertados combinación |', '|---|---:|---:|---:|---:|']
+        mm = data['metrics']
+        lines.append(
+            f"| {event} | {pct(mm['control']['recall'])} | {pct(mm['flips']['recall'])} | "
+            f"{pct(mm['combined']['recall'])} | {mm['combined']['fp']} |"
+        )
+    lines += [
+        '',
+        '## Efectos sobre cada clase',
+        '',
+        '| Clase real | Edificios | Alertados R160 | Alertados flips | Alertados combinación |',
+        '|---|---:|---:|---:|---:|',
+    ]
     for cls, data in a['by_true_damage_class'].items():
-        mm = data['metrics']; lines.append(f"| {cls} | {mm['control']['n']} | {mm['control']['alerts']} | {mm['flips']['alerts']} | {mm['combined']['alerts']} |")
-    lines += ['', '## Clasificación y segmentación originales: sin cambios', '', '| Métrica original | R160 | R160 + flips, también con alerta añadida |', '|---|---:|---:|']
+        mm = data['metrics']
+        lines.append(
+            f"| {cls} | {mm['control']['n']} | {mm['control']['alerts']} | {mm['flips']['alerts']} | "
+            f"{mm['combined']['alerts']} |"
+        )
+    lines += [
+        '',
+        '## Clasificación y segmentación originales: sin cambios',
+        '',
+        '| Métrica original | R160 | R160 + flips, también con alerta añadida |',
+        '|---|---:|---:|',
+    ]
     parent = summary['original_detector_metrics']
-    for key, label in [('macro_f1', 'Macro F1'), ('weighted_f1', 'F1 ponderado'), ('balanced_accuracy', 'Exactitud equilibrada'), ('combined_major_destroyed_recall', 'Recall grave con emparejamiento de máscara'), ('building_coverage', 'Cobertura de edificios'), ('ignore_aware_dice', 'Dice'), ('ignore_aware_mean_iou', 'IoU medio'), ('ignore_aware_foreground_mean_iou', 'IoU de edificio')]:
+    for key, label in [
+        ('macro_f1', 'Macro F1'),
+        ('weighted_f1', 'F1 ponderado'),
+        ('balanced_accuracy', 'Exactitud equilibrada'),
+        ('combined_major_destroyed_recall', 'Recall grave con emparejamiento de máscara'),
+        ('building_coverage', 'Cobertura de edificios'),
+        ('ignore_aware_dice', 'Dice'),
+        ('ignore_aware_mean_iou', 'IoU medio'),
+        ('ignore_aware_foreground_mean_iou', 'IoU de edificio'),
+    ]:
         vals = [parent[c]['pooled']['damage_and_ignore_aware_segmentation'][key] for c in ('control', 'flips')]
         lines.append(f'| {label} | {vals[0]:.5f} | {vals[1]:.5f} |')
     lines += ['', (
@@ -425,10 +486,39 @@ def spanish_report(summary, out):
     ), '', '## Límites y siguiente paso', '']
     for strategy in STRATEGIES:
         count = pooled['metrics'][strategy]['true_severe_alerts_without_any_qualified_severe_mask']
-        lines.append(f'- {DISPLAY[strategy]}: {count} recortes graves alertados sin ninguna propuesta grave activadora con IoU de máscara ≥ 0,50. Son alertas del recorte, no detecciones graves correctamente localizadas.')
-    lines += ['', 'La regla usa solo predicciones. La evaluación es posterior a haber visto los resultados de desarrollo y usa una sola semilla; no confirma generalización a eventos nuevos. Laura permanece aislada. Los scores de confianza y la alerta OR no son probabilidades calibradas. La propuesta no mejora las máscaras ni se ha probado como detector de una escena completa.', '', 'Usar ambos modelos en el futuro requeriría dos inferencias; este análisis solo reutiliza sus predicciones. Los flips individuales siguen sin superar sus criterios anteriores. Revisar graves recuperados, falsas alarmas y carga por zona antes de autorizar una confirmación independiente. No se inicia automáticamente otra semilla, entrenamiento o inferencia.', '', '## Evidencia visual', '', 'Se muestran exactamente los mismos 56 ejemplos de la revisión anterior. La selección es ilustrativa y depende de los errores anteriores; no estima prevalencia. Cian: contorno real. Naranja: caja de la propuesta grave que activa la alerta, no máscara predicha. Las máscaras predichas completas no están guardadas. Los ejemplos nuevos necesitan revisión humana.', '']
+        lines.append(
+            f'- {DISPLAY[strategy]}: {count} recortes graves alertados sin ninguna propuesta grave activadora '
+            f'con IoU de máscara ≥ 0,50. Son alertas del recorte, no detecciones graves correctamente '
+            f'localizadas.'
+        )
+    lines += [
+        '',
+        'La regla usa solo predicciones. La evaluación es posterior a haber visto los resultados de desarrollo '
+        'y usa una sola semilla; no confirma generalización a eventos nuevos. Laura permanece aislada. Los '
+        'scores de confianza y la alerta OR no son probabilidades calibradas. La propuesta no mejora las '
+        'máscaras ni se ha probado como detector de una escena completa.',
+        '',
+        'Usar ambos modelos en el futuro requeriría dos inferencias; este análisis solo reutiliza sus '
+        'predicciones. Los flips individuales siguen sin superar sus criterios anteriores. Revisar graves '
+        'recuperados, falsas alarmas y carga por zona antes de autorizar una confirmación independiente. No se '
+        'inicia automáticamente otra semilla, entrenamiento o inferencia.',
+        '',
+        '## Evidencia visual',
+        '',
+        'Se muestran exactamente los mismos 56 ejemplos de la revisión anterior. La selección es ilustrativa y '
+        'depende de los errores anteriores; no estima prevalencia. Cian: contorno real. Naranja: caja de la '
+        'propuesta grave que activa la alerta, no máscara predicha. Las máscaras predichas completas no están '
+        'guardadas. Los ejemplos nuevos necesitan revisión humana.',
+        '',
+    ]
     lines.extend(f'- [{name}]({out/name})' for name in summary['visual_evidence']['pages'])
-    lines += ['', f"Comprobaciones: {summary['validation']['historical_hashes']} huellas históricas intactas, diez caches verificadas, 3.242 edificios emparejados, separación por fuente/grupo y 56 imágenes/contornos originales verificados. Sin modelos, entrenamientos, inferencias ni servicios externos nuevos.", '']
+    lines += [
+        '',
+        f"Comprobaciones: {summary['validation']['historical_hashes']} huellas históricas intactas, diez caches "
+        f"verificadas, 3.242 edificios emparejados, separación por fuente/grupo y 56 imágenes/contornos "
+        f"originales verificados. Sin modelos, entrenamientos, inferencias ni servicios externos nuevos.",
+        '',
+    ]
     return '\n'.join(lines)
 
 
@@ -443,7 +533,8 @@ def main():
     cfg, out, original, samples, manifests, folds, visual, validation = preflight()
     if args.check_only:
         logger.info(
-            f"PASS: ten caches, 3,242 buildings and 56 examples. No new results calculated. {time.monotonic() - started:.2f} s."
+            f"PASS: ten caches, 3,242 buildings and 56 examples. No new results calculated. "
+            f"{time.monotonic() - started:.2f} s."
         )
         return
     out.mkdir(parents=True, exist_ok=True)
@@ -466,7 +557,9 @@ def main():
             logger.info('Report: ' + str(out / 'resultado_es.md'))
             return
         logger.info(
-            '2/3 — Evaluating R160, flips and combined alerts. Original classification preserved.', extra={"flush": True}       )
+            '2/3 — Evaluating R160, flips and combined alerts. Original classification preserved.',
+            extra={"flush": True},
+        )
         rows, result = evaluate(samples, original)
         logger.info('3/3 — Preparing the report and the same 56 visual examples.', extra={"flush": True})
         pages = render_visuals(out, rows, manifests, folds, visual)

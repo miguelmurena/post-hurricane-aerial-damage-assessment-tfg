@@ -225,7 +225,10 @@ def preflight(
     from matplotlib import font_manager
 
     require(
-        any(("arial.ttf" in p.lower() if _platform.WINDOWS else "Arial.ttf" in p) and Path(p).is_file() for p in font_manager.findSystemFonts()),
+        any(
+            ("arial.ttf" in p.lower() if _platform.WINDOWS else "Arial.ttf" in p) and Path(p).is_file()
+            for p in font_manager.findSystemFonts()
+        ),
         "Arial is unavailable locally. Stopping to prevent an automatic download.",
     )
     require(

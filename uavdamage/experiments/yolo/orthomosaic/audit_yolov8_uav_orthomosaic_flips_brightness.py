@@ -15,8 +15,14 @@ def main():
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
     from ultralytics.utils.instance import Instances
-    from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import FrozenFlipHVTransform, flip_parameters
-    from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import MildBrightnessTransform, brightness_factor
+    from uavdamage.experiments.yolo.confirmation.yolov8_uav_advisor_augmentations import (
+        FrozenFlipHVTransform,
+        flip_parameters,
+    )
+    from uavdamage.experiments.yolo.orthomosaic.yolov8_uav_orthomosaic_flips_brightness_trainer import (
+        MildBrightnessTransform,
+        brightness_factor,
+    )
 
     rt.require(not (rt.OUTPUT / "execution_state.json").exists(), "Cannot regenerate after execution starts")
     config = rt.read_json(rt.CONFIG)
@@ -111,7 +117,12 @@ def main():
         for i, sid in enumerate(selected[page*10:(page+1)*10]):
             row, images = tiles[sid]
             y = 45+i*184
-            draw.text((8, y+15), f"{page*10+i+1}. {row['label']}\n{row['event']}\n{sid[:12]}", font=font, fill="#172033")
+            draw.text(
+                (8, y + 15),
+                f"{page * 10 + i + 1}. {row['label']}\n{row['event']}\n{sid[:12]}",
+                font=font,
+                fill="#172033",
+            )
             for col, im in enumerate(images):
                 sheet.paste(im, (200+col*170, y))
         path = out / f"sheet_{page+1:02d}.png"

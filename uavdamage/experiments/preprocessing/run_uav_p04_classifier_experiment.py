@@ -2298,7 +2298,8 @@ def _plot_confusion_and_curves(
         axis.set_xlabel("Predicted")
         axis.set_ylabel("True")
         axis.set_title(
-            f"{DIRECTIONS[direction]['train_event'].replace('Hurricane ', '')}→{DIRECTIONS[direction]['eval_event'].replace('Hurricane ', '')}"
+            f"{DIRECTIONS[direction]['train_event'].replace('Hurricane ', '')}→"
+            f"{DIRECTIONS[direction]['eval_event'].replace('Hurricane ', '')}"
         )
     colorbar_axis = figure.add_axes((0.92, 0.22, 0.018, 0.56))
     figure.colorbar(image, cax=colorbar_axis)
@@ -2438,7 +2439,8 @@ def create_figures(
             color=direction_colors[direction],
             edgecolor="#263238",
             hatch=direction_hatches[direction],
-            label=f"{DIRECTIONS[direction]['train_event'].replace('Hurricane ', '')}→{DIRECTIONS[direction]['eval_event'].replace('Hurricane ', '')}",
+            label=f"{DIRECTIONS[direction]['train_event'].replace('Hurricane ', '')}→"
+            f"{DIRECTIONS[direction]['eval_event'].replace('Hurricane ', '')}",
         )
     axis.set_xticks(
         x,

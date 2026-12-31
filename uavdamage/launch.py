@@ -42,6 +42,7 @@ LAUNCHERS = DIRECT | SETTINGS.keys() | RTMDET | LOGGED
 
 
 def arguments(name, args):
+    """Validate launcher arguments and return the flags expected by its driver."""
     if name not in LAUNCHERS:
         raise SystemExit("Unknown launcher. Use --help for the list.")
     if name == SHADOW:
@@ -60,6 +61,7 @@ def arguments(name, args):
 
 
 def command(name, args):
+    """Resolve the interpreter, child environment and output directory for a registered launcher."""
     flags = arguments(name, args)
     if name not in DIRECT and name != REPEAT:
         branch = subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True)
@@ -93,6 +95,7 @@ def command(name, args):
 
 
 def main(argv):
+    """Run the selected checkout command and return its exit code, mirroring logged output when requested."""
     if not argv or argv[0] in ("-h", "--help"):
         logger.info("Usage: python -m uavdamage.launch NAME [ARGS]")
         logger.info("Like the shell launchers, * starts execution with --execute.")

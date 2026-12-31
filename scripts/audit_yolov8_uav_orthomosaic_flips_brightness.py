@@ -1,4 +1,5 @@
-"""Compatibility entry point for uavdamage.experiments.yolo.orthomosaic.audit_yolov8_uav_orthomosaic_flips_brightness."""
+"""Compatibility entry point for audit_yolov8_uav_orthomosaic_flips_brightness."""
+
 if __package__:
     from ._compat import forward
 else:

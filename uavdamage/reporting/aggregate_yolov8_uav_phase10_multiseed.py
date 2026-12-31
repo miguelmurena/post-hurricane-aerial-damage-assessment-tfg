@@ -250,7 +250,10 @@ def select_phase11_base(comparisons: Sequence[Mapping[str, Any]]) -> dict[str, A
         "basis": (
             "Higher mean dangerous-building recall among primary results within 0.005."
             if ethical_tie_used
-            else "Highest positive mean paired equal-source macro-F1 delta among candidates that passed every registered three-seed screen check."
+            else (
+                "Highest positive mean paired equal-source macro-F1 delta among candidates that passed every "
+                "registered three-seed screen check."
+            )
         ),
         "ethical_tie_break_used": ethical_tie_used,
         "provisional_until_phase12_confirmation": True,

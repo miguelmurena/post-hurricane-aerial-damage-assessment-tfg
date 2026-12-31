@@ -38,6 +38,26 @@ def select_rows(rows, anchors):
     return sorted(selected.values(), key=lambda r: (r["fold_id"], r["sample_id"]))
 
 
+def _log_severe_review(report):
+    """Log the review counts and sheet locations without the per-building records."""
+    logger.info(
+        json.dumps(
+            {
+                k: report[k]
+                for k in (
+                    "samples",
+                    "severe_count",
+                    "control_severe_states",
+                    "selected_extensions",
+                    "failure_alpha_invalid_nonzero",
+                    "sheets",
+                )
+            },
+            indent=2,
+        )
+    )
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cfg = qa.read_json(qa.CONFIG_PATH)
@@ -54,7 +74,9 @@ def main():
     for fold in prep["folds"]:
         fid = fold["fold_id"]
         rid = f"{fid}__control__seed17"
-        summary = qa.read_json(qa.project_path(cfg["local_output_root"]) / "runs" / rid / "fixed_evaluation_summary.json")
+        summary = qa.read_json(
+            qa.project_path(cfg["local_output_root"]) / "runs" / rid / "fixed_evaluation_summary.json"
+        )
         path = Path(summary["prediction_record"])
         qa.require(qa.sha256_file(path) == expected[rid], "Cached predictions changed")
         samples = qa.load_prediction_records(path)
@@ -105,7 +127,12 @@ def main():
         sheet = Image.new("RGB", (1200, 92 + 253 * ((len(subset) + 2) // 3)), "#f5f3ed")
         draw = ImageDraw.Draw(sheet)
         draw.text((16, 10), fid, font=heading, fill="#152731")
-        draw.text((16, 40), "Left: unchanged native R160 input | Right: same pixels + ORIGINAL target boundary", font=font, fill="black")
+        draw.text(
+            (16, 40),
+            "Left: unchanged native R160 input | Right: same pixels + ORIGINAL target boundary",
+            font=font,
+            fill="black",
+        )
         draw.text((16, 63), (
             "C: ordinary control | A: prior anchor, E: control-error extension | Labels have not been "
             "re-adjudicated"
@@ -129,31 +156,47 @@ def main():
             overlay.paste((0, 255, 255), (0, 0), edge)
             x, y = (i % 3) * 400 + 12, 92 + (i // 3) * 253
             marker = "A" if row["selection"] == "previous_anchor" else "E"
-            draw.text((x, y), f"{marker} | Label: {NAMES[row['true_class_id']]} | {row['state']}", font=font, fill="black")
+            draw.text(
+                (x, y), f"{marker} | Label: {NAMES[row['true_class_id']]} | {row['state']}", font=font, fill="black"
+            )
             sheet.paste(im, (x, y + 25))
             sheet.paste(overlay, (x + 172, y + 25))
             conf = f" ({row['confidence']:.3f})" if row["confidence"] is not None else ""
             draw.text((x, y + 192), f"C: {NAMES[row['predicted_class']]}{conf}", font=font, fill="black")
             draw.text((x, y + 216), sid[:20], font=font, fill="#555555")
-            assets.append({"sample_id": sid, "image_sha256": meta["image_file_sha256"], "original_target_sha256": masksha})
+            assets.append(
+                {"sample_id": sid, "image_sha256": meta["image_file_sha256"], "original_target_sha256": masksha}
+            )
         target = OUT / f"{fid}_control_review.png"
         sheet.save(target)
         sheets.append(target.relative_to(ROOT).as_posix())
     severe = [r for r in rows if r["true_class_id"] >= 2]
     failures = [r for r in severe if r["state"] != "severe"]
-    report = {"status": "NUMERICAL_AND_IMAGE_PROVENANCE_PASS_VISUAL_INTERPRETATION_SEPARATE",
-              "samples": len(rows), "severe_count": len(severe),
-              "control_severe_states": dict(Counter(r["state"] for r in severe)),
-              "failure_alpha_invalid_nonzero": sum(r["alpha_invalid_fraction"] > 0 for r in failures),
-              "failure_polygon_area_fraction_range": [min(r["polygon_area_fraction"] for r in failures), max(r["polygon_area_fraction"] for r in failures)],
-              "selected_counts": dict(Counter(r["state"] for r in selected)),
-              "selected_extensions": sum(r["selection"] != "previous_anchor" for r in selected),
-              "split_profile": split_profile, "provenance": provenance, "assets": assets,
-              "sheets": sheets, "selection_sha256": qa.sha256_file(selection_path),
-              "scientific_epochs_started": 0, "new_inference_calls": 0, "source_geotiff_reads": 0,
-              "final_event_reads": 0, "labels_modified": 0}
+    report = {
+        "status": "NUMERICAL_AND_IMAGE_PROVENANCE_PASS_VISUAL_INTERPRETATION_SEPARATE",
+        "samples": len(rows),
+        "severe_count": len(severe),
+        "control_severe_states": dict(Counter(r["state"] for r in severe)),
+        "failure_alpha_invalid_nonzero": sum(r["alpha_invalid_fraction"] > 0 for r in failures),
+        "failure_polygon_area_fraction_range": [
+            min(r["polygon_area_fraction"] for r in failures),
+            max(r["polygon_area_fraction"] for r in failures),
+        ],
+        "selected_counts": dict(Counter(r["state"] for r in selected)),
+        "selected_extensions": sum(r["selection"] != "previous_anchor" for r in selected),
+        "split_profile": split_profile,
+        "provenance": provenance,
+        "assets": assets,
+        "sheets": sheets,
+        "selection_sha256": qa.sha256_file(selection_path),
+        "scientific_epochs_started": 0,
+        "new_inference_calls": 0,
+        "source_geotiff_reads": 0,
+        "final_event_reads": 0,
+        "labels_modified": 0,
+    }
     write_json(OUT / "control_error_audit.json", report)
-    logger.info(json.dumps({k: report[k] for k in ("samples", "severe_count", "control_severe_states", "selected_extensions", "failure_alpha_invalid_nonzero", "sheets")}, indent=2))
+    _log_severe_review(report)
 
 
 if __name__ == "__main__":

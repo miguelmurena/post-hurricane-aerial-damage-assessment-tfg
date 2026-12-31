@@ -114,7 +114,10 @@ class SingleFoldTests(unittest.TestCase):
                 patch.object(single, "source_pins", return_value={}):
             root = Path(tmp)
             spec, fold, targets, reference, target = self.toy(root)
-            single.write_json(root / "reference_metrics.json", {name: single.native.common.grouped_metrics(reference, self.c) for name in ("yolov8n", "yolo26n")})
+            single.write_json(
+                root / "reference_metrics.json",
+                {name: single.native.common.grouped_metrics(reference, self.c) for name in ("yolov8n", "yolo26n")},
+            )
             single.write_json(root / "weight_check.json", {"status": "PASS", "synthetic": True})
             single.write_json(root / "registration.json", {"validation_ids": sorted(targets), "representative_ids": []})
 
@@ -130,9 +133,15 @@ class SingleFoldTests(unittest.TestCase):
                         class masks: data = torch.tensor((target > 0)[None])
                     return [Result()]
 
-            with patch.object(single, "authorization"), patch.object(single.native, "technical_receipt_check"), patch.object(single, "progress") as progress, \
-                    patch.object(single.native.common, "data_and_targets", return_value=([fold], targets, {}, {})), \
-                    patch.object(single, "fit_single", return_value=({"training_seconds": 1., "peak_rss_bytes": 10}, Model())) as fitted:
+            with (
+                patch.object(single, "authorization"),
+                patch.object(single.native, "technical_receipt_check"),
+                patch.object(single, "progress") as progress,
+                patch.object(single.native.common, "data_and_targets", return_value=([fold], targets, {}, {})),
+                patch.object(
+                    single, "fit_single", return_value=({"training_seconds": 1.0, "peak_rss_bytes": 10}, Model())
+                ) as fitted,
+            ):
                 single.run_one(spec, self.c)
                 self.assertEqual(fitted.call_count, 1)
                 self.assertEqual(fitted.call_args.args[1], fold)
@@ -150,10 +159,14 @@ class SingleFoldTests(unittest.TestCase):
             spec, fold, targets, _, _ = self.toy(root)
             single.write_json(root / "registration.json", {"validation_ids": sorted(targets), "representative_ids": []})
             single.write_json(root / "weight_check.json", {"status": "PASS", "synthetic": True})
-            with patch.object(single, "authorization"), patch.object(single.native, "technical_receipt_check"), patch.object(single, "progress") as progress, \
-                    patch.object(single.native.common, "data_and_targets", return_value=([fold], targets, {}, {})), \
-                    patch.object(single, "fit_single", side_effect=RuntimeError("synthetic interruption")) as fitted, \
-                    patch.object(single.native, "evaluate_yolo") as inference:
+            with (
+                patch.object(single, "authorization"),
+                patch.object(single.native, "technical_receipt_check"),
+                patch.object(single, "progress") as progress,
+                patch.object(single.native.common, "data_and_targets", return_value=([fold], targets, {}, {})),
+                patch.object(single, "fit_single", side_effect=RuntimeError("synthetic interruption")) as fitted,
+                patch.object(single.native, "evaluate_yolo") as inference,
+            ):
                 with self.assertRaises(RuntimeError): single.run_one(spec, self.c)
                 self.assertEqual(fitted.call_count, 1)
                 inference.assert_not_called()
@@ -162,14 +175,28 @@ class SingleFoldTests(unittest.TestCase):
     def test_native_loss_schema_keeps_dfl_and_refuses_l1_nonzero_semantic_or_incomplete_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "results.csv"
-            fields = [f"{role}/{part}_loss" for role in ("train", "val") for part in ("box", "seg", "cls", "dfl", "sem")]
-            p.write_text("epoch," + ",".join(fields) + "\n1," + ",".join("0" if "sem_loss" in name else "0.25" for name in fields) + "\n")
+            fields = [
+                f"{role}/{part}_loss" for role in ("train", "val") for part in ("box", "seg", "cls", "dfl", "sem")
+            ]
+            p.write_text(
+                "epoch,"
+                + ",".join(fields)
+                + "\n1,"
+                + ",".join("0" if "sem_loss" in name else "0.25" for name in fields)
+                + "\n"
+            )
             history = single.native_loss_history(p, 1)
             self.assertEqual(history[0]["val/sem_loss"], 0)
             with self.assertRaises(RuntimeError): single.native_loss_history(p, 30)
             p.write_text(p.read_text().replace(",0,", ",0.5,", 1))
             with self.assertRaises(RuntimeError): single.native_loss_history(p, 1)
-            p.write_text("epoch," + ",".join(fields) + "\n1," + ",".join("0" if "sem_loss" in name else "0.25" for name in fields) + "\n")
+            p.write_text(
+                "epoch,"
+                + ",".join(fields)
+                + "\n1,"
+                + ",".join("0" if "sem_loss" in name else "0.25" for name in fields)
+                + "\n"
+            )
             p.write_text(p.read_text().replace("dfl_loss", "l1_loss"))
             with self.assertRaises(KeyError): single.native_loss_history(p, 1)
 
@@ -251,7 +278,10 @@ class SingleFoldTests(unittest.TestCase):
                 patch.object(single.native, "check_weights") as checked:
             with patch.object(single.sys.stdin, "isatty", return_value=False):
                 with self.assertRaises(RuntimeError): single.setup_weights(self.spec, self.c)
-            with patch.object(single.sys.stdin, "isatty", return_value=True), patch("builtins.input", return_value="NO"):
+            with (
+                patch.object(single.sys.stdin, "isatty", return_value=True),
+                patch("builtins.input", return_value="NO"),
+            ):
                 with self.assertRaises(RuntimeError): single.setup_weights(self.spec, self.c)
             external.assert_not_called(); checked.assert_not_called()
 
@@ -270,7 +300,10 @@ class SingleFoldTests(unittest.TestCase):
                     Image.fromarray(valid).save(dataset / "validity" / role / f"{k}.valid.png")
                     (dataset / "labels" / role / f"{k}.txt").write_text(f"{k} .25 .25 .75 .25 .75 .75 .25 .75\n")
             yaml = dataset / "dataset.yaml"
-            yaml.write_text(f"path: {dataset}\ntrain: images/train\nval: images/val\nnames: [no damage, minor damage, major damage, destroyed]\n")
+            yaml.write_text(
+                f"path: {dataset}\ntrain: images/train\nval: images/val\nnames: [no damage, minor damage, major "
+                f"damage, destroyed]\n"
+            )
             weight = root / "artificial.pt"
             c = copy.deepcopy(self.c)
             c["training"].update(epochs=1, batch=2, threads=1)

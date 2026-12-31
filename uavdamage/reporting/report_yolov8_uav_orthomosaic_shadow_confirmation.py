@@ -129,7 +129,8 @@ def write_result(name, report):
             m = report["metrics"][condition]
             lines += [
                 "",
-                f"{condition}: omisiones graves {m['dangerous_false_negative_count']}; F1 medio por fuente {m['equal_orthomosaic_mean_macro_f1']:.6f}.",
+                f"{condition}: omisiones graves {m['dangerous_false_negative_count']}; F1 medio por fuente "
+                f"{m['equal_orthomosaic_mean_macro_f1']:.6f}.",
             ]
         lines += [
             "",
@@ -211,11 +212,13 @@ def aggregate(config, prep, schedules, guard=lambda: None):
     for seed, r in reports.items():
         d = r["comparison"]["deltas"]
         lines.append(
-            f"| {seed} | {d['combined_major_destroyed_recall']:+.6f} | {d['dangerous_false_negative_count']:+d} | {d['equal_orthomosaic_mean_macro_f1']:+.6f} | {r['comparison']['pilot_screen']} |"
+            f"| {seed} | {d['combined_major_destroyed_recall']:+.6f} | {d['dangerous_false_negative_count']:+d} "
+            f"| {d['equal_orthomosaic_mean_macro_f1']:+.6f} | {r['comparison']['pilot_screen']} |"
         )
     lines += [
         "",
-        f"Recall grave mejora en {stats['improving_severe_recall_seeds']}/3 semillas. Criterios completos pasan en {stats['registered_screen_passes']}/3.",
+        f"Recall grave mejora en {stats['improving_severe_recall_seeds']}/3 semillas. Criterios completos pasan "
+        f"en {stats['registered_screen_passes']}/3.",
         "",
         "Decisión PENDING. Revisar todos los daños graves por categoría y fuente, curvas y máscaras "
         "antes de cualquier adopción.",
@@ -251,7 +254,8 @@ def aggregate(config, prep, schedules, guard=lambda: None):
                 label = "sin edificio emparejado" if matched is None else rt.qa.CLASS_NAMES[matched["class_id"]]
                 labels.append(f"<p>{seed} {cond}: {html.escape(label)}</p>")
         cards.append(
-            f'<article><img src="{html.escape(path.as_uri(), quote=True)}" alt="R160 original" width="160" height="160"><p>{html.escape(row["label"])}</p>{"".join(labels)}</article>'
+            f'<article><img src="{html.escape(path.as_uri(), quote=True)}" alt="R160 original" width="160" '
+            f'height="160"><p>{html.escape(row["label"])}</p>{"".join(labels)}</article>'
         )
     (rt.OUTPUT / "comparacion_visual.html").write_text(
         '<!doctype html><html lang="es"><meta charset="utf-8"><title>Sombras: tres '

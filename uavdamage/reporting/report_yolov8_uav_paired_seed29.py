@@ -135,7 +135,8 @@ def aggregate(config, prep, schedules, conditions=('control', 'flips_hv'), guard
         d = damage(metrics['control'])
         (OUTPUT / 'control_resultado_es.md').write_text(
             '# R160 — controles con semilla 29\n\nCinco entrenamientos y cinco evaluaciones completos.\n\n'
-            f'Macro F1: {d["macro_f1"]:.5f}; media por zona: {metrics["control"]["equal_orthomosaic_mean_macro_f1"]:.5f}. '
+            f'Macro F1: {d["macro_f1"]:.5f}; media por zona: '
+            f'{metrics["control"]["equal_orthomosaic_mean_macro_f1"]:.5f}. '
             f'Recall binario grave con emparejamiento: {d["combined_major_destroyed_recall"]:.5f}. '
             f'Graves inadvertidos: {metrics["control"]["dangerous_false_negative_count"]}.\n\n'
             f'Tiempo de entrenamiento: {minutes:.1f} minutos.\n\n'
@@ -233,7 +234,9 @@ def spanish_report(result):
             d = damage(metrics)
             lines.append(
                 f'| {seed} | {condition} | {d["macro_f1"]:.5f} | {metrics["equal_orthomosaic_mean_macro_f1"]:.5f} | '
-                f'{d["weighted_f1"]:.5f} | {d["balanced_accuracy"]:.5f} | {100 * d["combined_major_destroyed_recall"]:.2f}% | {metrics["dangerous_false_negative_count"]} |'
+                f'{d["weighted_f1"]:.5f} | {d["balanced_accuracy"]:.5f} | '
+                f'{100 * d["combined_major_destroyed_recall"]:.2f}% | '
+                f'{metrics["dangerous_false_negative_count"]} |'
             )
     lines += [
         '',
@@ -252,7 +255,8 @@ def spanish_report(result):
             v = result['seed_reports'][seed]['alerts']['pooled']['metrics'][strategy]
             precision = 'N/A' if v['precision'] is None else f'{100 * v["precision"]:.2f}%'
             lines.append(
-                f'| {seed} | {strategy} | {100 * v["recall"]:.2f}% | {precision} | {v["fn"]} | {v["fp"]} | {v["alerts"]} |'
+                f'| {seed} | {strategy} | {100 * v["recall"]:.2f}% | {precision} | {v["fn"]} | {v["fp"]} | '
+                f'{v["alerts"]} |'
             )
     lines += [
         '',
@@ -284,7 +288,8 @@ def spanish_report(result):
             recall_text = 'N/A' if recall is None else f'{100 * recall:.2f}%'
             delta = v['versus_control']
             lines.append(
-                f'| {seed} | {source} | {a:.4f} → {b:.4f} | {recall_text} | {delta["additional_severe_alerted"]} | {delta["additional_false_alerts"]} |'
+                f'| {seed} | {source} | {a:.4f} → {b:.4f} | {recall_text} | '
+                f'{delta["additional_severe_alerted"]} | {delta["additional_false_alerts"]} |'
             )
     lines += [
         '',
@@ -297,12 +302,14 @@ def spanish_report(result):
     ]
     for seed in ('17', '29'):
         lines.append(
-            f'- Semilla {seed}: screen individual de flips `{result["seed_reports"][seed]["classifier_screen"]["pilot_screen"]}`.'
+            f'- Semilla {seed}: screen individual de flips '
+            f'`{result["seed_reports"][seed]["classifier_screen"]["pilot_screen"]}`.'
         )
     stats = result['descriptive_seed_statistics']['paired_increment_vs_own_control']
     lines += [
         '',
-        f'Graves adicionales recuperados por OR frente al R160 de su semilla: media {stats["additional_severe_alerted"]["mean"]:.1f}, '
+        f'Graves adicionales recuperados por OR frente al R160 de su semilla: media '
+        f'{stats["additional_severe_alerted"]["mean"]:.1f}, '
         f'rango {stats["additional_severe_alerted"]["minimum"]}–{stats["additional_severe_alerted"]["maximum"]}. '
         f'Falsas alertas adicionales: media {stats["additional_false_alerts"]["mean"]:.1f}, '
         f'rango {stats["additional_false_alerts"]["minimum"]}–{stats["additional_false_alerts"]["maximum"]}.',

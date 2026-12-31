@@ -21,10 +21,11 @@ def now():
 
 
 def state_gate(c, *, running=False):
+    config = c
     state = experiment.read_json(experiment.STATE)
     gate = state.get(experiment.NAMESPACE, {})
     experiment.require(
-        state["current_candidate"]["candidate_id"] == c["experiment_id"]
+        state["current_candidate"]["candidate_id"] == config["experiment_id"]
         and gate.get("preparation_authorized") is True,
         "This is not the current prepared block.",
     )
@@ -66,23 +67,26 @@ def progress(status, **details):
     for name in ("yolov8_uav_execution_plan.md", "yolov8_uav_phase11_individual_candidate_workflow.md"):
         path = experiment.STATE.parent / name
         path.write_text(
-            f"## Fixed Kennedy 4+1 progress — {now()}\n\n{status}: {details}\n{next_action} Decision PENDING; Laura sealed.\n\n"
+            f"## Fixed Kennedy 4+1 progress — {now()}\n\n{status}: {details}\n{next_action} Decision PENDING; "
+            f"Laura sealed.\n\n"
             + path.read_text()
         )
 
 
 def preflight(c, folds):
-    state_gate(c)
+    config = c
+    state_gate(config)
     experiment.require(not (experiment.OUT / "launch_all.json").exists()
                        and not (experiment.OUT / "logs/all.log").exists()
                        and not (experiment.OUT / "models").exists(), "Previous/partial files; no overwrite or resume")
     experiment.require(len(folds) == 1, "One fixed source only")
     with experiment.historical_runtime():
         for model in experiment.ft.MODELS:
-            experiment.ft.space_check(c, model, 1)
+            experiment.ft.space_check(config, model, 1)
 
 
 def verify_completed(c, folds, targets):
+    config = c
     receipt = experiment.read_json(experiment.OUT / "batch_complete.json")
     experiment.require(
         receipt["config_sha256"] == experiment.sha256(experiment.CONFIG), "Completed config changed"
@@ -99,18 +103,19 @@ def verify_completed(c, folds, targets):
         "Shared segmentation receipt changed",
     )
     with experiment.historical_runtime(), experiment.no_model_execution():
-        experiment.ft.verify_all_caches(c, folds, targets)
-    return experiment.comparison(c, folds, targets)
+        experiment.ft.verify_all_caches(config, folds, targets)
+    return experiment.comparison(config, folds, targets)
 
 
 def run_all(c, folds, targets):
-    preflight(c, folds)
+    config = c
+    preflight(config, folds)
     experiment.write_json(
         experiment.OUT / "launch_all.json",
         {
             "launched_on": now(),
             "config_sha256": experiment.sha256(experiment.CONFIG),
-            "authorization_evidence": c["authorization"]["evidence"],
+            "authorization_evidence": config["authorization"]["evidence"],
             "method": "MANUAL_COMMAND_NO_CONFIRMATION",
             "assistant_execution": False,
             "protocol": experiment.PROTOCOL,
@@ -132,14 +137,14 @@ def run_all(c, folds, targets):
                 extra={"flush": True}            )
             fid = folds[0]["info"]["fold_id"]
             with experiment.historical_runtime(), experiment.no_model_execution():
-                experiment.ft.segment(c, folds, targets, lambda *args, **kwargs: None)
+                experiment.ft.segment(config, folds, targets, lambda *args, **kwargs: None)
             for model in experiment.ft.MODELS:
-                state_gate(c, running=True)
-                experiment.registration_check(c)
+                state_gate(config, running=True)
+                experiment.registration_check(config)
                 progress("RUNNING_MANUAL", stage=model)
                 with experiment.historical_runtime():
-                    experiment.ft.run_fold(c, model, folds[0], targets, lambda: state_gate(c, running=True))
-            report = experiment.comparison(c, folds, targets)
+                    experiment.ft.run_fold(config, model, folds[0], targets, lambda: state_gate(config, running=True))
+            report = experiment.comparison(config, folds, targets)
             experiment.write_json(
                 experiment.OUT / "batch_complete.json",
                 {
@@ -160,7 +165,7 @@ def run_all(c, folds, targets):
                     "scientific_decision": "PENDING",
                 },
             )
-            verify_completed(c, folds, targets)
+            verify_completed(config, folds, targets)
             progress("COMPLETED_REVIEW_PENDING", report=str(report), wall_seconds=time.perf_counter() - started)
             logger.info(f"COMPLETE: 4+1 comparison. Report: {report}", extra={"flush": True})
         except BaseException as error:

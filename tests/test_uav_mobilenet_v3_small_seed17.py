@@ -116,8 +116,19 @@ class InputAndModelTests(unittest.TestCase):
         rgb[0, 0] = 0
         value = rt.normalize_rgb(rgb, self.config)
         self.assertEqual(tuple(value.shape), (3, 160, 160))
-        decoded = ((value * torch.tensor(self.config["input"]["std"])[:, None, None]
-                    + torch.tensor(self.config["input"]["mean"])[:, None, None]) * 255).round().byte().permute(1, 2, 0).numpy()
+        decoded = (
+            (
+                (
+                    value * torch.tensor(self.config["input"]["std"])[:, None, None]
+                    + torch.tensor(self.config["input"]["mean"])[:, None, None]
+                )
+                * 255
+            )
+            .round()
+            .byte()
+            .permute(1, 2, 0)
+            .numpy()
+        )
         np.testing.assert_array_equal(decoded, rgb)
 
     def test_sampler_once_per_epoch_and_independent_of_global_rng(self):
@@ -186,7 +197,11 @@ class SafetyTests(unittest.TestCase):
     def test_retry_reuses_exact_consent_and_keeps_verified_https_handler(self):
         config = rt.read_json(rt.CONFIG)
         spec = config["weights"]
-        with tempfile.TemporaryDirectory() as tmp, patch.object(rt, "ROOT", Path(tmp)), patch.object(rt, "OUT", Path(tmp)):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(rt, "ROOT", Path(tmp)),
+            patch.object(rt, "OUT", Path(tmp)),
+        ):
             consent = {"url": spec["url"], "destination": spec["local_path"],
                        "maximum_bytes": spec["maximum_bytes"], "consent": "DESCARGAR", "unix_time": 123}
             path = Path(tmp) / "weight_download_authorization.json"
@@ -205,7 +220,12 @@ class SafetyTests(unittest.TestCase):
 
     def test_no_download_when_declined(self):
         config = rt.read_json(rt.CONFIG)
-        with tempfile.TemporaryDirectory() as tmp, patch.object(rt, "ROOT", Path(tmp)), patch.object(rt, "OUT", Path(tmp)), patch("urllib.request.build_opener") as network:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(rt, "ROOT", Path(tmp)),
+            patch.object(rt, "OUT", Path(tmp)),
+            patch("urllib.request.build_opener") as network,
+        ):
             with self.assertRaisesRegex(RuntimeError, "Download not authorized"):
                 driver.ensure_weights(config, ask=lambda _: "NO")
             network.assert_not_called()
@@ -229,7 +249,12 @@ class SafetyTests(unittest.TestCase):
             spawn.return_value.wait.assert_called_once_with()
 
     def test_manual_interrupt_still_terminates_unresponsive_child(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(rt, "OUT", Path(tmp)), patch.object(driver.subprocess, "Popen") as spawn, patch.object(driver._platform, "signal_group") as kill:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(rt, "OUT", Path(tmp)),
+            patch.object(driver.subprocess, "Popen") as spawn,
+            patch.object(driver._platform, "signal_group") as kill,
+        ):
             spawn.return_value.pid = 12345
             spawn.return_value.wait.side_effect = [KeyboardInterrupt,
                 driver.subprocess.TimeoutExpired("synthetic-worker", .1), 0]
@@ -254,8 +279,16 @@ class SyntheticIntegrationTests(unittest.TestCase):
             for i in range(8):
                 rgb = np.full((160, 160, 3), i * 20, dtype=np.uint8)
                 Image.fromarray(rgb).save(root / f"{i}.png")
-                rows.append({"sample_id": str(i), "future_split": "TRAIN" if i < 4 else "VALIDATION",
-                             "image_path": f"{i}.png", "class_id": str(i % 4), "source_file": "synthetic", "event": "synthetic"})
+                rows.append(
+                    {
+                        "sample_id": str(i),
+                        "future_split": "TRAIN" if i < 4 else "VALIDATION",
+                        "image_path": f"{i}.png",
+                        "class_id": str(i % 4),
+                        "source_file": "synthetic",
+                        "event": "synthetic",
+                    }
+                )
             with (root / "manifest.csv").open("w") as f:
                 writer = csv.DictWriter(f, fieldnames=list(rows[0]))
                 writer.writeheader()
@@ -267,7 +300,12 @@ class SyntheticIntegrationTests(unittest.TestCase):
                 torch.manual_seed(17)
                 return nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(3, 4))
 
-            with patch.object(rt, "ROOT", root), patch.object(rt, "OUT", output), patch.object(rt, "CONFIG", root / "config.json"), patch.object(rt, "build_model", toy_model):
+            with (
+                patch.object(rt, "ROOT", root),
+                patch.object(rt, "OUT", output),
+                patch.object(rt, "CONFIG", root / "config.json"),
+                patch.object(rt, "build_model", toy_model),
+            ):
                 rt.train(config, run, fold, lambda: None)
                 training = rt.verify_training(config, run, fold)
                 self.assertEqual(training["total_optimizer_steps"], 30)
@@ -318,7 +356,15 @@ class BlockOrchestrationTests(unittest.TestCase):
                     rt.write_json(path, {})
                     already[run["run_id"]] = {"started": True, "trained": True, "evaluated": True}
                 progress("WINDOW_ENDED", already)
-            with patch.object(rt, "preflight", return_value=({"folds": folds}, {})), patch.object(rt, "train", train), patch.object(rt, "verify_training", return_value={"wall_seconds": 21600}), patch.object(rt, "fixed_evaluation", evaluate), patch.object(rt, "update_progress", progress), patch.object(driver.time, "monotonic", side_effect=lambda: clock[0]), patch.object(rt, "report") as report:
+            with (
+                patch.object(rt, "preflight", return_value=({"folds": folds}, {})),
+                patch.object(rt, "train", train),
+                patch.object(rt, "verify_training", return_value={"wall_seconds": 21600}),
+                patch.object(rt, "fixed_evaluation", evaluate),
+                patch.object(rt, "update_progress", progress),
+                patch.object(driver.time, "monotonic", side_effect=lambda: clock[0]),
+                patch.object(rt, "report") as report,
+            ):
                 if scenario == "partial":
                     with self.assertRaisesRegex(RuntimeError, "synthetic failure"):
                         driver.run_block(config)
@@ -352,7 +398,12 @@ class ExecutionRevisionTests(unittest.TestCase):
         old_config = copy.deepcopy(config)
         old_config["block_budget"] = {"maximum_wall_seconds": 18000}
         run = config["runs"][0]
-        with tempfile.TemporaryDirectory() as tmp, patch.object(rt, "ROOT", Path(tmp)), patch.object(rt, "OUT", Path(tmp) / "out"), patch.object(rt, "CONFIG", Path(tmp) / "config.json"):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(rt, "ROOT", Path(tmp)),
+            patch.object(rt, "OUT", Path(tmp) / "out"),
+            patch.object(rt, "CONFIG", Path(tmp) / "config.json"),
+        ):
             prior = rt.OUT / "prior"
             rt.write_json(prior / "config.json", old_config)
             rt.write_json(prior / "registration.json", {"config_sha256": rt.sha256(prior / "config.json")})
@@ -361,11 +412,20 @@ class ExecutionRevisionTests(unittest.TestCase):
                           "registration_sha256": rt.sha256(prior / "registration.json")}
             output = rt.OUT / "runs" / run["run_id"]
             rt.write_json(output / "training_complete.json", completion)
-            registration = {"execution_revision": {
-                "prior_config": "out/prior/config.json", "prior_config_sha256": completion["config_sha256"],
-                "prior_registration": "out/prior/registration.json", "prior_registration_sha256": completion["registration_sha256"],
-                "accepted_prior_completions": {run["run_id"]: {**completion,
-                    "training_complete_sha256": rt.sha256(output / "training_complete.json")}}}}
+            registration = {
+                "execution_revision": {
+                    "prior_config": "out/prior/config.json",
+                    "prior_config_sha256": completion["config_sha256"],
+                    "prior_registration": "out/prior/registration.json",
+                    "prior_registration_sha256": completion["registration_sha256"],
+                    "accepted_prior_completions": {
+                        run["run_id"]: {
+                            **completion,
+                            "training_complete_sha256": rt.sha256(output / "training_complete.json"),
+                        }
+                    },
+                }
+            }
             rt.write_json(rt.OUT / "runtime_registration.json", registration)
             if fault == "scientific_change":
                 config["training"]["learning_rate"] = .01

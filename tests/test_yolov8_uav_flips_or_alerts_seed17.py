@@ -59,7 +59,9 @@ class AlertTests(unittest.TestCase):
     def test_multiple_predictions_produce_one_crop_alert(self):
         samples, original = fixture()
         samples['flips'][2]['predictions'].append(proposal(2, .7, rank=2))
-        original['metrics']['flips']['pooled']['damage_and_ignore_aware_segmentation'] = m.qa.independently_compute_metrics(samples['flips'])
+        original['metrics']['flips']['pooled']['damage_and_ignore_aware_segmentation'] = (
+            m.qa.independently_compute_metrics(samples['flips'])
+        )
         rows, result = m.evaluate(samples, original)
         self.assertEqual(result['pooled']['metrics']['combined']['alerts'], 3)
         self.assertEqual(result['pooled']['metrics']['combined']['tp'], 2)
@@ -112,7 +114,11 @@ class AlertTests(unittest.TestCase):
             config = {'experiment_id': 'SYNTHETIC_TEST'}
             validation = {'historical_hashes': 100, 'registration_sha256': 'fixture-only'}
             args = (config, out, original, samples, {}, {}, {}, validation)
-            with patch.object(m, 'preflight', return_value=args), patch.object(m, 'render_visuals', return_value=[]), patch('sys.argv', ['analysis']):
+            with (
+                patch.object(m, 'preflight', return_value=args),
+                patch.object(m, 'render_visuals', return_value=[]),
+                patch('sys.argv', ['analysis']),
+            ):
                 m.main()
                 report = (out/'resultado_es.md').read_text()
                 self.assertIn('no son directamente la métrica histórica', report)

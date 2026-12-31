@@ -42,7 +42,11 @@ class FullTrainingTests(unittest.TestCase):
 
     def test_actual_mobilenet_and_dino_backbones_receive_gradients_and_change(self):
         for name in ft.MODELS:
-            with self.subTest(model=name),run.offline_execution(),patch('torch.load',side_effect=AssertionError('No scientific weight load')):
+            with (
+                self.subTest(model=name),
+                run.offline_execution(),
+                patch('torch.load', side_effect=AssertionError('No scientific weight load')),
+            ):
                 model=ft.build_model(self.c,name,synthetic=True)
                 self.assertTrue(all(p.requires_grad for p in model.parameters()))
                 self.assertTrue(model.training)
@@ -97,7 +101,10 @@ class FullTrainingTests(unittest.TestCase):
             self.assertEqual(digests[0],digests[1])
 
     def test_storage_shortage_stops_before_writing(self):
-        with patch.object(ft.shutil,'disk_usage',return_value=type('Disk',(),{'free':0})()),self.assertRaisesRegex(RuntimeError,'Insufficient space'):
+        with (
+            patch.object(ft.shutil, 'disk_usage', return_value=type('Disk', (), {'free': 0})()),
+            self.assertRaisesRegex(RuntimeError, 'Insufficient space'),
+        ):
             ft.space_check(self.c,'dinov3',5)
 
     def test_historical_full_training_settings_cannot_silently_change(self):
@@ -123,7 +130,11 @@ class FullTrainingTests(unittest.TestCase):
         self.assertNotEqual(c['segmenter']['checkpoint'],self.c['segmenter']['checkpoint'])
 
     def test_shared_receipt_tamper_stops_before_cache_read(self):
-        with tempfile.TemporaryDirectory() as td,patch.object(ft,'OUT',Path(td)),patch.object(ft,'verify_cache') as check:
+        with (
+            tempfile.TemporaryDirectory() as td,
+            patch.object(ft, 'OUT', Path(td)),
+            patch.object(ft, 'verify_cache') as check,
+        ):
             ft.write_json(Path(td)/'segmentation_complete.json',{'config_sha256':'changed','folds':{}})
             with self.assertRaisesRegex(RuntimeError,'config changed'):ft.verify_all_caches(self.c,[],{})
             check.assert_not_called()
@@ -138,7 +149,16 @@ class PixelDatasetTests(unittest.TestCase):
             Image.fromarray(rgb).save(p/'rgb.png');Image.fromarray(valid).save(p/'valid.png')
             rows=[]
             for sid,split,label in [('train','TRAIN','2'),('val','VALIDATION','3')]:
-                rows.append({'sample_id':sid,'future_split':split,'class_id':label,'image_path':'rgb.png','validity_path':'valid.png','polygon':'not used'})
+                rows.append(
+                    {
+                        'sample_id': sid,
+                        'future_split': split,
+                        'class_id': label,
+                        'image_path': 'rgb.png',
+                        'validity_path': 'valid.png',
+                        'polygon': 'not used',
+                    }
+                )
                 ft.hybrid.common.save_instances(p/'segmentation/masks'/f'{sid}.npz',[{'mask':mask,'confidence':.9,'class_id':0},{'mask':mask,'confidence':.01,'class_id':1}])
             fold={'manifest':p/'manifest.csv','rows':rows}
             with patch.object(ft,'cache_root',return_value=p):
@@ -179,7 +199,10 @@ class PixelDatasetTests(unittest.TestCase):
             ft.write_json(cache/'reference_metrics.json',ft.hybrid.common.grouped_metrics(reference,c))
             ft.write_json(cache/'registration.json',{'representatives':[r['sample_id'] for r in rows[4:]]})
             fold={'info':{'fold_id':fid},'manifest':p/'manifest.csv','rows':rows,'train':rows[:4],'val':rows[4:]}
-            with patch.object(ft,'verify_cache',return_value=associations),patch.object(ft,'build_model',return_value=ToyModel()):
+            with (
+                patch.object(ft, 'verify_cache', return_value=associations),
+                patch.object(ft, 'build_model', return_value=ToyModel()),
+            ):
                 ft.run_fold(c,'mobilenet',fold,targets,lambda:None)
             records,conditional=ft.verify_fold(c,'mobilenet',fold,targets)
             self.assertEqual(len(records),4);self.assertEqual(len(conditional),3)
@@ -205,7 +228,8 @@ class LaunchTests(unittest.TestCase):
                 'assistant_scientific_execution_authorized':False,'final_event_access_authorized':False,
                 'consumed_stages':[],'launch_policy':{'mode':'MANUAL_COMMAND_NO_CONFIRMATION','confirmation_required':False,'config_sha256':'fixed'}}}
         ft.write_json(p/'state.json',state)
-        for name in ('yolov8_uav_execution_plan.md','yolov8_uav_phase11_individual_candidate_workflow.md'):(p/name).write_text('historical\n')
+        for name in ('yolov8_uav_execution_plan.md', 'yolov8_uav_phase11_individual_candidate_workflow.md'):
+            (p / name).write_text('historical\n')
         out=p/'out';out.mkdir();ft.write_json(out/'segmentation_complete.json',{'config_sha256':'fixed'})
         return c,out
 
@@ -213,11 +237,21 @@ class LaunchTests(unittest.TestCase):
         for action in ft.MODELS:
             with self.subTest(action=action),tempfile.TemporaryDirectory() as td:
                 p=Path(td);c,out=self.fixture(p);folds=[{'info':{'fold_id':'fake'}}]
-                with patch.object(ft,'STATE',p/'state.json'),patch.object(ft,'OUT',out),patch.object(ft,'load_config',return_value=c), \
-                     patch.object(ft,'registration_check'),patch.object(ft.classifier,'branch_check'),patch.object(ft,'data',return_value=(folds,{}, {},{})), \
-                     patch.object(ft,'cache_root',return_value=p/'cache'),patch.object(ft,'verify_all_caches'),patch.object(ft,'space_check'), \
-                     patch.object(ft,'sha256',return_value='fixed'),patch.object(ft,'train_model') as train, \
-                     patch.object(ft,'comparison',return_value=out/'resultado_es.md'),patch('builtins.input',side_effect=AssertionError('No prompt')):
+                with (
+                    patch.object(ft, 'STATE', p / 'state.json'),
+                    patch.object(ft, 'OUT', out),
+                    patch.object(ft, 'load_config', return_value=c),
+                    patch.object(ft, 'registration_check'),
+                    patch.object(ft.classifier, 'branch_check'),
+                    patch.object(ft, 'data', return_value=(folds, {}, {}, {})),
+                    patch.object(ft, 'cache_root', return_value=p / 'cache'),
+                    patch.object(ft, 'verify_all_caches'),
+                    patch.object(ft, 'space_check'),
+                    patch.object(ft, 'sha256', return_value='fixed'),
+                    patch.object(ft, 'train_model') as train,
+                    patch.object(ft, 'comparison', return_value=out / 'resultado_es.md'),
+                    patch('builtins.input', side_effect=AssertionError('No prompt')),
+                ):
                     run.main([action]);self.assertEqual(train.call_count,1);self.assertEqual(train.call_args.args[1],action)
                     receipt=ft.read_json(out/f'launch_{action}.json');self.assertEqual(receipt['authorization_method'],'MANUAL_COMMAND_NO_CONFIRMATION')
                     self.assertFalse((out/f'launch_{"dinov3" if action=="mobilenet" else "mobilenet"}.json').exists())
@@ -225,27 +259,48 @@ class LaunchTests(unittest.TestCase):
     def test_partial_stage_rejects_launch_without_consuming_it(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td);c,out=self.fixture(p,'PARTIAL_REQUIRES_REVIEW')
-            with patch.object(ft,'STATE',p/'state.json'),patch.object(ft,'OUT',out),patch.object(ft,'sha256',return_value='fixed'),self.assertRaisesRegex(RuntimeError,'partial'):
+            with (
+                patch.object(ft, 'STATE', p / 'state.json'),
+                patch.object(ft, 'OUT', out),
+                patch.object(ft, 'sha256', return_value='fixed'),
+                self.assertRaisesRegex(RuntimeError, 'partial'),
+            ):
                 run.state_gate(c,'mobilenet')
             self.assertFalse((out/'launch_mobilenet.json').exists())
 
     def test_completed_commands_only_verify(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td);c,out=self.fixture(p);folds=[{'info':{'fold_id':'fake'}}]
-            with patch.object(ft,'OUT',out),patch.object(ft,'load_config',return_value=c),patch.object(ft,'registration_check'), \
-                 patch.object(ft.classifier,'branch_check'),patch.object(ft,'data',return_value=(folds,{}, {},{})), \
-                 patch.object(run,'complete_action',return_value=True),patch.object(ft,'cache_root',return_value=p/'cache'),patch.object(ft,'verify_all_caches'), \
-                 patch.object(ft,'train_model',side_effect=AssertionError('No repeat')),patch.object(ft,'comparison',return_value=out/'result.md'):
+            with (
+                patch.object(ft, 'OUT', out),
+                patch.object(ft, 'load_config', return_value=c),
+                patch.object(ft, 'registration_check'),
+                patch.object(ft.classifier, 'branch_check'),
+                patch.object(ft, 'data', return_value=(folds, {}, {}, {})),
+                patch.object(run, 'complete_action', return_value=True),
+                patch.object(ft, 'cache_root', return_value=p / 'cache'),
+                patch.object(ft, 'verify_all_caches'),
+                patch.object(ft, 'train_model', side_effect=AssertionError('No repeat')),
+                patch.object(ft, 'comparison', return_value=out / 'result.md'),
+            ):
                 run.main(['dinov3'])
             self.assertFalse((out/'launch_dinov3.json').exists())
 
     def test_runtime_error_preserves_log_receipt_and_blocks_later_stage(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td);c,out=self.fixture(p);folds=[{'info':{'fold_id':'fake'}}]
-            with patch.object(ft,'STATE',p/'state.json'),patch.object(ft,'OUT',out),patch.object(ft,'load_config',return_value=c), \
-                 patch.object(ft,'registration_check'),patch.object(ft.classifier,'branch_check'),patch.object(ft,'data',return_value=(folds,{}, {},{})), \
-                 patch.object(ft,'verify_all_caches'),patch.object(ft,'space_check'),patch.object(ft,'sha256',return_value='fixed'), \
-                 patch.object(ft,'train_model',side_effect=RuntimeError('synthetic interrupted training')):
+            with (
+                patch.object(ft, 'STATE', p / 'state.json'),
+                patch.object(ft, 'OUT', out),
+                patch.object(ft, 'load_config', return_value=c),
+                patch.object(ft, 'registration_check'),
+                patch.object(ft.classifier, 'branch_check'),
+                patch.object(ft, 'data', return_value=(folds, {}, {}, {})),
+                patch.object(ft, 'verify_all_caches'),
+                patch.object(ft, 'space_check'),
+                patch.object(ft, 'sha256', return_value='fixed'),
+                patch.object(ft, 'train_model', side_effect=RuntimeError('synthetic interrupted training')),
+            ):
                 with self.assertRaisesRegex(RuntimeError,'synthetic interrupted'):run.main(['mobilenet'])
                 self.assertIn('synthetic interrupted',(out/'logs/mobilenet.log').read_text())
                 self.assertTrue((out/'launch_mobilenet.json').exists())
@@ -266,9 +321,14 @@ class OvernightTests(unittest.TestCase):
             (out/'segmentation_complete.json').unlink()
             state=ft.read_json(p/'state.json')
             if authorization:
-                state['hybrid_finetune_seed17']['batch_authorization']={
-                    'authorized':True,'stages':list(run.STAGES),'config_sha256':'fixed',
-                    'confirmation_required':False,'stop_on_error':True,'evidence':'Run the prepared experiments overnight with one command'}
+                state['hybrid_finetune_seed17']['batch_authorization'] = {
+                    'authorized': True,
+                    'stages': list(run.STAGES),
+                    'config_sha256': 'fixed',
+                    'confirmation_required': False,
+                    'stop_on_error': True,
+                    'evidence': 'Run the prepared experiments overnight with one command',
+                }
             ft.write_json(p/'state.json',state)
             folds=[{'info':{'fold_id':'fake'}}];calls=[]
             def segment(c,folds,targets,update):

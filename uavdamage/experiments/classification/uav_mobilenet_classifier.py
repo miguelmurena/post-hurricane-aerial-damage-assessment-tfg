@@ -600,7 +600,8 @@ def update_progress(status, progress, error=None):
         note = (
             "<!-- MNV3S-LIVE-START -->\n"
             f"Current MobileNet classification block: **{status}**. "
-            f"Completed training/evaluation: {value['completed_trainings']}/10 and {value['completed_evaluations']}/10. "
+            f"Completed training/evaluation: {value['completed_trainings']}/10 and "
+            f"{value['completed_evaluations']}/10. "
             "See `uav_mobilenet_v3_small_seed17/block_status.json` and `estado_es.md`. "
             "Only the fixed ten-run seed17 block is authorized; no automatic next model/seed.\n"
             "<!-- MNV3S-LIVE-END -->"
@@ -705,7 +706,9 @@ def report(config, prep, guard=lambda: None):
     for arm in ("plain", "flips_hv"):
         m = metrics[arm]["pooled"]
         lines.append(
-            f"| {arm} | {m['macro_f1']:.5f} | {m['weighted_f1']:.5f} | {m['balanced_accuracy']:.5f} | {m['severe_recall']:.5f} | {m['severe_false_negatives']} | {m['severe_false_positives']} | {metrics[arm]['equal_source_macro_f1']:.5f} |"
+            f"| {arm} | {m['macro_f1']:.5f} | {m['weighted_f1']:.5f} | {m['balanced_accuracy']:.5f} | "
+            f"{m['severe_recall']:.5f} | {m['severe_false_negatives']} | {m['severe_false_positives']} | "
+            f"{metrics[arm]['equal_source_macro_f1']:.5f} |"
         )
     lines += [
         "",

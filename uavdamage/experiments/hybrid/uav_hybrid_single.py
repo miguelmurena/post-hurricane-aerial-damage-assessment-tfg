@@ -90,7 +90,8 @@ def load_config():
 
 
 def vendor_path(c):
-    path = ROOT / c["vendor_root"]
+    config = c
+    path = ROOT / config["vendor_root"]
     require(path.is_dir(), "Local libraries missing. No automatic installation.")
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
@@ -101,24 +102,26 @@ def vendor_path(c):
 
 
 def environment_check(c):
-    require(platform.python_version() == c["environment"]["python"], "Python version changed")
-    vendor = vendor_path(c)
-    for name, version in c["environment"]["packages"].items():
+    config = c
+    require(platform.python_version() == config["environment"]["python"], "Python version changed")
+    vendor = vendor_path(config)
+    for name, version in config["environment"]["packages"].items():
         require(importlib.metadata.version(name) == version, f"Dependency changed: {name}")
     for name in ("timm", "safetensors"):
         module = importlib.import_module(name)
         require(Path(module.__file__).resolve().is_relative_to(vendor.resolve()), "Vendor path changed")
     for model_id in MODELS:
-        spec = c["models"][model_id]
+        spec = config["models"][model_id]
         path = ROOT / spec["local_weight"]
         require(path.is_file() and path.stat().st_size == spec["size_bytes"] and sha256(path) == spec["sha256"],
                 f"Missing or invalid local weights: {model_id}. No automatic download.")
 
 
 def source_pins(c):
+    config = c
     names = [
         CONFIG.relative_to(ROOT).as_posix(),
-        c["parent_config"],
+        config["parent_config"],
         "uavdamage/experiments/hybrid/uav_hybrid_single.py",
         "uavdamage/experiments/hybrid/run_uav_hybrid_single.py",
         "scripts/run_uav_hybrid_single.sh",
@@ -131,48 +134,50 @@ def source_pins(c):
         "uavdamage/validity/validate_yolov8_uav_final_event_seal.py",
     ]
     for name in ("timm", "safetensors"):
-        directory = ROOT / c["vendor_root"] / name
+        directory = ROOT / config["vendor_root"] / name
         names.extend(p.relative_to(ROOT).as_posix() for p in sorted(directory.rglob("*.py")))
     import ultralytics
     import torchvision
 
     for directory in (Path(ultralytics.__file__).parent, Path(torchvision.__file__).parent):
         names.extend(p.relative_to(ROOT).as_posix() for p in sorted(directory.rglob("*.py")))
-    names.extend(spec["local_weight"] for spec in c["models"].values())
+    names.extend(spec["local_weight"] for spec in config["models"].values())
     return {name: sha256(ROOT / name) for name in names}
 
 
 def data(c, *, assets=True):
-    folds, targets, audit, pins = segmentation.data_and_targets(c, assets=assets)
-    fold = next(f for f in folds if f["info"]["fold_id"] == c["fold_id"])
+    config = c
+    folds, targets, audit, pins = segmentation.data_and_targets(config, assets=assets)
+    fold = next(f for f in folds if f["info"]["fold_id"] == config["fold_id"])
     require((len(fold["train"]), len(fold["val"])) == (2254, 988), "Frozen population changed")
-    require(fold["info"]["held_out_source"] == c["held_out_source"], "Held-out source changed")
+    require(fold["info"]["held_out_source"] == config["held_out_source"], "Held-out source changed")
     return folds, fold, targets, audit, pins
 
 
 def prepare(c):
+    config = c
     model_screen.metrics.branch_check()
     require(
         not any((OUT / name).exists() for name in ("segmentation", *MODELS)),
         "Cannot replace the setup after an experiment has started.",
     )
-    environment_check(c)
-    folds, fold, targets, audit, pins = data(c)
-    records, reference_pins = segmentation.historical_yolo(c, folds, verify_checkpoints=True)
-    reference = [r for r in records if r["source_file"] == c["held_out_source"]]
+    environment_check(config)
+    folds, fold, targets, audit, pins = data(config)
+    records, reference_pins = segmentation.historical_yolo(config, folds, verify_checkpoints=True)
+    reference = [r for r in records if r["source_file"] == config["held_out_source"]]
     segmentation.validate_records(reference, fold["val"])
     summary_path = (
         ROOT
-        / c["yolo_reference"]["root"]
+        / config["yolo_reference"]["root"]
         / "runs"
-        / f"{c['fold_id']}__control__seed17"
+        / f"{config['fold_id']}__control__seed17"
         / "fixed_evaluation_summary.json"
     )
     summary = read_json(summary_path)
     checkpoint = Path(summary["checkpoint_path"])
     require(
-        sha256(checkpoint) == c["segmenter"]["checkpoint_sha256"]
-        and checkpoint == ROOT / c["segmenter"]["checkpoint"],
+        sha256(checkpoint) == config["segmenter"]["checkpoint_sha256"]
+        and checkpoint == ROOT / config["segmenter"]["checkpoint"],
         "YOLO checkpoint differs",
     )
     for f in folds:
@@ -183,15 +188,15 @@ def prepare(c):
                 fold["manifest"],
                 row,
                 kind,
-                (ROOT / read_json(ROOT / c["reference_config"])["base_r160_manifest"]).parent,
+                (ROOT / read_json(ROOT / config["reference_config"])["base_r160_manifest"]).parent,
             )
             pins[p.relative_to(ROOT).as_posix()] = sha256(p)
     reps = [next(r["sample_id"] for r in fold["val"] if int(r["class_id"]) == k) for k in range(4)]
     OUT.mkdir(parents=True, exist_ok=True)
     write_json(OUT / "reference_predictions.json", reference)
-    write_json(OUT / "reference_metrics.json", segmentation.grouped_metrics(reference, c))
+    write_json(OUT / "reference_metrics.json", segmentation.grouped_metrics(reference, config))
     audit.update(
-        selected_fold=c["fold_id"],
+        selected_fold=config["fold_id"],
         train=2254,
         validation=988,
         scientific_trainings=0,
@@ -206,7 +211,7 @@ def prepare(c):
         {
             "status": "PREPARED",
             "config_sha256": sha256(CONFIG),
-            "sources": source_pins(c),
+            "sources": source_pins(config),
             "input_reference_pins": {**pins, **reference_pins},
             "representatives": reps,
             "train_ids": [r["sample_id"] for r in fold["train"]],
@@ -216,14 +221,16 @@ def prepare(c):
         },
     )
     logger.info(
-        "READY: 2,254 TRAIN / 988 VALIDATION. Local weights verified. No UAV training or inference.", extra={"flush": True}
+        "READY: 2,254 TRAIN / 988 VALIDATION. Local weights verified. No UAV training or inference.",
+        extra={"flush": True},
     )
     return audit
 
 
 def registration_check(c):
+    config = c
     model_screen.metrics.branch_check()
-    environment_check(c)
+    environment_check(config)
     r = read_json(OUT / "registration.json")
     require(r["status"] == "PREPARED" and r["config_sha256"] == sha256(CONFIG), "Preparation changed")
     for name, digest in {**r["sources"], **r["input_reference_pins"]}.items():
@@ -342,12 +349,13 @@ def historical_checkpoint_namespace():
 
 def load_segmenter(c):
     """Verified local checkpoint only; never install a module named by a pickle."""
+    config = c
     from unittest.mock import patch
     from ultralytics import YOLO
 
-    path = ROOT / c["segmenter"]["checkpoint"]
+    path = ROOT / config["segmenter"]["checkpoint"]
     require(
-        path.is_file() and sha256(path) == c["segmenter"]["checkpoint_sha256"],
+        path.is_file() and sha256(path) == config["segmenter"]["checkpoint_sha256"],
         "YOLO checkpoint changed/missing",
     )
 
@@ -395,12 +403,13 @@ def verify_artifacts(folder):
 
 
 def verify_segmentation(c, fold, targets):
+    config = c
     folder = OUT / "segmentation"
     done = verify_artifacts(folder)
     require(
         done["inference_cases"] == len(fold["rows"])
         and done["new_yolo_trainings"] == 0
-        and done["checkpoint_sha256"] == c["segmenter"]["checkpoint_sha256"]
+        and done["checkpoint_sha256"] == config["segmenter"]["checkpoint_sha256"]
         and done["input_batch_size"] == 16
         and done["split_inference_calls"] == 2,
         "Wrong segmentation scope",
@@ -424,7 +433,7 @@ def verify_segmentation(c, fold, targets):
     )
     segmentation.validate_records(records, fold["val"])
     reference = read_json(OUT / "reference_metrics.json")
-    current = segmentation.grouped_metrics(records, c)
+    current = segmentation.grouped_metrics(records, config)
     for key in (
         *GEOMETRY,
         "macro_f1",
@@ -442,7 +451,8 @@ def verify_segmentation(c, fold, targets):
 
 
 def segment(c, fold, targets, update):
-    model_screen.metrics.configure_torch(c)
+    config = c
+    model_screen.metrics.configure_torch(config)
     folder = OUT / "segmentation"
     require(not folder.exists(), "Segmentation partial/completed; do not overwrite")
     folder.mkdir()
@@ -459,11 +469,11 @@ def segment(c, fold, targets, update):
         )
         for split, name in (("TRAIN", "train_images.txt"), ("VALIDATION", "validation_images.txt"))
     ]
-    model = load_segmenter(c)
+    model = load_segmenter(config)
     records, associations, seen = [], {}, set()
     representatives = read_json(OUT / "registration.json")["representatives"]
     prediction_stream = (
-        result for source_list in source_lists for result in predict_yolo(model, source_list, c)
+        result for source_list in source_lists for result in predict_yolo(model, source_list, config)
     )
     for path, instances in prediction_stream:
         require(path in rows_by_path and path not in seen, f"YOLO returned repeated/unknown image: {path}")
@@ -526,21 +536,22 @@ def segment(c, fold, targets, update):
     )
     save_completion(
         folder,
-        c,
+        config,
         inference_cases=len(seen),
         new_yolo_trainings=0,
-        checkpoint_sha256=c["segmenter"]["checkpoint_sha256"],
+        checkpoint_sha256=config["segmenter"]["checkpoint_sha256"],
         input_batch_size=16,
         split_inference_calls=2,
     )
-    verify_segmentation(c, fold, targets)
+    verify_segmentation(config, fold, targets)
     update("segment", "COMPLETED")
 
 
 def build_encoder(c, model_id, *, synthetic=False):
+    config = c
     require(model_id in MODELS, "Unprepared model")
-    model_screen.metrics.configure_torch(c)
-    spec = c["models"][model_id]
+    model_screen.metrics.configure_torch(config)
+    spec = config["models"][model_id]
     if model_id == "mobilenet":
         from torchvision.models import mobilenet_v3_small
 
@@ -551,7 +562,7 @@ def build_encoder(c, model_id, *, synthetic=False):
             )
         encoder = nn.Sequential(model.features, model.avgpool, nn.Flatten(1))
     else:
-        vendor_path(c)
+        vendor_path(config)
         import timm
 
         encoder = timm.create_model(
@@ -578,7 +589,8 @@ def features(encoder, rgb):
 
 
 def build_feature_cache(c, model_id, fold, associations, folder):
-    encoder = build_encoder(c, model_id)
+    config = c
+    encoder = build_encoder(config, model_id)
     items, vectors, pending, pending_items = [], [], [], []
     started = time.perf_counter()
 
@@ -586,7 +598,7 @@ def build_feature_cache(c, model_id, fold, associations, folder):
         """Encode the current batch before releasing the encoder after the final flush."""
         if pending:
             vector = features(encoder, torch.stack(pending)).numpy()
-            require(vector.shape[1] == c["models"][model_id]["num_features"], "Feature dimension changed")
+            require(vector.shape[1] == config["models"][model_id]["num_features"], "Feature dimension changed")
             vectors.append(vector)
             items.extend(pending_items)
             pending.clear()
@@ -608,11 +620,11 @@ def build_feature_cache(c, model_id, fold, associations, folder):
             valid = np.asarray(image) > 0
         for i in indices:
             crop, _ = predicted_crop(rgb, valid, instances[i]["mask"])
-            pending.append(model_screen.metrics.normalize_rgb(crop, c))
+            pending.append(model_screen.metrics.normalize_rgb(crop, config))
             pending_items.append({"sample_id": sid, "proposal_index": i, "split": row["future_split"]})
-            if len(pending) == c["training"]["batch_size"]:
+            if len(pending) == config["training"]["batch_size"]:
                 flush(encoder)
-        if len(items) and len(items) % 500 < c["training"]["batch_size"]:
+        if len(items) and len(items) % 500 < config["training"]["batch_size"]:
             logger.info(f"{model_id}: {len(items)} features extracted", extra={"flush": True})
     flush(encoder)
     require(vectors, "Empty feature population")
@@ -625,7 +637,7 @@ def build_feature_cache(c, model_id, fold, associations, folder):
             "seconds": time.perf_counter() - started,
             "items": len(items),
             "encoder_state_sha256": model_screen.metrics.state_hash(encoder),
-            "weight_sha256": c["models"][model_id]["sha256"],
+            "weight_sha256": config["models"][model_id]["sha256"],
             "frozen_eval": True,
         },
     )
@@ -635,10 +647,11 @@ def build_feature_cache(c, model_id, fold, associations, folder):
 
 def fit_head(c, x_train, y_train, folder, *, validation=None):
     """Only training arrays control updates. Validation is logging-only."""
-    model_screen.metrics.configure_torch(c)
+    config = c
+    model_screen.metrics.configure_torch(config)
     require(len(x_train) == len(y_train) and len(y_train) > 0, "Empty/misaligned training data")
     model = nn.Linear(x_train.shape[1], 4)
-    t = c["training"]
+    t = config["training"]
     optimizer = torch.optim.AdamW(model.parameters(), lr=t["learning_rate"], weight_decay=t["weight_decay"])
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=t["epochs"], eta_min=t["eta_min"])
     x, y = torch.from_numpy(np.array(x_train, copy=True)), torch.tensor(y_train, dtype=torch.long)
@@ -677,7 +690,9 @@ def fit_head(c, x_train, y_train, folder, *, validation=None):
             folder / f"epoch_{epoch + 1:02d}.pt",
         )
         scheduler.step()
-        logger.info(f"Classifier: epoch {epoch + 1}/{t['epochs']}; loss TRAIN {total / len(y):.5f}", extra={"flush": True})
+        logger.info(
+            f"Classifier: epoch {epoch + 1}/{t['epochs']}; loss TRAIN {total / len(y):.5f}", extra={"flush": True}
+        )
     write_json(folder / "loss_history.json", history)
     return model.eval()
 
@@ -732,7 +747,8 @@ def records_from_probabilities(c, fold, targets, items, probabilities):
 
 
 def score(c, records, conditional):
-    result = segmentation.grouped_metrics(records, c)
+    config = c
+    result = segmentation.grouped_metrics(records, config)
     reference = read_json(OUT / "reference_metrics.json")
     for key in GEOMETRY:
         require(math.isclose(result["pooled"][key], reference["pooled"][key], rel_tol=0, abs_tol=1e-8),
@@ -744,6 +760,7 @@ def score(c, records, conditional):
 
 
 def verify_classifier(c, model_id, fold, targets):
+    config = c
     folder = OUT / model_id
     done = verify_artifacts(folder)
     require(
@@ -772,7 +789,7 @@ def verify_classifier(c, model_id, fold, targets):
     )
     cache = np.load(folder / "features.npy", mmap_mode="r", allow_pickle=False)
     require(
-        cache.shape == (len(expected_items), c["models"][model_id]["num_features"])
+        cache.shape == (len(expected_items), config["models"][model_id]["num_features"])
         and cache.dtype == np.float32
         and np.isfinite(cache).all(),
         "Invalid feature cache",
@@ -782,7 +799,7 @@ def verify_classifier(c, model_id, fold, targets):
     require(all((folder / f"epoch_{i:02d}.pt").is_file() for i in range(1, 31)), "Missing head checkpoint")
     extraction = read_json(folder / "extraction.json")
     require(
-        extraction["weight_sha256"] == c["models"][model_id]["sha256"] and extraction["frozen_eval"],
+        extraction["weight_sha256"] == config["models"][model_id]["sha256"] and extraction["frozen_eval"],
         "Encoder extraction provenance changed",
     )
     items = read_json(folder / "validation_items.json")
@@ -791,9 +808,9 @@ def verify_classifier(c, model_id, fold, targets):
         "Validation feature sequence changed",
     )
     probabilities = np.load(folder / "probabilities.npy", allow_pickle=False)
-    records, conditional = records_from_probabilities(c, fold, targets, items, probabilities)
+    records, conditional = records_from_probabilities(config, fold, targets, items, probabilities)
     require(records == read_json(folder / "predictions.json"), "Predictions cannot be reconstructed")
-    result = score(c, records, conditional)
+    result = score(config, records, conditional)
     require(result == read_json(folder / "metrics.json"), "Metrics cannot be reconstructed")
     return result
 
@@ -822,13 +839,14 @@ def plot_losses(folder):
 
 
 def classifier(c, model_id, fold, targets, associations, update):
+    config = c
     require(model_id in MODELS, "Unknown classifier")
     folder = OUT / model_id
     require(not folder.exists(), "Partial/completed classifier; do not overwrite")
     folder.mkdir()
     update(model_id, "STARTED")
     started = time.perf_counter()
-    x, items = build_feature_cache(c, model_id, fold, associations, folder)
+    x, items = build_feature_cache(config, model_id, fold, associations, folder)
     rows = {r["sample_id"]: r for r in fold["rows"]}
     train_idx = [i for i, v in enumerate(items) if v["split"] == "TRAIN"]
     val_idx = [i for i, v in enumerate(items) if v["split"] == "VALIDATION"]
@@ -843,7 +861,7 @@ def classifier(c, model_id, fold, targets, associations, update):
     diag = [i for i in val_idx if matched.get(items[i]["sample_id"]) == items[i]["proposal_index"]]
     train_started = time.perf_counter()
     model = fit_head(
-        c,
+        config,
         x[train_idx],
         [int(rows[items[i]["sample_id"]]["class_id"]) for i in train_idx],
         folder,
@@ -857,9 +875,9 @@ def classifier(c, model_id, fold, targets, associations, update):
     val_items = [items[i] for i in val_idx]
     np.save(folder / "probabilities.npy", probabilities, allow_pickle=False)
     write_json(folder / "validation_items.json", val_items)
-    records, conditional = records_from_probabilities(c, fold, targets, val_items, probabilities)
+    records, conditional = records_from_probabilities(config, fold, targets, val_items, probabilities)
     write_json(folder / "predictions.json", records)
-    write_json(folder / "metrics.json", score(c, records, conditional))
+    write_json(folder / "metrics.json", score(config, records, conditional))
     reps = read_json(OUT / "registration.json")["representatives"]
     for row in fold["val"]:
         if row["sample_id"] in reps:
@@ -891,23 +909,24 @@ def classifier(c, model_id, fold, targets, associations, update):
     )
     save_completion(
         folder,
-        c,
+        config,
         new_classifier_trainings=1,
         epochs=30,
         validation_cases=len(fold["val"]),
         segmentation_receipt_sha256=sha256(OUT / "segmentation/complete.json"),
     )
-    verify_classifier(c, model_id, fold, targets)
+    verify_classifier(config, model_id, fold, targets)
     update(model_id, "COMPLETED")
 
 
 def comparison(c, fold, targets):
+    config = c
     summaries = {"yolov8n": read_json(OUT / "reference_metrics.json")}
     for model_id in MODELS:
         if (OUT / model_id / "complete.json").exists():
-            summaries[model_id] = verify_classifier(c, model_id, fold, targets)
+            summaries[model_id] = verify_classifier(config, model_id, fold, targets)
     guards = {
-        k: segmentation.safeguards(summaries["yolov8n"], v, c) for k, v in summaries.items() if k != "yolov8n"
+        k: segmentation.safeguards(summaries["yolov8n"], v, config) for k, v in summaries.items() if k != "yolov8n"
     }
     write_json(
         OUT / "comparison.json",
@@ -916,7 +935,7 @@ def comparison(c, fold, targets):
             "guardrails_vs_yolo": guards,
             "scientific_decision": "PENDING",
             "complete_classifiers": len(summaries) - 1,
-            "claim_boundary": c["claim_boundary"],
+            "claim_boundary": config["claim_boundary"],
         },
     )
     lines = [
@@ -929,9 +948,11 @@ def comparison(c, fold, targets):
     ]
     for k, value in summaries.items():
         p = value["pooled"]
-        name = "YOLOv8n-seg histórico" if k == "yolov8n" else f"YOLOv8 → {c['models'][k]['display_name']}"
+        name = "YOLOv8n-seg histórico" if k == "yolov8n" else f"YOLOv8 → {config['models'][k]['display_name']}"
         lines.append(
-            f"| {name} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} |"
+            f"| {name} | {p['macro_f1']:.4f} | {p['weighted_f1']:.4f} | "
+            f"{p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | "
+            f"{p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} |"
         )
     lines += [
         "",

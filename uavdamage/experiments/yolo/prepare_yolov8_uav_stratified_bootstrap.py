@@ -187,9 +187,16 @@ def write_visual_report(base_path, schedules):
             values = [counts[fid, seed][sid] for seed in MEMBER_SEEDS]
             require(not held_out or values == [0, 0, 0], "Held-out image leaked into a bootstrap")
             membership.append({"fold": fid, "role": "VALIDATION" if held_out else "TRAIN", "draws": values})
-            cells.append(f"<tr><td>{html.escape(fid)}</td><td>{'Evaluación: excluido' if held_out else ' / '.join(map(str, values))}</td></tr>")
+            cells.append(
+                f"<tr><td>{html.escape(fid)}</td><td>"
+                f"{'Evaluación: excluido' if held_out else ' / '.join(map(str, values))}</td></tr>"
+            )
         records.append({"sample_id": sid, "image_sha256": row["image_file_sha256"], "memberships": membership})
-        panels.append(f'<article><img src="{html.escape(image.as_uri(), quote=True)}" width="160" height="160" alt="Recorte R160 original"><div><b>{html.escape(row["label"])}</b><table><tr><th>Partición</th><th>Repeticiones: 17 / 29 / 43</th></tr>{"".join(cells)}</table></div></article>')
+        panels.append(
+            f'<article><img src="{html.escape(image.as_uri(), quote=True)}" width="160" height="160" '
+            f'alt="Recorte R160 original"><div><b>{html.escape(row["label"])}</b><table><tr><th>Partición</th>'
+            f'<th>Repeticiones: 17 / 29 / 43</th></tr>{"".join(cells)}</table></div></article>'
+        )
     page = (
         '<!doctype html><html lang="es"><meta charset="utf-8"><title>Bootstrap: muestras de '
         'entrenamiento</title><style>body{font:16px system-ui;max-width:1000px;margin:32px '
@@ -209,6 +216,41 @@ def write_visual_report(base_path, schedules):
     return {k: v for k, v in evidence.items() if k != "records"}
 
 
+def _preparation_sources():
+    """Return the implementation and test paths covered by the preparation hashes."""
+    sources = [
+        CONFIG,
+        Path(__file__),
+        ROOT / "uavdamage/experiments/yolo/yolov8_uav_stratified_bootstrap.py",
+        ROOT / "uavdamage/experiments/yolo/yolov8_uav_bootstrap_trainer.py",
+        ROOT / "tests/test_yolov8_uav_stratified_bootstrap.py",
+        ROOT / "uavdamage/experiments/yolo/yolov8_uav_repeat_factor_sampling.py",
+        ROOT / "uavdamage/experiments/yolo/yolov8_uav_repeat_factor_trainer.py",
+        ROOT / "uavdamage/validity/yolov8_uav_validity.py",
+        ROOT / "uavdamage/experiments/yolo/prepare_yolov8_uav_repeat_factor_seed17.py",
+    ]
+    return sources
+
+
+def _log_preparation(report):
+    """Display verification counts, estimated costs and readiness without starting training."""
+    logger.info(
+        json.dumps(
+            {
+                k: report[k]
+                for k in (
+                    "status",
+                    "unique_input_files_verified",
+                    "original_target_masks_verified",
+                    "cost_estimate_training_hours",
+                    "execution_ready",
+                )
+            },
+            indent=2,
+        )
+    )
+
+
 def main():
     require(subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip()
             == "miguel/uav-preprocessing", "Unexpected branch; no automatic switch")
@@ -218,12 +260,20 @@ def main():
     from uavdamage.experiments.yolo import run_yolov8_uav_phase9_baseline as yolo_baseline
     from uavdamage.experiments.yolo.prepare_yolov8_uav_repeat_factor_seed17 import check_budget_against_numpy
     yolo_baseline.validate_environment(config, yolo_baseline.environment_record(config))
-    require(qa.sha256_file(ROOT / old["environment"]["lock_file"]) == old["environment"]["lock_file_sha256"], "Lock changed")
-    require(qa.sha256_file(ROOT / old["weights"]["local_path"]) == old["weights"]["sha256"], "Pretrained checkpoint changed")
+    require(
+        qa.sha256_file(ROOT / old["environment"]["lock_file"]) == old["environment"]["lock_file_sha256"],
+        "Lock changed",
+    )
+    require(
+        qa.sha256_file(ROOT / old["weights"]["local_path"]) == old["weights"]["sha256"],
+        "Pretrained checkpoint changed",
+    )
     prep = qa.read_json(ROOT / config["reference_preparation"])
     _, isolation = qa.validate_split(old, prep)
     require(len(prep["folds"]) == 5, "Five strict folds required")
-    registration = qa.read_json(ROOT / "outputs/local_context/yolov8_uav_repeat_factor_seed17/runtime_registration.json")
+    registration = qa.read_json(
+        ROOT / "outputs/local_context/yolov8_uav_repeat_factor_seed17/runtime_registration.json"
+    )
     for path, digest in registration["source_hashes"].items():
         require(qa.sha256_file(ROOT / path) == digest, f"Historical RFS evidence changed: {path}")
     prior_audit = qa.read_json(ROOT / "outputs/local_context/yolov8_uav_repeat_factor_seed17/proposal_audit.json")
@@ -244,7 +294,11 @@ def main():
         all_rows = qa.read_csv(manifest)
         for row in all_rows:
             require("laura" not in (row["event"] + row["source_file"]).lower(), "Final event referenced")
-            for field, digest_key in (("image_path", "image_file_sha256"), ("label_path", "label_sha256"), ("validity_path", "validity_sha256")):
+            for field, digest_key in (
+                ("image_path", "image_file_sha256"),
+                ("label_path", "label_sha256"),
+                ("validity_path", "validity_sha256"),
+            ):
                 path = (manifest.parent / row[field]).resolve()
                 require(path.is_relative_to(base_root), "Asset outside approved R160 inputs")
                 if path not in assets:
@@ -252,16 +306,30 @@ def main():
                 require(assets[path] == row[digest_key], "Input asset changed")
         require(qa.sha256_file(ROOT / fold["dataset_yaml"]) == fold["dataset_yaml_sha256"], "Dataset YAML changed")
         target_root = ROOT / fold["fold_root"] / "evaluation_targets"
-        require(qa.read_json(target_root / "summary.json") == fold["evaluation_target_summary"], "Targets summary changed")
+        require(
+            qa.read_json(target_root / "summary.json") == fold["evaluation_target_summary"], "Targets summary changed"
+        )
         for target in fold["evaluation_target_summary"]["records"]:
-            require(qa.sha256_file(target_root / f"{target['sample_id']}.png") == target["mask_sha256"], "Original target changed")
+            require(
+                qa.sha256_file(target_root / f"{target['sample_id']}.png") == target["mask_sha256"],
+                "Original target changed",
+            )
             target_count += 1
         rid = f"{fid}__control__seed17"
         refpath = ROOT / old["local_output_root"] / "runs" / rid / "fixed_evaluation_summary.json"
         reference = qa.read_json(refpath)
-        require(qa.sha256_file(Path(reference["prediction_record"])) == prediction_hashes[rid], "Control predictions changed")
-        require(qa.sha256_file(Path(reference["checkpoint_path"])) == reference["checkpoint_sha256"], "Control checkpoint changed")
-        require(reference["checkpoint_epoch"] == 30 and reference["confidence_threshold"] == .5, "Control evaluation differs")
+        require(
+            qa.sha256_file(Path(reference["prediction_record"])) == prediction_hashes[rid],
+            "Control predictions changed",
+        )
+        require(
+            qa.sha256_file(Path(reference["checkpoint_path"])) == reference["checkpoint_sha256"],
+            "Control checkpoint changed",
+        )
+        require(
+            reference["checkpoint_epoch"] == 30 and reference["confidence_threshold"] == 0.5,
+            "Control evaluation differs",
+        )
         training = reference["training"]
         require(training["status"] == "PASS" and training["epochs_completed"] == 30
                 and len(training["timing"]["train_epoch_seconds"]) == 30, "Incomplete/replayed control")
@@ -306,10 +374,7 @@ def main():
                       "historical_control_minutes": training["timing"]["total_wall_minutes"]})
     visual = write_visual_report(base_path, schedules)
     five_minutes = sum(f["historical_control_minutes"] for f in folds)
-    sources = [CONFIG, Path(__file__), ROOT / "uavdamage/experiments/yolo/yolov8_uav_stratified_bootstrap.py",
-               ROOT / "uavdamage/experiments/yolo/yolov8_uav_bootstrap_trainer.py", ROOT / "tests/test_yolov8_uav_stratified_bootstrap.py",
-               ROOT / "uavdamage/experiments/yolo/yolov8_uav_repeat_factor_sampling.py", ROOT / "uavdamage/experiments/yolo/yolov8_uav_repeat_factor_trainer.py",
-               ROOT / "uavdamage/validity/yolov8_uav_validity.py", ROOT / "uavdamage/experiments/yolo/prepare_yolov8_uav_repeat_factor_seed17.py"]
+    sources = _preparation_sources()
     report = {"status": "PASS_PREPARATION_ONLY", "scientific_decision": "PENDING", "execution_ready": False,
               "source_hashes": {p.relative_to(ROOT).as_posix(): qa.sha256_file(p) for p in sources},
               "unique_input_files_verified": len(assets), "original_target_masks_verified": target_count,
@@ -327,7 +392,7 @@ def main():
               "external_accesses": 0, "final_event_source_reads": 0,
               "next_gate": config["required_before_execution"]}
     write_json(OUT / "preparation_audit.json", report)
-    logger.info(json.dumps({k: report[k] for k in ("status", "unique_input_files_verified", "original_target_masks_verified", "cost_estimate_training_hours", "execution_ready")}, indent=2))
+    _log_preparation(report)
 
 
 if __name__ == "__main__":

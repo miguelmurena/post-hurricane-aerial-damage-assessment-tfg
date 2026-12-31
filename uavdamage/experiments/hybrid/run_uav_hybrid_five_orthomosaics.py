@@ -21,10 +21,11 @@ def now():
 
 
 def state_gate(c, *, running=False):
+    config = c
     state = experiment.read_json(experiment.STATE)
     gate = state.get(experiment.NAMESPACE, {})
     experiment.require(
-        state['current_candidate']['candidate_id'] == c['experiment_id']
+        state['current_candidate']['candidate_id'] == config['experiment_id']
         and gate.get('preparation_authorized') is True,
         "This is not the current prepared block.",
     )
@@ -35,7 +36,7 @@ def state_gate(c, *, running=False):
     )
     experiment.require(
         gate.get('config_sha256') == experiment.sha256(experiment.CONFIG)
-        and gate.get('planned_dino_folds') == experiment.planned_folds(c),
+        and gate.get('planned_dino_folds') == experiment.planned_folds(config),
         "Launch scope changed",
     )
     experiment.require(
@@ -68,24 +69,27 @@ def progress(status, **details):
     for name in ('yolov8_uav_execution_plan.md', 'yolov8_uav_phase11_individual_candidate_workflow.md'):
         p = experiment.STATE.parent / name
         p.write_text(
-            f"## Five-source4+1 progress — {now()}\n\n{status}: {details}\n{next_action} Scientific PENDING; Laura sealed.\n\n"
+            f"## Five-source4+1 progress — {now()}\n\n{status}: {details}\n{next_action} Scientific PENDING; "
+            f"Laura sealed.\n\n"
             + p.read_text()
         )
 
 
 def preflight(c):
-    state_gate(c)
+    config = c
+    state_gate(config)
     experiment.require(not (experiment.OUT/'launch_all.json').exists() and not (experiment.OUT/'models').exists()
                        and not (experiment.OUT/'logs/all.log').exists(), "Previous/partial files; no overwrite/resume")
-    with experiment.runtime():experiment.ft.space_check(c,'dinov3',4)
+    with experiment.runtime():experiment.ft.space_check(config,'dinov3',4)
 
 
 def verify_completed(c, folds, targets):
+    config = c
     receipt = experiment.read_json(experiment.OUT / 'batch_complete.json')
     experiment.require(
         receipt['config_sha256'] == experiment.sha256(experiment.CONFIG), "Completed batch config changed"
     )
-    expected = experiment.planned_folds(c)
+    expected = experiment.planned_folds(config)
     experiment.require(set(receipt['model_receipts']) == set(expected), "Four-fold receipt scope changed")
     for fid in expected:
         experiment.require(
@@ -93,7 +97,7 @@ def verify_completed(c, folds, targets):
             == experiment.sha256(experiment.OUT / 'models/dinov3' / fid / 'complete.json'),
             "Completed model receipt changed",
         )
-    report = experiment.comparison(c, folds, targets)
+    report = experiment.comparison(config, folds, targets)
     experiment.require(
         'dinov3' in experiment.read_json(experiment.OUT / 'comparison.json')['models'],
         "DINO whole-set coverage incomplete",
@@ -102,15 +106,16 @@ def verify_completed(c, folds, targets):
 
 
 def run_all(c, folds, targets):
-    preflight(c)
+    config = c
+    preflight(config)
     experiment.write_json(
         experiment.OUT / 'launch_all.json',
         {
             'launched_on': now(),
             'config_sha256': experiment.sha256(experiment.CONFIG),
-            'planned_dino_folds': experiment.planned_folds(c),
+            'planned_dino_folds': experiment.planned_folds(config),
             'assistant_execution': False,
-            'authorization_evidence': c['authorization']['evidence'],
+            'authorization_evidence': config['authorization']['evidence'],
         },
     )
     from uavdamage.experiments.classification.run_uav_pretrained_model_screen import Tee
@@ -129,13 +134,13 @@ def run_all(c, folds, targets):
                 extra={"flush": True},
             )
             for f in folds[1:]:
-                state_gate(c, running=True)
-                experiment.registration_check(c)
+                state_gate(config, running=True)
+                experiment.registration_check(config)
                 fid = f['info']['fold_id']
                 progress('RUNNING_MANUAL', fold=fid, stage='dinov3')
                 with experiment.runtime():
-                    experiment.ft.run_fold(c, 'dinov3', f, targets, lambda: state_gate(c, running=True))
-            report = experiment.comparison(c, folds, targets)
+                    experiment.ft.run_fold(config, 'dinov3', f, targets, lambda: state_gate(config, running=True))
+            report = experiment.comparison(config, folds, targets)
             experiment.write_json(
                 experiment.OUT / 'batch_complete.json',
                 {
@@ -143,7 +148,7 @@ def run_all(c, folds, targets):
                     'config_sha256': experiment.sha256(experiment.CONFIG),
                     'model_receipts': {
                         fid: experiment.sha256(experiment.OUT / 'models/dinov3' / fid / 'complete.json')
-                        for fid in experiment.planned_folds(c)
+                        for fid in experiment.planned_folds(config)
                     },
                     'new_dino_trainings': 4,
                     'new_epochs': 120,
@@ -153,7 +158,7 @@ def run_all(c, folds, targets):
                     'scientific_decision': 'PENDING',
                 },
             )
-            verify_completed(c, folds, targets)
+            verify_completed(config, folds, targets)
             progress('COMPLETED_REVIEW_PENDING', report=str(report))
             logger.info(f'COMPLETE: five orthomosaics, 3,242 buildings. Report: {report}', extra={"flush": True})
         except BaseException as error:

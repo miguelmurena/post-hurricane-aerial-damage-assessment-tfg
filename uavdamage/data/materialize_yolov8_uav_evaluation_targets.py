@@ -76,7 +76,8 @@ def run(
         pixel_count = int((mask > 0).sum())
         require(
             pixel_count == int(row["polygon_mask_pixel_count"]),
-            f"Phase-7 target pixel count changed for {row['sample_id']}: {pixel_count} versus {row['polygon_mask_pixel_count']}",
+            f"Phase-7 target pixel count changed for {row['sample_id']}: {pixel_count} versus "
+            f"{row['polygon_mask_pixel_count']}",
         )
         path = temporary / f"{row['sample_id']}.png"
         Image.fromarray(mask, mode="L").save(path, optimize=False)

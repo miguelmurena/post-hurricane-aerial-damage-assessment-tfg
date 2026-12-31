@@ -91,6 +91,7 @@ def vendor_path():
 
 
 def verify_vendor(c):
+    config = c
     record = experiment.read_json(experiment.OUT / "vendor_complete.json")
     experiment.require(
         record["config_sha256"] == experiment.sha256(experiment.CONFIG), "Vendor setup config changed"
@@ -100,21 +101,22 @@ def verify_vendor(c):
             experiment.sha256(experiment.OUT / "vendor" / name) == digest,
             f"Installed model definition changed: {name}",
         )
-    experiment.environment_check(c, vendor=True)
+    experiment.environment_check(config, vendor=True)
 
 
 def setup(c):
+    config = c
     vendor = vendor_path()
     complete = experiment.OUT / "vendor_complete.json"
     if complete.exists():
-        verify_vendor(c)
+        verify_vendor(config)
         logger.info("Libraries already verified. Nothing will be reinstalled.")
         return
     experiment.require(
         not vendor.exists(),
         "Partial installation found. Stop and share this message. Existing files will be preserved.",
     )
-    deps = [f"{name}=={version}" for name, version in c["environment"]["vendor"].items()]
+    deps = [f"{name}=={version}" for name, version in config["environment"]["vendor"].items()]
     consent(
         "INSTALAR",
         "Four libraries will be installed from PyPI to load these models:\n"
@@ -145,7 +147,7 @@ def setup(c):
         env=env,
     )
     importlib.invalidate_caches()
-    experiment.environment_check(c, vendor=True)
+    experiment.environment_check(config, vendor=True)
     source_hashes = {}
     for name in (
         "timm/models/eva.py",
@@ -156,14 +158,14 @@ def setup(c):
         source_hashes[name] = experiment.sha256(vendor / name)
     # Three architecture checks on zeros only; these are not scientific runs.
     for model_id in experiment.MODELS:
-        encoder = experiment.build_encoder(c, model_id, synthetic=True)
+        encoder = experiment.build_encoder(config, model_id, synthetic=True)
         logger.info(f"Architecture {model_id}: 160×160 input, {encoder.num_features} outputs, frozen: OK")
         del encoder
     experiment.write_json(
         complete,
         {
             "config_sha256": experiment.sha256(experiment.CONFIG),
-            "packages": c["environment"]["vendor"],
+            "packages": config["environment"]["vendor"],
             "source_hashes": source_hashes,
             "synthetic_architectures_checked": list(experiment.MODELS),
             "scientific_runs": 0,
@@ -173,7 +175,8 @@ def setup(c):
 
 
 def acquire_weight(c, model_id):
-    spec = c["models"][model_id]
+    config = c
+    spec = config["models"][model_id]
     path = experiment.OUT / "weights" / f"{model_id}.safetensors"
     if path.exists():
         experiment.require(
@@ -336,5 +339,8 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        logger.error(f"\nSTOPPED: {exc}\nKeep the files and share this message if the experiment had started.", extra={"stderr": True})
+        logger.error(
+            f"\nSTOPPED: {exc}\nKeep the files and share this message if the experiment had started.",
+            extra={"stderr": True},
+        )
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

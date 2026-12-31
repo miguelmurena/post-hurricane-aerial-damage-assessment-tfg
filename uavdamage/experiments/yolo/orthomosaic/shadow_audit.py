@@ -103,7 +103,12 @@ def audit_profile(rt, config, out, transform_class, parameters):
         for i, sid in enumerate(selected[page*10:(page+1)*10]):
             row, images = tiles[sid]
             y = 45 + i*184
-            draw.text((8, y+15), f"{page*10+i+1}. {row['label']}\n{row['event']}\n{sid[:12]}", font=font, fill="#172033")
+            draw.text(
+                (8, y + 15),
+                f"{page * 10 + i + 1}. {row['label']}\n{row['event']}\n{sid[:12]}",
+                font=font,
+                fill="#172033",
+            )
             for col, im in enumerate(images):
                 sheet.paste(im, (200 + col*170, y))
         path = out / f"sheet_{page+1:02d}.png"

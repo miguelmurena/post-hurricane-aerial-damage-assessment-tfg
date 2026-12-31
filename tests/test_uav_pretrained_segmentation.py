@@ -210,8 +210,13 @@ class SegmentationTests(unittest.TestCase):
             folds=[{"info":{"fold_id":f"synthetic_fold{i}"},"rows":rows,"manifest":root/"manifest.csv",
                     "train":[r for r in rows if r!=held],"val":[held]} for i,held in enumerate(rows)]
             audit={"representative_sample_ids":[]}
-            with patch.object(seg,"OUT",root/"outputs"),patch.object(seg,"registration_check"),patch.object(seg.shared,"environment_check"), \
-                 patch.object(seg,"data_and_targets",return_value=(folds,targets,audit,{})),patch.object(seg.shared,"build_encoder",return_value=FakeEncoder().eval()):
+            with (
+                patch.object(seg, "OUT", root / "outputs"),
+                patch.object(seg, "registration_check"),
+                patch.object(seg.shared, "environment_check"),
+                patch.object(seg, "data_and_targets", return_value=(folds, targets, audit, {})),
+                patch.object(seg.shared, "build_encoder", return_value=FakeEncoder().eval()),
+            ):
                 done=seg.run_candidate(self.c,"dinov3",None,lambda *a,**k:None)
                 self.assertEqual(done["status"],"COMPLETED")
                 self.assertEqual(len(done["folds"]),5)

@@ -74,7 +74,8 @@ def progress(model_id, status, **details):
 
 
 def assert_new_launch_allowed(c, model_id):
-    experiment.require(model_id in c["authorization"]["manual_models"], "Model outside manual scope")
+    config = c
+    experiment.require(model_id in config["authorization"]["manual_models"], "Model outside manual scope")
     block = experiment.read_json(experiment.STATE)["pretrained_segmentation_seed17"]
     experiment.require(
         block["status"] != "PARTIAL_REQUIRES_REVIEW",
@@ -169,5 +170,8 @@ if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt) as exc:
-        logger.error(f"\nSTOPPED: {exc}\nKeep the files. Review any partial experiment before continuing.", extra={"stderr": True})
+        logger.error(
+            f"\nSTOPPED: {exc}\nKeep the files. Review any partial experiment before continuing.",
+            extra={"stderr": True},
+        )
         sys.exit(130 if isinstance(exc, KeyboardInterrupt) else 1)

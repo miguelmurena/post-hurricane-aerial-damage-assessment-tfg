@@ -142,12 +142,13 @@ def no_model_execution():
 
 
 def audit_split(c, folds):
+    config = c
     require(len(folds) == 1, "Only fixed Kennedy is prepared")
     fold = folds[0]
     train_sources = {r["source_file"] for r in fold["train"]}
     evaluation_sources = {r["source_file"] for r in fold["val"]}
-    require(train_sources == set(c["fixed_holdout"]["train_sources"]), "Four TRAIN sources changed")
-    require(evaluation_sources == {c["fixed_holdout"]["source"]} and train_sources.isdisjoint(evaluation_sources),
+    require(train_sources == set(config["fixed_holdout"]["train_sources"]), "Four TRAIN sources changed")
+    require(evaluation_sources == {config["fixed_holdout"]["source"]} and train_sources.isdisjoint(evaluation_sources),
             "Orthomosaic leakage")
     require((len(fold["train"]), len(fold["val"])) == (2254, 988), "Complete building population changed")
     # The historical common audit separately checks group, raw-hash and alpha isolation.
@@ -159,13 +160,14 @@ def audit_split(c, folds):
 
 
 def prepare(c):
+    config = c
     with historical_runtime(), no_model_execution():
-        audit = fine_tuning.prepare(c)
-        folds, targets, _, _ = fine_tuning.data(c)
-        split = audit_split(c, folds)
+        audit = fine_tuning.prepare(config)
+        folds, targets, _, _ = fine_tuning.data(config)
+        split = audit_split(config, folds)
         # Verify complete historical masks. There is no segmenter fallback.
         for fold in folds:
-            fine_tuning.verify_cache(c, fold, targets)
+            fine_tuning.verify_cache(config, fold, targets)
         registration = read_json(OUT / "registration.json")
         for name in (*SOURCE_FILES, HISTORICAL_CONFIG.relative_to(ROOT).as_posix()):
             registration["sources"][name] = sha256(ROOT / name)
@@ -185,18 +187,20 @@ def prepare(c):
 
 
 def registration_check(c):
+    config = c
     with historical_runtime(), no_model_execution():
-        registration = fine_tuning.registration_check(c)
-        folds, targets, _, _ = fine_tuning.data(c)
-        audit_split(c, folds)
+        registration = fine_tuning.registration_check(config)
+        folds, targets, _, _ = fine_tuning.data(config)
+        audit_split(config, folds)
         for fold in folds:
-            fine_tuning.verify_cache(c, fold, targets)
+            fine_tuning.verify_cache(config, fold, targets)
     return folds, targets, registration
 
 
 def comparison(c, folds, targets):
+    config = c
     with historical_runtime(), no_model_execution():
-        report = fine_tuning.comparison(c, folds, targets)
+        report = fine_tuning.comparison(config, folds, targets)
     text = report.read_text()
     text += ("\nProtocolo 4+1 fijo: San Carlos, Ft. Myers, Ida e Idalia para entrenar; "
              "Kennedy Green completo para evaluar (2.254 / 988 edificios). No hay partición interna.\n"

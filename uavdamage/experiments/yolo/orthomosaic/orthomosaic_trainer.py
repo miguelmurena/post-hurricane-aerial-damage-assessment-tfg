@@ -12,12 +12,15 @@ from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer, 
 
 class IdentityDataset:
     def __init__(self, sample_ids):
+        """Freeze the ordered sample identifiers for a loader audit."""
         self.ids = tuple(sample_ids)
 
     def __len__(self):
+        """Return the number of registered sample IDs."""
         return len(self.ids)
 
     def __getitem__(self, index):
+        """Return the sample ID at the requested dataset index."""
         return self.ids[index]
 
     @staticmethod
@@ -174,7 +177,10 @@ def loader_audit(config, fold, reference, trainer_class, check_batch, *, seed=17
             if paired:
                 raw_control = original["img"].clone()
                 processed_control = instances[0].preprocess_batch(original)
-                require(torch.equal(processed_control["img"], raw_control.float()/255), "Control RGB normalization differs")
+                require(
+                    torch.equal(processed_control["img"], raw_control.float() / 255),
+                    "Control RGB normalization differs",
+                )
                 require(instances[0].pilot_trace.batch_count == 1, "Control trace hook not exercised")
             raw = candidate["img"].clone()
             processed = instances[1].preprocess_batch(candidate)

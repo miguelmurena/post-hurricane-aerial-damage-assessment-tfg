@@ -148,8 +148,12 @@ class NativeInstanceTests(unittest.TestCase):
                                                   "authorized_action": None, "authorized_model": None}}
         for action in ("check-weights", "timing", "run"):
             with self.assertRaises(RuntimeError): screen.authorization(self.c, "yolo26n", action, state)
-        state["native_instance_screen_seed17"].update(authorized_action="run", authorized_model="yolo26n",
-                                                     authorization_evidence="explicit test fixture", authorization_date="synthetic")
+        state["native_instance_screen_seed17"].update(
+            authorized_action="run",
+            authorized_model="yolo26n",
+            authorization_evidence="explicit test fixture",
+            authorization_date="synthetic",
+        )
         screen.authorization(self.c, "yolo26n", "run", state)
         with self.assertRaises(RuntimeError): screen.authorization(self.c, "yolo11n", "run", state)
         with self.assertRaises(RuntimeError): screen.authorization(self.c, "rtmdet_ins_tiny", "run", state)
@@ -166,13 +170,26 @@ class NativeInstanceTests(unittest.TestCase):
         self.assertFalse(timing['val']); self.assertEqual(timing['epochs'],1)
 
     def test_completed_model_is_verified_without_training(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(screen,'OUT',Path(tmp)), patch.object(screen,'verify_result') as verify, patch.object(runner,'fit') as fit:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(screen, 'OUT', Path(tmp)),
+            patch.object(screen, 'verify_result') as verify,
+            patch.object(runner, 'fit') as fit,
+        ):
             path=Path(tmp)/'models/yolo26n';path.mkdir(parents=True);(path/'complete.json').write_text('{}')
             runner.scientific_run(self.c,'yolo26n');verify.assert_called_once();fit.assert_not_called()
 
     def test_partial_scientific_result_is_not_overwritten(self):
         gate={'authorized_new_runs':5}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(screen,'OUT',Path(tmp)), patch.object(screen,'authorization',return_value=gate), patch.object(screen,'technical_receipt_check'), patch.object(screen,'read_json',return_value={'config_sha256':'same','sources':{}}), patch.object(screen,'sha256',return_value='same'), patch.object(screen,'source_pins',return_value={}):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(screen, 'OUT', Path(tmp)),
+            patch.object(screen, 'authorization', return_value=gate),
+            patch.object(screen, 'technical_receipt_check'),
+            patch.object(screen, 'read_json', return_value={'config_sha256': 'same', 'sources': {}}),
+            patch.object(screen, 'sha256', return_value='same'),
+            patch.object(screen, 'source_pins', return_value={}),
+        ):
             (Path(tmp)/'models/yolo26n').mkdir(parents=True)
             with self.assertRaises(RuntimeError): runner.scientific_run(self.c,'yolo26n')
 
@@ -190,10 +207,22 @@ class NativeInstanceTests(unittest.TestCase):
             def predict(self,*a,**k):
                 called.append('prediction'); self.kwargs=k; return [Result()]
         model=Model()
-        r={'sample_id':'synthetic','class_id':'2','label':'major damage','source_file':'synthetic.tif','event':'Hurricane Ian','image_path':'synthetic.png'}
+        r = {
+            'sample_id': 'synthetic',
+            'class_id': '2',
+            'label': 'major damage',
+            'source_file': 'synthetic.tif',
+            'event': 'Hurricane Ian',
+            'image_path': 'synthetic.png',
+        }
+
         def supervision(*a):
             self.assertEqual(called,['prediction']);return mask,mask,np.ones_like(mask)
-        with tempfile.TemporaryDirectory() as tmp, patch.object(screen.common,'load_supervision',side_effect=supervision):
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(screen.common, 'load_supervision', side_effect=supervision),
+        ):
             folder=Path(tmp);records=screen.evaluate_yolo(self.c,model,[r],{'manifest':folder/'manifest.csv'},{'synthetic':folder/'gt.png'},folder,[],'yolo26n')
             self.assertEqual([p['class_id'] for p in records[0]['predictions']],[0,2])
             self.assertTrue(model.kwargs['end2end'])
@@ -239,13 +268,22 @@ class NativeInstanceTests(unittest.TestCase):
                         Image.fromarray(valid).save(dataset/'validity'/role/f'{k}.valid.png')
                         (dataset/'labels'/role/f'{k}.txt').write_text(f'{k} .25 .25 .75 .25 .75 .75 .25 .75\n')
                 yaml=dataset/'dataset.yaml'
-                yaml.write_text(f'path: {dataset}\ntrain: images/train\nval: images/val\nnames: [no damage, minor damage, major damage, destroyed]\n')
+                yaml.write_text(
+                    f'path: {dataset}\ntrain: images/train\nval: images/val\nnames: [no damage, minor damage, '
+                    f'major damage, destroyed]\n'
+                )
                 weight=root/'synthetic.pt'
                 with contextlib.redirect_stdout(io.StringIO()),runner.offline_execution():
                     model=YOLO(self.c['models'][model_id]['architecture'],task='segment');model.save(weight)
                     c=copy.deepcopy(self.c);c['training'].update(batch=2,threads=1)
                     folder=root/'timing';folder.mkdir()
-                    with patch.object(screen,'verified_weight',return_value=weight),patch('ultralytics.models.yolo.segment.val.SegmentationValidator.__call__',side_effect=AssertionError('Timing must not run validation')):
+                    with (
+                        patch.object(screen, 'verified_weight', return_value=weight),
+                        patch(
+                            'ultralytics.models.yolo.segment.val.SegmentationValidator.__call__',
+                            side_effect=AssertionError('Timing must not run validation'),
+                        ),
+                    ):
                         result=runner.fit(c,{'info':{'dataset_yaml':str(yaml),'fold_id':'artificial'}},model_id,folder,timing=True)
                 self.assertEqual(result['optimizer'],'AdamW')
                 self.assertTrue(result['native_transfer']['all_compatible_weights_exact'])
@@ -254,13 +292,21 @@ class NativeInstanceTests(unittest.TestCase):
 
     def test_five_fold_launcher_cached_mask_verification_and_tamper_rejection(self):
         from PIL import Image
-        with tempfile.TemporaryDirectory() as tmp,patch.object(screen,'OUT',Path(tmp)),patch.object(screen,'source_pins',return_value={}):
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(screen, 'OUT', Path(tmp)),
+            patch.object(screen, 'source_pins', return_value={}),
+        ):
             root=Path(tmp);target=np.zeros((160,160),np.uint8);target[40:120,40:120]=255
             Image.fromarray(target).save(root/'gt.png');Image.fromarray(np.full_like(target,255)).save(root/'valid.png')
             rows=[{'sample_id':f's{k}','class_id':str(k%4),'label':self.c['classes'][k%4],
                    'source_file':f'source{k}.tif','event':'Hurricane Ian','image_path':f's{k}.png',
                    'validity_path':'valid.png','supervised_polygon_pixel_count':'6400'} for k in range(5)]
-            folds=[{'info':{'fold_id':f'fold{k}'},'manifest':root/'manifest.csv','rows':rows,'val':[r]} for k,r in enumerate(rows)]
+            folds = [
+                {'info': {'fold_id': f'fold{k}'}, 'manifest': root / 'manifest.csv', 'rows': rows, 'val': [r]}
+                for k, r in enumerate(rows)
+            ]
             targets={r['sample_id']:root/'gt.png' for r in rows}
             audit={'representative_sample_ids':[]}
             class Model:
@@ -276,7 +322,14 @@ class NativeInstanceTests(unittest.TestCase):
             def fit(*a,**k):return {'training_seconds':1.},Model()
             timing={'config_sha256':screen.sha256(screen.CONFIG),'sources':{}}
             (root/'timing/yolo26n').mkdir(parents=True);screen.write_json(root/'timing/yolo26n/timing.json',timing)
-            with patch.object(screen,'authorization',return_value={'authorized_new_runs':5}),patch.object(screen,'technical_receipt_check'),patch.object(screen.common,'data_and_targets',return_value=(folds,targets,audit,{})),patch.object(runner,'progress') as progress,patch.object(runner,'fit',side_effect=fit) as fitted,patch.object(screen,'comparison',return_value=root/'comparison.md'):
+            with (
+                patch.object(screen, 'authorization', return_value={'authorized_new_runs': 5}),
+                patch.object(screen, 'technical_receipt_check'),
+                patch.object(screen.common, 'data_and_targets', return_value=(folds, targets, audit, {})),
+                patch.object(runner, 'progress') as progress,
+                patch.object(runner, 'fit', side_effect=fit) as fitted,
+                patch.object(screen, 'comparison', return_value=root / 'comparison.md'),
+            ):
                 runner.scientific_run(self.c,'yolo26n')
                 self.assertEqual(fitted.call_count,5)
                 self.assertEqual(progress.call_args.args,('yolo26n','COMPLETED'))
@@ -285,7 +338,13 @@ class NativeInstanceTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):screen.verify_result(self.c,'yolo26n')
 
     def test_changed_reference_metrics_are_rejected(self):
-        with tempfile.TemporaryDirectory() as tmp,patch.object(screen,'OUT',Path(tmp)),patch.object(screen,'source_pins',return_value={}),patch.object(screen.shared.metrics,'branch_check'),patch.object(screen,'environment_check'):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(screen, 'OUT', Path(tmp)),
+            patch.object(screen, 'source_pins', return_value={}),
+            patch.object(screen.shared.metrics, 'branch_check'),
+            patch.object(screen, 'environment_check'),
+        ):
             root=Path(tmp);path=root/'reference_metrics.json';path.write_text('{"macro_f1":0.2}')
             screen.write_json(root/'registration.json',{'sources':{},'reference_artifacts':{},'reference_metrics_sha256':screen.sha256(path)})
             screen.registration_check(self.c)

@@ -686,7 +686,9 @@ def run(config_path: Path) -> dict[str, Any]:
             "status": "PASS_READY_FOR_VISUAL_REVIEW_AND_TIMING_APPROVAL",
             "transform_protocol": "Y8-UAV-P11-FROZEN-TRANSFORMS-v2",
             "sanitized_report": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_implementation_audit.json",
-            "loader_integration_report": "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_loader_integration_audit.json",
+            "loader_integration_report": (
+                "reports/yolov8_uav/Y8-UAV-REGISTRY-REPEAT-v1/frozen_loader_integration_audit.json"
+            ),
             "timing_epoch_authorized": False,
             "scientific_training_authorized": False,
         },
@@ -712,8 +714,7 @@ def run(config_path: Path) -> dict[str, Any]:
                 "master geometry, not source GeoTIFF pixels"
             ),
             "A05_limitation": (
-                "the red overlay is a dark-region proxy and must not be interpreted as ground-truth "
-                "shadow"
+                "the red overlay is a dark-region proxy and must not be interpreted as ground-truth shadow"
             ),
         },
         "external_actions": {"downloads": 0, "dependency_installs": 0, "external_services_accessed": 0},

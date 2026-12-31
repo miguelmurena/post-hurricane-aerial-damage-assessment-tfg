@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Compatibility entry point for uavdamage.experiments.yolo.orthomosaic.run_yolov8_uav_orthomosaic_shadow_confirmation."""
+"""Compatibility entry point for run_yolov8_uav_orthomosaic_shadow_confirmation."""
+
 if __package__:
     from ._compat import forward
 else:

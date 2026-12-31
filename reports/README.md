@@ -46,6 +46,11 @@ use the [study index](../docs/experiments.md).
 See the [full preprocessing freeze](yolov8_uav/Y8-UAV-PREPROCESSING-FREEZE-v1/decision.json)
 for the family-level inventory.
 
+The [consistency tests](../tests/test_reviewed_decisions.py) check each
+indexed verdict against its review text and any final export. When adding a
+decision, add a matching verdict phrase to the test. Preserve the earlier
+preparation snapshots.
+
 ## Reporting future results
 
 Report future aggregate results by condition, seed and evaluation population.

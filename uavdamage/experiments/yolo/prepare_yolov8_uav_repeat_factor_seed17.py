@@ -84,6 +84,31 @@ def check_budget_against_numpy(n, args):
     return budget
 
 
+def _log_schedule_comparison(folds, timing_control, timing_previous):
+    """Report fold coverage and the historical training times for both schedules."""
+    logger.info(
+        json.dumps(
+            {
+                'status': 'PASS_WITH_RUNTIME_LIMITATIONS',
+                'folds': [
+                    {
+                        'fold': f['fold_id'],
+                        'previous_unique_fraction': f['schedule'][
+                            'previous_replacement_mean_unique_fraction_per_budget_epoch'
+                        ],
+                        'new_unique_fraction': f['schedule']['mean_unique_fraction_per_budget_epoch'],
+                        'full_cycles': f['schedule']['complete_cycles'],
+                        'budget': f['budget'],
+                    }
+                    for f in folds
+                ],
+                'historical_five_run_minutes': [sum(timing_control), sum(timing_previous)],
+            },
+            indent=2,
+        )
+    )
+
+
 def main():
     config = qa.read_json(CONFIG)
     validate_preparation_config(config)
@@ -133,7 +158,9 @@ def main():
         summary['max_realized_exposure_error'] = max_delta
         summary['previous_replacement_mean_unique_fraction_per_budget_epoch'] = (
             fold['candidate_realized_30_epoch_schedule']['unique_samples_per_epoch_mean'] / fold['train_rows'])
-        summary['previous_replacement_realized_class_exposure'] = fold['candidate_realized_30_epoch_schedule']['class_proportions']
+        summary['previous_replacement_realized_class_exposure'] = fold['candidate_realized_30_epoch_schedule'][
+            'class_proportions'
+        ]
         references = {}
         for condition in ('control', 'class_only_resampling'):
             rid = f'{fid}__{condition}__seed17'
@@ -141,10 +168,16 @@ def main():
             ref = qa.read_json(path)
             require(ref['checkpoint_epoch'] == 30 and ref['confidence_threshold'] == .5, 'Reference evaluation changed')
             require(qa.sha256_file(Path(ref['prediction_record'])) == hashes[rid], 'Reference predictions changed')
-            require(ref['training']['status'] == 'PASS' and ref['training']['epochs_completed'] == 30, 'Incomplete reference')
+            require(
+                ref['training']['status'] == 'PASS' and ref['training']['epochs_completed'] == 30,
+                'Incomplete reference',
+            )
             require(ref['training']['optimizer'] == 'AdamW', 'Reference optimizer changed')
             source_paths.extend([path, Path(ref['training']['results_csv'])])
-            require(qa.sha256_file(Path(ref['training']['results_csv'])) == ref['training']['results_csv_sha256'], 'Training log changed')
+            require(
+                qa.sha256_file(Path(ref['training']['results_csv'])) == ref['training']['results_csv_sha256'],
+                'Training log changed',
+            )
             refs = {'summary': path.relative_to(ROOT).as_posix(), 'summary_sha256': qa.sha256_file(path),
                     'prediction_sha256': hashes[rid],
                     'historical_wall_minutes': ref['training']['timing']['total_wall_minutes']}
@@ -185,7 +218,9 @@ def main():
         row = base[sample['sample_id']]
         image = (base_path.parent / row['image_path']).resolve()
         require(image.is_relative_to(base_path.parent), 'Visual image outside approved R160 inputs')
-        require(qa.sha256_file(image) == row['image_file_sha256'] == sample['sha256'], 'Representative R160 input changed')
+        require(
+            qa.sha256_file(image) == row['image_file_sha256'] == sample['sha256'], 'Representative R160 input changed'
+        )
     source_paths.append(visual_path)
     write_json(output / 'proposal_audit.json', {
         'preparation_id': config['preparation_id'], 'status': 'PASS_WITH_RUNTIME_LIMITATIONS',
@@ -212,13 +247,7 @@ def main():
                        'Reduced repetition variance is not a demonstrated cause of better predictions.',
                        'One seed, five development sources, three from Ian; Idalia destroyed support is one.'],
         'source_hashes': {p.relative_to(ROOT).as_posix(): qa.sha256_file(p) for p in source_paths}})
-    logger.info(json.dumps({'status': 'PASS_WITH_RUNTIME_LIMITATIONS',
-                      'folds': [{'fold': f['fold_id'],
-                                 'previous_unique_fraction': f['schedule']['previous_replacement_mean_unique_fraction_per_budget_epoch'],
-                                 'new_unique_fraction': f['schedule']['mean_unique_fraction_per_budget_epoch'],
-                                 'full_cycles': f['schedule']['complete_cycles'],
-                                 'budget': f['budget']} for f in folds],
-                      'historical_five_run_minutes': [sum(timing_control), sum(timing_previous)]}, indent=2))
+    _log_schedule_comparison(folds, timing_control, timing_previous)
 
 
 if __name__ == '__main__':

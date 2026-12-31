@@ -50,7 +50,7 @@ PY
 1. Choose one completed protocol or a separately defined new comparison from
    the [experiment index](experiments.md). Record its configuration, weights
    provenance, seed, training reference, evaluation split and fixed endpoint.
-2. Use the dependency set for that stage. The [early geospatial/CNN requirements](../requirements.txt),
+2. Use the dependency set for that stage. The [early geospatial/CNN requirements](../environments/early-cnn.txt),
    [YOLO environment](../requirements-yolov8-lock.txt) and
    [RTMDet environment](../requirements-rtmdet-feasibility-lock.txt) record
    different research environments. Prepare them separately.

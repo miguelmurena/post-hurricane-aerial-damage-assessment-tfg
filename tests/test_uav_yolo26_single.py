@@ -125,9 +125,14 @@ class SingleFoldTests(unittest.TestCase):
                         class masks: data = torch.tensor((target > 0)[None])
                     return [Result()]
 
-            with patch.object(single, "authorization"), patch.object(single, "progress") as progress, \
-                    patch.object(single.native.common, "data_and_targets", return_value=([fold], targets, {}, {})), \
-                    patch.object(single, "fit_single", return_value=({"training_seconds": 1., "peak_rss_bytes": 10}, Model())) as fitted:
+            with (
+                patch.object(single, "authorization"),
+                patch.object(single, "progress") as progress,
+                patch.object(single.native.common, "data_and_targets", return_value=([fold], targets, {}, {})),
+                patch.object(
+                    single, "fit_single", return_value=({"training_seconds": 1.0, "peak_rss_bytes": 10}, Model())
+                ) as fitted,
+            ):
                 single.run_one(spec, self.c)
                 self.assertEqual(fitted.call_count, 1)
                 self.assertEqual(fitted.call_args.args[1], fold)
@@ -194,7 +199,10 @@ class SingleFoldTests(unittest.TestCase):
                     Image.fromarray(valid).save(dataset / "validity" / role / f"{k}.valid.png")
                     (dataset / "labels" / role / f"{k}.txt").write_text(f"{k} .25 .25 .75 .25 .75 .75 .25 .75\n")
             yaml = dataset / "dataset.yaml"
-            yaml.write_text(f"path: {dataset}\ntrain: images/train\nval: images/val\nnames: [no damage, minor damage, major damage, destroyed]\n")
+            yaml.write_text(
+                f"path: {dataset}\ntrain: images/train\nval: images/val\nnames: [no damage, minor damage, major "
+                f"damage, destroyed]\n"
+            )
             weight = root / "artificial.pt"
             c = copy.deepcopy(self.c)
             c["training"].update(epochs=1, batch=2, threads=1)

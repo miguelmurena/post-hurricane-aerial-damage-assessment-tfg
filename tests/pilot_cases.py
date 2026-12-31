@@ -66,8 +66,16 @@ class DeadlineTests:
         code = driver.supervise([sys.executable, "-c", "pass"], dict(os.environ), seconds=32., grace_seconds=.1)
         self.assertEqual(code, 0)
         start = time.monotonic()
-        code = driver.supervise([sys.executable, "-c", "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(60)"],
-                                 dict(os.environ), seconds=30.3, grace_seconds=.1)
+        code = driver.supervise(
+            [
+                sys.executable,
+                "-c",
+                "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(60)",
+            ],
+            dict(os.environ),
+            seconds=30.3,
+            grace_seconds=0.1,
+        )
         self.assertEqual(code, 75)
         self.assertLess(time.monotonic()-start, 3.)
 
@@ -171,8 +179,19 @@ class OrchestrationTests:
 class IntegrityTests:
     def test_training_checkpoint_and_trace_tampering_is_rejected(self):
         rt = self.rt
-        rows = [{"sample_id": f"s{i}", "class_id": str(i%4), "label": CLASSES[i%4], "source_file": "train",
-                 "event": "dev", "future_split": "TRAIN", "building_group_id": str(i), "split_group_id": str(i)} for i in range(21)]
+        rows = [
+            {
+                "sample_id": f"s{i}",
+                "class_id": str(i % 4),
+                "label": CLASSES[i % 4],
+                "source_file": "train",
+                "event": "dev",
+                "future_split": "TRAIN",
+                "building_group_id": str(i),
+                "split_group_id": str(i),
+            }
+            for i in range(21)
+        ]
         schedule = (build_schedule(rows, "heldout") if self.bootstrap else
                     ordinary_schedule(r["sample_id"] for r in rows))
         budget = planned_budget(21)
@@ -183,7 +202,11 @@ class IntegrityTests:
             (train_dir / "weights").mkdir(parents=True)
             fields = ["epoch"] + sorted(rt.shared.REQUIRED_LOSS_COLUMNS)
             csv = train_dir / "results.csv"
-            csv.write_text(','.join(fields)+'\n'+''.join(','.join([str(i)]+['1']*(len(fields)-1))+'\n' for i in range(30)))
+            csv.write_text(
+                ','.join(fields)
+                + '\n'
+                + ''.join(','.join([str(i)] + ['1'] * (len(fields) - 1)) + '\n' for i in range(30))
+            )
             names = [f"epoch{i}.pt" for i in range(30)] + ["best.pt", "last.pt"]
             for name in names:
                 (train_dir / "weights" / name).write_bytes(b"synthetic checkpoint, never loaded")
@@ -198,7 +221,9 @@ class IntegrityTests:
                         "checkpoint_hashes": {n:rt.sha256(train_dir/"weights"/n) for n in names},
                         "timing": {"train_epoch_seconds": [1]*30}}
             if not self.bootstrap:
-                complete.update(registered_augmentation_profile={"fixture": True}, zero_augmentation=False, sampler=rt.VERSION)
+                complete.update(
+                    registered_augmentation_profile={"fixture": True}, zero_augmentation=False, sampler=rt.VERSION
+                )
             rt.write_json(output/"training_complete.json", complete)
             with patch.object(rt, "ROOT", root):
                 resolved = {"output_root": "run", "run_id": "fixture"}
@@ -226,7 +251,13 @@ class IntegrityTests:
 class RuleTests:
     def fixture(self):
         classes = {c:{"support":100, "recall":.65} for c in CLASSES}
-        d = {"macro_f1":.5,"weighted_f1":.5,"balanced_accuracy":.5,"combined_major_destroyed_recall":.5,"class_metrics":classes}
+        d = {
+            "macro_f1": 0.5,
+            "weighted_f1": 0.5,
+            "balanced_accuracy": 0.5,
+            "combined_major_destroyed_recall": 0.5,
+            "class_metrics": classes,
+        }
         return {"pooled":{"damage_and_ignore_aware_segmentation":d},
                 "by_source":{"zone":{"damage_and_ignore_aware_segmentation":d}},
                 "equal_orthomosaic_mean_macro_f1":.5,"dangerous_false_negative_count":100}
@@ -249,10 +280,14 @@ class RuleTests:
         candidate["pooled"]["damage_and_ignore_aware_segmentation"]["combined_major_destroyed_recall"] = .6
         candidate["dangerous_false_negative_count"] = 80
         candidate["equal_orthomosaic_mean_macro_f1"] = .49
-        candidate["by_source"]["zone"]["damage_and_ignore_aware_segmentation"]["class_metrics"]["destroyed"]["recall"] = .60
+        candidate["by_source"]["zone"]["damage_and_ignore_aware_segmentation"]["class_metrics"]["destroyed"][
+            "recall"
+        ] = 0.60
         result = report.selected_comparison(control, candidate, rule)
         self.assertEqual(result["pilot_screen"], "PASS_REGISTERED_CRITERIA")
-        candidate["by_source"]["zone"]["damage_and_ignore_aware_segmentation"]["class_metrics"]["destroyed"]["recall"] = .59
+        candidate["by_source"]["zone"]["damage_and_ignore_aware_segmentation"]["class_metrics"]["destroyed"][
+            "recall"
+        ] = 0.59
         result = report.selected_comparison(control, candidate, rule)
         self.assertFalse(result["checks"]["supported_severe_cells"])
         candidate["equal_orthomosaic_mean_macro_f1"] = .489
@@ -273,7 +308,11 @@ class FullReportTests:
                 return {"output_root":str(output/f["fold_id"]),"run_id":f["fold_id"]}
             for fold in prep["folds"]:
                 budget = planned_budget(fold["train_rows"])
-                rt.write_json(output/fold["fold_id"]/"runtime_trace.json", {"status":"PASS","optimizer_updates":budget["planned_optimizer_updates"]})
+                rt.write_json(
+                    output / fold["fold_id"] / "runtime_trace.json",
+                    {"status": "PASS", "optimizer_updates": budget["planned_optimizer_updates"]},
+                )
+
             def evaluate(c, f, r, t, **kwargs):
                 self.assertTrue(kwargs["cached_only"])
                 return refs[f["fold_id"]]

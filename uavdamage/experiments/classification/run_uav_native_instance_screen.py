@@ -106,13 +106,14 @@ def trainer_class(*, timing=False):
 
 
 def fit(c, fold, model_id, folder, *, timing=False):
+    config = c
     import torch
     from ultralytics import YOLO
     from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import RuntimeMonitor, normalized_results
 
-    args = experiment.training_arguments(c, fold, model_id, folder, timing=timing)
-    torch.set_num_threads(c["training"]["threads"])
-    model = YOLO(str(experiment.verified_weight(c, model_id)), task="segment")
+    args = experiment.training_arguments(config, fold, model_id, folder, timing=timing)
+    torch.set_num_threads(config["training"]["threads"])
+    model = YOLO(str(experiment.verified_weight(config, model_id)), task="segment")
     monitor = RuntimeMonitor()
     for name in (
         "on_train_epoch_start",
@@ -161,14 +162,15 @@ def fit(c, fold, model_id, folder, *, timing=False):
 
 
 def timing(c, model_id):
-    experiment.authorization(c, model_id, "timing")
-    experiment.technical_receipt_check(c, model_id)
+    config = c
+    experiment.authorization(config, model_id, "timing")
+    experiment.technical_receipt_check(config, model_id)
     folder = experiment.OUT / "timing" / model_id
     experiment.require(not folder.exists(), "Timing already attempted; no automatic retry")
-    folds, _, _, _ = experiment.common.data_and_targets(c, assets=True)
+    folds, _, _, _ = experiment.common.data_and_targets(config, assets=True)
     folder.mkdir(parents=True)
     try:
-        result = fit(c, folds[0], model_id, folder, timing=True)
+        result = fit(config, folds[0], model_id, folder, timing=True)
     except BaseException:
         state = experiment.read_json(experiment.STATE)
         state["native_instance_screen_seed17"].update(
@@ -192,16 +194,17 @@ def timing(c, model_id):
 
 
 def scientific_run(c, model_id):
+    config = c
     folder = experiment.OUT / "models" / model_id
     if (folder / "complete.json").is_file():
-        experiment.verify_result(c, model_id)
+        experiment.verify_result(config, model_id)
         logger.info("Completed result verified. Training and inference will not repeat.")
         return
-    gate = experiment.authorization(c, model_id, "run")
+    gate = experiment.authorization(config, model_id, "run")
     experiment.require(
         gate.get("authorized_new_runs") == 5, "Exactly five folds require explicit authorization"
     )
-    experiment.technical_receipt_check(c, model_id)
+    experiment.technical_receipt_check(config, model_id)
     receipt = experiment.read_json(experiment.OUT / "timing" / model_id / "timing.json")
     experiment.require(
         receipt["config_sha256"] == experiment.sha256(experiment.CONFIG)
@@ -209,7 +212,7 @@ def scientific_run(c, model_id):
         "Timing absent or stale",
     )
     experiment.require(not folder.exists(), "Partial result exists; no automatic retry/resume")
-    folds, targets, audit, _ = experiment.common.data_and_targets(c, assets=True)
+    folds, targets, audit, _ = experiment.common.data_and_targets(config, assets=True)
     progress(model_id, "STARTED", planned_trainings=5, epochs=150)
     folder.mkdir(parents=True)
     records, training = [], []
@@ -217,17 +220,17 @@ def scientific_run(c, model_id):
         for fold in folds:
             target = folder / fold["info"]["fold_id"]
             target.mkdir()
-            info, model = fit(c, fold, model_id, target)
+            info, model = fit(config, fold, model_id, target)
             training.append(info)
             records.extend(
                 experiment.evaluate_yolo(
-                    c, model, fold["val"], fold, targets, target, audit["representative_sample_ids"], model_id
+                    config, model, fold["val"], fold, targets, target, audit["representative_sample_ids"], model_id
                 )
             )
             del model
         experiment.common.validate_records(records, folds[0]["rows"])
         experiment.write_json(folder / "predictions.json", records)
-        experiment.write_json(folder / "metrics.json", experiment.common.grouped_metrics(records, c))
+        experiment.write_json(folder / "metrics.json", experiment.common.grouped_metrics(records, config))
         experiment.write_json(
             folder / "runtime.json",
             {"folds": training, "total_training_seconds": sum(r["training_seconds"] for r in training)},
@@ -243,13 +246,14 @@ def scientific_run(c, model_id):
                 "seed": 17,
             },
         )
-        experiment.verify_result(c, model_id)
+        experiment.verify_result(config, model_id)
         progress(model_id, "COMPLETED", trainings=5, evaluations=5, epochs=150)
     except BaseException:
         progress(model_id, "PARTIAL_REQUIRES_REVIEW")
         raise
     logger.info(
-        f"COMPLETE: {model_id}. {experiment.comparison(c)}\nReview the result before starting another model or seed."
+        f"COMPLETE: {model_id}. {experiment.comparison(config)}\nReview the result before starting another "
+        f"model or seed."
     )
 
 

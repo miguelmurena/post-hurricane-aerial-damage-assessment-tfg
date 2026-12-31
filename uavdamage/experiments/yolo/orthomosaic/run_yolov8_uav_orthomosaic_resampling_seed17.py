@@ -400,7 +400,10 @@ def prepare(config: dict[str, Any]) -> dict[str, Any]:
                 "evaluation_target_summary": target_summary,
             }
         )
-        logger.info(f"PASS prepared {fold_id}: {len(train_rows)} TRAIN, {len(validation_rows)} VALIDATION", extra={"flush": True})
+        logger.info(
+            f"PASS prepared {fold_id}: {len(train_rows)} TRAIN, {len(validation_rows)} VALIDATION",
+            extra={"flush": True},
+        )
 
     summary = {
         "status": "PASS",

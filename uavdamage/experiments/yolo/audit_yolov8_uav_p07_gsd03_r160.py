@@ -542,7 +542,9 @@ def run(config_path: Path, data_root: Path) -> dict[str, Any]:
             "target_gsd_metres_per_pixel": target_gsd_m,
             "control": config["control"],
             "candidate": config["candidate"],
-            "single_changed_variable": "one intermediate 3 cm/pixel RGB resampling stage before the exact R160 renderer",
+            "single_changed_variable": (
+                "one intermediate 3 cm/pixel RGB resampling stage before the exact R160 renderer"
+            ),
             "candidate_is_bit_exact_to_control": overall["bit_exact_r160_images"] == len(sample_audit),
             "candidate_is_geometrically_equivalent_to_control": physical_scale_unchanged,
         },
@@ -564,10 +566,10 @@ def run(config_path: Path, data_root: Path) -> dict[str, Any]:
         "interpretation_boundary": {
             "not_a_model_quality_result": True,
             "not_evidence_against_every_possible_physical_scale_design": True,
-            "new_fixed_physical_footprint_candidate_would_change_geometry_or_context_and_requires_new_owner_approval": True,
+            "new_fixed_physical_footprint_candidate_would_change_geometry_or_context_and_requires_new_owner_"
+            "approval": True,
             "claims": (
-                "renderer equivalence and pixel diagnostics on the frozen five-source development "
-                "population only"
+                "renderer equivalence and pixel diagnostics on the frozen five-source development population only"
             ),
         },
         "frozen_inputs": frozen_inputs,

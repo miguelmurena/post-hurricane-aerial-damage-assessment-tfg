@@ -96,7 +96,8 @@ def visual_evidence(rt, output_dir, samples):
             )
             labels.append(f"<p>{html.escape(condition)}: {html.escape(label)}</p>")
         panels.append(
-            f'<article><img src="{html.escape(path.as_uri(), quote=True)}" width="160" height="160" alt="R160 original"><p>Referencia: {html.escape(row["label"])}</p>{"".join(labels)}</article>'
+            f'<article><img src="{html.escape(path.as_uri(), quote=True)}" width="160" height="160" alt="R160 '
+            f'original"><p>Referencia: {html.escape(row["label"])}</p>{"".join(labels)}</article>'
         )
     title = "Piloto bootstrap" if pilot == BOOTSTRAP else pilot.title
     conditions = {
@@ -105,13 +106,14 @@ def visual_evidence(rt, output_dir, samples):
     }.get(pilot, f"control y {title}")
     page = (
         f'<!doctype html><html lang="es"><meta charset="utf-8"><title>{title}</title>'
-        '<style>body{font:16px system-ui;margin:32px;background:#f4f5f7;color:#172033}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}article{background:white;padding:18px}p{line-height:1.5}</style>'
-        f'<h1>{title}: las mismas 50 imágenes</h1><p>Imágenes intactas; {conditions} a época 30, confianza 0,50 e IoU 0,50. '
+        '<style>body{font:16px system-ui;margin:32px;background:#f4f5f7;color:#172033}main{display:grid;grid-'
+        'template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}article{background:white;'
+        'padding:18px}p{line-height:1.5}</style>'
+        f'<h1>{title}: las mismas 50 imágenes</h1><p>Imágenes intactas; {conditions} a época 30, confianza 0,50 '
+        f'e IoU 0,50. '
         'Selección anterior al piloto. Las etiquetas aquí mostradas usan el emparejamiento de '
         'evaluación; no se emplean para combinar modelos. '
-        'La revisión humana de los nuevos resultados queda pendiente.</p><main>'
-        + ''.join(panels)
-        + '</main></html>'
+        'La revisión humana de los nuevos resultados queda pendiente.</p><main>' + ''.join(panels) + '</main></html>'
     )
     (output_dir / "comparacion_visual.html").write_text(page)
     return {
@@ -258,8 +260,11 @@ def write_summary(output_dir, pilot, metrics, comparison, minutes):
         lines.append(f"| {title} | {control[key]:.5f} | {candidate[key]:.5f} |")
     lines.extend(
         [
-            f"| Macro F1 con igual peso por zona | {metrics['control']['equal_orthomosaic_mean_macro_f1']:.5f} | {metrics[pilot.name]['equal_orthomosaic_mean_macro_f1']:.5f} |",
-            f"| Edificios graves que pasan inadvertidos | {metrics['control']['dangerous_false_negative_count']} | {metrics[pilot.name]['dangerous_false_negative_count']} |",
+            f"| Macro F1 con igual peso por zona | {metrics['control']['equal_orthomosaic_mean_macro_f1']:.5f} "
+            f"| {metrics[pilot.name]['equal_orthomosaic_mean_macro_f1']:.5f} |",
+            f"| Edificios graves que pasan inadvertidos | "
+            f"{metrics['control']['dangerous_false_negative_count']} | "
+            f"{metrics[pilot.name]['dangerous_false_negative_count']} |",
         ]
     )
     for label, title in (
@@ -267,7 +272,8 @@ def write_summary(output_dir, pilot, metrics, comparison, minutes):
         ("destroyed", "Recall exacto de destruido"),
     ):
         lines.append(
-            f"| {title} | {control['class_metrics'][label]['recall']:.5f} | {candidate['class_metrics'][label]['recall']:.5f} |"
+            f"| {title} | {control['class_metrics'][label]['recall']:.5f} | "
+            f"{candidate['class_metrics'][label]['recall']:.5f} |"
         )
     verdict = "Cumple" if comparison["pilot_screen"].startswith("PASS") else "No cumple"
     lines.extend(
@@ -278,7 +284,9 @@ def write_summary(output_dir, pilot, metrics, comparison, minutes):
             "Se aplica la regla fijada antes del piloto: mejora de recall binario grave, macro F1 medio "
             "por zona con caída máxima de 0,01 absoluto y salvaguardas de recall por categoría/zona.",
             "",
-            f"Una sola semilla no confirma una mejora generalizable. Las decisiones históricas sobre {pilot.name} bajo la división anterior se conservan; este experimento estudia transferencia entre ortomosaicos.",
+            f"Una sola semilla no confirma una mejora generalizable. Las decisiones históricas sobre "
+            f"{pilot.name} bajo la división anterior se conservan; este experimento estudia transferencia entre "
+            f"ortomosaicos.",
             "",
             "La continuación del bootstrap queda aplazada. Este comando no inicia más candidatos ni semillas.",
             "",
@@ -298,9 +306,11 @@ def record_completion(pilot, root, result):
     if marker not in original:
         registry.write_text(
             original + f"\n\n{marker}\n## R160 + {pilot.label} seed17 pilot completion\n\n"
-            f"Five trainings and fixed evaluations completed; 3,242 paired OOF buildings and 6,672 optimizer updates verified. Individual pilot screen: `{result['pilot_screen']}`. "
+            f"Five trainings and fixed evaluations completed; 3,242 paired OOF buildings and 6,672 optimizer "
+            f"updates verified. Individual pilot screen: `{result['pilot_screen']}`. "
             "Single-seed scientific decision remains PENDING until result review; no automatic KEEP or next seed. "
-            f"See the ignored local strict-source {pilot.name} summary and execution state. No external or final-event access.\n"
+            f"See the ignored local strict-source {pilot.name} summary and execution state. No external or "
+            f"final-event access.\n"
         )
 
 

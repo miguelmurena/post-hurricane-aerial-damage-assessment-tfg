@@ -114,7 +114,9 @@ class ScreenTests(unittest.TestCase):
                     self.assertEqual(calls[-1][1]["img_size"], 160)
 
     def test_scientific_encoder_requires_real_verified_weights(self):
-        with patch.dict(sys.modules, {"timm": types.SimpleNamespace(create_model=lambda *a, **kw: DummyEncoder(384, 0, []))}):
+        with patch.dict(
+            sys.modules, {"timm": types.SimpleNamespace(create_model=lambda *a, **kw: DummyEncoder(384, 0, []))}
+        ):
             with self.assertRaisesRegex(RuntimeError, "mandatory"):
                 screen.build_encoder(self.config, "dinov3")
 
@@ -126,8 +128,12 @@ class ScreenTests(unittest.TestCase):
             c["models"]["convnextv2"]["sha256"] = screen.sha256(path)
             c["models"]["convnextv2"]["size_bytes"] = path.stat().st_size
             original = DummyEncoder(768, 1000, [])
-            modules = {"timm": types.SimpleNamespace(create_model=lambda *a, **kw: DummyEncoder(768, kw["num_classes"], events)),
-                       "safetensors.torch": types.SimpleNamespace(load_file=lambda *a, **kw: original.state_dict())}
+            modules = {
+                "timm": types.SimpleNamespace(
+                    create_model=lambda *a, **kw: DummyEncoder(768, kw["num_classes"], events)
+                ),
+                "safetensors.torch": types.SimpleNamespace(load_file=lambda *a, **kw: original.state_dict()),
+            }
             with patch.dict(sys.modules, modules):
                 screen.build_encoder(c, "convnextv2", path)
             self.assertEqual(events, [("load", True), "reset"])
@@ -143,7 +149,9 @@ class ScreenTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             for arm in ("a", "b"):
                 folder = Path(tmp) / arm
-                predictions, complete = screen.fit_head(features, rows, fold, self.config, folder, lambda *a, **kw: None)
+                predictions, complete = screen.fit_head(
+                    features, rows, fold, self.config, folder, lambda *a, **kw: None
+                )
                 histories.append(screen.read_json(folder / "loss_history.json"))
                 self.assertEqual(complete["epoch"], 30)
                 self.assertEqual([x["epoch"] for x in histories[-1]], list(range(1, 31)))
@@ -153,9 +161,21 @@ class ScreenTests(unittest.TestCase):
 
     def test_severe_tradeoff_cannot_override_minority_safeguard(self):
         def summary(f1, severe, equal_f1, major):
-            return {"pooled": {"macro_f1": f1, "severe_recall": severe}, "equal_source_macro_f1": equal_f1,
-                    "source_file": {"source": {"per_class": [{"support": 30, "recall": .7}, {"support": 30, "recall": .7},
-                                                               {"support": 30, "recall": major}, {"support": 30, "recall": .7}]}}}
+            return {
+                "pooled": {"macro_f1": f1, "severe_recall": severe},
+                "equal_source_macro_f1": equal_f1,
+                "source_file": {
+                    "source": {
+                        "per_class": [
+                            {"support": 30, "recall": 0.7},
+                            {"support": 30, "recall": 0.7},
+                            {"support": 30, "recall": major},
+                            {"support": 30, "recall": 0.7},
+                        ]
+                    }
+                },
+            }
+
         result = screen.screen_comparison({"dinov3": summary(.7, .8, .6, .7),
                                            "convnextv2": summary(.68, .95, .6, .5),
                                            "lingbot": summary(.69, .85, .595, .68)}, self.config)
@@ -169,8 +189,13 @@ class ScreenTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "models/dinov3").mkdir(parents=True)
-            with patch.object(screen, "OUT", root), patch.object(screen, "registration_check"), patch.object(screen, "environment_check"), \
-                 patch.object(screen, "audit_data", return_value=([], {})), patch.object(screen, "build_encoder") as encoder:
+            with (
+                patch.object(screen, "OUT", root),
+                patch.object(screen, "registration_check"),
+                patch.object(screen, "environment_check"),
+                patch.object(screen, "audit_data", return_value=([], {})),
+                patch.object(screen, "build_encoder") as encoder,
+            ):
                 with self.assertRaisesRegex(RuntimeError, "partial"):
                     screen.run_candidate(self.config, "dinov3", None, lambda *a, **kw: None)
                 encoder.assert_not_called()

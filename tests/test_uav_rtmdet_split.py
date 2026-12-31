@@ -127,7 +127,10 @@ class PlanTests(unittest.TestCase):
 
     def test_consumed_scope_cannot_repeat(self):
         p,_,_=split.load_plan()
-        with tempfile.TemporaryDirectory() as d,patch.object(split,'scope',return_value=({},dict(parte1_authorized=False,parte1_consumed=True))):
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch.object(split, 'scope', return_value=({}, dict(parte1_authorized=False, parte1_consumed=True))),
+        ):
             with self.assertRaisesRegex(RuntimeError,'missing/consumed'):
                 split.admit(p,Path(d),'parte1')
 
@@ -210,13 +213,26 @@ class NativeProcessEquivalenceTests(unittest.TestCase):
             metrics=exp.common.grouped_metrics(records_a,exp.load_config())
             self.assertEqual(metrics,exp.common.grouped_metrics(records_b,exp.load_config()))
             evidence=exp.OUT.parent/'split_equivalence_20261020.json'
-            exp.write_json(evidence,dict(status='PASS_EXACT_ARTIFICIAL_PROCESS_EQUIVALENCE',
-                           processes=3,reference_rounds=5,split_rounds=[3,2],epochs_per_round=30,
-                           model_epoch_hashes_compared=150,optimizer_states_compared=5,
-                           prediction_records_and_masks_exact=True,all_grouped_metrics_exact=True,
-                           scientific_uav_runs=0,scientific_uav_forwards=0,final_event_reads=0,
-                           limitations='Artificial data in the current pinned CPU environment; full UAV runs not duplicated',
-                           source_pins=split.source_pins(),folds=summaries))
+            exp.write_json(
+                evidence,
+                dict(
+                    status='PASS_EXACT_ARTIFICIAL_PROCESS_EQUIVALENCE',
+                    processes=3,
+                    reference_rounds=5,
+                    split_rounds=[3, 2],
+                    epochs_per_round=30,
+                    model_epoch_hashes_compared=150,
+                    optimizer_states_compared=5,
+                    prediction_records_and_masks_exact=True,
+                    all_grouped_metrics_exact=True,
+                    scientific_uav_runs=0,
+                    scientific_uav_forwards=0,
+                    final_event_reads=0,
+                    limitations='Artificial data in the current pinned CPU environment; full UAV runs not duplicated',
+                    source_pins=split.source_pins(),
+                    folds=summaries,
+                ),
+            )
         self.assertEqual(exp.sha256(exp.STATE),before,'Artificial equivalence must not change execution gates')
 
 

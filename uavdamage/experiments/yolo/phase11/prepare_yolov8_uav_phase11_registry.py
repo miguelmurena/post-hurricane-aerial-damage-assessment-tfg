@@ -815,6 +815,33 @@ def centered_scaled_bounds(bounds: Bounds, zoom: float, width: int, height: int)
     return result
 
 
+def _append_orientation_tiles(family_tiles, base, local, class_id):
+    """Append reference, symmetry and rotation panels for the A01 visual audit."""
+    hflip = np.fliplr(base).copy()
+    hpoints = local.copy()
+    hpoints[:, 0] = 96 - hpoints[:, 0]
+    d8 = np.rot90(np.fliplr(base), 1).copy()
+    dpoints = hpoints.copy()
+    x = dpoints[:, 0].copy()
+    dpoints[:, 0] = dpoints[:, 1]
+    dpoints[:, 1] = 96 - x
+    rot15 = np.asarray(
+        Image.fromarray(base).rotate(15, resample=PIL_BILINEAR, fillcolor=(0, 0, 0)), dtype=np.uint8
+    )
+    rot40 = np.asarray(
+        Image.fromarray(base).rotate(40, resample=PIL_BILINEAR, fillcolor=(0, 0, 0)), dtype=np.uint8
+    )
+    family_tiles["A01"].append(
+        [
+            overlay_tile(base, local, class_id, "none"),
+            overlay_tile(hflip, hpoints, class_id, "H flip"),
+            overlay_tile(d8, dpoints, class_id, "D8 example"),
+            overlay_tile(rot15, None, class_id, "+15deg audit"),
+            overlay_tile(rot40, None, class_id, "+40deg audit"),
+        ]
+    )
+
+
 def _render_evidence_tiles(
     *,
     rows_by_source, data_root, specs, selected, master_rows, ordered, family_tiles,
@@ -887,7 +914,11 @@ def _render_evidence_tiles(
             else:
                 p05_row.append(blocked_tile("Oracle unavailable"))
             margin10 = expanded_bounds(bounds, 0.10, source.width, source.height)
-            p05_row.append(overlay_tile(render_crop(source, margin10, 96), local_points(points, margin10, 96), class_id, "+10% = M10"))
+            p05_row.append(
+                overlay_tile(
+                    render_crop(source, margin10, 96), local_points(points, margin10, 96), class_id, "+10% = M10"
+                )
+            )
             p05_row.append(overlay_tile(masked, local, class_id, "black exterior"))
             mean_exterior = base.copy()
             mean_rgb = np.rint(np.asarray(train_stats["all_train"]["mean_rgb_0_1"]) * 255).astype(np.uint8)
@@ -900,33 +931,20 @@ def _render_evidence_tiles(
             resolution_row = []
             for size in (96, 256, 384, 512, 768, 1024):
                 candidate = render_crop(source, bounds, size)
-                resolution_row.append(overlay_tile(candidate, local_points(points, bounds, size), class_id, f"{size}px"))
+                resolution_row.append(
+                    overlay_tile(candidate, local_points(points, bounds, size), class_id, f"{size}px")
+                )
             resolution_row.append(overlay_tile(base, local, class_id, f"direct {gsd[row['source_file']]:.2f}cm"))
             resolution_row.extend([blocked_tile("3cm renderer"), blocked_tile("2cm renderer")])
             family_tiles["P06_P07"].append(resolution_row)
 
-            hflip = np.fliplr(base).copy()
-            hpoints = local.copy()
-            hpoints[:, 0] = 96 - hpoints[:, 0]
-            d8 = np.rot90(np.fliplr(base), 1).copy()
-            dpoints = hpoints.copy()
-            x = dpoints[:, 0].copy()
-            dpoints[:, 0] = dpoints[:, 1]
-            dpoints[:, 1] = 96 - x
-            rot15 = np.asarray(Image.fromarray(base).rotate(15, resample=PIL_BILINEAR, fillcolor=(0, 0, 0)), dtype=np.uint8)
-            rot40 = np.asarray(Image.fromarray(base).rotate(40, resample=PIL_BILINEAR, fillcolor=(0, 0, 0)), dtype=np.uint8)
-            family_tiles["A01"].append(
-                [
-                    overlay_tile(base, local, class_id, "none"),
-                    overlay_tile(hflip, hpoints, class_id, "H flip"),
-                    overlay_tile(d8, dpoints, class_id, "D8 example"),
-                    overlay_tile(rot15, None, class_id, "+15deg audit"),
-                    overlay_tile(rot40, None, class_id, "+40deg audit"),
-                ]
-            )
+            _append_orientation_tiles(family_tiles, base, local, class_id)
             family_tiles["A02"].append(
                 [overlay_tile(base, local, class_id, "none")]
-                + [overlay_tile(transformed_photometric(base, valid, stage), local, class_id, f"stage {stage}") for stage in range(1, 5)]
+                + [
+                    overlay_tile(transformed_photometric(base, valid, stage), local, class_id, f"stage {stage}")
+                    for stage in range(1, 5)
+                ]
             )
 
             a03_row = [overlay_tile(base, local, class_id, "none")]
@@ -936,14 +954,28 @@ def _render_evidence_tiles(
                 shifted = Bounds(bounds.min_x + dx, bounds.min_y + dy, bounds.max_x + dx, bounds.max_y + dy)
                 shifted = clip_bounds(shifted, source.width, source.height)
                 require(shifted is not None, "Shifted visual bounds left the raster")
-                a03_row.append(overlay_tile(render_crop(source, shifted, 96), local_points(points, shifted, 96), class_id, f"+{fraction:.0%} source"))
+                a03_row.append(
+                    overlay_tile(
+                        render_crop(source, shifted, 96),
+                        local_points(points, shifted, 96),
+                        class_id,
+                        f"+{fraction:.0%} source",
+                    )
+                )
             a03_row.extend([blocked_tile("crop90 sampling"), blocked_tile("crop80 sampling")])
             family_tiles["A03"].append(a03_row)
 
             a04_row = [overlay_tile(base, local, class_id, "none")]
             for zoom in (1.05, 1.10, 1.20):
                 zoom_bounds = centered_scaled_bounds(bounds, zoom, source.width, source.height)
-                a04_row.append(overlay_tile(render_crop(source, zoom_bounds, 96), local_points(points, zoom_bounds, 96), class_id, f"zoom {zoom:.2f}"))
+                a04_row.append(
+                    overlay_tile(
+                        render_crop(source, zoom_bounds, 96),
+                        local_points(points, zoom_bounds, 96),
+                        class_id,
+                        f"zoom {zoom:.2f}",
+                    )
+                )
             low = Image.fromarray(base).resize((72, 72), PIL_BILINEAR).resize((96, 96), PIL_BILINEAR)
             degraded = np.asarray(low, dtype=np.uint8)
             degraded[~valid] = 0
@@ -1099,7 +1131,9 @@ def rotation_retention(mask: np.ndarray, angle: float) -> float:
     return min(1.0, float(rotated.sum()) / original)
 
 
-def geometry_gate_audit(rows: Sequence[Mapping[str, str]], master_rows: Mapping[str, Mapping[str, str]]) -> dict[str, Any]:
+def geometry_gate_audit(
+    rows: Sequence[Mapping[str, str]], master_rows: Mapping[str, Mapping[str, str]]
+) -> dict[str, Any]:
     train = [row for row in rows if row["future_split"] == "TRAIN"]
     translation: dict[str, Any] = {}
     zoom: dict[str, Any] = {}
@@ -1116,7 +1150,12 @@ def geometry_gate_audit(rows: Sequence[Mapping[str, str]], master_rows: Mapping[
             values = [
                 polygon_containment_in_bounds(
                     points,
-                    Bounds(bounds.min_x + sx * max_x, bounds.min_y + sy * max_y, bounds.max_x + sx * max_x, bounds.max_y + sy * max_y),
+                    Bounds(
+                        bounds.min_x + sx * max_x,
+                        bounds.min_y + sy * max_y,
+                        bounds.max_x + sx * max_x,
+                        bounds.max_y + sy * max_y,
+                    ),
                 )
                 for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1))
             ]

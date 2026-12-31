@@ -40,28 +40,58 @@ def aggregate(config, prep, audit, schedules, references, guard=lambda: None):
                   "independent_classification_metrics": "PASS", "paired_buildings": 3242,
                   "actual_optimizer_budget": "PASS", "final_event_source_reads": 0})
     a, b = damage(metrics["control"]), damage(metrics["bootstrap"])
-    lines = ["# Resultado del piloto bootstrap individual", "", "Cinco entrenamientos y cinco evaluaciones completos.", "",
-             f"Entrenamiento: {minutes:.1f} minutos. Comparación emparejada de 3.242 edificios.", "",
-             "| Medida | Control ordinario | Bootstrap individual |", "|---|---:|---:|"]
-    for title, key in (("Macro F1 global", "macro_f1"), ("F1 ponderado", "weighted_f1"),
-                       ("Exactitud equilibrada", "balanced_accuracy"), ("Reconocimiento de cualquier daño grave", "combined_major_destroyed_recall")):
+    lines = [
+        "# Resultado del piloto bootstrap individual",
+        "",
+        "Cinco entrenamientos y cinco evaluaciones completos.",
+        "",
+        f"Entrenamiento: {minutes:.1f} minutos. Comparación emparejada de 3.242 edificios.",
+        "",
+        "| Medida | Control ordinario | Bootstrap individual |",
+        "|---|---:|---:|",
+    ]
+    for title, key in (
+        ("Macro F1 global", "macro_f1"),
+        ("F1 ponderado", "weighted_f1"),
+        ("Exactitud equilibrada", "balanced_accuracy"),
+        ("Reconocimiento de cualquier daño grave", "combined_major_destroyed_recall"),
+    ):
         lines.append(f"| {title} | {a[key]:.5f} | {b[key]:.5f} |")
-    lines.extend([f"| Macro F1 con igual peso por zona | {metrics['control']['equal_orthomosaic_mean_macro_f1']:.5f} | {metrics['bootstrap']['equal_orthomosaic_mean_macro_f1']:.5f} |",
-                  f"| Edificios graves que pasan inadvertidos | {metrics['control']['dangerous_false_negative_count']} | {metrics['bootstrap']['dangerous_false_negative_count']} |"])
+    lines.extend(
+        [
+            f"| Macro F1 con igual peso por zona | {metrics['control']['equal_orthomosaic_mean_macro_f1']:.5f} "
+            f"| {metrics['bootstrap']['equal_orthomosaic_mean_macro_f1']:.5f} |",
+            f"| Edificios graves que pasan inadvertidos | "
+            f"{metrics['control']['dangerous_false_negative_count']} | "
+            f"{metrics['bootstrap']['dangerous_false_negative_count']} |",
+        ]
+    )
     for label, title in (("major damage", "Recall exacto de daño mayor"), ("destroyed", "Recall exacto de destruido")):
-        lines.append(f"| {title} | {a['class_metrics'][label]['recall']:.5f} | {b['class_metrics'][label]['recall']:.5f} |")
+        lines.append(
+            f"| {title} | {a['class_metrics'][label]['recall']:.5f} | {b['class_metrics'][label]['recall']:.5f} |"
+        )
     verdict = "Cumple" if comparison["pilot_screen"].startswith("PASS") else "No cumple"
-    lines.extend(["", f"**{verdict} los criterios del piloto individual.** Decisión del experimento completo: PENDING.", "",
-                  "Se aplica la regla fijada antes del piloto: mejora de recall binario grave, macro F1 "
-                  "medio por zona con caída máxima de 0,01 absoluto y salvaguardas de recall por "
-                  "categoría/zona.", "",
-                  "Este piloto no mide todavía el beneficio de combinar tres modelos. No permite aceptar "
-                  "ni rechazar por sí solo esa hipótesis. No se cambiarán las muestras, los miembros o "
-                  "la fusión según estos resultados.", "",
-                  "Quedan veinte entrenamientos del plan, que se lanzarán en bloques separados. Este "
-                  "comando no los inicia.", "",
-                  "[Informe completo y métricas por zona/evento](summary.json). "
-                  "[Validación](validation.json). [Las mismas 50 imágenes](comparacion_visual.html).", ""])
+    lines.extend(
+        [
+            "",
+            f"**{verdict} los criterios del piloto individual.** Decisión del experimento completo: PENDING.",
+            "",
+            "Se aplica la regla fijada antes del piloto: mejora de recall binario grave, macro F1 "
+            "medio por zona con caída máxima de 0,01 absoluto y salvaguardas de recall por "
+            "categoría/zona.",
+            "",
+            "Este piloto no mide todavía el beneficio de combinar tres modelos. No permite aceptar "
+            "ni rechazar por sí solo esa hipótesis. No se cambiarán las muestras, los miembros o "
+            "la fusión según estos resultados.",
+            "",
+            "Quedan veinte entrenamientos del plan, que se lanzarán en bloques separados. Este "
+            "comando no los inicia.",
+            "",
+            "[Informe completo y métricas por zona/evento](summary.json). "
+            "[Validación](validation.json). [Las mismas 50 imágenes](comparacion_visual.html).",
+            "",
+        ]
+    )
     (OUTPUT / "resultado_es.md").write_text("\n".join(lines))
     record_completion(result)
     return result
@@ -74,7 +104,8 @@ def record_completion(result):
     if marker not in original:
         registry.write_text(
             original + f"\n\n{marker}\n## Bootstrap individual seed17 pilot completion\n\n"
-            f"Five trainings and fixed evaluations completed; 3,242 paired OOF buildings and 6,672 optimizer updates verified. Individual pilot screen: `{result['pilot_screen']}`. "
+            f"Five trainings and fixed evaluations completed; 3,242 paired OOF buildings and 6,672 optimizer "
+            f"updates verified. Individual pilot screen: `{result['pilot_screen']}`. "
             "Overall scientific decision remains PENDING: the three-member ensembles and remaining "
             "twenty trainings have not been evaluated by this block. "
             "See the ignored local bootstrap pilot summary and execution state. No external or final-event access.\n"

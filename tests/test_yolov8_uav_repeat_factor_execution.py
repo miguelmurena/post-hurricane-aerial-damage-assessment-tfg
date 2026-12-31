@@ -8,7 +8,11 @@ from unittest.mock import patch
 from uavdamage.experiments.yolo import run_yolov8_uav_repeat_factor_seed17 as runner
 from uavdamage.reporting import report_yolov8_uav_repeat_factor_seed17 as report
 from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_sampling import CLASSES, build_schedule
-from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer import RuntimeTrace, trainer_class, assert_control_arguments
+from uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer import (
+    RuntimeTrace,
+    trainer_class,
+    assert_control_arguments,
+)
 from uavdamage.validity.yolov8_uav_validity import ValiditySegmentationTrainer
 
 
@@ -68,8 +72,12 @@ class TraceTests(unittest.TestCase):
         with patch.object(ValiditySegmentationTrainer, "get_dataloader", return_value="VAL") as val:
             self.assertEqual(trainer.get_dataloader("heldout", 32, -1, "val"), "VAL")
             val.assert_called_once_with("heldout", 32, -1, "val")
-        with patch.object(cls, "build_dataset", return_value="DATA") as dataset, patch(
-                "uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer.build_index_loader", return_value="RFS") as loader:
+        with (
+            patch.object(cls, "build_dataset", return_value="DATA") as dataset,
+            patch(
+                "uavdamage.experiments.yolo.yolov8_uav_repeat_factor_trainer.build_index_loader", return_value="RFS"
+            ) as loader,
+        ):
             self.assertEqual(trainer.get_dataloader("training", 16, -1, "train"), "RFS")
             dataset.assert_called_once_with("training", mode="train", batch=16)
             loader.assert_called_once_with(schedule, "DATA")
@@ -148,7 +156,11 @@ class ExecutionTests(unittest.TestCase):
                 if fail_at is not None and len([e for e in events if e[0] == "train"]) == fail_at:
                     raise RuntimeError("synthetic interruption")
                 runner.write_json(root / r["output_root"] / "training_complete.json", {"status": "PASS"})
-                return {"status": "PASS", "checkpoint_hashes": {"epoch29.pt": runner.hashlib.sha256(b"fixture").hexdigest()}}
+                return {
+                    "status": "PASS",
+                    "checkpoint_hashes": {"epoch29.pt": runner.hashlib.sha256(b"fixture").hexdigest()},
+                }
+
             def evaluate(c, f, r, training):
                 events.append(("evaluate", r["run_id"]))
                 folder = root / r["output_root"]
@@ -160,17 +172,26 @@ class ExecutionTests(unittest.TestCase):
                      "checkpoint_sha256": runner.hashlib.sha256(b"fixture").hexdigest()}
                 runner.write_json(folder / "fixed_evaluation_summary.json", s)
                 return s
-            with patch.multiple(runner, ROOT=root, OUTPUT=output, STATE=output / "state.json", REPORT=root / "report"), \
-                 patch.object(runner, "resolved_config", side_effect=resolved), \
-                 patch.object(runner, "synchronize_local_state"), \
-                 patch.object(runner, "reference_summary", return_value={}), \
-                 patch.object(runner, "run_training", side_effect=train), \
-                 patch.object(runner, "verify_training", return_value={"status": "PASS", "checkpoint_hashes": {"epoch29.pt": runner.hashlib.sha256(b"fixture").hexdigest()}}), \
-                 patch.object(runner.legacy, "evaluate_fixed_run", side_effect=evaluate), \
-                 patch.object(runner.qa, "load_prediction_records", return_value=[]), \
-                 patch.object(runner.qa, "read_csv", return_value=[]), \
-                 patch.object(runner, "validate_records"), \
-                 patch.object(report, "aggregate", return_value={"actual_optimizer_updates": 6672}):
+            with (
+                patch.multiple(runner, ROOT=root, OUTPUT=output, STATE=output / "state.json", REPORT=root / "report"),
+                patch.object(runner, "resolved_config", side_effect=resolved),
+                patch.object(runner, "synchronize_local_state"),
+                patch.object(runner, "reference_summary", return_value={}),
+                patch.object(runner, "run_training", side_effect=train),
+                patch.object(
+                    runner,
+                    "verify_training",
+                    return_value={
+                        "status": "PASS",
+                        "checkpoint_hashes": {"epoch29.pt": runner.hashlib.sha256(b"fixture").hexdigest()},
+                    },
+                ),
+                patch.object(runner.legacy, "evaluate_fixed_run", side_effect=evaluate),
+                patch.object(runner.qa, "load_prediction_records", return_value=[]),
+                patch.object(runner.qa, "read_csv", return_value=[]),
+                patch.object(runner, "validate_records"),
+                patch.object(report, "aggregate", return_value={"actual_optimizer_updates": 6672}),
+            ):
                 args = (config, {"folds": folds}, {"folds": folds}, {f["fold_id"]: None for f in folds}, {})
                 if fail_at:
                     with self.assertRaisesRegex(RuntimeError, "synthetic interruption"):
@@ -179,7 +200,9 @@ class ExecutionTests(unittest.TestCase):
                     self.assertEqual(runner.read_json(runner.STATE)["status"], "STOPPED")
                 else:
                     runner.execute(*args)
-                    self.assertEqual(events, [(action, f"fold{i}") for i in range(5) for action in ("train", "evaluate")])
+                    self.assertEqual(
+                        events, [(action, f"fold{i}") for i in range(5) for action in ("train", "evaluate")]
+                    )
                     runner.execute(*args)
                     self.assertEqual(len([e for e in events if e[0] == "train"]), 5)
                     self.assertEqual(runner.read_json(runner.STATE)["status"], "COMPLETE")
@@ -199,7 +222,9 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(result["scientific_decision"], "PENDING")
         self.assertFalse(result["keep_allowed"])
         self.assertEqual(len(result["conditional_rule_scenarios"]), 4)
-        self.assertEqual({s["conditional_screen"] for s in result["conditional_rule_scenarios"]}, {"NEEDS FULL DATA", "REJECT"})
+        self.assertEqual(
+            {s["conditional_screen"] for s in result["conditional_rule_scenarios"]}, {"NEEDS FULL DATA", "REJECT"}
+        )
 
     @unittest.skipUnless((runner.OUTPUT / "proposal_audit.json").is_file(), "Local frozen evidence is required")
     def test_full_report_with_saved_controls_as_both_fixture_conditions(self):
@@ -232,7 +257,10 @@ class ExecutionTests(unittest.TestCase):
                 runner.write_json(run / "evaluation_integrity.json", {
                     "prediction_sha256": runner.sha256(Path(summary["prediction_record"])),
                     "summary_sha256": runner.sha256(run / "fixed_evaluation_summary.json")})
-            with patch.multiple(report, OUTPUT=output, REPORT=Path(temp) / "report"), patch.object(report, "record_completion"):
+            with (
+                patch.multiple(report, OUTPUT=output, REPORT=Path(temp) / "report"),
+                patch.object(report, "record_completion"),
+            ):
                 summary = report.aggregate(config, preparation, audit)
             self.assertEqual(summary["scientific_decision"], "PENDING")
             self.assertTrue(all(v == 0 for v in summary["comparison"]["deltas"].values()))

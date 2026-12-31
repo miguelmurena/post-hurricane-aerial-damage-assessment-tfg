@@ -75,10 +75,11 @@ def load_config():
 
 
 def environment_check(c):
-    require(platform.python_version() == c["environment"]["python"], "Python version changed")
+    config = c
+    require(platform.python_version() == config["environment"]["python"], "Python version changed")
     for name in ("ultralytics", "torch", "torchvision"):
-        require(importlib.metadata.version(name) == c["environment"][name], f"Environment changed: {name}")
-    require(c["environment"]["device"] == "cpu", "Prepared backend is CPU")
+        require(importlib.metadata.version(name) == config["environment"][name], f"Environment changed: {name}")
+    require(config["environment"]["device"] == "cpu", "Prepared backend is CPU")
 
 
 def source_pins():
@@ -122,13 +123,15 @@ def source_pins():
 
 
 def weight_path(c, model_id):
+    config = c
     require(model_id in YOLO_MODELS, "RTMDet is blocked pending isolated feasibility")
-    return OUT / "weights" / c["models"][model_id]["weight_filename"]
+    return OUT / "weights" / config["models"][model_id]["weight_filename"]
 
 
 def verified_weight(c, model_id):
-    p = weight_path(c, model_id)
-    spec = c["models"][model_id]
+    config = c
+    p = weight_path(config, model_id)
+    spec = config["models"][model_id]
     require(p.is_file(), f"Missing {p.name}; download needs separate authorization")
     require(0 < p.stat().st_size <= spec["maximum_download_bytes"], "Weight size outside bound")
     require(sha256(p) == spec["weight_sha256"], "Official weight SHA-256 mismatch")
@@ -136,10 +139,11 @@ def verified_weight(c, model_id):
 
 
 def authorization(c, model_id, action, state=None):
+    config = c
     require(model_id in YOLO_MODELS, "RTMDet remains blocked; no scientific launch")
     s = read_json(STATE) if state is None else state
     gate = s.get("native_instance_screen_seed17", {})
-    require(s["current_candidate"]["candidate_id"] == c["experiment_id"], "Another candidate is current")
+    require(s["current_candidate"]["candidate_id"] == config["experiment_id"], "Another candidate is current")
     require(gate.get("final_event_access_authorized") is False, "Final event guard missing")
     require(
         gate.get("status") not in {"PARTIAL_REQUIRES_REVIEW", "TIMING_PARTIAL_REQUIRES_REVIEW"},
@@ -161,8 +165,9 @@ def authorization(c, model_id, action, state=None):
 
 
 def registration_check(c):
+    config = c
     model_screen.metrics.branch_check()
-    environment_check(c)
+    environment_check(config)
     r = read_json(OUT / "registration.json")
     require(r["sources"] == source_pins(), "Prepared code/config/environment changed")
     require(
@@ -175,11 +180,12 @@ def registration_check(c):
 
 
 def prepare(c):
+    config = c
     model_screen.metrics.branch_check()
-    environment_check(c)
-    folds, targets, audit, target_pins = segmentation.data_and_targets(c, assets=True)
-    records, control_pins = segmentation.historical_yolo(c, folds, verify_checkpoints=True)
-    reference = segmentation.grouped_metrics(records, c)
+    environment_check(config)
+    folds, targets, audit, target_pins = segmentation.data_and_targets(config, assets=True)
+    records, control_pins = segmentation.historical_yolo(config, folds, verify_checkpoints=True)
+    reference = segmentation.grouped_metrics(records, config)
     # The unchanged development population and exact targets are shared evidence.
     OUT.mkdir(parents=True, exist_ok=True)
     pins = {**target_pins, **control_pins}
@@ -190,12 +196,23 @@ def prepare(c):
             for kind in ("image", "validity", "label"):
                 p = (fold["manifest"].parent / row[f"{kind}_path"]).resolve()
                 pins[p.relative_to(ROOT).as_posix()] = row["image_file_sha256" if kind == "image" else f"{kind}_sha256"]
-    pins[c["reference_config"]] = c["reference_config_sha256"]
-    pins[c["reference_preparation"]] = c["reference_preparation_sha256"]
+    pins[config["reference_config"]] = config["reference_config_sha256"]
+    pins[config["reference_preparation"]] = config["reference_preparation_sha256"]
     write_json(OUT / "reference_metrics.json", reference)
-    write_json(OUT / "preparation_audit.json", {**audit, "exact_targets": len(targets),
-               "scientific_runs": 0, "pretrained_inference": 0, "downloads": 0, "installations": 0,
-               "planned_runs": 15, "authorized_runs": 0, "rtmdet_status": c["models"][MODELS[2]]["technical_status"]})
+    write_json(
+        OUT / "preparation_audit.json",
+        {
+            **audit,
+            "exact_targets": len(targets),
+            "scientific_runs": 0,
+            "pretrained_inference": 0,
+            "downloads": 0,
+            "installations": 0,
+            "planned_runs": 15,
+            "authorized_runs": 0,
+            "rtmdet_status": config["models"][MODELS[2]]["technical_status"],
+        },
+    )
     r = {"status": "PREPARED_NO_SCIENTIFIC_EXECUTION", "sources": source_pins(), "reference_artifacts": pins,
          "reference_metrics_sha256": sha256(OUT / "reference_metrics.json")}
     path = OUT / "registration.json"
@@ -207,13 +224,14 @@ def prepare(c):
 
 
 def training_arguments(c, fold, model_id, folder, *, timing=False):
+    config = c
     from uavdamage.experiments.yolo.run_yolov8_uav_phase9_baseline import training_arguments as historical
-    run = {"dataset_yaml": fold["info"]["dataset_yaml"], "environment": c["environment"],
-           "training": {**c["training"], "run_name": model_id}}
+    run = {"dataset_yaml": fold["info"]["dataset_yaml"], "environment": config["environment"],
+           "training": {**config["training"], "run_name": model_id}}
     args = historical(run, folder)
     # optimizer=auto has the same four-class/iteration rule as the verified control.
     # Do not copy the public 300-epoch augmentation/MuSGD recipe into this screen.
-    args.update(freeze=None, end2end=c["models"][model_id]["inference_end2end"])
+    args.update(freeze=None, end2end=config["models"][model_id]["inference_end2end"])
     if timing:
         args.update(epochs=1, val=False, plots=False)
     return args
@@ -247,16 +265,17 @@ def transfer_report(model, weights):
 
 
 def check_weights(c, model_id):
+    config = c
     import torch
     from ultralytics import YOLO
     from uavdamage.validity.uav_native_instance_validity import NativeValiditySegmentationModel
-    p = verified_weight(c, model_id)
-    torch.set_num_threads(c["training"]["threads"])
+    p = verified_weight(config, model_id)
+    torch.set_num_threads(config["training"]["threads"])
     original = YOLO(str(p), task="segment")
     require(original.model.model[-1].nc == 80, "Expected official COCO checkpoint")
-    require(original.model.end2end == c["models"][model_id]["inference_end2end"], "Native head differs")
+    require(original.model.end2end == config["models"][model_id]["inference_end2end"], "Native head differs")
     torch.manual_seed(17)
-    adapted = NativeValiditySegmentationModel(c["models"][model_id]["architecture"], nc=4, verbose=False)
+    adapted = NativeValiditySegmentationModel(config["models"][model_id]["architecture"], nc=4, verbose=False)
     report = transfer_report(adapted, original.model)
     adapted.eval()
     with torch.inference_mode():
@@ -281,14 +300,16 @@ def _all_finite(value):
 
 
 def technical_receipt_check(c, model_id):
+    config = c
     r = read_json(OUT / f"{model_id}_weight_check.json")
     require(r["status"] == "PASS" and r["config_sha256"] == sha256(CONFIG) and
-            r["sources"] == source_pins() and r["weight_sha256"] == sha256(verified_weight(c, model_id)),
+            r["sources"] == source_pins() and r["weight_sha256"] == sha256(verified_weight(config, model_id)),
             "Real-weight technical check absent or stale")
 
 
 def evaluate_yolo(c, model, rows, fold, targets, folder, representatives, model_id):
     """RGB-only native predictions followed by the unchanged common evaluator."""
+    config = c
     records = []
     for row in rows:
         image_path = (fold["manifest"].parent / row["image_path"]).resolve()
@@ -302,7 +323,7 @@ def evaluate_yolo(c, model, rows, fold, targets, folder, representatives, model_
             max_det=300,
             retina_masks=True,
             save=False,
-            end2end=c["models"][model_id]["inference_end2end"],
+            end2end=config["models"][model_id]["inference_end2end"],
             verbose=False,
         )[0]
         instances = []
@@ -340,6 +361,7 @@ def evaluate_yolo(c, model, rows, fold, targets, folder, representatives, model_
 
 
 def verify_result(c, model_id):
+    config = c
     folder = OUT / "models" / model_id
     receipt = read_json(folder / "complete.json")
     require(
@@ -348,7 +370,7 @@ def verify_result(c, model_id):
     )
     for name, digest in receipt["artifacts"].items():
         require(sha256(folder / name) == digest, f"Result artifact changed: {name}")
-    folds, targets, _, _ = segmentation.data_and_targets(c, assets=True)
+    folds, targets, _, _ = segmentation.data_and_targets(config, assets=True)
     stored = read_json(folder / "predictions.json")
     recomputed = []
     for fold in folds:
@@ -365,23 +387,24 @@ def verify_result(c, model_id):
     ]
     require(recomputed == cleaned, "Saved masks fail to reproduce common evaluation")
     require(
-        segmentation.grouped_metrics(recomputed, c) == read_json(folder / "metrics.json"), "Metrics changed"
+        segmentation.grouped_metrics(recomputed, config) == read_json(folder / "metrics.json"), "Metrics changed"
     )
     return read_json(folder / "metrics.json")
 
 
 def comparison(c):
+    config = c
     metrics = {"yolov8n": read_json(OUT / "reference_metrics.json")}
     for model_id in YOLO_MODELS:
         if (OUT / "models" / model_id / "complete.json").is_file():
-            metrics[model_id] = verify_result(c, model_id)
-    rules = {k: segmentation.safeguards(metrics["yolov8n"], v, c) for k, v in metrics.items() if k != "yolov8n"}
+            metrics[model_id] = verify_result(config, model_id)
+    rules = {k: segmentation.safeguards(metrics["yolov8n"], v, config) for k, v in metrics.items() if k != "yolov8n"}
     report = {
         "models": metrics,
         "guardrails": rules,
         "scientific_decision": "PENDING",
         "rtmdet": "BLOCKED: isolated feasibility, validity integration and weight pin pending",
-        "claim_boundary": c["claim_boundary"],
+        "claim_boundary": config["claim_boundary"],
         "automatically_selected_winner": None,
     }
     write_json(OUT / "comparison.json", report)
@@ -396,7 +419,10 @@ def comparison(c):
     for key, value in metrics.items():
         p = value["pooled"]
         lines.append(
-            f"| {key} | {p['macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | {p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | {p['building_coverage']:.4f} | {p['ignore_aware_foreground_mean_iou']:.4f} | {p['ignore_aware_dice']:.4f} |"
+            f"| {key} | {p['macro_f1']:.4f} | {p['combined_major_destroyed_recall']:.4f} | "
+            f"{p['dangerous_false_negative_count']} | {p['severe_false_positive_alerts_total']} | "
+            f"{p['building_coverage']:.4f} | {p['ignore_aware_foreground_mean_iou']:.4f} | "
+            f"{p['ignore_aware_dice']:.4f} |"
         )
     lines += [
         "",
